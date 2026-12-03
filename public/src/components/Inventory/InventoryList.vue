@@ -4,9 +4,9 @@
     <div class="content-overlay"></div>
     <div class="content-body" id="inventory-response-section">
       <div class="inventory-module-page">
-        <!-- TIER 1: Views Selector Dropdown (Left) & Add Inventory Split Button (Right) -->
-        <div class="inventory-tier1-row">
-          <!-- Views Dropdown -->
+        <!-- TOP BAR: Views + Search + Quick Filters (to be redesigned later) OR Bulk Actions Bar -->
+        <div class="inventory-tier3-card">
+          <div v-if="getInventoryIds.length === 0" class="tier3-normal-mode">
           <div class="inventory-views-dropdown dropdown">
             <button
               class="btn-views-toggle dropdown-toggle"
@@ -79,77 +79,6 @@
             </div>
           </div>
 
-          <!-- Add Inventory Split Dropdown Button (matching Image 2 & 3) -->
-          <div class="btn-group split-inventory-btn-group dropdown" :class="{ show: isAddMenuOpen }">
-            <router-link
-              :to="{ name: 'inventory-create' }"
-              class="btn-split-main"
-            >
-              <i class="bx bx-plus mr-50"></i> Add Inventory
-            </router-link>
-            <button
-              type="button"
-              class="btn-split-toggle dropdown-toggle dropdown-toggle-split"
-              data-toggle="dropdown"
-              aria-haspopup="true"
-              :aria-expanded="isAddMenuOpen ? 'true' : 'false'"
-              title="Inventory Actions Menu"
-              @click.stop="isAddMenuOpen = !isAddMenuOpen"
-            >
-              <i class="bx bxs-down-arrow" style="font-size: 8px;"></i>
-            </button>
-            <div
-              class="dropdown-menu dropdown-menu-right shadow-sm border-0"
-              :class="{ show: isAddMenuOpen }"
-              style="min-width: 210px; margin-top: 4px;"
-            >
-              <router-link
-                v-if="isAuthorized"
-                :to="{ name: 'inventory-updates-pricing' }"
-                class="dropdown-item d-flex align-items-center"
-                @click="isAddMenuOpen = false"
-              >
-                <i class="bx bxs-dollar-circle mr-1 text-primary"></i> Bulk Price Updates
-              </router-link>
-              <router-link
-                v-if="isAuthorized"
-                :to="{ name: 'inventory-updates-description' }"
-                class="dropdown-item d-flex align-items-center"
-                @click="isAddMenuOpen = false"
-              >
-                <i class="bx bx-text mr-1 text-info"></i> Bulk Description Updates
-              </router-link>
-              <a
-                v-if="isAuthorized"
-                href="javascript:void(0)"
-                class="dropdown-item d-flex align-items-center text-danger"
-                @click="isAddMenuOpen = false; warningForPurgeDeletingInventories()"
-              >
-                <i class="bx bxs-eraser mr-1"></i> Empty Recycle Bin
-              </a>
-              <div class="dropdown-divider"></div>
-              <router-link
-                :to="{ name: 'third-party-inventory' }"
-                class="dropdown-item d-flex align-items-center"
-                @click="isAddMenuOpen = false"
-              >
-                <i class="bx bxs-file-import mr-1 text-secondary"></i> Bulk Import CSV
-              </router-link>
-              <router-link
-                :to="{ name: 'inventory-import' }"
-                class="dropdown-item d-flex align-items-center"
-                @click="isAddMenuOpen = false"
-              >
-                <i class="bx bx-upload mr-1 text-success"></i> Quick Inventory Import
-              </router-link>
-            </div>
-          </div>
-        </div>
-
-        <!-- TIER 3: Search Bar + 4 Dropdowns + 5 Action Icons (Normal Mode) OR Bulk Actions Bar (Selected Mode) -->
-        <div class="inventory-tier3-card">
-          <!-- Normal Mode (Image 2): Search Input on Left, 4 Quick Dropdowns on Right -->
-          <div v-if="getInventoryIds.length === 0" class="tier3-normal-mode">
             <div class="tier3-search-wrap" :class="{ 'is-loading': isTableLoading }">
               <i
                 class="bx search-icon"
@@ -173,16 +102,6 @@
                 <i class="bx bx-x"></i>
               </button>
             </div>
-
-            <button
-              v-if="hasActiveFilters"
-              type="button"
-              class="btn-reset-filters"
-              title="Clear all applied filters"
-              @click="resetAllFilters"
-            >
-              <i class="bx bx-x mr-25"></i> Clear
-            </button>
 
             <div class="tier3-filters-wrap">
               <div class="tier3-select-box">
@@ -234,7 +153,6 @@
               </div>
             </div>
 
-            <!-- 5 Action Icons on Right: Filter, Grid, Expand, Syndication, Settings -->
             <div class="inventory-tier2-actions tier3-actions-divider">
               <button
                 type="button"
@@ -246,44 +164,6 @@
               >
                 <i class="bx bx-filter"></i>
               </button>
-
-              <button
-                type="button"
-                class="btn-tier2-icon"
-                data-toggle="modal"
-                data-target="#grid-list"
-                title="Customize Columns"
-              >
-                <i class="bx bx-grid-alt"></i>
-              </button>
-
-              <button
-                type="button"
-                class="btn-tier2-icon"
-                @click="changeCompact"
-                :title="getCompact ? 'Normal View' : 'Compact View'"
-              >
-                <i class="bx" :class="getCompact ? 'bx-collapse' : 'bx-expand'"></i>
-              </button>
-
-              <button
-                v-if="isAuthorized"
-                type="button"
-                class="btn-tier2-icon"
-                :class="{ active: getCurrentSyndicationViewStatus }"
-                @click="changeSyndicationViewStatus"
-                title="Bulk Syndication"
-              >
-                <i class="bx bx-transfer"></i>
-              </button>
-
-              <router-link
-                :to="{ name: 'inventory-settings' }"
-                class="btn-tier2-icon"
-                title="Settings"
-              >
-                <i class="bx bx-cog"></i>
-              </router-link>
             </div>
           </div>
 
@@ -350,6 +230,228 @@
           </div>
         </div>
 
+        <!-- KPI STRIP + Add Inventory -->
+        <div class="inventory-kpi-row">
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-icon kpi-blue"><i class="bx bx-car"></i></span>
+              <div class="kpi-text">
+                <div class="kpi-value">{{ totalInventoryCount }}</div>
+                <div class="kpi-label">Total Units</div>
+              </div>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-icon kpi-green"><i class="bx bx-cart"></i></span>
+              <div class="kpi-text">
+                <div class="kpi-value is-dash" title="Coming soon">—</div>
+                <div class="kpi-label">Purchased (MTD)</div>
+              </div>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-icon kpi-purple"><i class="bx bx-purchase-tag-alt"></i></span>
+              <div class="kpi-text">
+                <div class="kpi-value is-dash" title="Coming soon">—</div>
+                <div class="kpi-label">Sold (MTD)</div>
+              </div>
+            </div>
+            <div class="kpi-item kpi-item-wide">
+              <span class="kpi-icon kpi-blue"><i class="bx bx-car"></i></span>
+              <div class="kpi-text kpi-text-grow">
+                <div class="kpi-value-row">
+                  <span class="kpi-value is-dash" title="Coming soon">—</span>
+                  <span class="kpi-percent is-dash" title="Coming soon">—</span>
+                </div>
+                <div class="kpi-label">Frontline Ready</div>
+                <div class="kpi-bar"><span class="kpi-bar-fill" style="width: 0%"></span></div>
+              </div>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-icon kpi-orange"><i class="bx bx-time-five"></i></span>
+              <div class="kpi-text">
+                <div class="kpi-value is-dash" title="Coming soon">—</div>
+                <div class="kpi-label">Over 60 Days</div>
+              </div>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-icon kpi-red"><i class="bx bx-time-five"></i></span>
+              <div class="kpi-text">
+                <div class="kpi-value is-dash" title="Coming soon">—</div>
+                <div class="kpi-label">Over 90 Days</div>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-action-card">
+            <div class="btn-group split-inventory-btn-group dropdown" :class="{ show: isAddMenuOpen }">
+              <router-link
+                :to="{ name: 'inventory-create' }"
+                class="btn-split-main"
+              >
+                <i class="bx bx-plus mr-50"></i> Add Inventory
+              </router-link>
+              <button
+                type="button"
+                class="btn-split-toggle dropdown-toggle dropdown-toggle-split"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                :aria-expanded="isAddMenuOpen ? 'true' : 'false'"
+                title="Inventory Actions Menu"
+                @click.stop="isAddMenuOpen = !isAddMenuOpen"
+              >
+                <i class="bx bxs-down-arrow" style="font-size: 8px;"></i>
+              </button>
+              <div
+                class="dropdown-menu dropdown-menu-right shadow-sm border-0"
+                :class="{ show: isAddMenuOpen }"
+                style="min-width: 210px; margin-top: 4px;"
+              >
+                <router-link
+                  v-if="isAuthorized"
+                  :to="{ name: 'inventory-updates-pricing' }"
+                  class="dropdown-item d-flex align-items-center"
+                  @click="isAddMenuOpen = false"
+                >
+                  <i class="bx bxs-dollar-circle mr-1 text-primary"></i> Bulk Price Updates
+                </router-link>
+                <router-link
+                  v-if="isAuthorized"
+                  :to="{ name: 'inventory-updates-description' }"
+                  class="dropdown-item d-flex align-items-center"
+                  @click="isAddMenuOpen = false"
+                >
+                  <i class="bx bx-text mr-1 text-info"></i> Bulk Description Updates
+                </router-link>
+                <a
+                  v-if="isAuthorized"
+                  href="javascript:void(0)"
+                  class="dropdown-item d-flex align-items-center text-danger"
+                  @click="isAddMenuOpen = false; warningForPurgeDeletingInventories()"
+                >
+                  <i class="bx bxs-eraser mr-1"></i> Empty Recycle Bin
+                </a>
+                <div class="dropdown-divider"></div>
+                <router-link
+                  :to="{ name: 'third-party-inventory' }"
+                  class="dropdown-item d-flex align-items-center"
+                  @click="isAddMenuOpen = false"
+                >
+                  <i class="bx bxs-file-import mr-1 text-secondary"></i> Bulk Import CSV
+                </router-link>
+                <router-link
+                  :to="{ name: 'inventory-import' }"
+                  class="dropdown-item d-flex align-items-center"
+                  @click="isAddMenuOpen = false"
+                >
+                  <i class="bx bx-upload mr-1 text-success"></i> Quick Inventory Import
+                </router-link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE FILTERS (left) + VIEW TOOLS (right) -->
+        <div class="inventory-filter-toolbar">
+          <div class="active-filters-wrap">
+            <template v-if="activeFilterChips.length">
+              <span class="active-filters-label">Active Filters:</span>
+              <span v-for="chip in activeFilterChips" :key="'chip_' + chip.key" class="filter-chip">
+                <span>{{ chip.label }}: {{ chip.value }}</span>
+                <button type="button" class="filter-chip-remove" :title="'Remove ' + chip.label" @click="removeFilterChip(chip)">
+                  <i class="bx bx-x"></i>
+                </button>
+              </span>
+              <button type="button" class="clear-all-link" @click="resetAllFilters">Clear All</button>
+            </template>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="dropdown toolbar-dropdown">
+              <button
+                type="button"
+                class="btn-save-view"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                <i class="bx bx-bookmark"></i>
+                <span>Save View</span>
+                <i class="bx bx-chevron-down"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-right toolbar-menu">
+                <router-link :to="{ name: 'inventory-view-create' }" class="dropdown-item">
+                  <i class="bx bx-plus"></i><span>Save as New View</span>
+                </router-link>
+                <router-link
+                  v-if="getViewId"
+                  :to="{ name: 'inventory-view-update', params: { id: getViewId } }"
+                  class="dropdown-item"
+                >
+                  <i class="bx bx-edit-alt"></i><span>Edit Current View</span>
+                </router-link>
+              </div>
+            </div>
+
+            <div class="dropdown toolbar-dropdown">
+              <button
+                type="button"
+                class="toolbar-icon-btn"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="More options"
+              >
+                <i class="bx bx-dots-vertical-rounded"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-right toolbar-menu">
+                <button type="button" class="dropdown-item" data-toggle="modal" data-target="#grid-list">
+                  <i class="bx bx-columns"></i><span>Customize Columns</span>
+                </button>
+                <button type="button" class="dropdown-item" @click="changeCompact">
+                  <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
+                  <span>{{ getCompact ? "Normal View" : "Compact View" }}</span>
+                </button>
+                <button
+                  v-if="isAuthorized"
+                  type="button"
+                  class="dropdown-item"
+                  :class="{ 'is-on': getCurrentSyndicationViewStatus }"
+                  @click="changeSyndicationViewStatus"
+                >
+                  <i class="bx bx-transfer"></i><span>Bulk Syndication</span>
+                  <i v-if="getCurrentSyndicationViewStatus" class="bx bx-check menu-check"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="view-toggle">
+              <button
+                type="button"
+                class="view-toggle-btn"
+                :class="{ active: viewMode === 'grid' }"
+                title="Card view"
+                @click="setViewMode('grid')"
+              >
+                <i class="bx bx-grid-alt"></i>
+              </button>
+              <button
+                type="button"
+                class="view-toggle-btn"
+                :class="{ active: viewMode === 'list' }"
+                title="Table view"
+                @click="setViewMode('list')"
+              >
+                <i class="bx bx-list-ul"></i>
+              </button>
+            </div>
+
+            <button type="button" class="toolbar-icon-btn is-muted" title="Coming soon">
+              <i class="bx bx-download"></i>
+            </button>
+
+            <router-link :to="{ name: 'inventory-settings' }" class="toolbar-icon-btn" title="Settings">
+              <i class="bx bx-cog"></i>
+            </router-link>
+          </div>
+        </div>
         <!-- 4. MAIN WORKSPACE: TABLE + PREVIEW PANEL (Side-by-Side) -->
           <div class="inventory-main-layout" :class="{ 'with-preview-open': isPreviewOpen }">
             <!-- LEFT: Table & Pagination Container -->
@@ -363,11 +465,15 @@
                   </div>
                 </div>
 
-                <div class="table-responsive inventory-table-responsive" :class="{ compact: getCompact }">
+                <!-- TABLE VIEW -->
+                <div
+                  v-if="viewMode === 'list'"
+                  class="table-responsive inventory-table-responsive"
+                  :class="{ compact: getCompact }"
+                >
                   <table class="inventory-main-table">
                     <thead>
                       <tr class="inventory-table-head-row">
-                        <!-- 1. Checkbox Column -->
                         <th class="th-checkbox">
                           <label class="custom-chk-container">
                             <input
@@ -381,217 +487,241 @@
                           </label>
                         </th>
 
-                        <!-- 2. Photo Column -->
-                        <th class="th-photo">Photo</th>
+                        <th class="th-flags"></th>
 
-                        <!-- 3. Combined Vehicle Identity Column with Sort -->
-                      <th class="th-vehicle th-sortable" @click="toggleSort('year')">
-                        <span class="lr-sort">
-                          <span class="vehicle-th-labels">
-                            <span>YEAR</span>
-                            <span>MAKE</span>
-                            <span>MODEL</span>
-                            <span>TRIM</span>
-                            <span>VIN</span>
-                            <span>STOCK #</span>
+                        <th class="th-vehicle th-sortable" @click="toggleSort('year')">
+                          <span class="lr-sort">
+                            <span>VEHICLE ({{ totalInventoryCount }})</span>
+                            <i v-if="isSortAsc('year')" class="bx bx-up-arrow-alt sort-active"></i>
+                            <i v-else-if="isSortDesc('year')" class="bx bx-down-arrow-alt sort-active"></i>
+                            <span v-else class="sort-idle">⇅</span>
                           </span>
-                          <i v-if="isSortAsc('year')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('year')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- Body Type Column with Sort (before DIS) -->
-                      <th
-                        v-if="!getCurrentSyndicationViewStatus"
-                        class="th-body-type th-sortable text-left"
-                        @click="toggleSort('body_type')"
-                      >
-                        <span class="lr-sort justify-content-start">
-                          <span>BODY TYPE</span>
-                          <i v-if="isSortAsc('body_type')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('body_type')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 4. DIS Column with Sort -->
-                      <th class="th-dis th-sortable text-left" @click="toggleSort('days_in_stock')">
-                        <span class="lr-sort justify-content-start">
-                          <span>DIS</span>
-                          <i v-if="isSortAsc('days_in_stock')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('days_in_stock')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- Regular columns: hidden while Syndication view is on (syndication columns then follow DIS) -->
-                      <template v-if="!getCurrentSyndicationViewStatus">
-                      <!-- 5. Odometer Column with Sort -->
-                      <th class="th-odometer th-sortable text-left" @click="toggleSort('odometer')">
-                        <span class="lr-sort justify-content-start">
-                          <span>ODOMETER</span>
-                          <i v-if="isSortAsc('odometer')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('odometer')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 6. Special Price Column with Sort -->
-                      <th class="th-special-price th-sortable text-left" @click="toggleSort('special_price')">
-                        <span class="lr-sort justify-content-start">
-                          <span>SPECIAL PRICE</span>
-                          <i v-if="isSortAsc('special_price')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('special_price')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 7. Price Column with Sort -->
-                      <th class="th-price th-sortable text-left" @click="toggleSort('price')">
-                        <span class="lr-sort justify-content-start">
-                          <span>PRICE</span>
-                          <i v-if="isSortAsc('price')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('price')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 8. Status Column with Sort -->
-                      <th class="th-status th-sortable text-center" @click="toggleSort('status')">
-                        <span class="lr-sort justify-content-center">
-                          <span>STATUS</span>
-                          <i v-if="isSortAsc('status')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('status')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 12. Website / VDP Column -->
-                      <th class="th-website-vdp text-center">WEBSITE/ VDP</th>
-
-                      <!-- 15. Modified At Column with Sort -->
-                      <th class="th-modified-at th-sortable" @click="toggleSort('updated_at')">
-                        <span class="lr-sort">
-                          <span>MODIFIED AT</span>
-                          <i v-if="isSortAsc('updated_at')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('updated_at')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      <!-- 9. Creation Date Column with Sort -->
-                      <th class="th-creation-date th-sortable" @click="toggleSort('created_at')">
-                        <span class="lr-sort">
-                          <span>CREATION DATE</span>
-                          <i v-if="isSortAsc('created_at')" class="bx bx-up-arrow-alt sort-active"></i>
-                          <i v-else-if="isSortDesc('created_at')" class="bx bx-down-arrow-alt sort-active"></i>
-                          <span v-else class="sort-idle">⇅</span>
-                        </span>
-                      </th>
-
-                      </template>
-
-                      <!-- Dynamic Syndication Headers -->
-                      <template v-if="getCurrentSyndicationViewStatus">
-                        <th
-                          class="text-center th-syndication-header"
-                          v-for="active_syndication in getActiveSyndicationList"
-                          :key="`inventory_${active_syndication.slug}_header`"
-                        >
-                          {{ active_syndication.label }}
                         </th>
+
+                        <template v-if="!getCurrentSyndicationViewStatus">
+                          <th class="th-progress text-center">PROGRESS</th>
+
+                          <th class="th-status th-sortable" @click="toggleSort('status')">
+                            <span class="lr-sort">
+                              <span>STATUS / SUB STATUS</span>
+                              <i v-if="isSortAsc('status')" class="bx bx-up-arrow-alt sort-active"></i>
+                              <i v-else-if="isSortDesc('status')" class="bx bx-down-arrow-alt sort-active"></i>
+                              <span v-else class="sort-idle">⇅</span>
+                            </span>
+                          </th>
+                        </template>
+
+                        <th class="th-dis th-sortable text-center" @click="toggleSort('days_in_stock')">
+                          <span class="lr-sort justify-content-center">
+                            <span>DAYS IN STOCK</span>
+                            <i v-if="isSortAsc('days_in_stock')" class="bx bx-up-arrow-alt sort-active"></i>
+                            <i v-else-if="isSortDesc('days_in_stock')" class="bx bx-down-arrow-alt sort-active"></i>
+                            <span v-else class="sort-idle">⇅</span>
+                          </span>
+                        </th>
+
+                        <template v-if="!getCurrentSyndicationViewStatus">
+                          <th class="th-purchase text-center" title="Coming soon">
+                            <span class="lr-sort justify-content-center">
+                              <span>PURCHASE DATE</span>
+                              <span class="sort-idle is-disabled">⇅</span>
+                            </span>
+                          </th>
+
+                          <th class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
+                            <span class="lr-sort justify-content-center">
+                              <span>ODO</span>
+                              <i v-if="isSortAsc('odometer')" class="bx bx-up-arrow-alt sort-active"></i>
+                              <i v-else-if="isSortDesc('odometer')" class="bx bx-down-arrow-alt sort-active"></i>
+                              <span v-else class="sort-idle">⇅</span>
+                            </span>
+                          </th>
+
+                          <th class="th-price th-sortable text-center" @click="toggleSort('price')">
+                            <span class="lr-sort justify-content-center">
+                              <span>PRICE</span>
+                              <i v-if="isSortAsc('price')" class="bx bx-up-arrow-alt sort-active"></i>
+                              <i v-else-if="isSortDesc('price')" class="bx bx-down-arrow-alt sort-active"></i>
+                              <span v-else class="sort-idle">⇅</span>
+                            </span>
+                          </th>
+
+                          <th class="th-leads text-center">LEADS</th>
+                          <th class="th-icon text-center">CARFAX</th>
+                          <th class="th-icon text-center">INSP</th>
+                          <th class="th-icon text-center">DISC</th>
+                          <th class="th-icon text-center">WEB</th>
+                        </template>
+
+                        <template v-if="getCurrentSyndicationViewStatus">
+                          <th
+                            class="text-center th-syndication-header"
+                            v-for="active_syndication in getActiveSyndicationList"
+                            :key="`inventory_${active_syndication.slug}_header`"
+                          >
+                            {{ active_syndication.label }}
+                          </th>
+                        </template>
+
+                        <th class="th-menu"></th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <tr v-if="!getLoadState && !isTableLoading">
+                        <td colspan="20" class="text-center py-5 text-muted">
+                          <div class="d-flex flex-column align-items-center justify-content-center py-4">
+                            <i class="bx bx-loader-alt bx-spin text-primary mb-2" style="font-size: 32px;"></i>
+                            <span style="font-size: 14px; font-weight: 500; color: #4b5563;">Loading vehicles...</span>
+                          </div>
+                        </td>
+                      </tr>
+
+                      <tr v-else-if="getEntities.length === 0">
+                        <td colspan="20" class="text-center py-4 text-muted">
+                          <i class="bx bx-search-alt mb-1" style="font-size: 28px;"></i>
+                          <p class="mb-0">No vehicles found matching current criteria.</p>
+                        </td>
+                      </tr>
+
+                      <template v-else>
+                        <inventory-item
+                          v-for="item in getEntities"
+                          :key="item.inventory_id + '_item_listing_view'"
+                          :item="item"
+                          :time_zone="timeZoneName"
+                          :childCheck="bulk_select"
+                          :placeholder_image="placeholder_image"
+                          :app_metadata="app_metadata"
+                          :isSelected="selectedInventoryId === item.inventory_id"
+                          :isCompact="Boolean(getCompact)"
+                          :showCarfaxColumn="hasCarfaxInListing"
+                          @select-row="handleOpenPreview"
+                          @open-preview="handleOpenPreview"
+                          @close-preview-if-selected="handleClosePreviewIfSelected"
+                        ></inventory-item>
                       </template>
-                    </tr>
-                  </thead>
+                    </tbody>
+                  </table>
+                </div>
 
-                  <!-- Table Body -->
-                  <tbody>
-                    <!-- Loading Indicator (Initial load when overlay is not active) -->
-                    <tr v-if="!getLoadState && !isTableLoading">
-                      <td colspan="20" class="text-center py-5 text-muted">
-                        <div class="d-flex flex-column align-items-center justify-content-center py-4">
-                          <i class="bx bx-loader-alt bx-spin text-primary mb-2" style="font-size: 32px;"></i>
-                          <span style="font-size: 14px; font-weight: 500; color: #4b5563;">Loading vehicles...</span>
-                        </div>
-                      </td>
-                    </tr>
+                <!-- CARD VIEW -->
+                <div v-else class="inventory-card-view">
+                  <div class="card-view-bar">
+                    <label class="custom-chk-container card-select-all">
+                      <input
+                        class="custom-chk-input"
+                        type="checkbox"
+                        v-model="bulk_select"
+                        :true-value="'1'"
+                        :false-value="'0'"
+                      />
+                      <span class="custom-chk-box"></span>
+                      <span class="card-select-all-label">Select all</span>
+                    </label>
+                    <span class="card-view-count">Vehicles ({{ totalInventoryCount }})</span>
 
-                    <!-- Empty State -->
-                    <tr v-else-if="getEntities.length === 0">
-                      <td colspan="20" class="text-center py-4 text-muted">
-                        <i class="bx bx-search-alt mb-1" style="font-size: 28px;"></i>
-                        <p class="mb-0">No vehicles found matching current criteria.</p>
-                      </td>
-                    </tr>
+                    <div class="card-sort">
+                      <span class="card-sort-label">Sort by</span>
+                      <select
+                        class="page-size-select card-sort-select"
+                        :value="currentSortColumn"
+                        @change="onCardSortChange($event.target.value)"
+                      >
+                        <option v-if="!cardSortOptions.some((o) => o.column === currentSortColumn)" :value="currentSortColumn">
+                          {{ currentSortColumn ? currentSortColumn.replace(/_/g, " ") : "Default" }}
+                        </option>
+                        <option v-for="opt in cardSortOptions" :key="opt.column" :value="opt.column">
+                          {{ opt.label }}
+                        </option>
+                      </select>
+                      <button
+                        type="button"
+                        class="toolbar-icon-btn card-sort-dir"
+                        :title="currentSortOrder === 'ASC' ? 'Ascending' : 'Descending'"
+                        @click="toggleCardSortDirection"
+                      >
+                        <i class="bx" :class="currentSortOrder === 'ASC' ? 'bx-sort-up' : 'bx-sort-down'"></i>
+                      </button>
+                    </div>
+                  </div>
 
-                    <!-- Vehicle Rows -->
-                    <template v-else>
-                      <inventory-item
+                  <div class="inventory-card-scroll">
+                    <div v-if="!getLoadState && !isTableLoading" class="card-view-state">
+                      <i class="bx bx-loader-alt bx-spin text-primary"></i>
+                      <span>Loading vehicles...</span>
+                    </div>
+                    <div v-else-if="getEntities.length === 0" class="card-view-state">
+                      <i class="bx bx-search-alt"></i>
+                      <span>No vehicles found matching current criteria.</span>
+                    </div>
+                    <div v-else class="inventory-card-grid">
+                      <inventory-card
                         v-for="item in getEntities"
-                        :key="item.inventory_id + '_item_listing_view'"
+                        :key="item.inventory_id + '_item_card_view'"
                         :item="item"
                         :time_zone="timeZoneName"
                         :childCheck="bulk_select"
                         :placeholder_image="placeholder_image"
                         :app_metadata="app_metadata"
                         :isSelected="selectedInventoryId === item.inventory_id"
-                        :isCompact="Boolean(getCompact)"
-                        :showCarfaxColumn="hasCarfaxInListing"
                         @select-row="handleOpenPreview"
                         @open-preview="handleOpenPreview"
                         @close-preview-if-selected="handleClosePreviewIfSelected"
-                      ></inventory-item>
-                    </template>
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- 5. PAGINATION FOOTER: Docked & Always Visible -->
-                <div class="inventory-pagination-footer">
-                  <div class="pagination-info">
-                    Page {{ getCurrentPage }} of {{ (getPager && getPager.pageCount) ? getPager.pageCount : 1 }}
-                  </div>
-
-                  <div class="pagination-right-group">
-                    <!-- Page Size Selector -->
-                    <select
-                      class="page-size-select"
-                      v-model="getNumberOfEntities"
-                      aria-label="Rows per page"
-                    >
-                      <option value="10">10</option>
-                      <option value="15">15</option>
-                      <option value="25">25</option>
-                      <option value="50">50</option>
-                      <option value="100">100</option>
-                    </select>
-
-                    <!-- Prev / Current / Next -->
-                    <div class="pagination-controls">
-                      <button
-                        type="button"
-                        class="pagination-nav-btn"
-                        :disabled="getPager.previous == null"
-                        @click="paginationWithUrl(getPager.previous)"
-                        title="Previous Page"
-                      >
-                        Prev
-                      </button>
-
-                      <span class="pagination-current-page">{{ getCurrentPage }}</span>
-
-                      <button
-                        type="button"
-                        class="pagination-nav-btn"
-                        :disabled="getPager.next == null"
-                        @click="paginationWithUrl(getPager.next)"
-                        title="Next Page"
-                      >
-                        Next
-                      </button>
+                      ></inventory-card>
                     </div>
                   </div>
+                </div>
+
+              </div>
+              <!-- PAGINATION -->
+              <div class="inventory-pagination-footer">
+                <div class="pagination-left">
+                  <span class="rows-label">Rows per page:</span>
+                  <select class="page-size-select" v-model="getNumberOfEntities" aria-label="Rows per page">
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                  <span class="pagination-divider"></span>
+                  <span class="pagination-range">
+                    <strong>{{ paginationStart }} – {{ paginationEnd }}</strong> of <strong>{{ totalInventoryCount }}</strong>
+                  </span>
+                </div>
+
+                <div class="pagination-controls">
+                  <button
+                    type="button"
+                    class="pagination-arrow"
+                    :disabled="!getPager || getPager.previous == null"
+                    @click="paginationWithUrl(getPager.previous)"
+                    title="Previous Page"
+                  >
+                    <i class="bx bx-chevron-left"></i>
+                  </button>
+                  <template v-for="(p, idx) in visiblePageNumbers" :key="'page_' + idx">
+                    <span v-if="p === '...'" class="pagination-ellipsis">…</span>
+                    <button
+                      v-else
+                      type="button"
+                      class="pagination-page"
+                      :class="{ active: p === getCurrentPage }"
+                      @click="p !== getCurrentPage && pagination(p)"
+                    >
+                      {{ p }}
+                    </button>
+                  </template>
+                  <button
+                    type="button"
+                    class="pagination-arrow"
+                    :disabled="!getPager || getPager.next == null"
+                    @click="paginationWithUrl(getPager.next)"
+                    title="Next Page"
+                  >
+                    <i class="bx bx-chevron-right"></i>
+                  </button>
                 </div>
               </div>
             </div>
@@ -922,6 +1052,9 @@
           @open-vdp="openInventoryNewTab"
         ></inventory-preview-panel>
       </transition>
+
+      <!-- Old right-side "Inventory Information" snapshot (opened from the eye icon) -->
+      <inventory-snap-shot></inventory-snap-shot>
     </div>
   <!-- END: Content-->
 </template>
@@ -930,7 +1063,9 @@
 const moment = require("moment");
 import draggable from "vuedraggable";
 import InventoryItem from "./InventoryItem.vue";
+import InventoryCard from "./InventoryCard.vue";
 import InventoryPreviewPanel from "./InventoryPreviewPanel.vue";
+import InventorySnapShot from "./InventorySnapShot.vue";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
 import vSelect from "vue-select";
@@ -945,7 +1080,9 @@ export default {
   components: {
     "v-select": vSelect,
     InventoryItem,
+    InventoryCard,
     InventoryPreviewPanel,
+    InventorySnapShot,
     draggable,
   },
   data() {
@@ -962,6 +1099,24 @@ export default {
       isDragging: false,
       isAddMenuOpen: false,
       isTableLoading: false,
+      // Table ("list") or card ("grid") view, remembered in this browser
+      // No saved choice yet: phones start in card view, bigger screens in table view
+      viewMode: (() => {
+        let saved = null;
+        try {
+          saved = window.localStorage.getItem("zd_inventory_view_mode");
+        } catch (e) {}
+        if (saved === "grid" || saved === "list") return saved;
+        return window.innerWidth < 640 ? "grid" : "list";
+      })(),
+      cardSortOptions: [
+        { column: "year", label: "Year" },
+        { column: "days_in_stock", label: "Days in Stock" },
+        { column: "odometer", label: "ODO" },
+        { column: "price", label: "Price" },
+        { column: "status", label: "Status" },
+        { column: "created_at", label: "Date Added" },
+      ],
       // Toolbar Filter State
       selectedMake: "",
       selectedModel: "",
@@ -1074,6 +1229,31 @@ export default {
     },
     filteredModels() {
       return this.getModels;
+    },
+    // Chips for the filters/search that are currently applied to the list
+    activeFilterChips() {
+      const chips = [];
+      if (this.getSearch && this.getSearchString) {
+        chips.push({ key: "search", label: "Search", value: this.getSearchString });
+      }
+      if (this.getFilterState && this.getFilters) {
+        const labels = { status: "Status", make: "Make", model: "Model", year: "Year", visibility: "Visibility" };
+        Object.keys(labels).forEach((key) => {
+          const value = this.getFilters[key];
+          if (value) {
+            const display = key === "visibility" ? (String(value) === "1" ? "ON" : "OFF") : value;
+            chips.push({ key, label: labels[key], value: display });
+          }
+        });
+      }
+      return chips;
+    },
+    currentSortColumn() {
+      const keys = this.getSortColumn ? Object.keys(this.getSortColumn) : [];
+      return keys.length ? keys[0] : "";
+    },
+    currentSortOrder() {
+      return this.currentSortColumn ? this.getSortColumn[this.currentSortColumn] : "DESC";
     },
     getDefaultViews() {
       return this.inventory_views.filter((view) => view.default === "1");
@@ -1314,6 +1494,48 @@ export default {
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
+    },
+    setViewMode(mode) {
+      this.viewMode = mode === "grid" ? "grid" : "list";
+      try {
+        window.localStorage.setItem("zd_inventory_view_mode", this.viewMode);
+      } catch (e) {}
+    },
+    removeFilterChip(chip) {
+      if (chip.key === "search") {
+        if (this.getFilterState) {
+          this.commitSearchString("");
+          this.commitSearchState(false);
+          this.filterInventory();
+        } else {
+          this.clearSearch();
+        }
+        return;
+      }
+      const selectedMap = { make: "selectedMake", model: "selectedModel", year: "selectedYear", status: "selectedStatus" };
+      if (selectedMap[chip.key]) {
+        this[selectedMap[chip.key]] = "";
+      }
+      this.commitFilters({ name: chip.key, value: "" });
+      const stillFiltered = Object.keys(this.getFilters || {}).some((k) => this.getFilters[k]);
+      if (stillFiltered) {
+        this.filterInventory();
+      } else {
+        this.commitFilterState(false);
+        if (this.getSearch && this.getSearchString) {
+          this.searchInventory(this.getSearchString);
+        } else {
+          this.inventoryListing(true);
+        }
+      }
+    },
+    onCardSortChange(column) {
+      if (!column) return;
+      this.updateSortColumn(column, this.currentSortOrder === "ASC" ? "ASC" : "DESC");
+    },
+    toggleCardSortDirection() {
+      const column = this.currentSortColumn || "created_at";
+      this.updateSortColumn(column, this.currentSortOrder === "ASC" ? "DESC" : "ASC");
     },
     changeSyndicationViewStatus() {
       this.commitCurrentSyndicationViewStatus(!this.getCurrentSyndicationViewStatus);
@@ -3383,6 +3605,755 @@ export default {
 @media (max-width: 1200px) {
   .inventory-main-layout {
     flex-direction: column;
+  }
+}
+
+/* =====================================================================
+   Client design: page, KPI strip, filter toolbar, table, cards, pagination
+   ===================================================================== */
+
+/* Page keeps the screen height; the table scrolls inside (as before) */
+.inventory-module-page {
+  background-color: #f5f7fb;
+}
+
+/* Table card fills the space left above the pagination card */
+.inventory-table-card {
+  height: auto;
+}
+
+.inventory-tier3-card {
+  z-index: 60;
+}
+
+.tier3-normal-mode .inventory-views-dropdown {
+  flex: 0 0 auto;
+}
+
+/* ---------- KPI strip ---------- */
+.inventory-kpi-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 40;
+}
+
+.kpi-strip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+/* Cards share the width (no scrollbar); a long label wraps instead */
+.kpi-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  position: relative;
+
+  & + .kpi-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 1px;
+    background: #e6eaf0;
+  }
+
+  &.kpi-item-wide {
+    flex-grow: 1.4;
+    min-width: 200px;
+  }
+}
+
+.kpi-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 21px;
+
+  &.kpi-blue { background: #eaf1ff; color: #2563eb; }
+  &.kpi-green { background: #e9f9ef; color: #16a34a; }
+  &.kpi-purple { background: #f3edff; color: #7c3aed; }
+  &.kpi-orange { background: #fff3e6; color: #ea7a12; }
+  &.kpi-red { background: #ffecec; color: #dc2626; }
+}
+
+.kpi-text {
+  min-width: 0;
+}
+
+.kpi-text-grow {
+  flex: 1 1 auto;
+}
+
+.kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.kpi-percent {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.kpi-value.is-dash,
+.kpi-percent.is-dash {
+  color: #94a3b8;
+}
+
+.kpi-label {
+  font-size: 13px;
+  line-height: 1.25;
+  color: #334155;
+}
+
+.kpi-bar {
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: #e5e7eb;
+  overflow: hidden;
+
+  .kpi-bar-fill {
+    display: block;
+    height: 100%;
+    background: #22c55e;
+  }
+}
+
+/* White card behind the Add Inventory button */
+.kpi-action-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* ---------- Active filters + view tools ---------- */
+.inventory-filter-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  min-height: 36px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 35;
+}
+
+.active-filters-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.active-filters-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 14px;
+  border-radius: 18px;
+  background: #e8eefb;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.filter-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 17px;
+  cursor: pointer;
+
+  &:hover {
+    background: #d4def6;
+  }
+}
+
+.clear-all-link {
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  color: #2563eb;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.toolbar-right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-save-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+
+  i {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+/* Plain icon buttons (⋮, download, settings) like the client design */
+.toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #0f172a;
+  font-size: 21px;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    background: #e9edf4;
+    color: #0f172a;
+  }
+
+  &.is-muted {
+    color: #94a3b8;
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+      color: #94a3b8;
+    }
+  }
+}
+
+.toolbar-menu {
+  min-width: 210px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    i {
+      font-size: 16px;
+      color: #64748b;
+    }
+
+    &:hover,
+    &.is-on {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .menu-check {
+      margin-left: auto;
+      color: #2563eb;
+    }
+  }
+}
+
+/* Segmented grid / list toggle */
+.view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.view-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #0f172a;
+  font-size: 19px;
+  cursor: pointer;
+
+  &:hover:not(.active) {
+    background: #f1f5f9;
+  }
+
+  &.active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+}
+
+/* ---------- Table (client look, all columns fit without side scroll) ---------- */
+.inventory-main-table {
+  min-width: 1240px;
+}
+
+.inventory-table-head-row {
+  background: #ffffff;
+
+  th {
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 11px 8px;
+    border-top: 0;
+    border-bottom: 1px solid #e6eaf0;
+  }
+
+  .lr-sort {
+    color: #0f172a;
+    font-size: 11px;
+    letter-spacing: 0.01em;
+
+    .sort-idle.is-disabled {
+      color: #cbd5e1;
+    }
+  }
+
+  .th-checkbox { width: 36px; min-width: 36px; }
+  .th-flags { width: 58px; min-width: 58px; }
+  .th-vehicle { width: 300px; min-width: 300px; max-width: 320px; }
+  .th-progress { width: 68px; min-width: 68px; }
+  .th-status { width: 150px; min-width: 150px; text-align: left; }
+  .th-dis { width: 118px; min-width: 118px; }
+  .th-purchase { width: 100px; min-width: 100px; }
+  .th-odometer { width: 92px; min-width: 92px; }
+  .th-price { width: 100px; min-width: 100px; }
+  .th-leads { width: 56px; min-width: 56px; }
+  .th-icon { width: 46px; min-width: 46px; padding-left: 4px; padding-right: 4px; }
+  .th-menu { width: 36px; min-width: 36px; }
+}
+
+/* ---------- Card view ---------- */
+.inventory-card-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-view-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e6eaf0;
+}
+
+.card-select-all {
+  align-items: center;
+  gap: 8px;
+
+  .card-select-all-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+  }
+}
+
+.card-view-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0f172a;
+  text-transform: uppercase;
+}
+
+.card-sort {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .card-sort-label {
+    font-size: 13px;
+    color: #475569;
+  }
+
+  .card-sort-select {
+    height: 32px;
+    min-width: 140px;
+    font-size: 13px;
+    text-transform: capitalize;
+  }
+
+  .card-sort-dir {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+}
+
+.inventory-card-scroll {
+  flex: 1 1 auto;
+  min-height: 200px;
+  overflow-y: auto;
+  padding: 16px;
+  background: #f8fafc;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+  }
+}
+
+.inventory-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1500px) {
+  .inventory-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .inventory-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .inventory-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card-view-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 0;
+  color: #64748b;
+  font-size: 14px;
+
+  i {
+    font-size: 30px;
+  }
+}
+
+/* ---------- Pagination: its own slim card below the table ---------- */
+.inventory-pagination-footer {
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.pagination-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #334155;
+
+  .page-size-select {
+    height: 32px;
+    min-width: 64px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+}
+
+.pagination-divider {
+  width: 1px;
+  height: 22px;
+  background: #e2e8f0;
+}
+
+.pagination-range strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.pagination-controls {
+  gap: 8px;
+}
+
+.pagination-arrow,
+.pagination-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled):not(.active) {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+}
+
+.pagination-arrow {
+  border-color: transparent;
+  background: transparent;
+  font-size: 21px;
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+}
+
+.pagination-page.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  cursor: default;
+}
+
+.pagination-ellipsis {
+  min-width: 18px;
+  text-align: center;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   Responsive
+   ===================================================================== */
+
+/* Laptop / tablet: KPI cards become a 3 x 2 grid, Add Inventory sits above
+   them on the right, and the page grows with its content (table still
+   scrolls inside, with a height limit). */
+@media (max-width: 1200px) {
+  .inventory-module-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .inventory-main-layout {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .inventory-table-container {
+    height: auto;
+  }
+
+  .inventory-table-responsive,
+  .inventory-card-scroll {
+    max-height: 75vh;
+  }
+
+  .inventory-kpi-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kpi-action-card {
+    order: -1;
+    align-self: flex-end;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: #e6eaf0;
+  }
+
+  .kpi-item {
+    background: #ffffff;
+    min-width: 0;
+
+    & + .kpi-item::before {
+      display: none;
+    }
+  }
+}
+
+/* Tablet: toolbar wraps; active filters on top, view tools below */
+@media (max-width: 992px) {
+  .inventory-filter-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .active-filters-wrap:empty {
+    display: none;
+  }
+
+  .toolbar-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* Small tablet: 2 KPI cards per row, smaller page padding */
+@media (max-width: 768px) {
+  .inventory-module-page {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-action-card {
+    align-self: stretch;
+
+    .split-inventory-btn-group {
+      width: 100%;
+    }
+
+    .btn-split-main {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+}
+
+/* Phone: 1 KPI card per row, card-view bar and pagination wrap */
+@media (max-width: 480px) {
+  .kpi-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar-right {
+    justify-content: flex-start;
+  }
+
+  .card-view-bar {
+    flex-wrap: wrap;
+  }
+
+  .card-sort {
+    margin-left: 0;
+    width: 100%;
+
+    .card-sort-select {
+      flex: 1 1 auto;
+    }
+  }
+
+  .inventory-pagination-footer {
+    justify-content: center;
+  }
+
+  .pagination-left {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 </style>

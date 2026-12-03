@@ -1,0 +1,741 @@
+<template>
+  <div
+    :id="'inventory_card_' + item.inventory_id"
+    class="inv-card"
+    :class="{ 'is-selected': isSelected || checkValue === '1' }"
+  >
+    <!-- Photo (click opens vehicle details) -->
+    <div
+      class="inv-card-photo"
+      title="Click to open vehicle details"
+      @click="openInventoryDetail(item.inventory_id)"
+    >
+      <img
+        :src="thumbnailUrl"
+        :alt="vehicleTitle"
+        loading="lazy"
+        @error="onImageError"
+      />
+
+      <label class="custom-chk-container card-chk" @click.stop>
+        <input
+          class="custom-chk-input"
+          @change="onCheckboxChange"
+          type="checkbox"
+          v-model="checkValue"
+          :true-value="'1'"
+          :false-value="'0'"
+          :data="item.inventory_id"
+        />
+        <span class="custom-chk-box"></span>
+      </label>
+
+      <div class="card-flags">
+        <button
+          type="button"
+          class="card-flag card-flag-eye"
+          :class="{ 'is-eye-on': isVisibleOnWebsite }"
+          :title="(isVisibleOnWebsite ? 'Visible on website' : 'Hidden from website') + ' · Click to view information'"
+          @click.stop="showSnapshot"
+        >
+          <i class="bx" :class="isVisibleOnWebsite ? 'bxs-show' : 'bx-hide'"></i>
+        </button>
+        <span
+          class="card-flag"
+          :class="{ 'is-star-on': isFeatured }"
+          :title="isFeatured ? 'Featured vehicle' : 'Not featured'"
+          @click.stop
+        >
+          <i class="bx" :class="isFeatured ? 'bxs-star' : 'bx-star'"></i>
+        </span>
+      </div>
+
+      <span v-if="imageCount > 1" class="card-photo-count">
+        <i class="bx bxs-camera"></i> {{ imageCount }}
+      </span>
+
+      <button type="button" class="card-preview-btn" title="Quick Preview" @click.stop="openPreview">
+        <i class="bx bx-search-alt"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="inv-card-body">
+      <div class="card-title-row">
+        <div
+          class="card-title"
+          :title="vehicleFullTitle + ' · Click to open vehicle details'"
+          @click="openInventoryDetail(item.inventory_id)"
+        >
+          {{ vehicleFullTitle }}
+        </div>
+        <button type="button" class="row-menu-btn" :class="{ 'is-open': menuOpen }" title="More actions" @click.stop="toggleMenu">
+          <i class="bx bx-dots-vertical-rounded"></i>
+        </button>
+        <inventory-action-menu
+          ref="actionMenu"
+          :open="menuOpen"
+          :menu-style="menuStyle"
+          @select="onMenuAction"
+        ></inventory-action-menu>
+      </div>
+
+      <div class="card-meta-line">
+        <span class="meta-label">Stock:</span>
+        <span class="copyable-text" @click.stop="copyStockNo">{{ item.stock_no || "—" }}</span>
+        <button v-if="item.stock_no" type="button" class="zd-inline-copy-btn" title="Copy Stock #" @click.stop="copyStockNo">
+          <i class="bx bx-copy"></i>
+        </button>
+      </div>
+      <div class="card-meta-line">
+        <span class="meta-label">VIN:</span>
+        <span class="copyable-text" @click.stop="copyVin">{{ item.vin || "—" }}</span>
+        <button v-if="item.vin" type="button" class="zd-inline-copy-btn" title="Copy VIN" @click.stop="copyVin">
+          <i class="bx bx-copy"></i>
+        </button>
+      </div>
+
+      <div class="card-status-row">
+        <span class="status-line" :class="statusBadgeClass">
+          <span class="status-dot"></span>{{ statusBadgeText }}
+        </span>
+        <span class="card-sub-status" :title="subStatusText || 'No sub status'">{{ subStatusText || "—" }}</span>
+      </div>
+
+      <div class="card-stats-row">
+        <div class="card-stat">
+          <span class="dis-pill" :class="daysInStockClass">{{ daysInStockLabel }}</span>
+          <span class="card-stat-sub">Stock: {{ stockDateLabel }}</span>
+        </div>
+        <div class="card-stat card-stat-right" @click.stop>
+          <inventory-item-odometer-component
+            :distance="item.odometer"
+            :metric="item.km_miles || 'KM'"
+            column="odometer"
+            :stock_no="item.stock_no"
+          ></inventory-item-odometer-component>
+          <span class="card-stat-sub">Purchased: <span class="text-dash" title="Coming soon">—</span></span>
+        </div>
+      </div>
+
+      <div class="card-price-row" @click.stop>
+        <div>
+          <div class="card-price">
+            <inventory-item-currency-component
+              :amount="item.price || item.selling_price || 0"
+              column="price"
+              :stock_no="item.stock_no"
+            ></inventory-item-currency-component>
+          </div>
+          <div v-if="hasSpecialPrice" class="price-special" title="Special price">
+            <i class="bx bx-check"></i>
+            <inventory-item-currency-component
+              :amount="item.special_price"
+              column="special_price"
+              :stock_no="item.stock_no"
+            ></inventory-item-currency-component>
+          </div>
+        </div>
+        <div class="card-leads" title="Coming soon">
+          <i class="bx bxs-user"></i> <span class="text-dash">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="inv-card-footer" @click.stop>
+      <span class="progress-ring is-empty" title="Progress: coming soon">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="18" class="ring-track" />
+        </svg>
+        <span class="ring-label">—</span>
+      </span>
+
+      <div class="card-icons">
+        <button
+          type="button"
+          class="icon-tile tile-carfax"
+          :class="{ 'is-off': !hasCarfaxReport }"
+          :title="hasCarfaxReport ? 'Open Carfax report' : 'No Carfax report attached'"
+          @click="openCarfax"
+        >
+          C
+        </button>
+        <button
+          type="button"
+          class="icon-tile tile-insp"
+          :class="{ 'is-off': !hasInspectionReport }"
+          :title="hasInspectionReport ? 'Open inspection report' : 'No inspection report attached'"
+          @click="openRepairReport"
+        >
+          <i class="bx" :class="hasInspectionReport ? 'bx-check-square' : 'bx-square'"></i>
+        </button>
+        <span class="icon-tile tile-disc" title="Disclosure: coming soon">—</span>
+        <a
+          v-if="vdpHref"
+          :href="vdpHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icon-tile tile-web"
+          title="View on Website"
+        >
+          <i class="bx bx-globe"></i>
+        </a>
+        <button
+          v-else
+          type="button"
+          class="icon-tile tile-web"
+          :disabled="vdp_loading"
+          title="View on Website"
+          @click="openWebsiteVdp"
+        >
+          <i class="bx" :class="vdp_loading ? 'bx-loader-alt bx-spin' : 'bx-globe'"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import inventoryItemMixin from "./inventoryItemMixin";
+import InventoryItemCurrencyComponent from "./InventoryItemCurrencyComponent.vue";
+import InventoryItemOdometerComponent from "./InventoryItemOdometerComponent.vue";
+import InventoryActionMenu from "./InventoryActionMenu.vue";
+
+export default {
+  name: "InventoryCard",
+  mixins: [inventoryItemMixin],
+  components: {
+    InventoryItemCurrencyComponent,
+    InventoryItemOdometerComponent,
+    InventoryActionMenu,
+  },
+};
+</script>
+
+<style scoped lang="scss">
+.inv-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: default;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+
+    .card-preview-btn {
+      opacity: 1;
+    }
+  }
+
+  &.is-selected {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  }
+}
+
+/* Photo */
+.inv-card-photo {
+  position: relative;
+  height: 170px;
+  background: #f1f5f9;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.card-chk {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.card-flags {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+}
+
+.card-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #94a3b8;
+  font-size: 18px;
+  padding: 0;
+  border: 0;
+  cursor: default;
+
+  &.card-flag-eye {
+    cursor: pointer;
+  }
+
+  &.is-eye-on {
+    color: #16a34a;
+  }
+
+  &.is-star-on {
+    color: #f5b301;
+  }
+}
+
+.card-photo-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.card-preview-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+
+/* Body */
+.inv-card-body {
+  flex: 1 1 auto;
+  padding: 12px 14px 10px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:hover {
+    color: #2563eb;
+  }
+}
+
+.row-menu-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -3px -6px 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #334155;
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover,
+  &.is-open {
+    background: #f1f5f9;
+  }
+}
+
+.card-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #334155;
+
+  .meta-label {
+    color: #475569;
+  }
+
+  .copyable-text {
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      color: #2563eb;
+    }
+  }
+}
+
+.zd-inline-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+
+  i {
+    font-size: 13px;
+  }
+
+  &:hover {
+    color: #2563eb;
+    background: #eff6ff;
+  }
+}
+
+.card-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.status-line {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.is-active {
+    color: #15803d;
+    background: #ecfdf3;
+  }
+
+  &.is-sold {
+    color: #b91c1c;
+    background: #fef2f2;
+  }
+
+  &.is-pending {
+    color: #a16207;
+    background: #fefce8;
+  }
+
+  &.is-muted {
+    color: #6b21a8;
+    background: #faf5ff;
+  }
+}
+
+.card-sub-status {
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.card-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.card-stat-right {
+  align-items: flex-end;
+}
+
+.card-stat-sub {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #475569;
+}
+
+.dis-pill {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  &.is-fresh {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.is-aging {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &.is-old {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  &.is-none {
+    background: #f1f5f9;
+    color: #94a3b8;
+  }
+}
+
+.card-price-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 10px;
+  cursor: default;
+}
+
+.card-price {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.price-special {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+
+  i {
+    font-size: 14px;
+  }
+}
+
+.card-leads {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.text-dash {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Footer */
+.inv-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid #eef2f6;
+  cursor: default;
+}
+
+.progress-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: #e5e7eb;
+    stroke-width: 5;
+  }
+
+  .ring-label {
+    position: relative;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+}
+
+.card-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+
+  &.tile-carfax {
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  &.tile-insp {
+    color: #16a34a;
+    font-size: 23px;
+  }
+
+  &.tile-disc {
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: default;
+  }
+
+  &.tile-web {
+    color: #2563eb;
+    font-size: 22px;
+  }
+
+  &.is-off {
+    opacity: 0.35;
+
+    &.tile-carfax {
+      background: #94a3b8;
+    }
+
+    &.tile-insp {
+      color: #94a3b8;
+    }
+  }
+}
+
+/* Checkbox (same look as the table) */
+.custom-chk-container {
+  display: inline-flex;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+
+  .custom-chk-input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+
+    &:checked ~ .custom-chk-box {
+      background-color: #2563eb;
+      border-color: #2563eb;
+
+      &:after {
+        display: block;
+      }
+    }
+  }
+
+  .custom-chk-box {
+    position: relative;
+    display: inline-block;
+    height: 16px;
+    width: 16px;
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+
+    &:after {
+      content: "";
+      position: absolute;
+      display: none;
+      left: 4.5px;
+      top: 1.5px;
+      width: 4px;
+      height: 8px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+</style>
