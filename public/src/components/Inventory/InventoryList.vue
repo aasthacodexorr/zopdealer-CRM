@@ -509,7 +509,7 @@
 
                           <th class="th-status th-sortable" @click="toggleSort('status')">
                             <span class="lr-sort">
-                              <span>STATUS / SUB STATUS</span>
+                              <span>STATUS</span>
                               <span class="sort-idle">⇅</span>
                             </span>
                           </th>
@@ -4247,7 +4247,7 @@ export default {
     display: inline-flex;
     align-items: center;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: 4px;
     font-size: 10.5px;
     letter-spacing: 0;
     white-space: nowrap;
@@ -4295,13 +4295,13 @@ export default {
        purchase 66, ODO 86 ("296,367 KM"), price 101 ("$119,955.00") */
     .th-checkbox { width: 2.5%; }
     .th-flags { width: 2.4%; }
-    .th-vehicle { width: 25%; }
+    .th-vehicle { width: 25.7%; }
     .th-progress { width: 5.3%; }
     .th-status { width: 9.6%; }
     .th-dis { width: 6.3%; }
     .th-purchase { width: 5.2%; }
-    .th-created { width: 5.3%; }
-    .th-updated { width: 5.3%; }
+    .th-created { width: 4.95%; }
+    .th-updated { width: 4.95%; }
     .th-odometer { width: 6.6%; }
     .th-price { width: 8%; }
     .th-leads { width: 3.7%; }

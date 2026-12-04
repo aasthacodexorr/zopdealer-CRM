@@ -57,7 +57,7 @@
                 title="Calendar"
                 exact
               >
-                <i class="ficon bx bx-calendar-alt"></i>
+                <i class="ficon bx bx-calendar-event"></i>
                 <span
                   v-if="getTodayCount != 0"
                   class="badge badge-pill badge-danger badge-up zd-count"
@@ -74,7 +74,7 @@
                 title="SMS"
                 exact
               >
-                <i class="ficon bx bxs-message"></i>
+                <i class="ficon bx bx-message-rounded-dots"></i>
                 <span
                   v-if="unReadSMS != 0"
                   class="badge badge-pill badge-danger badge-up zd-count"
@@ -93,7 +93,7 @@
                   data-target="#universalCalculator"
                   aria-label="Calculator"
                 >
-                  <i class="ficon bx bxs-calculator"></i>
+                  <i class="ficon bx bx-calculator"></i>
                 </a>
               </li>
 
@@ -104,7 +104,7 @@
                 title="Vouchers"
                 exact
               >
-                <i class="ficon bx bxs-coupon"></i>
+                <i class="ficon bx bx-receipt"></i>
               </router-link>
 
               <!-- Call Icon Button Only -->
@@ -115,7 +115,7 @@
                 @click="copyPhoneNumber"
               >
                 <a class="nav-link p-0 d-inline-flex align-items-center justify-content-center" type="button" aria-label="Call">
-                  <i class="ficon bx bxs-phone"></i>
+                  <i class="ficon bx bx-phone-call"></i>
                 </a>
               </li>
 

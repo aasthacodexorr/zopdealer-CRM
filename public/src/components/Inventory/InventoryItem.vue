@@ -670,6 +670,7 @@ td.col-vehicle {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap; /* status pill always on one line */
   padding: 1px 6px;
   border-radius: 5px;
   font-size: 12.5px;
