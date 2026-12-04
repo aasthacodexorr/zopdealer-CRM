@@ -135,7 +135,6 @@
         </div>
         <div class="sub-status-box" :class="{ 'is-empty': !subStatusText }" :title="subStatusText || 'No sub status'">
           <span class="sub-status-text">{{ subStatusText || "—" }}</span>
-          <i class="bx bx-chevron-down"></i>
         </div>
       </td>
     </template>
@@ -143,13 +142,23 @@
     <!-- Days in stock -->
     <td class="col-dis">
       <span class="dis-pill" :class="daysInStockClass">{{ daysInStockLabel }}</span>
-      <div class="dis-stock-date">Stock: {{ stockDateLabel }}</div>
+      <div class="dis-stock-date" title="Stock date">{{ stockDateLabel }}</div>
     </td>
 
     <template v-if="!getCurrentSyndicationViewStatus">
       <!-- Purchase date: no data in API yet -->
       <td class="col-purchase-date">
         <span class="text-dash" title="Coming soon">—</span>
+      </td>
+
+      <!-- Created / Updated (created_at, updated_at from the list API) -->
+      <td class="col-date col-created">
+        <div>{{ createdDateLabel }}</div>
+        <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
+      </td>
+      <td class="col-date col-updated">
+        <div>{{ updatedDateLabel }}</div>
+        <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
       </td>
 
       <!-- ODO (inline editable, as before) -->
@@ -560,9 +569,8 @@ td.col-vehicle {
   font-weight: 600;
   color: #0f172a;
   line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 
   &:hover {
@@ -585,8 +593,7 @@ td.col-vehicle {
 
   .copyable-text {
     cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 
     &:hover {
       color: #2563eb;
@@ -701,24 +708,14 @@ td.col-vehicle {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  width: 136px;
   margin-top: 3px;
-  padding: 2px 8px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  background: #ffffff;
   font-size: 12px;
   line-height: 1.35;
-  color: #1e293b;
+  color: #64748b;
+  white-space: normal;
 
   .sub-status-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  i {
-    font-size: 15px;
-    color: #cbd5e1;
+    overflow-wrap: anywhere;
   }
 
   &.is-empty {
@@ -1024,6 +1021,7 @@ tr.row-compact {
   .col-status { width: 128px; min-width: 128px; }
   .col-dis { width: 108px; min-width: 108px; }
   .col-purchase-date { width: 70px; min-width: 70px; }
+  .col-date { width: 84px; min-width: 84px; }
   .col-odometer { width: 70px; min-width: 70px; }
   .col-price { width: 88px; min-width: 88px; }
   .col-leads { width: 46px; min-width: 46px; }
@@ -1052,8 +1050,26 @@ tr.row-compact {
 }
 
 .inventory-table-row .sub-status-box {
-  width: 114px;
   max-width: 100%;
+}
+
+/* Status text can wrap to the next line instead of being cut */
+.inventory-table-row .col-status {
+  white-space: normal;
+}
+
+/* Created / Updated dates */
+.inventory-table-row .col-date {
+  text-align: center;
+  font-size: 11.5px;
+  color: #1e293b;
+  white-space: normal;
+
+  .date-time {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #64748b;
+  }
 }
 
 .inventory-table-row .dis-stock-date {
@@ -1076,7 +1092,6 @@ tr.row-compact {
 
   .status-line,
   .sub-status-box,
-  .sub-status-box i,
   .flag-star,
   .progress-ring,
   .dis-pill,

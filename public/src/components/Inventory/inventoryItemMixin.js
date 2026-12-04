@@ -182,6 +182,23 @@ export default {
       if (d <= 90) return "is-aging";
       return "is-old";
     },
+    createdDateLabel() {
+      const m = this.item.created_at ? moment(this.item.created_at) : null;
+      return m && m.isValid() ? m.format("MMM D, YYYY") : "—";
+    },
+    updatedDateLabel() {
+      const m = this.item.updated_at ? moment(this.item.updated_at) : null;
+      return m && m.isValid() ? m.format("MMM D, YYYY") : "—";
+    },
+    // Time under the date, e.g. 3:45 PM (empty when there is no date)
+    createdTimeLabel() {
+      const m = this.item.created_at ? moment(this.item.created_at) : null;
+      return m && m.isValid() ? m.format("h:mm A") : "";
+    },
+    updatedTimeLabel() {
+      const m = this.item.updated_at ? moment(this.item.updated_at) : null;
+      return m && m.isValid() ? m.format("h:mm A") : "";
+    },
     stockDateLabel() {
       const dt = this.item.stock_date;
       if (!dt) return "—";

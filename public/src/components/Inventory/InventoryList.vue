@@ -517,7 +517,7 @@
 
                         <th class="th-dis th-sortable text-center" @click="toggleSort('days_in_stock')">
                           <span class="lr-sort justify-content-center">
-                            <span>DAYS IN STOCK</span>
+                            <span>DIS</span>
                             <span class="sort-idle">⇅</span>
                           </span>
                         </th>
@@ -530,9 +530,21 @@
                             </span>
                           </th>
 
+                          <th class="th-created text-center">
+                            <span class="lr-sort justify-content-center">
+                              <span>CREATED AT</span>
+                            </span>
+                          </th>
+
+                          <th class="th-updated text-center">
+                            <span class="lr-sort justify-content-center">
+                              <span>UPDATED AT</span>
+                            </span>
+                          </th>
+
                           <th class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
                             <span class="lr-sort justify-content-center">
-                              <span>ODO</span>
+                              <span>ODOMETER</span>
                               <span class="sort-idle">⇅</span>
                             </span>
                           </th>
@@ -4253,6 +4265,8 @@ export default {
   .th-status { width: 128px; min-width: 128px; text-align: left; }
   .th-dis { width: 108px; min-width: 108px; }
   .th-purchase { width: 70px; min-width: 70px; }
+  .th-created,
+  .th-updated { width: 84px; min-width: 84px; }
   .th-odometer { width: 70px; min-width: 70px; }
   .th-price { width: 88px; min-width: 88px; }
   .th-leads { width: 46px; min-width: 46px; }
@@ -4281,14 +4295,16 @@ export default {
        purchase 66, ODO 86 ("296,367 KM"), price 101 ("$119,955.00") */
     .th-checkbox { width: 2.5%; }
     .th-flags { width: 2.4%; }
-    .th-vehicle { width: 28.4%; }
+    .th-vehicle { width: 25%; }
     .th-progress { width: 5.3%; }
-    .th-status { width: 12.28%; }
-    .th-dis { width: 9.3%; }
-    .th-purchase { width: 5.5%; }
-    .th-odometer { width: 7.2%; }
-    .th-price { width: 8.4%; }
-    .th-leads { width: 3.95%; }
+    .th-status { width: 9.6%; }
+    .th-dis { width: 6.3%; }
+    .th-purchase { width: 5.2%; }
+    .th-created { width: 5.3%; }
+    .th-updated { width: 5.3%; }
+    .th-odometer { width: 6.6%; }
+    .th-price { width: 8%; }
+    .th-leads { width: 3.7%; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
     .th-icon-carfax { width: 4%; }
     .th-icon-insp { width: 2.7%; }
@@ -4297,19 +4313,9 @@ export default {
     .th-menu { width: 2.58%; }
   }
 
-  /* Text that does not fit is cut with "…" instead of widening the column.
-     (ODO and Price are left open: their inline edit box with save/cancel must not be cut.) */
-  :deep(td.col-status),
-  :deep(td.col-dis),
-  :deep(td.col-purchase-date) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
+  /* No "…": text that does not fit wraps to the next line */
   :deep(.dis-stock-date) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   /* Inline edit box sits above the next cell while editing */
