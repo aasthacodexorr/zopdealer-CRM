@@ -3,83 +3,12 @@
   <div class="app-content content">
     <div class="content-overlay"></div>
     <div class="content-body" id="inventory-response-section">
-      <div class="inventory-module-page">
-        <!-- TOP BAR: Views + Search + Quick Filters (to be redesigned later) OR Bulk Actions Bar -->
-        <div class="inventory-tier3-card">
-          <div v-if="getInventoryIds.length === 0" class="tier3-normal-mode">
-          <div class="inventory-views-dropdown dropdown">
-            <button
-              class="btn-views-toggle dropdown-toggle"
-              type="button"
-              id="inventoryViewsMenu"
-              data-toggle="dropdown"
-              aria-haspopup="true"
-              aria-expanded="false"
-              title="Select View"
-            >
-              <i class="bx bx-list-ul mr-50 text-primary"></i>
-              <span>{{ selected_inventory }}</span>
-            </button>
-            <div class="dropdown-menu inventory-views-menu" aria-labelledby="inventoryViewsMenu">
-              <h6 class="dropdown-header">
-                Default Views
-              </h6>
-              <a
-                v-for="inventory_view in getDefaultViews"
-                :key="inventory_view.id"
-                class="dropdown-item inventory-view-item"
-                :class="{ 'is-active': inventory_view.header === selected_inventory }"
-                href="javascript:void(0)"
-                @click="changeInventoryView(inventory_view.id)"
-              >
-                <span class="view-item-label">{{ $helpers.truncate(inventory_view.header, 25, "...") }}</span>
-                <router-link
-                  :to="{ name: 'inventory-view-update', params: { id: inventory_view.id } }"
-                  class="view-edit-link"
-                  title="Edit view"
-                  @click.stop
-                >
-                  <i class="bx bx-edit-alt"></i>
-                </router-link>
-              </a>
-
-              <div class="dropdown-divider"></div>
-              <h6 class="dropdown-header">
-                Custom Views
-              </h6>
-              <div class="custom-views-scrollable">
-                <a
-                  v-for="inventory_view in getCustomViews"
-                  :key="inventory_view.id"
-                  class="dropdown-item inventory-view-item"
-                  :class="{ 'is-active': inventory_view.header === selected_inventory }"
-                  href="javascript:void(0)"
-                  @click="changeInventoryView(inventory_view.id)"
-                >
-                  <span class="view-item-label">{{ $helpers.truncate(inventory_view.header, 25, "...") }}</span>
-                  <router-link
-                    :to="{ name: 'inventory-view-update', params: { id: inventory_view.id } }"
-                    class="view-edit-link"
-                    title="Edit view"
-                    @click.stop
-                  >
-                    <i class="bx bx-edit-alt"></i>
-                  </router-link>
-                </a>
-              </div>
-
-              <div class="dropdown-divider"></div>
-              <router-link
-                :to="{ name: 'inventory-view-create' }"
-                class="dropdown-item view-create-link"
-              >
-                <i class="bx bx-plus"></i>
-                <span>New Custom View</span>
-              </router-link>
-            </div>
-          </div>
-
-            <div class="tier3-search-wrap" :class="{ 'is-loading': isTableLoading }">
+      <div class="inventory-module-page" :class="{ 'is-phone': isPhone, 'is-bulk': getInventoryIds.length > 0 }">
+        <!-- TOP BAR (global header, next to "Inventory"): Search + Make + Model + Year + More Filters -->
+        <!-- On phones this stays in the page (sticky search row) instead of going into the header -->
+        <teleport to="#zd-header-tools" defer :disabled="isPhone">
+          <div class="inv-header-tools" :class="{ 'is-inpage': isPhone }">
+            <div class="tier3-search-wrap inv-header-search" :class="{ 'is-loading': isTableLoading }">
               <i
                 class="bx search-icon"
                 :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"
@@ -103,7 +32,7 @@
               </button>
             </div>
 
-            <div class="tier3-filters-wrap">
+            <div class="tier3-filters-wrap inv-header-selects">
               <div class="tier3-select-box">
                 <select
                   class="tier3-select"
@@ -131,44 +60,36 @@
               <div class="tier3-select-box">
                 <select
                   class="tier3-select"
-                  :value="yearFilter"
+                  :value="headerYearValue"
                   @change="onToolbarFilterChange('year', $event.target.value)"
                 >
                   <option value="">All Years</option>
+                  <option v-if="headerYearValue === '__range__'" value="__range__" disabled>{{ yearRangeLabel }}</option>
                   <option v-for="year in getYears" :key="year" :value="year">{{ year }}</option>
                 </select>
                 <i class="bx bx-chevron-down select-caret"></i>
               </div>
-
-              <div class="tier3-select-box">
-                <select
-                  class="tier3-select"
-                  :value="statusFilter"
-                  @change="onToolbarFilterChange('status', $event.target.value)"
-                >
-                  <option value="">All Statuses</option>
-                  <option v-for="st in getStatuses" :key="st" :value="st">{{ st }}</option>
-                </select>
-                <i class="bx bx-chevron-down select-caret"></i>
-              </div>
             </div>
 
-            <div class="inventory-tier2-actions tier3-actions-divider">
-              <button
-                type="button"
-                class="btn-tier2-icon"
-                data-toggle="modal"
-                data-target="#filters"
-                :class="{ active: getFilterState }"
-                title="Filters"
-              >
-                <i class="bx bx-filter"></i>
-              </button>
-            </div>
+            <button
+              type="button"
+              class="btn-more-filters"
+              :class="{ active: moreFiltersCount > 0 }"
+              data-toggle="modal"
+              data-target="#filters"
+              title="More Filters"
+              @click="syncYearRangeFromFilters"
+            >
+              <i class="bx bx-filter-alt"></i>
+              <span>More Filters</span>
+              <span v-if="moreFiltersCount > 0" class="more-filters-count">{{ moreFiltersCount }}</span>
+            </button>
           </div>
+        </teleport>
 
-          <!-- Bulk Selection Mode: Count + Clear link, Mass Update, and Three-Dots Menu -->
-          <div v-else class="tier3-bulk-mode">
+        <!-- BULK ACTIONS BAR: shown only when vehicles are selected -->
+        <div v-if="getInventoryIds.length > 0" class="inventory-tier3-card">
+          <div class="tier3-bulk-mode">
             <div class="bulk-selection-summary">
               <span class="bulk-selection-count">
                 <strong>{{ getInventoryIds.length }}</strong>
@@ -297,7 +218,7 @@
                 title="Inventory Actions Menu"
                 @click.stop="isAddMenuOpen = !isAddMenuOpen"
               >
-                <i class="bx bxs-down-arrow" style="font-size: 8px;"></i>
+                <i class="bx bx-chevron-down" style="font-size: 18px;"></i>
               </button>
               <div
                 class="dropdown-menu dropdown-menu-right shadow-sm border-0"
@@ -351,7 +272,79 @@
         <!-- ACTIVE FILTERS (left) + VIEW TOOLS (right) -->
         <div class="inventory-filter-toolbar">
           <div class="active-filters-wrap">
-            <template v-if="activeFilterChips.length">
+            <!-- Inventory views (All Inventory, custom views) -->
+            <div class="inventory-views-dropdown dropdown">
+              <button
+                class="btn-views-toggle dropdown-toggle"
+                type="button"
+                id="inventoryViewsMenu"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Select View"
+              >
+                <i class="bx bx-list-ul mr-50 text-primary"></i>
+                <span>{{ selected_inventory }}</span>
+              </button>
+              <div class="dropdown-menu inventory-views-menu" aria-labelledby="inventoryViewsMenu">
+                <h6 class="dropdown-header">
+                  Default Views
+                </h6>
+                <a
+                  v-for="inventory_view in getDefaultViews"
+                  :key="inventory_view.id"
+                  class="dropdown-item inventory-view-item"
+                  :class="{ 'is-active': inventory_view.header === selected_inventory }"
+                  href="javascript:void(0)"
+                  @click="changeInventoryView(inventory_view.id)"
+                >
+                  <span class="view-item-label">{{ $helpers.truncate(inventory_view.header, 25, "...") }}</span>
+                  <router-link
+                    :to="{ name: 'inventory-view-update', params: { id: inventory_view.id } }"
+                    class="view-edit-link"
+                    title="Edit view"
+                    @click.stop
+                  >
+                    <i class="bx bx-edit-alt"></i>
+                  </router-link>
+                </a>
+
+                <div class="dropdown-divider"></div>
+                <h6 class="dropdown-header">
+                  Custom Views
+                </h6>
+                <div class="custom-views-scrollable">
+                  <a
+                    v-for="inventory_view in getCustomViews"
+                    :key="inventory_view.id"
+                    class="dropdown-item inventory-view-item"
+                    :class="{ 'is-active': inventory_view.header === selected_inventory }"
+                    href="javascript:void(0)"
+                    @click="changeInventoryView(inventory_view.id)"
+                  >
+                    <span class="view-item-label">{{ $helpers.truncate(inventory_view.header, 25, "...") }}</span>
+                    <router-link
+                      :to="{ name: 'inventory-view-update', params: { id: inventory_view.id } }"
+                      class="view-edit-link"
+                      title="Edit view"
+                      @click.stop
+                    >
+                      <i class="bx bx-edit-alt"></i>
+                    </router-link>
+                  </a>
+                </div>
+
+                <div class="dropdown-divider"></div>
+                <router-link
+                  :to="{ name: 'inventory-view-create' }"
+                  class="dropdown-item view-create-link"
+                >
+                  <i class="bx bx-plus"></i>
+                  <span>New Custom View</span>
+                </router-link>
+              </div>
+            </div>
+            <div v-if="activeFilterChips.length" class="active-chips-row">
               <span class="active-filters-label">Active Filters:</span>
               <span v-for="chip in activeFilterChips" :key="'chip_' + chip.key" class="filter-chip">
                 <span>{{ chip.label }}: {{ chip.value }}</span>
@@ -360,7 +353,7 @@
                 </button>
               </span>
               <button type="button" class="clear-all-link" @click="resetAllFilters">Clear All</button>
-            </template>
+            </div>
           </div>
 
           <div class="toolbar-right">
@@ -471,7 +464,12 @@
                   class="table-responsive inventory-table-responsive"
                   :class="{ compact: getCompact }"
                 >
-                  <table class="inventory-main-table">
+                  <!-- Fixed layout: column widths are set here and content can never widen them
+                       (not in Bulk Syndication view, whose partner columns vary, or Compact view) -->
+                  <table
+                    class="inventory-main-table"
+                    :class="{ 'is-fixed': !getCurrentSyndicationViewStatus && !getCompact }"
+                  >
                     <thead>
                       <tr class="inventory-table-head-row">
                         <th class="th-checkbox">
@@ -490,12 +488,20 @@
                         <th class="th-flags"></th>
 
                         <th class="th-vehicle th-sortable" @click="toggleSort('year')">
-                          <span class="lr-sort">
-                            <span>VEHICLE ({{ totalInventoryCount }})</span>
-                            <i v-if="isSortAsc('year')" class="bx bx-up-arrow-alt sort-active"></i>
-                            <i v-else-if="isSortDesc('year')" class="bx bx-down-arrow-alt sort-active"></i>
-                            <span v-else class="sort-idle">⇅</span>
-                          </span>
+                          <!-- PHOTO sits over the thumbnail; the rest over title / VIN / Stock, on one line.
+                               The inner box never makes the column wider than its set width. -->
+                          <div class="th-vehicle-inner">
+                            <span class="th-photo-label" @click.stop>PHOTO</span>
+                            <span class="vehicle-th-labels">
+                              <span>YEAR</span>
+                              <span>MAKE</span>
+                              <span>MODEL</span>
+                              <span>TRIM</span>
+                              <span>VIN</span>
+                              <span>STOCK #</span>
+                              <span class="lr-sort"><span class="sort-idle">⇅</span></span>
+                            </span>
+                          </div>
                         </th>
 
                         <template v-if="!getCurrentSyndicationViewStatus">
@@ -504,9 +510,7 @@
                           <th class="th-status th-sortable" @click="toggleSort('status')">
                             <span class="lr-sort">
                               <span>STATUS / SUB STATUS</span>
-                              <i v-if="isSortAsc('status')" class="bx bx-up-arrow-alt sort-active"></i>
-                              <i v-else-if="isSortDesc('status')" class="bx bx-down-arrow-alt sort-active"></i>
-                              <span v-else class="sort-idle">⇅</span>
+                              <span class="sort-idle">⇅</span>
                             </span>
                           </th>
                         </template>
@@ -514,9 +518,7 @@
                         <th class="th-dis th-sortable text-center" @click="toggleSort('days_in_stock')">
                           <span class="lr-sort justify-content-center">
                             <span>DAYS IN STOCK</span>
-                            <i v-if="isSortAsc('days_in_stock')" class="bx bx-up-arrow-alt sort-active"></i>
-                            <i v-else-if="isSortDesc('days_in_stock')" class="bx bx-down-arrow-alt sort-active"></i>
-                            <span v-else class="sort-idle">⇅</span>
+                            <span class="sort-idle">⇅</span>
                           </span>
                         </th>
 
@@ -531,26 +533,22 @@
                           <th class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
                             <span class="lr-sort justify-content-center">
                               <span>ODO</span>
-                              <i v-if="isSortAsc('odometer')" class="bx bx-up-arrow-alt sort-active"></i>
-                              <i v-else-if="isSortDesc('odometer')" class="bx bx-down-arrow-alt sort-active"></i>
-                              <span v-else class="sort-idle">⇅</span>
+                              <span class="sort-idle">⇅</span>
                             </span>
                           </th>
 
                           <th class="th-price th-sortable text-center" @click="toggleSort('price')">
                             <span class="lr-sort justify-content-center">
                               <span>PRICE</span>
-                              <i v-if="isSortAsc('price')" class="bx bx-up-arrow-alt sort-active"></i>
-                              <i v-else-if="isSortDesc('price')" class="bx bx-down-arrow-alt sort-active"></i>
-                              <span v-else class="sort-idle">⇅</span>
+                              <span class="sort-idle">⇅</span>
                             </span>
                           </th>
 
                           <th class="th-leads text-center">LEADS</th>
-                          <th class="th-icon text-center">CARFAX</th>
-                          <th class="th-icon text-center">INSP</th>
-                          <th class="th-icon text-center">DISC</th>
-                          <th class="th-icon text-center">WEB</th>
+                          <th class="th-icon th-icon-carfax text-center">CARFAX</th>
+                          <th class="th-icon th-icon-insp text-center">INSP</th>
+                          <th class="th-icon th-icon-disc text-center">DISC</th>
+                          <th class="th-icon th-icon-web text-center">WEB</th>
                         </template>
 
                         <template v-if="getCurrentSyndicationViewStatus">
@@ -713,6 +711,9 @@
                       {{ p }}
                     </button>
                   </template>
+                  <span class="pagination-phone-page">
+                    {{ getCurrentPage }} / {{ getPager && getPager.pageCount ? getPager.pageCount : 1 }}
+                  </span>
                   <button
                     type="button"
                     class="pagination-arrow"
@@ -807,18 +808,36 @@
                   <div class="row">
                     <div class="col-md-5"><label>Year</label></div>
                     <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-year"
-                        placeholder="Year"
-                        v-model="yearFilter"
-                        clearable
-                        :options="getYears"
-                      ></v-select>
+                      <div class="d-flex align-items-center year-range-row">
+                        <v-select
+                          append-to-body
+                          :calculate-position="positionModalDropdown"
+                          id="filter-year-from"
+                          class="flex-grow-1"
+                          placeholder="From"
+                          v-model="yearFrom"
+                          clearable
+                          :options="getYears"
+                        ></v-select>
+                        <span class="mx-50 text-muted">to</span>
+                        <v-select
+                          append-to-body
+                          :calculate-position="positionModalDropdown"
+                          id="filter-year-to"
+                          class="flex-grow-1"
+                          placeholder="To"
+                          v-model="yearTo"
+                          clearable
+                          :options="getYears"
+                        ></v-select>
+                      </div>
                     </div>
 
                     <div class="col-md-5"><label>Make</label></div>
                     <div class="col-md-7 form-group">
                       <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
                         id="filter-make"
                         placeholder="Make"
                         v-model="makeFilter"
@@ -830,6 +849,8 @@
                     <div class="col-md-5"><label>Model</label></div>
                     <div class="col-md-7 form-group">
                       <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
                         id="filter-model"
                         placeholder="Model"
                         v-model="modelFilter"
@@ -841,6 +862,8 @@
                     <div class="col-md-5"><label>Status</label></div>
                     <div class="col-md-7 form-group">
                       <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
                         id="filter-status"
                         placeholder="Status"
                         v-model="statusFilter"
@@ -849,9 +872,52 @@
                       ></v-select>
                     </div>
 
+                    <div class="col-md-5"><label>Sub Status</label></div>
+                    <div class="col-md-7 form-group">
+                      <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
+                        id="filter-sub-status"
+                        placeholder="Sub Status"
+                        v-model="subStatusFilter"
+                        clearable
+                        :options="getSubStatues"
+                      ></v-select>
+                    </div>
+
+                    <!-- Tags: options come from Inventory settings. Sent as zm_vehicle_tags[] / zm_internal_tags[];
+                         the list filters by them once the backend supports these params -->
+                    <div class="col-md-5"><label>Vehicle Tags</label></div>
+                    <div class="col-md-7 form-group">
+                      <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
+                        id="filter-vehicle-tags"
+                        placeholder="Vehicle Tags"
+                        multiple
+                        v-model="vehicleTagsFilter"
+                        :options="getVehicleTags"
+                      ></v-select>
+                    </div>
+
+                    <div class="col-md-5"><label>Internal Tags</label></div>
+                    <div class="col-md-7 form-group">
+                      <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
+                        id="filter-internal-tags"
+                        placeholder="Internal Tags"
+                        multiple
+                        v-model="internalTagsFilter"
+                        :options="getInternalTags"
+                      ></v-select>
+                    </div>
+
                     <div class="col-md-5"><label>Visibility</label></div>
                     <div class="col-md-7 form-group">
                       <v-select
+                        append-to-body
+                        :calculate-position="positionModalDropdown"
                         id="filter-visibility"
                         placeholder="Visibility"
                         v-model="visibilityFilter"
@@ -861,10 +927,10 @@
                       ></v-select>
                     </div>
 
-                    <div class="col-sm-12 d-flex justify-content-left pt-1">
+                    <div class="col-sm-12 d-flex justify-content-left pt-1 filters-actions">
                       <button
                         type="button"
-                        @click="filterInventory"
+                        @click="applyAdvancedFilters"
                         class="btn btn-primary mr-1"
                         data-dismiss="modal"
                       >
@@ -1099,6 +1165,8 @@ export default {
       isDragging: false,
       isAddMenuOpen: false,
       isTableLoading: false,
+      // Phone layout (576px and below): search in the page, "+" button, card view
+      isPhone: window.matchMedia ? window.matchMedia("(max-width: 576px)").matches : window.innerWidth <= 576,
       // Table ("list") or card ("grid") view, remembered in this browser
       // No saved choice yet: phones start in card view, bigger screens in table view
       viewMode: (() => {
@@ -1107,7 +1175,7 @@ export default {
           saved = window.localStorage.getItem("zd_inventory_view_mode");
         } catch (e) {}
         if (saved === "grid" || saved === "list") return saved;
-        return window.innerWidth < 640 ? "grid" : "list";
+        return window.innerWidth < 768 ? "grid" : "list";
       })(),
       cardSortOptions: [
         { column: "year", label: "Year" },
@@ -1122,6 +1190,9 @@ export default {
       selectedModel: "",
       selectedYear: "",
       selectedStatus: "",
+      // Year range picked in More Filters (sent as several zm_year[] values)
+      yearFrom: null,
+      yearTo: null,
       // Right-side preview panel state
       isPreviewOpen: false,
       selectedInventoryId: null,
@@ -1160,6 +1231,8 @@ export default {
       "getStatuses",
       "getSubStatues",
       "getVehicleTypes",
+      "getVehicleTags",
+      "getInternalTags",
       "getAvailableFilters",
       "getFilters",
       "getFilterState",
@@ -1237,16 +1310,47 @@ export default {
         chips.push({ key: "search", label: "Search", value: this.getSearchString });
       }
       if (this.getFilterState && this.getFilters) {
-        const labels = { status: "Status", make: "Make", model: "Model", year: "Year", visibility: "Visibility" };
+        const labels = {
+          status: "Status",
+          sub_status: "Sub Status",
+          make: "Make",
+          model: "Model",
+          year: "Year",
+          vehicle_tags: "Vehicle Tags",
+          internal_tags: "Internal Tags",
+          visibility: "Visibility",
+        };
         Object.keys(labels).forEach((key) => {
           const value = this.getFilters[key];
-          if (value) {
-            const display = key === "visibility" ? (String(value) === "1" ? "ON" : "OFF") : value;
+          if (Array.isArray(value) ? value.length : value) {
+            let display = value;
+            if (key === "visibility") display = String(value) === "1" ? "ON" : "OFF";
+            if (key === "year" && Array.isArray(value)) display = this.yearRangeLabel;
+            if ((key === "vehicle_tags" || key === "internal_tags") && Array.isArray(value)) display = value.join(", ");
             chips.push({ key, label: labels[key], value: display });
           }
         });
       }
       return chips;
+    },
+    // Number of applied filters, shown as a badge on the More Filters button
+    moreFiltersCount() {
+      return this.activeFilterChips.filter((chip) => chip.key !== "search").length;
+    },
+    // Value for the header Year select: one year, or "__range__" when a range is applied
+    headerYearValue() {
+      const value = this.getFilters.year;
+      if (Array.isArray(value)) {
+        if (value.length === 0) return "";
+        return value.length === 1 ? value[0] : "__range__";
+      }
+      return value || "";
+    },
+    yearRangeLabel() {
+      const value = this.getFilters.year;
+      if (!Array.isArray(value) || value.length === 0) return value || "";
+      const sorted = value.map(Number).sort((a, b) => a - b);
+      return sorted.length === 1 ? String(sorted[0]) : sorted[0] + " – " + sorted[sorted.length - 1];
     },
     currentSortColumn() {
       const keys = this.getSortColumn ? Object.keys(this.getSortColumn) : [];
@@ -1338,6 +1442,33 @@ export default {
       set(value) {
         this.selectedStatus = value || "";
         this.commitFilters({ name: "status", value: value });
+      },
+    },
+    subStatusFilter: {
+      get() {
+        return this.getFilters.sub_status;
+      },
+      set(value) {
+        this.commitFilters({ name: "sub_status", value: value || "" });
+      },
+    },
+    // Tags (multi select): stored as a list, or "" when nothing is picked
+    vehicleTagsFilter: {
+      get() {
+        const v = this.getFilters.vehicle_tags;
+        return Array.isArray(v) ? v : [];
+      },
+      set(value) {
+        this.commitFilters({ name: "vehicle_tags", value: value && value.length ? value : "" });
+      },
+    },
+    internalTagsFilter: {
+      get() {
+        const v = this.getFilters.internal_tags;
+        return Array.isArray(v) ? v : [];
+      },
+      set(value) {
+        this.commitFilters({ name: "internal_tags", value: value && value.length ? value : "" });
       },
     },
     visibilityFilter: {
@@ -1486,11 +1617,87 @@ export default {
       this.commitFilters({ name: "year", value: "" });
       this.commitFilters({ name: "make", value: "" });
       this.commitFilters({ name: "status", value: "" });
+      this.commitFilters({ name: "sub_status", value: "" });
       this.commitFilters({ name: "visibility", value: "" });
+      this.yearFrom = null;
+      this.yearTo = null;
+      this.commitFilters({ name: "vehicle_tags", value: "" });
+      this.commitFilters({ name: "internal_tags", value: "" });
       this.inventoryListing(true);
     },
     resetFilters() {
       this.resetAllFilters();
+    },
+    // Fill the From/To year pickers from the applied year filter before More Filters opens
+    syncYearRangeFromFilters() {
+      const value = this.getFilters.year;
+      if (Array.isArray(value) && value.length) {
+        const sorted = value.map(Number).sort((a, b) => a - b);
+        this.yearFrom = String(sorted[0]);
+        this.yearTo = String(sorted[sorted.length - 1]);
+      } else if (value) {
+        this.yearFrom = String(value);
+        this.yearTo = String(value);
+      } else {
+        this.yearFrom = null;
+        this.yearTo = null;
+      }
+    },
+    // More Filters "Apply": turn the year range into a list of years, then filter as before
+    applyAdvancedFilters() {
+      const from = this.yearFrom ? Number(this.yearFrom) : null;
+      const to = this.yearTo ? Number(this.yearTo) : null;
+      let yearValue = "";
+      if (from !== null || to !== null) {
+        const low = from !== null ? from : -Infinity;
+        const high = to !== null ? to : Infinity;
+        const min = Math.min(low, high);
+        const max = Math.max(low, high);
+        const years = this.getYears
+          .filter((y) => Number(y) >= min && Number(y) <= max)
+          .sort((a, b) => Number(a) - Number(b));
+        if (years.length === 1) yearValue = years[0];
+        else if (years.length > 1) yearValue = years;
+      }
+      this.selectedYear = Array.isArray(yearValue) ? yearValue.join(",") : yearValue;
+      this.commitFilters({ name: "year", value: yearValue });
+      this.filterInventory();
+    },
+    // More Filters dropdown lists open outside the modal (appended to body), so the modal
+    // never grows or scrolls; they open upwards when there is no room below
+    positionModalDropdown(dropdownList, component) {
+      const toggle = component.$refs.toggle || component.$el;
+      const rect = toggle.getBoundingClientRect();
+      const maxHeight = 220;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openUp = spaceBelow < maxHeight + 12 && rect.top > spaceBelow;
+      dropdownList.style.position = "fixed";
+      dropdownList.style.left = rect.left + "px";
+      dropdownList.style.width = rect.width + "px";
+      dropdownList.style.maxHeight = maxHeight + "px";
+      dropdownList.style.overflowY = "auto";
+      dropdownList.style.zIndex = "1060";
+      if (openUp) {
+        dropdownList.style.top = "auto";
+        dropdownList.style.bottom = window.innerHeight - rect.top + 2 + "px";
+      } else {
+        dropdownList.style.bottom = "auto";
+        dropdownList.style.top = rect.bottom + 2 + "px";
+      }
+    },
+    // Builds &zm_key[]=value for each applied filter; a list (year range) sends one entry per value
+    buildFilterQuery() {
+      let query = "";
+      for (const key in this.getFilters) {
+        if (!this.getFilters.hasOwnProperty(key)) continue;
+        const value = this.getFilters[key];
+        const values = Array.isArray(value) ? value : [value];
+        values.forEach((v) => {
+          // Encoded so tags like "Manager's Special" or values with & are sent safely
+          if (v) query += `&zm_${key}[]=${encodeURIComponent(v)}`;
+        });
+      }
+      return query;
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -1559,11 +1766,7 @@ export default {
       if (this.getSearch && this.getSearchString) {
         url += `&search=${this.getSearchString}`;
       }
-      for (const key in this.getFilters) {
-        if (this.getFilters.hasOwnProperty(key) && this.getFilters[key]) {
-          url += `&zm_${key}[]=${this.getFilters[key]}`;
-        }
-      }
+      url += this.buildFilterQuery();
       this.isTableLoading = true;
       axios({
         method: "get",
@@ -1603,11 +1806,7 @@ export default {
     searchInventory(search) {
       let url = `${window.location.origin}/api/business/inventory?all=true&search=${this.getSearchString}`;
       if (this.getFilterState) {
-        for (const key in this.getFilters) {
-          if (this.getFilters.hasOwnProperty(key) && this.getFilters[key]) {
-            url += `&zm_${key}[]=${this.getFilters[key]}`;
-          }
-        }
+        url += this.buildFilterQuery();
       }
       this.isTableLoading = true;
       axios({
@@ -1739,11 +1938,7 @@ export default {
           url += `&search=${this.getSearchString}`;
         }
         if (this.getFilterState) {
-          for (const key in this.getFilters) {
-            if (this.getFilters.hasOwnProperty(key) && this.getFilters[key]) {
-              url += `&zm_${key}[]=${this.getFilters[key]}`;
-            }
-          }
+          url += this.buildFilterQuery();
         }
         url += `&page=`;
       } else {
@@ -2048,10 +2243,22 @@ export default {
       this.updateBulkSyndication(slugs, inventory_ids, action);
     });
     document.addEventListener("click", this.closeDropdowns);
+    if (window.matchMedia) {
+      this.phoneMedia = window.matchMedia("(max-width: 576px)");
+      this.onPhoneMediaChange = (e) => {
+        this.isPhone = e.matches;
+      };
+      if (this.phoneMedia.addEventListener) this.phoneMedia.addEventListener("change", this.onPhoneMediaChange);
+      else this.phoneMedia.addListener(this.onPhoneMediaChange);
+    }
   },
   beforeUnmount() {
     Event.vue.$off("update_bulk_syndication", null);
     document.removeEventListener("click", this.closeDropdowns);
+    if (this.phoneMedia) {
+      if (this.phoneMedia.removeEventListener) this.phoneMedia.removeEventListener("change", this.onPhoneMediaChange);
+      else this.phoneMedia.removeListener(this.onPhoneMediaChange);
+    }
   },
 };
 </script>
@@ -2246,9 +2453,9 @@ export default {
     align-items: center;
     background: #2563eb;
     color: #ffffff !important;
-    font-size: 14.5px;
+    font-size: 13.5px;
     font-weight: 600;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-top-left-radius: 0.267rem;
     border-bottom-left-radius: 0.267rem;
     border: none;
@@ -2265,7 +2472,7 @@ export default {
     color: #ffffff;
     border: none;
     border-left: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 8px 12px;
+    padding: 8px 9px;
     font-size: 14px;
     border-top-right-radius: 0.267rem;
     border-bottom-right-radius: 0.267rem;
@@ -3660,7 +3867,8 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
+  /* Compact height, like the client design */
+  padding: 7px 16px;
   position: relative;
 
   & + .kpi-item::before {
@@ -3737,7 +3945,7 @@ export default {
 
 .kpi-bar {
   height: 5px;
-  margin-top: 5px;
+  margin-top: 4px;
   border-radius: 5px;
   background: #e5e7eb;
   overflow: hidden;
@@ -3754,7 +3962,8 @@ export default {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  /* Hugs the button, like the client design */
+  padding: 0 7px;
   background: #ffffff;
   border: 1px solid #e6eaf0;
   border-radius: 12px;
@@ -3975,7 +4184,8 @@ export default {
 
 /* ---------- Table (client look, all columns fit without side scroll) ---------- */
 .inventory-main-table {
-  min-width: 1240px;
+  /* No fixed table width: the column widths below decide it (~1110px), so it fits at 100% on a laptop */
+  min-width: 0;
 }
 
 .inventory-table-head-row {
@@ -3987,8 +4197,11 @@ export default {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.01em;
-    padding: 11px 8px;
+    padding: 11px 6px;
     border-top: 0;
+    white-space: normal;
+    line-height: 1.25;
+    vertical-align: middle;
     border-bottom: 1px solid #e6eaf0;
   }
 
@@ -4002,18 +4215,111 @@ export default {
     }
   }
 
-  .th-checkbox { width: 36px; min-width: 36px; }
-  .th-flags { width: 58px; min-width: 58px; }
-  .th-vehicle { width: 300px; min-width: 300px; max-width: 320px; }
-  .th-progress { width: 68px; min-width: 68px; }
-  .th-status { width: 150px; min-width: 150px; text-align: left; }
-  .th-dis { width: 118px; min-width: 118px; }
-  .th-purchase { width: 100px; min-width: 100px; }
-  .th-odometer { width: 92px; min-width: 92px; }
-  .th-price { width: 100px; min-width: 100px; }
-  .th-leads { width: 56px; min-width: 56px; }
-  .th-icon { width: 46px; min-width: 46px; padding-left: 4px; padding-right: 4px; }
-  .th-menu { width: 36px; min-width: 36px; }
+  /* width: 0 + min-width: 100% = the header text never widens the column (stays 336px) */
+  .th-vehicle-inner {
+    display: flex;
+    align-items: center;
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Same width as the row thumbnail (74px) + its gap (8px) */
+  .th-photo-label {
+    flex: 0 0 82px;
+    cursor: default;
+  }
+
+  .vehicle-th-labels {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    font-size: 10.5px;
+    letter-spacing: 0;
+    white-space: nowrap;
+
+    .sort-active,
+    .sort-idle {
+      margin-left: 1px;
+    }
+  }
+
+  .th-checkbox { width: 32px; min-width: 32px; max-width: 32px; }
+  .th-flags { width: 32px; min-width: 32px; max-width: 32px; }
+  .th-vehicle { width: 336px; min-width: 336px; max-width: 336px; }
+  .th-progress { width: 56px; min-width: 56px; }
+  .th-status { width: 128px; min-width: 128px; text-align: left; }
+  .th-dis { width: 108px; min-width: 108px; }
+  .th-purchase { width: 70px; min-width: 70px; }
+  .th-odometer { width: 70px; min-width: 70px; }
+  .th-price { width: 88px; min-width: 88px; }
+  .th-leads { width: 46px; min-width: 46px; }
+  .th-icon { width: 34px; min-width: 34px; padding-left: 2px; padding-right: 2px; }
+  .th-menu { width: 30px; min-width: 30px; }
+}
+
+/* ---------- Fixed table layout: always fits the screen width (no side scroll) ----------
+   Widths are % of the table, in the same proportions as the px widths above
+   (checkbox 32, flags 64, vehicle 336, progress 56, status 128, DIS 108, purchase 70,
+   ODO 70, price 88, leads 46, 4 icons x 34, menu 30). Extra space on big screens is
+   shared by all columns. When the space is below 1200px (small laptop, tablet, phone)
+   the table keeps 1200px and scrolls sideways instead of squeezing the columns. */
+.inventory-main-table.is-fixed {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 1200px;
+
+  .inventory-table-head-row {
+    th {
+      min-width: 0;
+      max-width: none;
+    }
+
+    /* At 1200px: checkbox 30, flags 66, vehicle 335, progress 54, status 132, DIS 112,
+       purchase 66, ODO 86 ("296,367 KM"), price 101 ("$119,955.00") */
+    .th-checkbox { width: 2.5%; }
+    .th-flags { width: 2.4%; }
+    .th-vehicle { width: 28.4%; }
+    .th-progress { width: 5.3%; }
+    .th-status { width: 12.28%; }
+    .th-dis { width: 9.3%; }
+    .th-purchase { width: 5.5%; }
+    .th-odometer { width: 7.2%; }
+    .th-price { width: 8.4%; }
+    .th-leads { width: 3.95%; }
+    /* Each icon column is as wide as its header word (CARFAX is the longest) */
+    .th-icon-carfax { width: 4%; }
+    .th-icon-insp { width: 2.7%; }
+    .th-icon-disc { width: 2.8%; }
+    .th-icon-web { width: 2.7%; }
+    .th-menu { width: 2.58%; }
+  }
+
+  /* Text that does not fit is cut with "…" instead of widening the column.
+     (ODO and Price are left open: their inline edit box with save/cancel must not be cut.) */
+  :deep(td.col-status),
+  :deep(td.col-dis),
+  :deep(td.col-purchase-date) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :deep(.dis-stock-date) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Inline edit box sits above the next cell while editing */
+  :deep(.inline-edit-box) {
+    position: relative;
+  }
+
+  :deep(.sub-status-box) {
+    max-width: 100%;
+  }
 }
 
 /* ---------- Card view ---------- */
@@ -4281,57 +4587,81 @@ export default {
   }
 }
 
-/* Tablet: toolbar wraps; active filters on top, view tools below */
+/* Tablet: views dropdown + chips on the left, view tools on the right, wrapping when needed */
 @media (max-width: 992px) {
   .inventory-filter-toolbar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
   }
 
-  .active-filters-wrap:empty {
-    display: none;
+  .active-filters-wrap {
+    flex: 1 1 auto;
   }
 
   .toolbar-right {
     flex-wrap: wrap;
     justify-content: flex-end;
+    margin-left: auto;
   }
 }
 
-/* Small tablet: 2 KPI cards per row, smaller page padding */
+/* Small tablet / large phone: compact KPI cards (3 per row), Add Inventory stays a normal button */
 @media (max-width: 768px) {
   .inventory-module-page {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
 
+  .kpi-item {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .kpi-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .kpi-value {
+    font-size: 17px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+  }
+
+  .kpi-action-card {
+    align-self: flex-end;
+  }
+
+  .btn-save-view {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* Phone: 2 KPI cards per row, toolbar and pagination wrap */
+@media (max-width: 576px) {
   .kpi-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .kpi-action-card {
-    align-self: stretch;
-
-    .split-inventory-btn-group {
-      width: 100%;
-    }
-
-    .btn-split-main {
-      flex: 1 1 auto;
-      justify-content: center;
-    }
+  .inventory-filter-toolbar {
+    gap: 6px;
   }
-}
 
-/* Phone: 1 KPI card per row, card-view bar and pagination wrap */
-@media (max-width: 480px) {
-  .kpi-strip {
-    grid-template-columns: minmax(0, 1fr);
+  .active-filters-wrap {
+    flex-basis: 100%;
   }
 
   .toolbar-right {
-    justify-content: flex-start;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
   }
 
   .card-view-bar {
@@ -4356,9 +4686,327 @@ export default {
     justify-content: center;
   }
 }
+
+/* Chips: inline on bigger screens */
+.active-chips-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Only shown in the phone layout */
+.pagination-phone-page {
+  display: none !important;
+}
+
+/* =====================================================================
+   PHONE LAYOUT (576px and below)
+   ===================================================================== */
+@media (max-width: 576px) {
+  /* 1. Search + More Filters: first row of the page, stays on top while scrolling */
+  .inv-header-tools.is-inpage {
+    position: sticky;
+    top: 45px;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -0.75rem 10px;
+    padding: 8px 0.75rem;
+    background: #f5f7fb;
+
+    .inv-header-search {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .tier3-search-input {
+      height: 38px;
+      font-size: 14px;
+    }
+
+    .btn-more-filters {
+      height: 38px;
+      padding: 0 11px;
+    }
+  }
+
+  /* 2. Add Inventory: same button as on the web, on the right above the KPI cards */
+  .kpi-action-card {
+    align-self: flex-end;
+  }
+
+  /* 3. KPI cards: one row, swipe sideways */
+  .kpi-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .kpi-item {
+    flex: 0 0 auto;
+    min-width: 148px;
+    background: #ffffff;
+    border: 1px solid #e6eaf0;
+    border-radius: 12px;
+    scroll-snap-align: start;
+  }
+
+  .kpi-item-wide {
+    min-width: 190px;
+  }
+
+  /* 4 + 6. Toolbar: same tools as the web. Row 1: views dropdown, row 2: tools, row 3: chips (swipe) */
+  .inventory-filter-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .active-filters-wrap {
+    display: contents;
+  }
+
+  .inventory-filter-toolbar .inventory-views-dropdown {
+    order: 1;
+    margin-right: 0;
+  }
+
+  .toolbar-right {
+    order: 2;
+    flex: 0 0 100%;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .active-chips-row {
+    order: 3;
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  /* 7. Pagination: arrows + "page / pages" */
+  .pagination-page,
+  .pagination-ellipsis,
+  .pagination-divider {
+    display: none;
+  }
+
+  .pagination-phone-page {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* 8. Bulk actions: bar fixed at the bottom of the screen */
+  .inventory-tier3-card {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 990;
+    margin: 0;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+  }
+
+  .tier3-bulk-mode {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .inventory-module-page.is-bulk {
+    padding-bottom: 84px;
+  }
+
+  /* 10. More Filters: full screen, Apply / Reset stay at the bottom */
+  #filters .modal-dialog {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
+    align-items: stretch;
+  }
+
+  #filters .modal-content {
+    height: 100%;
+    max-height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  #filters .filters-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 8px;
+    padding: 10px 15px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+  }
+}
+
+/* Very small phones: Save View shows only its icon */
+@media (max-width: 380px) {
+  .btn-save-view span {
+    display: none;
+  }
+}
 </style>
 
 <style lang="scss">
+/* ---------- Header tools (teleported into the global top bar) ---------- */
+.inv-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .inv-header-search {
+    flex: 0 1 320px;
+    min-width: 160px;
+  }
+
+  .inv-header-selects {
+    flex-wrap: nowrap;
+  }
+
+  .tier3-select-box .tier3-select {
+    min-width: 96px;
+    max-width: 150px;
+    text-overflow: ellipsis;
+  }
+
+  .btn-more-filters {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+
+    i {
+      font-size: 15px;
+      color: #64748b;
+    }
+
+    &:hover,
+    &.active {
+      border-color: #93c5fd;
+      color: #2563eb;
+
+      i {
+        color: #2563eb;
+      }
+    }
+
+    .more-filters-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Smaller laptops: Make / Model / Year move out (they are also in More Filters) */
+@media (max-width: 1280px) {
+  .inv-header-tools .inv-header-selects {
+    display: none;
+  }
+}
+
+/* Tablet: search shrinks so the header icons stay on one line */
+@media (max-width: 991px) {
+  .inv-header-tools .inv-header-search {
+    flex: 1 1 auto;
+    min-width: 90px;
+  }
+}
+
+/* Phones: the page title gives its space to the search box */
+@media (max-width: 575px) {
+  .zd-topbar .bookmark-wrapper:has(.inv-header-tools) .zd-topbar-page-title {
+    display: none;
+  }
+}
+
+/* Phones: icon-only More Filters, narrower search */
+@media (max-width: 767px) {
+  .inv-header-tools {
+    gap: 6px;
+
+    .inv-header-search {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .btn-more-filters {
+      padding: 0 9px;
+
+      span:not(.more-filters-count) {
+        display: none;
+      }
+    }
+  }
+}
+
+/* ---------- Views dropdown (All Inventory) at the start of the Active Filters row ---------- */
+.active-filters-wrap .inventory-views-dropdown {
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+
+.year-range-row .v-select {
+  min-width: 0;
+}
+
 /* ---------- Views dropdown must sit above the sticky table header ---------- */
 .inventory-tier1-row {
   position: relative;

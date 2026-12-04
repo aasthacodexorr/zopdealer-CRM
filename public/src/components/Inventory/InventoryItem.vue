@@ -39,6 +39,14 @@
         >
           <i class="bx" :class="isFeatured ? 'bxs-star' : 'bx-star'"></i>
         </span>
+        <button
+          type="button"
+          class="flag-icon flag-sticker"
+          title="Download Window Sticker"
+          @click.stop="windowSticker(item.inventory_id)"
+        >
+          <i class="bx bxs-purchase-tag-alt"></i>
+        </button>
       </div>
     </td>
 
@@ -73,21 +81,7 @@
           >
             {{ vehicleFullTitle }}
           </div>
-          <div class="vehicle-meta-line">
-            <span class="meta-label">Stock:</span>
-            <span class="copyable-text" :title="'Click to copy Stock #'" @click.stop="copyStockNo">
-              {{ item.stock_no || "—" }}
-            </span>
-            <button
-              v-if="item.stock_no"
-              type="button"
-              class="zd-inline-copy-btn"
-              title="Copy Stock #"
-              @click.stop="copyStockNo"
-            >
-              <i class="bx bx-copy"></i>
-            </button>
-          </div>
+          <!-- Same order as the column header: VIN, then Stock # -->
           <div class="vehicle-meta-line">
             <span class="meta-label">VIN:</span>
             <span class="copyable-text" :title="'Click to copy VIN'" @click.stop="copyVin">
@@ -99,6 +93,21 @@
               class="zd-inline-copy-btn"
               title="Copy VIN"
               @click.stop="copyVin"
+            >
+              <i class="bx bx-copy"></i>
+            </button>
+          </div>
+          <div class="vehicle-meta-line">
+            <span class="meta-label">Stock:</span>
+            <span class="copyable-text" :title="'Click to copy Stock #'" @click.stop="copyStockNo">
+              {{ item.stock_no || "—" }}
+            </span>
+            <button
+              v-if="item.stock_no"
+              type="button"
+              class="zd-inline-copy-btn"
+              title="Copy Stock #"
+              @click.stop="copyStockNo"
             >
               <i class="bx bx-copy"></i>
             </button>
@@ -172,9 +181,18 @@
         </div>
       </td>
 
-      <!-- Leads: no data in API yet -->
+      <!-- Leads: lead_count from the list API -->
       <td class="col-leads text-center">
-        <span class="text-dash" title="Coming soon">—</span>
+        <span v-if="leadCount === null" class="text-dash">—</span>
+        <span
+          v-else
+          class="lead-pill"
+          :class="leadPillClass"
+          :title="leadCount + (leadCount === 1 ? ' lead' : ' leads')"
+        >
+          <i class="bx" :class="isHotLead ? 'bxs-hot' : 'bxs-group'"></i>
+          {{ leadCount }}
+        </span>
       </td>
 
       <!-- Carfax -->
@@ -389,7 +407,7 @@ export default {
 .flag-icons {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 1px;
 }
 
 .flag-icon {
@@ -419,6 +437,19 @@ export default {
 
   &.flag-star.is-on {
     color: #f5b301;
+  }
+
+  /* Window sticker download (as in the old design) */
+  &.flag-sticker {
+    color: #94a3b8;
+    font-size: 18px;
+    border-radius: 6px;
+    transition: color 0.12s ease, transform 0.12s ease;
+
+    &:hover {
+      color: #2563eb;
+      transform: scale(1.12);
+    }
   }
 }
 
@@ -791,6 +822,38 @@ td.col-vehicle {
   min-width: 56px;
 }
 
+.lead-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  i {
+    font-size: 14px;
+  }
+
+  &.is-has {
+    color: #1d4ed8;
+    background: #ffffff;
+  }
+
+  &.is-hot {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  &.is-zero {
+    color: #94a3b8;
+    background: #ffffff;
+  }
+}
+
 .col-icon {
   width: 46px;
   min-width: 46px;
@@ -921,6 +984,124 @@ tr.row-compact {
 
   .price-main {
     font-size: 13.5px;
+  }
+}
+
+/* ---------- Tight widths: every column fits at 100% zoom on a laptop (no side scroll) ---------- */
+.inventory-table-row {
+  td {
+    padding: 7px 6px;
+  }
+
+  .col-checkbox { width: 32px; min-width: 32px; max-width: 32px; }
+  .col-flags {
+    width: 32px;
+    min-width: 32px;
+    max-width: 32px;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+
+  /* Eye, star and sticker stacked in one narrow column */
+  .flag-icons {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .flag-icon {
+    flex: 0 0 20px;
+    width: 22px;
+    height: 20px;
+    font-size: 17px;
+  }
+
+  .flag-icon.flag-eye {
+    font-size: 18px;
+  }
+  td.col-vehicle { width: 336px; min-width: 336px; max-width: 336px; }
+  .col-progress { width: 56px; min-width: 56px; }
+  .col-status { width: 128px; min-width: 128px; }
+  .col-dis { width: 108px; min-width: 108px; }
+  .col-purchase-date { width: 70px; min-width: 70px; }
+  .col-odometer { width: 70px; min-width: 70px; }
+  .col-price { width: 88px; min-width: 88px; }
+  .col-leads { width: 46px; min-width: 46px; }
+  .col-icon {
+    width: 34px;
+    min-width: 34px;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+  .col-menu { width: 30px; min-width: 30px; }
+}
+
+.inventory-table-row .vehicle-cell {
+  gap: 8px;
+}
+
+.inventory-table-row .vehicle-thumbnail-wrapper {
+  flex: 0 0 74px;
+  width: 74px;
+  height: 48px;
+}
+
+.inventory-table-row .progress-ring {
+  width: 38px;
+  height: 38px;
+}
+
+.inventory-table-row .sub-status-box {
+  width: 114px;
+  max-width: 100%;
+}
+
+.inventory-table-row .dis-stock-date {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.inventory-table-row .price-main {
+  font-size: 14px;
+}
+
+/* ---------- Cursor: hand only on things that do something when clicked ---------- */
+/* app.scss sets "cursor: pointer !important" on every inventory row; read-only cells get the normal cursor */
+.inventory-table-row {
+  cursor: default !important;
+
+  td {
+    cursor: default;
+  }
+
+  .status-line,
+  .sub-status-box,
+  .sub-status-box i,
+  .flag-star,
+  .progress-ring,
+  .dis-pill,
+  .dis-stock-date,
+  .lead-pill,
+  .text-dash {
+    cursor: default !important;
+  }
+
+  .custom-chk-container,
+  .flag-eye,
+  .vehicle-thumbnail-wrapper,
+  .thumbnail-magnifier-btn,
+  .vehicle-primary-title,
+  .copyable-text,
+  .zd-inline-copy-btn,
+  .icon-tile,
+  .row-menu-btn,
+  .flag-sticker {
+    cursor: pointer !important;
+  }
+
+  /* Report not available: shown greyed out, normal cursor */
+  .icon-tile.is-off {
+    cursor: default !important;
   }
 }
 </style>

@@ -21,6 +21,8 @@
                 </li>
               </ul>
               <h1 v-if="pageTitle" class="zd-topbar-page-title mb-0">{{ pageTitle }}</h1>
+              <!-- Page tools (search / filters) teleported here by the page, e.g. Inventory list -->
+              <div id="zd-header-tools" class="zd-header-tools"></div>
             </div>
             <ul class="nav navbar-nav float-right zd-actions">
               <li
@@ -2208,6 +2210,8 @@ export default {
 .zd-topbar .navbar-collapse {
   height: 100%;
   align-items: center;
+  display: flex !important;
+  width: 100%;
 }
 .zd-topbar .bookmark-wrapper,
 .zd-topbar .bookmark-icons,
@@ -2286,10 +2290,74 @@ export default {
   margin-left: 0.25rem;
 }
 
+/* Page tools placed next to the title by the current page (Inventory list) */
+.zd-topbar .bookmark-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.zd-topbar .zd-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 24px;
+  margin-right: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.zd-topbar .zd-header-tools:empty {
+  display: none;
+}
+@media (max-width: 767px) {
+  .zd-topbar .zd-header-tools {
+    margin-left: 10px;
+  }
+}
+
 /* Right: text actions */
 .zd-topbar .zd-actions {
   gap: 0.35rem;
   align-items: center;
+  /* Always one row on the right; never wrap below the header */
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.zd-topbar .bookmark-wrapper {
+  flex-wrap: nowrap;
+}
+/* Title shrinks (with ...) instead of running under the icons */
+.zd-topbar .bookmark-wrapper {
+  overflow: hidden;
+}
+.zd-topbar .zd-topbar-page-title {
+  min-width: 0;
+  flex-shrink: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 575px) {
+  .zd-topbar .zd-actions {
+    gap: 0.15rem;
+  }
+  .zd-topbar .zd-topbar-page-title {
+    font-size: 1.05rem;
+  }
+  /* Profile shows only the round initials */
+  .zd-topbar .zd-user-name,
+  .zd-topbar .zd-user-chevron {
+    display: none;
+  }
+  .zd-topbar .zd-icon-item > a,
+  .zd-topbar a.zd-icon-item,
+  .zd-topbar .zd-icon-item {
+    width: 32px;
+    height: 32px;
+  }
+  .zd-topbar .zd-header-tools {
+    margin-left: 6px;
+    margin-right: 6px;
+  }
 }
 .zd-topbar .zd-actions > .nav-item {
   display: inline-flex;

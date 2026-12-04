@@ -188,6 +188,23 @@ export default {
       const m = moment(dt);
       return m.isValid() ? m.format("MMM D, YYYY") : "—";
     },
+    // Leads: lead_count comes from the list API; null when the key is missing
+    leadCount() {
+      const raw = this.item.lead_count;
+      if (raw === null || raw === undefined || raw === "") return null;
+      const n = Number(raw);
+      return isNaN(n) ? null : n;
+    },
+    // is_hot_lead is not sent by the API yet; 🔥 shows once it is
+    isHotLead() {
+      const v = this.item.is_hot_lead;
+      return v === true || v === 1 || v === "1" || v === "true";
+    },
+    leadPillClass() {
+      if (this.leadCount === null) return "is-none";
+      if (this.isHotLead) return "is-hot";
+      return this.leadCount > 0 ? "is-has" : "is-zero";
+    },
     hasSpecialPrice() {
       return Boolean(this.item.special_price && Number(this.item.special_price) > 0);
     },

@@ -29,6 +29,8 @@ const state = {
     "Delivered",
   ],
   vehicle_type: ["New", "Used", "Demo", "As-is"],
+  // Internal tags from Inventory settings (vehicle_default_internal_tags)
+  internal_tag: [],
   vehicle_tag: [
     "Certified",
     "Coming Soon",
@@ -355,6 +357,9 @@ const state = {
     make: "",
     model: "",
     status: "",
+    sub_status: "",
+    vehicle_tags: "",
+    internal_tags: "",
     visibility: "",
   },
 };
@@ -379,6 +384,7 @@ const getters = {
   getSubStatues: (state) => state.sub_status,
   getVehicleTypes: (state) => state.vehicle_type,
   getVehicleTags: (state) => state.vehicle_tag,
+  getInternalTags: (state) => state.internal_tag,
   getInventoryMakes: (state) => state.inventory_makes,
   getInventoryBodyTypes: (state) => state.inventory_body_types,
   getAvailableFilters: (state) => state.available_filters,
@@ -634,6 +640,14 @@ const mutations = {
           const element = data[key];
           if (element.key == "vehicle_default_vehicle_tags") {
             state.vehicle_tag = JSON.parse(element.value);
+          }
+          if (element.key == "vehicle_default_internal_tags") {
+            try {
+              const tags = JSON.parse(element.value);
+              state.internal_tag = Array.isArray(tags) ? tags : [];
+            } catch (e) {
+              state.internal_tag = [];
+            }
           }
         }
       }

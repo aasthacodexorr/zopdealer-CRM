@@ -48,6 +48,14 @@
         >
           <i class="bx" :class="isFeatured ? 'bxs-star' : 'bx-star'"></i>
         </span>
+        <button
+          type="button"
+          class="card-flag card-flag-sticker"
+          title="Download Window Sticker"
+          @click.stop="windowSticker(item.inventory_id)"
+        >
+          <i class="bx bxs-purchase-tag-alt"></i>
+        </button>
       </div>
 
       <span v-if="imageCount > 1" class="card-photo-count">
@@ -136,8 +144,16 @@
             ></inventory-item-currency-component>
           </div>
         </div>
-        <div class="card-leads" title="Coming soon">
-          <i class="bx bxs-user"></i> <span class="text-dash">—</span>
+        <div v-if="leadCount === null" class="card-leads is-none">
+          <i class="bx bxs-group"></i> <span class="text-dash">—</span>
+        </div>
+        <div
+          v-else
+          class="card-leads"
+          :class="leadPillClass"
+          :title="leadCount + (leadCount === 1 ? ' lead' : ' leads')"
+        >
+          <i class="bx" :class="isHotLead ? 'bxs-hot' : 'bxs-group'"></i> {{ leadCount }}
         </div>
       </div>
     </div>
@@ -586,6 +602,17 @@ export default {
   border-radius: 12px;
   color: #94a3b8;
   font-size: 13px;
+  font-weight: 700;
+
+  &.is-has {
+    color: #1d4ed8;
+  }
+
+  &.is-hot {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
 }
 
 .text-dash {
@@ -736,6 +763,32 @@ export default {
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
     }
+  }
+}
+
+/* ---------- Cursor: hand only on clickable parts; status, DIS, star, leads are read-only ---------- */
+.inv-card {
+  .card-flag:not(.card-flag-eye):not(.card-flag-sticker),
+  .lead-pill,
+  .sub-status-box,
+  .status-line,
+  .dis-pill,
+  .progress-ring {
+    cursor: default !important;
+  }
+
+  .is-off {
+    cursor: default !important;
+  }
+}
+
+/* Window sticker download in the card corner (as in the old design) */
+.card-flag.card-flag-sticker {
+  cursor: pointer;
+  color: #64748b;
+
+  &:hover {
+    color: #2563eb;
   }
 }
 </style>
