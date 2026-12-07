@@ -1,4 +1,5 @@
 import axios from "axios";
+import { emptyGroupValues } from "../../components/Inventory/inventoryFilterGroups";
 
 const namespaced = true;
 
@@ -361,6 +362,29 @@ const state = {
     vehicle_tags: "",
     internal_tags: "",
     visibility: "",
+    // Filter popup (sent as zm_<key>[]; the ones the API does not know yet work once the backend adds them)
+    trim: "",
+    vehicle_age_min: "",
+    vehicle_age_max: "",
+    odometer_min: "",
+    odometer_max: "",
+    body_type: "",
+    transmission: "",
+    drivetrain: "",
+    fuel_type: "",
+    exterior_color: "",
+    vehicle_type: "",
+    location: "",
+    dis_min: "",
+    dis_max: "",
+    stock_date_from: "",
+    stock_date_to: "",
+    purchase_date_from: "",
+    purchase_date_to: "",
+    inventory_type: "",
+    feature_listing: "",
+    // Pricing / Readiness / Ownership / Marketing / Leads tabs (inventoryFilterGroups.js)
+    ...emptyGroupValues(),
   },
 };
 
@@ -544,7 +568,8 @@ const mutations = {
       headers: {
         Authorization: "Bearer " + window.$cookies.get("_token"),
       },
-      url: window.location.origin + `/api/website/inventory/filters`,
+      // status=true: the API also returns the "status" list (used by the filter popup)
+      url: window.location.origin + `/api/website/inventory/filters?status=true`,
     })
       .then(({ data }) => {
         state.available_filters = data;

@@ -23,15 +23,14 @@
     <!-- Eye (website visibility) + Star (featured) : display only -->
     <td class="col-flags">
       <div class="flag-icons">
-        <button
-          type="button"
+        <!-- Eye: visibility key from the list API (green = shown, grey = hidden). Not clickable. -->
+        <span
           class="flag-icon flag-eye"
           :class="{ 'is-on': isVisibleOnWebsite }"
-          :title="(isVisibleOnWebsite ? 'Visible on website' : 'Hidden from website') + ' · Click to view information'"
-          @click.stop="showSnapshot"
+          :title="isVisibleOnWebsite ? 'Shown on website' : 'Hidden from website'"
         >
           <i class="bx" :class="isVisibleOnWebsite ? 'bxs-show' : 'bx-hide'"></i>
-        </button>
+        </span>
         <span
           class="flag-icon flag-star"
           :class="{ 'is-on': isFeatured }"
@@ -39,6 +38,7 @@
         >
           <i class="bx" :class="isFeatured ? 'bxs-star' : 'bx-star'"></i>
         </span>
+        <!-- Window sticker download: kept for later, not used for now
         <button
           type="button"
           class="flag-icon flag-sticker"
@@ -47,6 +47,16 @@
         >
           <i class="bx bxs-purchase-tag-alt"></i>
         </button>
+        -->
+        <!-- Tags: internal + external tag count; names on hover. Not clickable. -->
+        <span
+          class="flag-icon flag-tags"
+          :class="{ 'is-on': tagCount > 0 }"
+          :title="tagTooltip"
+        >
+          <i class="bx bxs-purchase-tag-alt"></i>
+          <span v-if="tagCount > 0" class="tag-count-badge">{{ tagCount }}</span>
+        </span>
       </div>
     </td>
 
@@ -146,21 +156,6 @@
     </td>
 
     <template v-if="!getCurrentSyndicationViewStatus">
-      <!-- Purchase date: no data in API yet -->
-      <td class="col-purchase-date">
-        <span class="text-dash" title="Coming soon">—</span>
-      </td>
-
-      <!-- Created / Updated (created_at, updated_at from the list API) -->
-      <td class="col-date col-created">
-        <div>{{ createdDateLabel }}</div>
-        <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
-      </td>
-      <td class="col-date col-updated">
-        <div>{{ updatedDateLabel }}</div>
-        <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
-      </td>
-
       <!-- ODO (inline editable, as before) -->
       <td class="col-odometer" @click.stop>
         <inventory-item-odometer-component
@@ -230,11 +225,6 @@
         </button>
       </td>
 
-      <!-- Disclosure: no data in API yet -->
-      <td class="col-icon text-center">
-        <span class="text-dash" title="Coming soon">—</span>
-      </td>
-
       <!-- Website / VDP -->
       <td class="col-icon text-center" @click.stop>
         <a
@@ -257,6 +247,16 @@
         >
           <i class="bx" :class="vdp_loading ? 'bx-loader-alt bx-spin' : 'bx-globe'"></i>
         </button>
+      </td>
+
+      <!-- Created / Updated (created_at, updated_at from the list API), last columns -->
+      <td class="col-date col-created">
+        <div>{{ createdDateLabel }}</div>
+        <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
+      </td>
+      <td class="col-date col-updated">
+        <div>{{ updatedDateLabel }}</div>
+        <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
       </td>
     </template>
 
@@ -290,7 +290,7 @@
       </td>
     </template>
 
-    <!-- 3-dot actions -->
+    <!-- 3-dot actions: not needed for now, kept for later
     <td class="col-menu text-center" @click.stop>
       <button type="button" class="row-menu-btn" :class="{ 'is-open': menuOpen }" title="More actions" @click="toggleMenu">
         <i class="bx bx-dots-vertical-rounded"></i>
@@ -302,6 +302,7 @@
         @select="onMenuAction"
       ></inventory-action-menu>
     </td>
+    -->
   </tr>
 </template>
 
@@ -430,14 +431,10 @@ export default {
   border: 0;
   background: transparent;
 
-  &.flag-eye {
-    cursor: pointer;
-    border-radius: 6px;
-    transition: transform 0.12s ease;
-
-    &:hover {
-      transform: scale(1.12);
-    }
+  /* Eye and tags are display only (hover shows the text) */
+  &.flag-eye,
+  &.flag-tags {
+    cursor: default;
   }
 
   &.flag-eye.is-on {
@@ -446,6 +443,34 @@ export default {
 
   &.flag-star.is-on {
     color: #f5b301;
+  }
+
+  /* Tags: light grey with no tags; darker icon + blue count badge when the vehicle has tags */
+  &.flag-tags {
+    position: relative;
+    font-size: 18px;
+    color: #cbd5e1;
+
+    &.is-on {
+      color: #64748b;
+    }
+
+    .tag-count-badge {
+      position: absolute;
+      top: -5px;
+      right: -7px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 15px;
+      text-align: center;
+      box-shadow: 0 0 0 1.5px #ffffff;
+    }
   }
 
   /* Window sticker download (as in the old design) */
@@ -766,13 +791,7 @@ td.col-vehicle {
   color: #475569;
 }
 
-/* Purchase date, ODO, price */
-.col-purchase-date {
-  width: 100px;
-  min-width: 100px;
-  text-align: center;
-}
-
+/* ODO, price */
 .col-odometer {
   width: 92px;
   min-width: 92px;
@@ -1021,7 +1040,6 @@ tr.row-compact {
   .col-progress { width: 56px; min-width: 56px; }
   .col-status { width: 128px; min-width: 128px; }
   .col-dis { width: 108px; min-width: 108px; }
-  .col-purchase-date { width: 70px; min-width: 70px; }
   .col-date { width: 84px; min-width: 84px; }
   .col-odometer { width: 70px; min-width: 70px; }
   .col-price { width: 88px; min-width: 88px; }
@@ -1103,7 +1121,6 @@ tr.row-compact {
   }
 
   .custom-chk-container,
-  .flag-eye,
   .vehicle-thumbnail-wrapper,
   .thumbnail-magnifier-btn,
   .vehicle-primary-title,

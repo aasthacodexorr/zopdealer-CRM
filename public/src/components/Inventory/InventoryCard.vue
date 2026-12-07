@@ -36,7 +36,7 @@
           class="card-flag card-flag-eye"
           :class="{ 'is-eye-on': isVisibleOnWebsite }"
           :title="(isVisibleOnWebsite ? 'Visible on website' : 'Hidden from website') + ' · Click to view information'"
-          @click.stop="showSnapshot"
+          @click.stop="openPreview"
         >
           <i class="bx" :class="isVisibleOnWebsite ? 'bxs-show' : 'bx-hide'"></i>
         </button>
@@ -88,17 +88,18 @@
         ></inventory-action-menu>
       </div>
 
-      <div class="card-meta-line">
-        <span class="meta-label">Stock:</span>
-        <span class="copyable-text" @click.stop="copyStockNo">{{ item.stock_no || "—" }}</span>
-        <button v-if="item.stock_no" type="button" class="zd-inline-copy-btn" title="Copy Stock #" @click.stop="copyStockNo">
-          <i class="bx bx-copy"></i>
-        </button>
-      </div>
+      <!-- Same order as the table: VIN, then Stock -->
       <div class="card-meta-line">
         <span class="meta-label">VIN:</span>
         <span class="copyable-text" @click.stop="copyVin">{{ item.vin || "—" }}</span>
         <button v-if="item.vin" type="button" class="zd-inline-copy-btn" title="Copy VIN" @click.stop="copyVin">
+          <i class="bx bx-copy"></i>
+        </button>
+      </div>
+      <div class="card-meta-line">
+        <span class="meta-label">Stock:</span>
+        <span class="copyable-text" @click.stop="copyStockNo">{{ item.stock_no || "—" }}</span>
+        <button v-if="item.stock_no" type="button" class="zd-inline-copy-btn" title="Copy Stock #" @click.stop="copyStockNo">
           <i class="bx bx-copy"></i>
         </button>
       </div>
@@ -113,7 +114,7 @@
       <div class="card-stats-row">
         <div class="card-stat">
           <span class="dis-pill" :class="daysInStockClass">{{ daysInStockLabel }}</span>
-          <span class="card-stat-sub">Stock: {{ stockDateLabel }}</span>
+          <span class="card-stat-sub" title="Stock date">{{ stockDateLabel }}</span>
         </div>
         <div class="card-stat card-stat-right" @click.stop>
           <inventory-item-odometer-component
@@ -122,7 +123,6 @@
             column="odometer"
             :stock_no="item.stock_no"
           ></inventory-item-odometer-component>
-          <span class="card-stat-sub">Purchased: <span class="text-dash" title="Coming soon">—</span></span>
         </div>
       </div>
 
@@ -370,9 +370,8 @@ export default {
   font-weight: 700;
   color: #0f172a;
   line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 
   &:hover {
@@ -415,9 +414,7 @@ export default {
 
   .copyable-text {
     cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 
     &:hover {
       color: #2563eb;
@@ -451,9 +448,15 @@ export default {
 .card-status-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   margin-top: 10px;
   min-width: 0;
+
+  /* status pill stays on one line; sub status wraps below if needed */
+  .status-line {
+    white-space: nowrap;
+  }
 }
 
 .status-line {
@@ -496,14 +499,10 @@ export default {
 
 .card-sub-status {
   min-width: 0;
-  padding: 2px 8px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
   font-size: 12px;
-  color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #64748b;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .card-stats-row {

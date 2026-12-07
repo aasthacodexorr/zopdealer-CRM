@@ -112,6 +112,22 @@ export default {
     isFeatured() {
       return String(this.item.feature_listing) === "1";
     },
+    // Tags from the list API (internal_tags / vehicle_tags). They may come as an
+    // array, a JSON string ('["A","B"]') or a comma list; empty until the API sends them.
+    internalTagList() {
+      return this.parseTagList(this.item.internal_tags);
+    },
+    externalTagList() {
+      return this.parseTagList(this.item.vehicle_tags);
+    },
+    tagCount() {
+      return this.internalTagList.length + this.externalTagList.length;
+    },
+    tagTooltip() {
+      // Hover shows only the counts, not the tag names
+      if (!this.tagCount) return "No tags";
+      return "Internal Tags: " + this.internalTagList.length + "\nExternal Tags: " + this.externalTagList.length;
+    },
     thumbnailUrl() {
       const rawUrls = this.item.image_urls || this.item.image_url || this.item.image || "";
       if (rawUrls) {
@@ -230,6 +246,22 @@ export default {
     },
   },
   methods: {
+    parseTagList(raw) {
+      if (raw === null || raw === undefined || raw === "") return [];
+      let list = raw;
+      if (typeof list === "string") {
+        try {
+          list = JSON.parse(list);
+        } catch (e) {
+          list = list.split(",");
+        }
+      }
+      if (!Array.isArray(list)) list = [list];
+      return list
+        .map((tag) => (tag && typeof tag === "object" ? tag.name || tag.label || tag.value || "" : tag))
+        .map((tag) => String(tag == null ? "" : tag).trim())
+        .filter(Boolean);
+    },
     ...mapActions("inventory", ["addInventoryId", "removeInventoryId"]),
     ...mapActions("leadResponseView", [
       "commitSearchState",
@@ -243,12 +275,7 @@ export default {
         this.removeInventoryId(this.item.inventory_id);
       }
     },
-    // Opens the old right-side "Inventory Information" snapshot panel
-    // (InventorySnapShot.vue), the same way the old 🔍 icon did.
-    showSnapshot() {
-      this.$helpers.gTagClickEvent(this, "zd_action", "snapshot", "inventory_snapshot", "");
-      Event.fire("change_selected_inventory_id_for_snapshot", this.item.inventory_id);
-    },
+    // Opens the right-side preview panel (InventoryPreviewPanel.vue): eye icon and 🔍 button
     openPreview(e) {
       if (e && e.stopPropagation) {
         e.stopPropagation();

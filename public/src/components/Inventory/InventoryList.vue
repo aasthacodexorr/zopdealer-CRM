@@ -31,59 +31,6 @@
                 <i class="bx bx-x"></i>
               </button>
             </div>
-
-            <div class="tier3-filters-wrap inv-header-selects">
-              <div class="tier3-select-box">
-                <select
-                  class="tier3-select"
-                  :value="makeFilter"
-                  @change="onToolbarFilterChange('make', $event.target.value)"
-                >
-                  <option value="">All Makes</option>
-                  <option v-for="make in getMakes" :key="make" :value="make">{{ make }}</option>
-                </select>
-                <i class="bx bx-chevron-down select-caret"></i>
-              </div>
-
-              <div class="tier3-select-box">
-                <select
-                  class="tier3-select"
-                  :value="modelFilter"
-                  @change="onToolbarFilterChange('model', $event.target.value)"
-                >
-                  <option value="">All Models</option>
-                  <option v-for="model in getModels" :key="model" :value="model">{{ model }}</option>
-                </select>
-                <i class="bx bx-chevron-down select-caret"></i>
-              </div>
-
-              <div class="tier3-select-box">
-                <select
-                  class="tier3-select"
-                  :value="headerYearValue"
-                  @change="onToolbarFilterChange('year', $event.target.value)"
-                >
-                  <option value="">All Years</option>
-                  <option v-if="headerYearValue === '__range__'" value="__range__" disabled>{{ yearRangeLabel }}</option>
-                  <option v-for="year in getYears" :key="year" :value="year">{{ year }}</option>
-                </select>
-                <i class="bx bx-chevron-down select-caret"></i>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="btn-more-filters"
-              :class="{ active: moreFiltersCount > 0 }"
-              data-toggle="modal"
-              data-target="#filters"
-              title="More Filters"
-              @click="syncYearRangeFromFilters"
-            >
-              <i class="bx bx-filter-alt"></i>
-              <span>More Filters</span>
-              <span v-if="moreFiltersCount > 0" class="more-filters-count">{{ moreFiltersCount }}</span>
-            </button>
           </div>
         </teleport>
 
@@ -279,6 +226,7 @@
                 type="button"
                 id="inventoryViewsMenu"
                 data-toggle="dropdown"
+                data-display="static"
                 aria-haspopup="true"
                 aria-expanded="false"
                 title="Select View"
@@ -344,6 +292,32 @@
                 </router-link>
               </div>
             </div>
+            <div class="dropdown toolbar-dropdown save-view-dropdown">
+              <button
+                type="button"
+                class="btn-save-view"
+                data-toggle="dropdown"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                <i class="bx bx-bookmark"></i>
+                <span>Save View</span>
+                <i class="bx bx-chevron-down"></i>
+              </button>
+              <div class="dropdown-menu toolbar-menu">
+                <router-link :to="{ name: 'inventory-view-create' }" class="dropdown-item">
+                  <i class="bx bx-plus"></i><span>Save as New View</span>
+                </router-link>
+                <router-link
+                  v-if="getViewId"
+                  :to="{ name: 'inventory-view-update', params: { id: getViewId } }"
+                  class="dropdown-item"
+                >
+                  <i class="bx bx-edit-alt"></i><span>Edit Current View</span>
+                </router-link>
+              </div>
+            </div>
+
             <div v-if="activeFilterChips.length" class="active-chips-row">
               <span class="active-filters-label">Active Filters:</span>
               <span v-for="chip in activeFilterChips" :key="'chip_' + chip.key" class="filter-chip">
@@ -357,30 +331,40 @@
           </div>
 
           <div class="toolbar-right">
-            <div class="dropdown toolbar-dropdown">
+            <!-- Make, Model and Year are inside this popup -->
+            <button
+              type="button"
+              class="btn-more-filters"
+              :class="{ active: moreFiltersCount > 0 }"
+              data-toggle="modal"
+              data-target="#filters"
+              title="Filters"
+              @click="$refs.filterModal && $refs.filterModal.syncFromStore()"
+            >
+              <i class="bx bx-filter-alt"></i>
+              <span>Filters</span>
+              <span v-if="moreFiltersCount > 0" class="more-filters-count">{{ moreFiltersCount }}</span>
+            </button>
+
+            <div class="view-toggle">
               <button
                 type="button"
-                class="btn-save-view"
-                data-toggle="dropdown"
-                aria-haspopup="true"
-                aria-expanded="false"
+                class="view-toggle-btn"
+                :class="{ active: viewMode === 'list' }"
+                title="Table view"
+                @click="setViewMode('list')"
               >
-                <i class="bx bx-bookmark"></i>
-                <span>Save View</span>
-                <i class="bx bx-chevron-down"></i>
+                <i class="bx bx-list-ul"></i>
               </button>
-              <div class="dropdown-menu dropdown-menu-right toolbar-menu">
-                <router-link :to="{ name: 'inventory-view-create' }" class="dropdown-item">
-                  <i class="bx bx-plus"></i><span>Save as New View</span>
-                </router-link>
-                <router-link
-                  v-if="getViewId"
-                  :to="{ name: 'inventory-view-update', params: { id: getViewId } }"
-                  class="dropdown-item"
-                >
-                  <i class="bx bx-edit-alt"></i><span>Edit Current View</span>
-                </router-link>
-              </div>
+              <button
+                type="button"
+                class="view-toggle-btn"
+                :class="{ active: viewMode === 'grid' }"
+                title="Card view"
+                @click="setViewMode('grid')"
+              >
+                <i class="bx bx-grid-alt"></i>
+              </button>
             </div>
 
             <div class="dropdown toolbar-dropdown">
@@ -415,30 +399,6 @@
               </div>
             </div>
 
-            <div class="view-toggle">
-              <button
-                type="button"
-                class="view-toggle-btn"
-                :class="{ active: viewMode === 'grid' }"
-                title="Card view"
-                @click="setViewMode('grid')"
-              >
-                <i class="bx bx-grid-alt"></i>
-              </button>
-              <button
-                type="button"
-                class="view-toggle-btn"
-                :class="{ active: viewMode === 'list' }"
-                title="Table view"
-                @click="setViewMode('list')"
-              >
-                <i class="bx bx-list-ul"></i>
-              </button>
-            </div>
-
-            <button type="button" class="toolbar-icon-btn is-muted" title="Coming soon">
-              <i class="bx bx-download"></i>
-            </button>
 
             <router-link :to="{ name: 'inventory-settings' }" class="toolbar-icon-btn" title="Settings">
               <i class="bx bx-cog"></i>
@@ -523,25 +483,6 @@
                         </th>
 
                         <template v-if="!getCurrentSyndicationViewStatus">
-                          <th class="th-purchase text-center" title="Coming soon">
-                            <span class="lr-sort justify-content-center">
-                              <span>PURCHASE DATE</span>
-                              <span class="sort-idle is-disabled">⇅</span>
-                            </span>
-                          </th>
-
-                          <th class="th-created text-center">
-                            <span class="lr-sort justify-content-center">
-                              <span>CREATED AT</span>
-                            </span>
-                          </th>
-
-                          <th class="th-updated text-center">
-                            <span class="lr-sort justify-content-center">
-                              <span>UPDATED AT</span>
-                            </span>
-                          </th>
-
                           <th class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
                             <span class="lr-sort justify-content-center">
                               <span>ODOMETER</span>
@@ -559,8 +500,20 @@
                           <th class="th-leads text-center">LEADS</th>
                           <th class="th-icon th-icon-carfax text-center">CARFAX</th>
                           <th class="th-icon th-icon-insp text-center">INSP</th>
-                          <th class="th-icon th-icon-disc text-center">DISC</th>
                           <th class="th-icon th-icon-web text-center">WEB</th>
+
+                          <!-- Created / Updated: last columns, after WEB -->
+                          <th class="th-created text-center">
+                            <span class="lr-sort justify-content-center">
+                              <span>CREATED AT</span>
+                            </span>
+                          </th>
+
+                          <th class="th-updated text-center">
+                            <span class="lr-sort justify-content-center">
+                              <span>UPDATED AT</span>
+                            </span>
+                          </th>
                         </template>
 
                         <template v-if="getCurrentSyndicationViewStatus">
@@ -573,7 +526,9 @@
                           </th>
                         </template>
 
+                        <!-- 3-dot column: not needed for now, kept for later
                         <th class="th-menu"></th>
+                        -->
                       </tr>
                     </thead>
 
@@ -683,8 +638,7 @@
                   </div>
                 </div>
 
-              </div>
-              <!-- PAGINATION -->
+              <!-- PAGINATION: footer row inside the table card (no separate card / gap below) -->
               <div class="inventory-pagination-footer">
                 <div class="pagination-left">
                   <span class="rows-label">Rows per page:</span>
@@ -736,6 +690,7 @@
                     <i class="bx bx-chevron-right"></i>
                   </button>
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -799,169 +754,8 @@
             </div>
           </div>
 
-          <!-- 7. PRESERVED MODALS: Advanced Filters Modal -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="filtersModalLabel"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h4 class="modal-title font-weight-bold" id="filtersModalLabel">Advanced Filters</h4>
-                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body">
-                  <div class="row">
-                    <div class="col-md-5"><label>Year</label></div>
-                    <div class="col-md-7 form-group">
-                      <div class="d-flex align-items-center year-range-row">
-                        <v-select
-                          append-to-body
-                          :calculate-position="positionModalDropdown"
-                          id="filter-year-from"
-                          class="flex-grow-1"
-                          placeholder="From"
-                          v-model="yearFrom"
-                          clearable
-                          :options="getYears"
-                        ></v-select>
-                        <span class="mx-50 text-muted">to</span>
-                        <v-select
-                          append-to-body
-                          :calculate-position="positionModalDropdown"
-                          id="filter-year-to"
-                          class="flex-grow-1"
-                          placeholder="To"
-                          v-model="yearTo"
-                          clearable
-                          :options="getYears"
-                        ></v-select>
-                      </div>
-                    </div>
-
-                    <div class="col-md-5"><label>Make</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-make"
-                        placeholder="Make"
-                        v-model="makeFilter"
-                        clearable
-                        :options="getMakes"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-md-5"><label>Model</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-model"
-                        placeholder="Model"
-                        v-model="modelFilter"
-                        clearable
-                        :options="getModels"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-md-5"><label>Status</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-status"
-                        placeholder="Status"
-                        v-model="statusFilter"
-                        clearable
-                        :options="getStatuses"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-md-5"><label>Sub Status</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-sub-status"
-                        placeholder="Sub Status"
-                        v-model="subStatusFilter"
-                        clearable
-                        :options="getSubStatues"
-                      ></v-select>
-                    </div>
-
-                    <!-- Tags: options come from Inventory settings. Sent as zm_vehicle_tags[] / zm_internal_tags[];
-                         the list filters by them once the backend supports these params -->
-                    <div class="col-md-5"><label>Vehicle Tags</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-vehicle-tags"
-                        placeholder="Vehicle Tags"
-                        multiple
-                        v-model="vehicleTagsFilter"
-                        :options="getVehicleTags"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-md-5"><label>Internal Tags</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-internal-tags"
-                        placeholder="Internal Tags"
-                        multiple
-                        v-model="internalTagsFilter"
-                        :options="getInternalTags"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-md-5"><label>Visibility</label></div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        append-to-body
-                        :calculate-position="positionModalDropdown"
-                        id="filter-visibility"
-                        placeholder="Visibility"
-                        v-model="visibilityFilter"
-                        clearable
-                        :reduce="(visibility) => visibility.value"
-                        :options="[{ label: 'ON', value: '1' }, { label: 'OFF', value: '0' }]"
-                      ></v-select>
-                    </div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pt-1 filters-actions">
-                      <button
-                        type="button"
-                        @click="applyAdvancedFilters"
-                        class="btn btn-primary mr-1"
-                        data-dismiss="modal"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="button"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary"
-                        data-dismiss="modal"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- 7. Filter Inventory popup (tabs) -->
+          <inventory-filter-modal ref="filterModal" @apply="applyFilterValues"></inventory-filter-modal>
 
           <!-- 8. PRESERVED MODALS: Bulk Update Modal -->
           <div
@@ -1131,8 +925,6 @@
         ></inventory-preview-panel>
       </transition>
 
-      <!-- Old right-side "Inventory Information" snapshot (opened from the eye icon) -->
-      <inventory-snap-shot></inventory-snap-shot>
     </div>
   <!-- END: Content-->
 </template>
@@ -1143,7 +935,8 @@ import draggable from "vuedraggable";
 import InventoryItem from "./InventoryItem.vue";
 import InventoryCard from "./InventoryCard.vue";
 import InventoryPreviewPanel from "./InventoryPreviewPanel.vue";
-import InventorySnapShot from "./InventorySnapShot.vue";
+import InventoryFilterModal from "./InventoryFilterModal.vue";
+import { EXTRA_GROUPS, groupKeys, groupChipValue } from "./inventoryFilterGroups";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
 import vSelect from "vue-select";
@@ -1160,7 +953,7 @@ export default {
     InventoryItem,
     InventoryCard,
     InventoryPreviewPanel,
-    InventorySnapShot,
+    InventoryFilterModal,
     draggable,
   },
   data() {
@@ -1203,8 +996,6 @@ export default {
       selectedYear: "",
       selectedStatus: "",
       // Year range picked in More Filters (sent as several zm_year[] values)
-      yearFrom: null,
-      yearTo: null,
       // Right-side preview panel state
       isPreviewOpen: false,
       selectedInventoryId: null,
@@ -1322,25 +1113,45 @@ export default {
         chips.push({ key: "search", label: "Search", value: this.getSearchString });
       }
       if (this.getFilterState && this.getFilters) {
-        const labels = {
-          status: "Status",
-          sub_status: "Sub Status",
-          make: "Make",
-          model: "Model",
-          year: "Year",
-          vehicle_tags: "Vehicle Tags",
-          internal_tags: "Internal Tags",
-          visibility: "Visibility",
+        const f = this.getFilters;
+        const has = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
+        const range = (min, max, unit) => {
+          const a = has(min) ? min : "";
+          const b = has(max) ? max : "";
+          if (a && b) return a + " – " + b + unit;
+          return a ? a + "+" + unit : "up to " + b + unit;
         };
-        Object.keys(labels).forEach((key) => {
-          const value = this.getFilters[key];
-          if (Array.isArray(value) ? value.length : value) {
-            let display = value;
-            if (key === "visibility") display = String(value) === "1" ? "ON" : "OFF";
-            if (key === "year" && Array.isArray(value)) display = this.yearRangeLabel;
-            if ((key === "vehicle_tags" || key === "internal_tags") && Array.isArray(value)) display = value.join(", ");
-            chips.push({ key, label: labels[key], value: display });
+        const singles = [
+          ["make", "Make"], ["model", "Model"], ["trim", "Trim"], ["body_type", "Body Style"],
+          ["transmission", "Transmission"], ["drivetrain", "Drivetrain"], ["fuel_type", "Fuel Type"],
+          ["exterior_color", "Colour"], ["vehicle_type", "Condition"], ["status", "Status"],
+          ["sub_status", "Sub Status"], ["location", "Location"],
+          ["internal_tags", "Internal Tags"], ["vehicle_tags", "External Tags"], ["inventory_type", "Inventory Type"],
+        ];
+        singles.forEach(([key, label]) => {
+          if (has(f[key])) {
+            chips.push({ key, keys: [key], label, value: Array.isArray(f[key]) ? f[key].join(", ") : f[key] });
           }
+        });
+        if (has(f.year)) {
+          chips.push({ key: "year", keys: ["year"], label: "Year", value: Array.isArray(f.year) ? this.yearRangeLabel : f.year });
+        }
+        const pairs = [
+          ["vehicle_age", "Vehicle Age", "vehicle_age_min", "vehicle_age_max", " yrs"],
+          ["odometer", "Odometer", "odometer_min", "odometer_max", " km"],
+          ["dis", "Inventory Age", "dis_min", "dis_max", " days"],
+          ["stock_date", "Stock Date", "stock_date_from", "stock_date_to", ""],
+          ["purchase_date", "Purchase Date", "purchase_date_from", "purchase_date_to", ""],
+        ];
+        pairs.forEach(([key, label, a, b, unit]) => {
+          if (has(f[a]) || has(f[b])) {
+            chips.push({ key, keys: [a, b], label, value: range(f[a], f[b], unit) });
+          }
+        });
+        // Pricing / Readiness / Ownership / Marketing / Leads tabs: label from the filters API options
+        EXTRA_GROUPS.forEach((group) => {
+          const value = groupChipValue(group, f, this.getAvailableFilters, this.getActiveSyndicationList);
+          if (value) chips.push({ key: group.key, keys: groupKeys(group), label: group.label, value });
         });
       }
       return chips;
@@ -1625,76 +1436,37 @@ export default {
       this.commitSearchString("");
       this.commitSearchState(false);
       this.commitFilterState(false);
-      this.commitFilters({ name: "model", value: "" });
-      this.commitFilters({ name: "year", value: "" });
-      this.commitFilters({ name: "make", value: "" });
-      this.commitFilters({ name: "status", value: "" });
-      this.commitFilters({ name: "sub_status", value: "" });
-      this.commitFilters({ name: "visibility", value: "" });
-      this.yearFrom = null;
-      this.yearTo = null;
-      this.commitFilters({ name: "vehicle_tags", value: "" });
-      this.commitFilters({ name: "internal_tags", value: "" });
+      Object.keys(this.getFilters || {}).forEach((key) => {
+        this.commitFilters({ name: key, value: "" });
+      });
       this.inventoryListing(true);
     },
     resetFilters() {
       this.resetAllFilters();
     },
-    // Fill the From/To year pickers from the applied year filter before More Filters opens
-    syncYearRangeFromFilters() {
-      const value = this.getFilters.year;
-      if (Array.isArray(value) && value.length) {
-        const sorted = value.map(Number).sort((a, b) => a - b);
-        this.yearFrom = String(sorted[0]);
-        this.yearTo = String(sorted[sorted.length - 1]);
-      } else if (value) {
-        this.yearFrom = String(value);
-        this.yearTo = String(value);
+    // Filter popup "Apply Filters": store every value, then filter the list (or show all when nothing is set)
+    applyFilterValues(values) {
+      Object.keys(values).forEach((key) => {
+        this.commitFilters({ name: key, value: values[key] });
+      });
+      const year = values.year;
+      this.selectedMake = values.make || "";
+      this.selectedModel = values.model || "";
+      this.selectedStatus = values.status || "";
+      this.selectedYear = Array.isArray(year) ? year.join(",") : year || "";
+      const anySet = Object.keys(this.getFilters || {}).some((k) => {
+        const v = this.getFilters[k];
+        return Array.isArray(v) ? v.length > 0 : Boolean(v);
+      });
+      if (anySet) {
+        this.filterInventory();
       } else {
-        this.yearFrom = null;
-        this.yearTo = null;
-      }
-    },
-    // More Filters "Apply": turn the year range into a list of years, then filter as before
-    applyAdvancedFilters() {
-      const from = this.yearFrom ? Number(this.yearFrom) : null;
-      const to = this.yearTo ? Number(this.yearTo) : null;
-      let yearValue = "";
-      if (from !== null || to !== null) {
-        const low = from !== null ? from : -Infinity;
-        const high = to !== null ? to : Infinity;
-        const min = Math.min(low, high);
-        const max = Math.max(low, high);
-        const years = this.getYears
-          .filter((y) => Number(y) >= min && Number(y) <= max)
-          .sort((a, b) => Number(a) - Number(b));
-        if (years.length === 1) yearValue = years[0];
-        else if (years.length > 1) yearValue = years;
-      }
-      this.selectedYear = Array.isArray(yearValue) ? yearValue.join(",") : yearValue;
-      this.commitFilters({ name: "year", value: yearValue });
-      this.filterInventory();
-    },
-    // More Filters dropdown lists open outside the modal (appended to body), so the modal
-    // never grows or scrolls; they open upwards when there is no room below
-    positionModalDropdown(dropdownList, component) {
-      const toggle = component.$refs.toggle || component.$el;
-      const rect = toggle.getBoundingClientRect();
-      const maxHeight = 220;
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const openUp = spaceBelow < maxHeight + 12 && rect.top > spaceBelow;
-      dropdownList.style.position = "fixed";
-      dropdownList.style.left = rect.left + "px";
-      dropdownList.style.width = rect.width + "px";
-      dropdownList.style.maxHeight = maxHeight + "px";
-      dropdownList.style.overflowY = "auto";
-      dropdownList.style.zIndex = "1060";
-      if (openUp) {
-        dropdownList.style.top = "auto";
-        dropdownList.style.bottom = window.innerHeight - rect.top + 2 + "px";
-      } else {
-        dropdownList.style.bottom = "auto";
-        dropdownList.style.top = rect.bottom + 2 + "px";
+        this.commitFilterState(false);
+        if (this.getSearch && this.getSearchString) {
+          this.searchInventory(this.getSearchString);
+        } else {
+          this.inventoryListing(true);
+        }
       }
     },
     // Builds &zm_key[]=value for each applied filter; a list (year range) sends one entry per value
@@ -1735,8 +1507,11 @@ export default {
       if (selectedMap[chip.key]) {
         this[selectedMap[chip.key]] = "";
       }
-      this.commitFilters({ name: chip.key, value: "" });
-      const stillFiltered = Object.keys(this.getFilters || {}).some((k) => this.getFilters[k]);
+      (chip.keys || [chip.key]).forEach((key) => this.commitFilters({ name: key, value: "" }));
+      const stillFiltered = Object.keys(this.getFilters || {}).some((k) => {
+        const v = this.getFilters[k];
+        return Array.isArray(v) ? v.length > 0 : Boolean(v);
+      });
       if (stillFiltered) {
         this.filterInventory();
       } else {
@@ -2279,8 +2054,8 @@ export default {
 /* Page container inside CRM - matching Leads page spacing */
 .inventory-module-page {
   /* top padding clears the fixed theme navbar (~45px) */
-  /* bottom padding leaves room for the theme's fixed footer */
-  padding: 4rem 1.75rem 2.75rem;
+  /* small bottom gap only: the table card (with pagination inside) uses the rest of the screen */
+  padding: 4rem 1.75rem 0.85rem;
   background-color: #ffffff;
   font-family: inherit;
   height: 100vh;
@@ -2596,7 +2371,14 @@ export default {
   }
 }
 
+/* Always opens below the button (data-display="static"), above the table, and scrolls
+   when the list is longer than the screen, so it never goes up behind the KPI cards */
 .inventory-views-menu {
+  top: 100%;
+  left: 0;
+  z-index: 1035;
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
   min-width: 270px;
   padding: 8px;
   margin-top: 6px;
@@ -2620,9 +2402,10 @@ export default {
     border-top: 1px solid #f1f5f9;
   }
 
+  /* One scrollbar only: the whole menu scrolls */
   .custom-views-scrollable {
-    max-height: 210px;
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
     padding-right: 2px;
   }
 
@@ -4057,6 +3840,7 @@ export default {
 
 .toolbar-right {
   flex: 0 0 auto;
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4264,7 +4048,6 @@ export default {
   .th-progress { width: 56px; min-width: 56px; }
   .th-status { width: 128px; min-width: 128px; text-align: left; }
   .th-dis { width: 108px; min-width: 108px; }
-  .th-purchase { width: 70px; min-width: 70px; }
   .th-created,
   .th-updated { width: 84px; min-width: 84px; }
   .th-odometer { width: 70px; min-width: 70px; }
@@ -4295,22 +4078,20 @@ export default {
        purchase 66, ODO 86 ("296,367 KM"), price 101 ("$119,955.00") */
     .th-checkbox { width: 2.5%; }
     .th-flags { width: 2.4%; }
-    .th-vehicle { width: 25.7%; }
+    /* DISC and the 3-dot column are gone; their width is shared by the other columns */
+    .th-vehicle { width: 29.3%; }
     .th-progress { width: 5.3%; }
-    .th-status { width: 9.6%; }
-    .th-dis { width: 6.3%; }
-    .th-purchase { width: 5.2%; }
-    .th-created { width: 4.95%; }
-    .th-updated { width: 4.95%; }
-    .th-odometer { width: 6.6%; }
-    .th-price { width: 8%; }
+    .th-status { width: 11.6%; }
+    .th-dis { width: 6.8%; }
+    .th-odometer { width: 6.98%; }
+    .th-price { width: 8.5%; }
     .th-leads { width: 3.7%; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
     .th-icon-carfax { width: 4%; }
     .th-icon-insp { width: 2.7%; }
-    .th-icon-disc { width: 2.8%; }
     .th-icon-web { width: 2.7%; }
-    .th-menu { width: 2.58%; }
+    .th-created { width: 6.75%; }
+    .th-updated { width: 6.75%; }
   }
 
   /* No "…": text that does not fit wraps to the next line */
@@ -4446,15 +4227,17 @@ export default {
   }
 }
 
-/* ---------- Pagination: its own slim card below the table ---------- */
+/* ---------- Pagination: slim footer row inside the table card ----------
+   It stays at the bottom of the card; only the rows above it scroll. */
 .inventory-pagination-footer {
   flex-shrink: 0;
-  margin-top: 12px;
-  padding: 8px 16px;
-  border: 1px solid #e6eaf0;
-  border-radius: 12px;
+  margin-top: 0;
+  padding: 7px 16px;
+  border: 0;
+  border-top: 1px solid #e6eaf0;
+  border-radius: 0;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: none;
 }
 
 .pagination-left {
@@ -4733,10 +4516,6 @@ export default {
       font-size: 14px;
     }
 
-    .btn-more-filters {
-      height: 38px;
-      padding: 0 11px;
-    }
   }
 
   /* 2. Add Inventory: same button as on the web, on the right above the KPI cards */
@@ -4785,7 +4564,8 @@ export default {
     display: contents;
   }
 
-  .inventory-filter-toolbar .inventory-views-dropdown {
+  .inventory-filter-toolbar .inventory-views-dropdown,
+  .inventory-filter-toolbar .save-view-dropdown {
     order: 1;
     margin-right: 0;
   }
@@ -4853,33 +4633,6 @@ export default {
     padding-bottom: 84px;
   }
 
-  /* 10. More Filters: full screen, Apply / Reset stay at the bottom */
-  #filters .modal-dialog {
-    margin: 0;
-    width: 100%;
-    max-width: 100%;
-    height: 100%;
-    min-height: 100%;
-    max-height: 100%;
-    align-items: stretch;
-  }
-
-  #filters .modal-content {
-    height: 100%;
-    max-height: 100%;
-    border: 0;
-    border-radius: 0;
-  }
-
-  #filters .filters-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    margin-top: 8px;
-    padding: 10px 15px;
-    background: #ffffff;
-    border-top: 1px solid #e2e8f0;
-  }
 }
 
 /* Very small phones: Save View shows only its icon */
@@ -4900,49 +4653,43 @@ export default {
   min-width: 0;
 
   .inv-header-search {
-    flex: 0 1 320px;
+    flex: 1 1 auto;
+    max-width: 620px;
     min-width: 160px;
   }
+}
 
-  .inv-header-selects {
-    flex-wrap: nowrap;
-  }
-
-  .tier3-select-box .tier3-select {
-    min-width: 96px;
-    max-width: 150px;
-    text-overflow: ellipsis;
-  }
-
+/* More Filters button: in the toolbar row, next to the list / grid toggle */
+.inventory-module-page {
   .btn-more-filters {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 32px;
+    height: 36px;
     padding: 0 12px;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: #ffffff;
-    color: #334155;
-    font-size: 12.5px;
-    font-weight: 500;
+    /* Same text style as Save View */
+    color: #1d4ed8;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     white-space: nowrap;
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease;
 
     i {
-      font-size: 15px;
-      color: #64748b;
+      font-size: 17px;
+      color: inherit;
     }
 
-    &:hover,
+    &:hover {
+      background: #f8fafc;
+    }
+
     &.active {
       border-color: #93c5fd;
-      color: #2563eb;
-
-      i {
-        color: #2563eb;
-      }
     }
 
     .more-filters-count {
@@ -4961,13 +4708,6 @@ export default {
   }
 }
 
-/* Smaller laptops: Make / Model / Year move out (they are also in More Filters) */
-@media (max-width: 1280px) {
-  .inv-header-tools .inv-header-selects {
-    display: none;
-  }
-}
-
 /* Tablet: search shrinks so the header icons stay on one line */
 @media (max-width: 991px) {
   .inv-header-tools .inv-header-search {
@@ -4983,7 +4723,7 @@ export default {
   }
 }
 
-/* Phones: icon-only More Filters, narrower search */
+/* Phones: narrower search; More Filters shows only its icon and count */
 @media (max-width: 767px) {
   .inv-header-tools {
     gap: 6px;
@@ -4992,13 +4732,15 @@ export default {
       min-width: 0;
       flex: 1 1 auto;
     }
+  }
+}
 
-    .btn-more-filters {
-      padding: 0 9px;
+@media (max-width: 576px) {
+  .inventory-module-page .btn-more-filters {
+    padding: 0 10px;
 
-      span:not(.more-filters-count) {
-        display: none;
-      }
+    span:not(.more-filters-count) {
+      display: none;
     }
   }
 }
