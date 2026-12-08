@@ -1144,3 +1144,50 @@ tr.row-compact .thumbnail-magnifier-btn {
 tr.row-compact .thumbnail-magnifier-btn i {
   font-size: 11px !important;
 }
+
+/* ---------- Inventory section: messages as toasts in the top-right corner ----------
+   SweetAlert toasts (position "bottom" etc.) move below the top header on the right and get the theme look.
+   Only on inventory pages (body.zd-inventory-section is set by the router). Confirm popups are not changed. */
+body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-bottom, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-bottom-start, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-bottom-end, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-bottom-left, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-bottom-right, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-top, body.zd-inventory-section.swal2-toast-shown .swal2-container.swal2-center {
+  top: 76px !important;
+  right: 16px !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+body.zd-inventory-section .swal2-popup.swal2-toast {
+  min-width: 280px;
+  max-width: 380px;
+  padding: 10px 14px !important;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+}
+body.zd-inventory-section .swal2-popup.swal2-toast .swal2-title {
+  margin: 0 0 0 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+  color: #0f172a;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+}
+body.zd-inventory-section .swal2-popup.swal2-toast .swal2-timer-progress-bar {
+  background: rgba(37, 99, 235, 0.25);
+}
+body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-success, body.zd-inventory-section .swal2-popup.swal2-toast:has(.swal2-success.swal2-icon-show) {
+  border-left-color: #16a34a;
+}
+body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-error, body.zd-inventory-section .swal2-popup.swal2-toast:has(.swal2-error.swal2-icon-show) {
+  border-left-color: #dc2626;
+}
+body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-warning, body.zd-inventory-section .swal2-popup.swal2-toast:has(.swal2-warning.swal2-icon-show) {
+  border-left-color: #f59e0b;
+}
+body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inventory-section .swal2-popup.swal2-toast:has(.swal2-info.swal2-icon-show) {
+  border-left-color: #2563eb;
+}

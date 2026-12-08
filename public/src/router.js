@@ -730,4 +730,9 @@ const router = createRouter({
   linkActiveClass: "active",
 });
 
+// Inventory pages get a body class so their messages show as toasts in the top-right corner (see app.scss)
+router.afterEach((to) => {
+  document.body.classList.toggle("zd-inventory-section", String(to.path || "").startsWith("/inventory"));
+});
+
 export default router;

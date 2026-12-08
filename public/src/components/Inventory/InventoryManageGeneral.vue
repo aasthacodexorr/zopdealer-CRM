@@ -20,1244 +20,1264 @@
                     <div class="row">
                       <div class="col-md-12 col-12">
                         <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label style="color: red">Vin Number</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    type="text"
-                                    id="Vin-Number"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'vin',
-                                      ),
-                                    }"
-                                    @keyup="delete errors.vin"
-                                    :title="errors.vin"
-                                    class="form-control mr-1"
-                                    name=""
-                                    v-model="form.vin"
-                                    @input="form.vin = form.vin.toUpperCase()"
-                                    placeholder="xxxxxxxxxxxxxxxxx"
-                                  />
-                                  <div
-                                    class="input-group-append"
-                                    id="button-addon2"
-                                  >
-                                    <button
-                                      class="btn btn-primary"
-                                      @click="getAvailableTrimsForVIN()"
-                                      type="button"
-                                    >
-                                      Decode
-                                    </button>
-                                  </div>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div v-show="!updateView" class="col-md-4"></div>
-                            <div
-                              v-show="!updateView"
-                              class="col-xs-12 col-md-8 mb-50"
-                            >
-                              <router-link
-                                tag="a"
-                                title="Third Party Bulk Import using CSV"
-                                :to="{ name: 'third-party-inventory' }"
-                                exact
-                              >
-                                <i
-                                  class="bx bx-link-external mr-50"
-                                  style="vertical-align: middle"
-                                ></i>
-                                Bulk Import from Third-Party using CSV
-                              </router-link>
-                              <br />
-                              <router-link
-                                tag="a"
-                                title="Quick Inventory Import"
-                                :to="{ name: 'inventory-import' }"
-                                exact
-                              >
-                                <i
-                                  class="bx bx-link-external mr-50"
-                                  style="vertical-align: middle"
-                                ></i>
-                                Import multiple inventories manually or from PDF
-                              </router-link>
-                            </div>
-                            <div class="col-md-4"></div>
-                            <div class="col-md-8 form-group">
-                              <div class="checkbox">
-                                <input
-                                  type="checkbox"
-                                  class="checkbox-input"
-                                  id="checkboxvin"
-                                  v-model="form.vindisplay"
-                                  :true-value="'1'"
-                                  :false-value="'0'"
-                                />
-                                <label for="checkboxvin"
-                                  >Display VIN on Website</label
-                                >
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label style="color: red">Vin Number</label>
                               </div>
-                            </div>
-                            <div class="col-md-4">
-                              <label style="color: red">Stock #</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    type="text"
-                                    aria-label="stock name"
-                                    v-model="form.stock_no"
-                                    class="form-control mr-1"
-                                    placeholder="Stock Number"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'stock_no',
-                                      ),
-                                    }"
-                                    @keydown="delete errors.stock_no"
-                                    :title="
-                                      errors.hasOwnProperty('stock_no')
-                                        ? errors.stock_no
-                                        : 'If not provided, it will be autogenerated.'
-                                    "
-                                  />
-                                  <fieldset class="has-icon-left">
-                                    <date-picker
-                                      v-model="form.stock_date"
-                                      :format="'MM/DD/YYYY'"
-                                      :value-type="'MM/DD/YYYY'"
-                                      :clearable="false"
-                                    ></date-picker>
-                                  </fieldset>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Status</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    id="status"
-                                    v-model="form.status"
-                                    name="status"
-                                  >
-                                    <option value="" selected disabled>
-                                      Select Status
-                                    </option>
-                                    <option
-                                      :value="status"
-                                      v-for="status in getStatuses"
-                                      :key="status"
-                                    >
-                                      {{ status }}
-                                    </option>
-                                  </select>
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    id="sub_status"
-                                    v-model="form.sub_status"
-                                    name="sub_status"
-                                  >
-                                    <option value="" selected disabled>
-                                      Select Sub Status
-                                    </option>
-                                    <option
-                                      :value="sub_status"
-                                      v-for="sub_status in getSubStatues"
-                                      :key="sub_status"
-                                    >
-                                      {{ sub_status }}
-                                    </option>
-                                  </select>
-                                  <div class="checkbox">
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
                                     <input
-                                      type="checkbox"
-                                      class="checkbox-input"
-                                      id="checkbox1"
-                                      v-model="form.feature_listing"
-                                      :true-value="'1'"
-                                      :false-value="'0'"
+                                      type="text"
+                                      id="Vin-Number"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'vin',
+                                        ),
+                                      }"
+                                      @keyup="delete errors.vin"
+                                      :title="errors.vin"
+                                      class="form-control mr-1"
+                                      name=""
+                                      v-model="form.vin"
+                                      @input="form.vin = form.vin.toUpperCase()"
+                                      placeholder="xxxxxxxxxxxxxxxxx"
                                     />
-                                    <label for="checkbox1"
-                                      >Add to Feature List</label
-                                    >
-                                  </div>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Vehicle Type</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <select
-                                class="custom-select form-control"
-                                v-model="form.vehicle_type"
-                                id="vehicle_type"
-                                name="vehicle_type"
-                              >
-                                <option value="" selected disabled>
-                                  Select Vehicle Type
-                                </option>
-                                <option
-                                  :value="vehicle_type"
-                                  v-for="vehicle_type in getVehicleTypes"
-                                  :key="vehicle_type"
-                                >
-                                  {{ vehicle_type }}
-                                </option>
-                              </select>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Visibility (Show On Website)</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  class="custom-control-input"
-                                  id="customSwitch0"
-                                  name="Visibility"
-                                  v-model="form.visibility"
-                                  :true-value="'1'"
-                                  :false-value="'0'"
-                                  checked
-                                />
-                                <label
-                                  class="custom-control-label"
-                                  for="customSwitch0"
-                                ></label>
-                              </div>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Vehicle Tags</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <v-select
-                                v-model="form.vehicle_tags"
-                                append-to-body
-                                placeholder="Vehicle Tags"
-                                taggable
-                                pushTags
-                                clearable
-                                multiple
-                                :options="vehicle_tags"
-                              ></v-select>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-12 col-12">
-                        <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Title</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <text-editor
-                                name="description"
-                                :elementId="'text-editor-settings-1'"
-                                v-model="form.title"
-                              >
-                              </text-editor>
-                            </div>
-                            <div class="col-md-4">
-                              <label style="color: red">Vehicle</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'year',
-                                      ),
-                                    }"
-                                    @change="delete errors.year"
-                                    :title="errors.year"
-                                    v-model="form.year"
-                                    id="year"
-                                    name="year"
-                                  >
-                                    <option value="" selected disabled>
-                                      Year
-                                    </option>
-                                    <option
-                                      :value="year"
-                                      v-for="year in years"
-                                      :key="year"
-                                      v-text="year"
-                                    ></option>
-                                  </select>
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'make',
-                                      ),
-                                    }"
-                                    @change="delete errors.make"
-                                    :title="errors.make"
-                                    v-model="form.make"
-                                    id="make"
-                                    name="make"
-                                  >
-                                    <option value="" selected disabled>
-                                      Make
-                                    </option>
-                                    <option
-                                      :value="make"
-                                      v-for="make in makes"
-                                      :key="make"
-                                      v-text="make"
-                                    ></option>
-                                  </select>
-                                  <input
-                                    type="text"
-                                    class="form-control"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'model',
-                                      ),
-                                    }"
-                                    @keyup="delete errors.model"
-                                    :title="errors.model"
-                                    v-model="form.model"
-                                    id="model"
-                                    name="model"
-                                    placeholder="Model"
-                                  />
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Trim And Body Type</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    list="trims"
-                                    type="text"
-                                    id="trim"
-                                    v-model="form.trim"
-                                    class="form-control mr-1"
-                                    name="trim"
-                                    placeholder="Trim"
-                                  />
-                                  <datalist id="trims">
-                                    <option
-                                      v-for="trim in trims"
-                                      :value="trim"
-                                      :key="trim.key"
-                                    ></option>
-                                  </datalist>
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    v-model="form.body_type"
-                                    id="body_type"
-                                    name="body_type"
-                                  >
-                                    <option value="" selected disabled>
-                                      Body Type
-                                    </option>
-                                    <option
-                                      :value="body_type"
-                                      v-for="body_type in body_types"
-                                      :key="body_type"
-                                      v-text="body_type"
-                                    ></option>
-                                  </select>
-                                  <select
-                                    class="custom-select form-control"
-                                    v-model="form.door"
-                                    id="door"
-                                    name="door"
-                                  >
-                                    <option value="" selected disabled>
-                                      Door
-                                    </option>
-                                    <option
-                                      :value="door"
-                                      v-for="door in doors"
-                                      :key="door"
-                                      v-text="door"
-                                    ></option>
-                                  </select>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Engine</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    list="litres_list"
-                                    type="text"
-                                    id="litres"
-                                    class="form-control"
-                                    v-model="form.litres"
-                                    name="litres"
-                                    placeholder="Displacement (L)"
-                                  />
-                                  <div class="input-group-append">
-                                    <span
-                                      class="input-group-text input-group-text-suffix"
-                                      id="basic-addon2"
-                                      >L</span
-                                    >
-                                  </div>
-                                  <datalist id="litres_list">
-                                    <option
-                                      v-for="litre in litres"
-                                      :value="litre"
-                                      :key="litre.key"
-                                    ></option>
-                                  </datalist>
-                                  <select
-                                    class="custom-select form-control"
-                                    id="engine"
-                                    name="engine"
-                                    v-model="form.engine"
-                                  >
-                                    <option value="" disabled>
-                                      - Select Cylinders -
-                                    </option>
-                                    <option
-                                      :value="cylinder"
-                                      v-for="cylinder in cylinders"
-                                      :key="cylinder"
-                                      v-text="cylinder"
-                                    ></option>
-                                  </select>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Transmission & Drive </label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <select
-                                    class="custom-select form-control mr-1"
-                                    id="transmission"
-                                    v-model="form.transmission"
-                                    name="transmission"
-                                  >
-                                    <option value="" selected disabled>
-                                      Transmission
-                                    </option>
-                                    <option
-                                      :value="transmission"
-                                      v-for="transmission in transmissions"
-                                      :key="transmission"
-                                      v-text="transmission"
-                                    ></option>
-                                  </select>
-                                  <!-- <input type="text" id="speed" class="form-control mr-1" name="stock" placeholder="Transmission Type">     -->
-                                  <select
-                                    class="custom-select form-control"
-                                    id="drivetrain"
-                                    v-model="form.drivetrain"
-                                    name="drivetrain"
-                                  >
-                                    <option value="" selected disabled>
-                                      - Select DriveTrain -
-                                    </option>
-                                    <option
-                                      :value="drivetrain"
-                                      v-for="drivetrain in drivetrains"
-                                      :key="drivetrain"
-                                      v-text="drivetrain"
-                                    ></option>
-                                  </select>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Passengers</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <select
-                                    class="custom-select form-control"
-                                    v-model="form.passengers"
-                                    id="passengers"
-                                    name="passengers"
-                                  >
-                                    <option value="" selected disabled>
-                                      Select
-                                    </option>
-                                    <option
-                                      :value="passenger"
-                                      v-for="passenger in passengers"
-                                      :key="passenger"
-                                      v-text="passenger"
-                                    ></option>
-                                  </select>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Odometer</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    type="text"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'odometer',
-                                      ),
-                                    }"
-                                    @keydown="delete errors.odometer"
-                                    :title="errors.odometer"
-                                    aria-label="Odometer"
-                                    id="odometer"
-                                    class="form-control mr-1"
-                                    v-model="form.odometer"
-                                    placeholder=""
-                                  />
-                                  <select
-                                    class="custom-select form-control"
-                                    id="km_miles"
-                                    name="km_miles"
-                                    v-model="form.km_miles"
-                                  >
-                                    <option value="" selected disabled>
-                                      Select
-                                    </option>
-                                    <option value="KM">KM</option>
-                                    <option value="Miles">Miles</option>
-                                  </select>
-                                </div>
-                              </fieldset>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-12 col-12">
-                        <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Fuel Type</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <select
-                                class="custom-select form-control"
-                                v-model="form.fuel_type"
-                                id="fuel_type"
-                                name="fuel_type"
-                              >
-                                <option value="" selected disabled>
-                                  Select Fuel Type
-                                </option>
-                                <option
-                                  :value="fuel_type"
-                                  v-for="fuel_type in fuel_types"
-                                  :key="fuel_type"
-                                  v-text="fuel_type"
-                                ></option>
-                              </select>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Fuel Consumption</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <input
-                                    list="fuel_citys"
-                                    type="text"
-                                    aria-label="City"
-                                    v-model="form.fuel_city"
-                                    class="form-control mr-1"
-                                    placeholder="City"
-                                  />
-                                  <datalist id="fuel_citys">
-                                    <option
-                                      v-for="fuel_city in fuel_citys"
-                                      :value="fuel_city"
-                                      :key="fuel_city.key"
-                                    ></option>
-                                  </datalist>
-                                  <input
-                                    list="fuel_hwys"
-                                    type="text"
-                                    aria-label="Hwy"
-                                    v-model="form.fuel_hwy"
-                                    class="form-control"
-                                    placeholder="Hwy"
-                                  />
-                                  <datalist id="fuel_hwys">
-                                    <option
-                                      v-for="fuel_hwy in fuel_hwys"
-                                      :value="fuel_hwy"
-                                      :key="fuel_hwy.key"
-                                    ></option>
-                                  </datalist>
-                                </div>
-                              </fieldset>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-12 col-12">
-                        <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Exterior Color</label>
-                            </div>
-                            <div class="col-md-5 form-group">
-                              <div class="none-color active-color">
-                                <div
-                                  id="Black"
-                                  @click="form.exterior_color = 'Black'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Black',
-                                  }"
-                                  class="r-bg-color-1 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Grey"
-                                  @click="form.exterior_color = 'Grey'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Grey',
-                                  }"
-                                  class="r-bg-color-2 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Silver"
-                                  @click="form.exterior_color = 'Silver'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Silver',
-                                  }"
-                                  class="r-bg-color-3 bg-active-box"
-                                ></div>
-                                <div
-                                  id="White"
-                                  @click="form.exterior_color = 'White'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'White',
-                                  }"
-                                  class="r-bg-color-4 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Cream"
-                                  @click="form.exterior_color = 'Cream'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Cream',
-                                  }"
-                                  class="r-bg-color-5 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Tan"
-                                  @click="form.exterior_color = 'Tan'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Tan',
-                                  }"
-                                  class="r-bg-color-6 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Brown"
-                                  @click="form.exterior_color = 'Brown'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Brown',
-                                  }"
-                                  class="r-bg-color-7 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Maroon"
-                                  @click="form.exterior_color = 'Maroon'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Maroon',
-                                  }"
-                                  class="r-bg-color-8 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Red"
-                                  @click="form.exterior_color = 'Red'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Red',
-                                  }"
-                                  class="r-bg-color-9 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Orange"
-                                  @click="form.exterior_color = 'Orange'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Orange',
-                                  }"
-                                  class="r-bg-color-10 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Gold"
-                                  @click="form.exterior_color = 'Gold'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Gold',
-                                  }"
-                                  class="r-bg-color-11 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Yellow"
-                                  @click="form.exterior_color = 'Yellow'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Yellow',
-                                  }"
-                                  class="r-bg-color-12 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Green"
-                                  @click="form.exterior_color = 'Green'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Green',
-                                  }"
-                                  class="r-bg-color-13 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Teal"
-                                  @click="form.exterior_color = 'Teal'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Teal',
-                                  }"
-                                  class="r-bg-color-14 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Blue"
-                                  @click="form.exterior_color = 'Blue'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Blue',
-                                  }"
-                                  class="r-bg-color-15 bg-active-box"
-                                ></div>
-                                <div
-                                  id="Purple"
-                                  @click="form.exterior_color = 'Purple'"
-                                  :class="{
-                                    'active-color-c':
-                                      form.exterior_color == 'Purple',
-                                  }"
-                                  class="r-bg-color-16 bg-active-box"
-                                ></div>
-                              </div>
-                            </div>
-                            <div class="col-md-3 form-group">
-                              <input
-                                type="text"
-                                v-model="form.exterior_color"
-                                class="form-control"
-                              />
-                            </div>
-                            <div class="col-md-4">
-                              <label>Interior Color</label>
-                            </div>
-                            <div class="col-md-5 form-group">
-                              <div class="none-color active-color">
-                                <div
-                                  id="Black"
-                                  @click="form.interior_color = 'Black'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Black',
-                                  }"
-                                  class="i-bg-color-1 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Grey"
-                                  @click="form.interior_color = 'Grey'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Grey',
-                                  }"
-                                  class="i-bg-color-2 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="White"
-                                  @click="form.interior_color = 'White'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'White',
-                                  }"
-                                  class="i-bg-color-3 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Cream"
-                                  @click="form.interior_color = 'Cream'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Cream',
-                                  }"
-                                  class="i-bg-color-4 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Tan"
-                                  @click="form.interior_color = 'Tan'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Tan',
-                                  }"
-                                  class="i-bg-color-5 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Beige"
-                                  @click="form.interior_color = 'Beige'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Beige',
-                                  }"
-                                  class="i-bg-color-6 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Brown"
-                                  @click="form.interior_color = 'Brown'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Brown',
-                                  }"
-                                  class="i-bg-color-7 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Red"
-                                  @click="form.interior_color = 'Red'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Red',
-                                  }"
-                                  class="i-bg-color-8 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Orange"
-                                  @click="form.interior_color = 'Orange'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Orange',
-                                  }"
-                                  class="i-bg-color-9 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Yellow"
-                                  @click="form.interior_color = 'Yellow'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Yellow',
-                                  }"
-                                  class="i-bg-color-10 bg-active-box1"
-                                ></div>
-                                <div
-                                  id="Blue"
-                                  @click="form.interior_color = 'Blue'"
-                                  :class="{
-                                    'active-color-s':
-                                      form.interior_color == 'Blue',
-                                  }"
-                                  class="i-bg-color-11 bg-active-box1"
-                                ></div>
-                              </div>
-                            </div>
-                            <div class="col-md-3 form-group">
-                              <input
-                                type="text"
-                                v-model="form.interior_color"
-                                class="form-control"
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-12 col-12">
-                        <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Price</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <fieldset>
-                                <div class="input-group">
-                                  <div class="input-group-append">
-                                    <span
-                                      class="input-group-text s-color-box"
-                                      style="color: #000"
-                                      >$</span
-                                    >
-                                  </div>
-                                  <input
-                                    type="text"
-                                    v-model="form.price"
-                                    :class="{
-                                      'is-invalid': errors.hasOwnProperty(
-                                        'price',
-                                      ),
-                                    }"
-                                    @keydown="delete errors.price"
-                                    :title="errors.price"
-                                    class="form-control"
-                                    aria-label="Dollar amount (with dot and two decimal places)"
-                                    style="
-                                      border-top-left-radius: 0px;
-                                      border-bottom-left-radius: 0px;
-                                    "
-                                  />
-                                  <div
-                                    class="checkbox pr-1"
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      v-model="form.hide_price"
-                                      :true-value="'1'"
-                                      :false-value="'0'"
-                                      class="checkbox-input"
-                                      id="checkbox2"
-                                    />
-                                    <label for="checkbox2">Hide Price</label>
-                                  </div>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div class="col-md-4">
-                              <label>Special Price</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  v-model="form.special_price_on"
-                                  :true-value="'1'"
-                                  :false-value="'0'"
-                                  class="custom-control-input"
-                                  id="customSwitch13"
-                                  name="Special Price"
-                                />
-                                <label
-                                  class="custom-control-label"
-                                  for="customSwitch13"
-                                  id="on-price-ss"
-                                ></label>
-                              </div>
-                            </div>
-                            <div
-                              class="col-12"
-                              v-show="form.special_price_on == '1'"
-                            >
-                              <div class="row">
-                                <div class="col-md-4"></div>
-                                <div class="col-md-4 form-group">
-                                  <fieldset>
-                                    <div class="input-group">
-                                      <div class="input-group-append">
-                                        <span
-                                          class="input-group-text s-color-box"
-                                          style="color: #000"
-                                          >$</span
-                                        >
-                                      </div>
-                                      <input
-                                        type="text"
-                                        :class="{
-                                          'is-invalid': errors.hasOwnProperty(
-                                            'special_price',
-                                          ),
-                                        }"
-                                        @keydown="delete errors.special_price"
-                                        :title="errors.special_price"
-                                        v-model="form.special_price"
-                                        aria-label="Special Price"
-                                        class="form-control"
-                                        placeholder=""
-                                      />
-                                      <select
-                                        class="custom-select form-control d-none"
-                                        style="height: 37px"
-                                        v-model="form.special_price_type"
-                                        id="dateselector"
-                                        name=""
-                                      >
-                                        <option value="Forever">Forever</option>
-                                        <option value="Limited-Time">
-                                          Limited Time
-                                        </option>
-                                      </select>
-                                      <div
-                                        class="limit-time-block"
-                                        style="display: block"
-                                        v-show="
-                                          form.special_price_type ==
-                                            'Limited-Time'
-                                        "
-                                        id="Limited-Time"
-                                      >
-                                        <div class="input-group d-none">
-                                          <div class="fixed-t">
-                                            <fieldset class="has-icon-left">
-                                              <date-picker
-                                                v-model="
-                                                  form.special_price_date
-                                                "
-                                                :format="'MM/DD/YYYY'"
-                                                :value-type="'MM/DD/YYYY'"
-                                              ></date-picker>
-                                              <div
-                                                class="form-control-position"
-                                              >
-                                                <i
-                                                  class="bx bx-calendar font-medium-3"
-                                                ></i>
-                                              </div>
-                                            </fieldset>
-                                          </div>
-                                          <input
-                                            type="time"
-                                            v-model="form.special_price_time"
-                                            aria-label="Speical Price Time"
-                                            class="form-control"
-                                            value="12:00"
-                                            placeholder="Time"
-                                          />
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </fieldset>
-                                </div>
-                                <div class="col-md-4"></div>
-                                <div class="col-md-8 form-group d-none">
-                                  <div class="custom-control-inline">
-                                    <!-- <div class="checkbox ">
-                                                                        <input type="checkbox" class="checkbox-input" id="checkbox6">
-                                                                        <label for="checkbox6"> Active</label>
-                                                                      </div> -->
                                     <div
-                                      class="checkbox"
-                                      style="margin-left: 20px"
+                                      class="input-group-append"
+                                      id="button-addon2"
+                                    >
+                                      <button
+                                        class="btn btn-primary"
+                                        @click="getAvailableTrimsForVIN()"
+                                        type="button"
+                                      >
+                                        Decode
+                                      </button>
+                                    </div>
+                                  </div>
+                                </fieldset>
+                              </div>
+                              <div v-show="!updateView" class="col-md-4"></div>
+                              <div
+                                v-show="!updateView"
+                                class="col-xs-12 col-md-8 mb-50"
+                              >
+                                <router-link
+                                  tag="a"
+                                  title="Third Party Bulk Import using CSV"
+                                  :to="{ name: 'third-party-inventory' }"
+                                  exact
+                                >
+                                  <i
+                                    class="bx bx-link-external mr-50"
+                                    style="vertical-align: middle"
+                                  ></i>
+                                  Bulk Import from Third-Party using CSV
+                                </router-link>
+                                <br />
+                                <router-link
+                                  tag="a"
+                                  title="Quick Inventory Import"
+                                  :to="{ name: 'inventory-import' }"
+                                  exact
+                                >
+                                  <i
+                                    class="bx bx-link-external mr-50"
+                                    style="vertical-align: middle"
+                                  ></i>
+                                  Import multiple inventories manually or from PDF
+                                </router-link>
+                              </div>
+                              <div class="col-md-4"></div>
+                              <div class="col-md-8 form-group">
+                                <div class="checkbox">
+                                  <input
+                                    type="checkbox"
+                                    class="checkbox-input"
+                                    id="checkboxvin"
+                                    v-model="form.vindisplay"
+                                    :true-value="'1'"
+                                    :false-value="'0'"
+                                  />
+                                  <label for="checkboxvin"
+                                    >Display VIN on Website</label
+                                  >
+                                </div>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label style="color: red">Stock #</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <input
+                                      type="text"
+                                      aria-label="stock name"
+                                      v-model="form.stock_no"
+                                      class="form-control mr-1"
+                                      placeholder="Stock Number"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'stock_no',
+                                        ),
+                                      }"
+                                      @keydown="delete errors.stock_no"
+                                      :title="
+                                        errors.hasOwnProperty('stock_no')
+                                          ? errors.stock_no
+                                          : 'If not provided, it will be autogenerated.'
+                                      "
+                                    />
+                                    <fieldset class="has-icon-left">
+                                      <date-picker
+                                        v-model="form.stock_date"
+                                        :format="'MM/DD/YYYY'"
+                                        :value-type="'MM/DD/YYYY'"
+                                        :clearable="false"
+                                      ></date-picker>
+                                    </fieldset>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Status</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      id="status"
+                                      v-model="form.status"
+                                      name="status"
+                                    >
+                                      <option value="" selected disabled>
+                                        Select Status
+                                      </option>
+                                      <option
+                                        :value="status"
+                                        v-for="status in getStatuses"
+                                        :key="status"
+                                      >
+                                        {{ status }}
+                                      </option>
+                                    </select>
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      id="sub_status"
+                                      v-model="form.sub_status"
+                                      name="sub_status"
+                                    >
+                                      <option value="" selected disabled>
+                                        Select Sub Status
+                                      </option>
+                                      <option
+                                        :value="sub_status"
+                                        v-for="sub_status in getSubStatues"
+                                        :key="sub_status"
+                                      >
+                                        {{ sub_status }}
+                                      </option>
+                                    </select>
+                                    <div class="checkbox">
+                                      <input
+                                        type="checkbox"
+                                        class="checkbox-input"
+                                        id="checkbox1"
+                                        v-model="form.feature_listing"
+                                        :true-value="'1'"
+                                        :false-value="'0'"
+                                      />
+                                      <label for="checkbox1"
+                                        >Add to Feature List</label
+                                      >
+                                    </div>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Vehicle Type</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <select
+                                  class="custom-select form-control"
+                                  v-model="form.vehicle_type"
+                                  id="vehicle_type"
+                                  name="vehicle_type"
+                                >
+                                  <option value="" selected disabled>
+                                    Select Vehicle Type
+                                  </option>
+                                  <option
+                                    :value="vehicle_type"
+                                    v-for="vehicle_type in getVehicleTypes"
+                                    :key="vehicle_type"
+                                  >
+                                    {{ vehicle_type }}
+                                  </option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Show On Website</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <div class="custom-control custom-switch">
+                                  <input
+                                    type="checkbox"
+                                    class="custom-control-input"
+                                    id="customSwitch0"
+                                    name="Visibility"
+                                    v-model="form.visibility"
+                                    :true-value="'1'"
+                                    :false-value="'0'"
+                                    checked
+                                  />
+                                  <label
+                                    class="custom-control-label"
+                                    for="customSwitch0"
+                                  ></label>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Vehicle Tags</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <v-select
+                                  v-model="form.vehicle_tags"
+                                  append-to-body
+                                  placeholder="Vehicle Tags"
+                                  taggable
+                                  pushTags
+                                  clearable
+                                  multiple
+                                  :options="vehicle_tags"
+                                ></v-select>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-12 col-12">
+                        <div class="m-width-s">
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf zd-vf-full">
+                              <div class="col-md-4">
+                                <label>Title</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <text-editor
+                                  name="description"
+                                  :elementId="'text-editor-settings-1'"
+                                  v-model="form.title"
+                                >
+                                </text-editor>
+                              </div>
+                            </div>
+                            <div class="zd-vf zd-vf-full">
+                              <div class="col-md-4">
+                                <label style="color: red">Vehicle</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'year',
+                                        ),
+                                      }"
+                                      @change="delete errors.year"
+                                      :title="errors.year"
+                                      v-model="form.year"
+                                      id="year"
+                                      name="year"
+                                    >
+                                      <option value="" selected disabled>
+                                        Year
+                                      </option>
+                                      <option
+                                        :value="year"
+                                        v-for="year in years"
+                                        :key="year"
+                                        v-text="year"
+                                      ></option>
+                                    </select>
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'make',
+                                        ),
+                                      }"
+                                      @change="delete errors.make"
+                                      :title="errors.make"
+                                      v-model="form.make"
+                                      id="make"
+                                      name="make"
+                                    >
+                                      <option value="" selected disabled>
+                                        Make
+                                      </option>
+                                      <option
+                                        :value="make"
+                                        v-for="make in makes"
+                                        :key="make"
+                                        v-text="make"
+                                      ></option>
+                                    </select>
+                                    <input
+                                      type="text"
+                                      class="form-control"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'model',
+                                        ),
+                                      }"
+                                      @keyup="delete errors.model"
+                                      :title="errors.model"
+                                      v-model="form.model"
+                                      id="model"
+                                      name="model"
+                                      placeholder="Model"
+                                    />
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Trim And Body Type</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <input
+                                      list="trims"
+                                      type="text"
+                                      id="trim"
+                                      v-model="form.trim"
+                                      class="form-control mr-1"
+                                      name="trim"
+                                      placeholder="Trim"
+                                    />
+                                    <datalist id="trims">
+                                      <option
+                                        v-for="trim in trims"
+                                        :value="trim"
+                                        :key="trim.key"
+                                      ></option>
+                                    </datalist>
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      v-model="form.body_type"
+                                      id="body_type"
+                                      name="body_type"
+                                    >
+                                      <option value="" selected disabled>
+                                        Body Type
+                                      </option>
+                                      <option
+                                        :value="body_type"
+                                        v-for="body_type in body_types"
+                                        :key="body_type"
+                                        v-text="body_type"
+                                      ></option>
+                                    </select>
+                                    <select
+                                      class="custom-select form-control"
+                                      v-model="form.door"
+                                      id="door"
+                                      name="door"
+                                    >
+                                      <option value="" selected disabled>
+                                        Door
+                                      </option>
+                                      <option
+                                        :value="door"
+                                        v-for="door in doors"
+                                        :key="door"
+                                        v-text="door"
+                                      ></option>
+                                    </select>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Engine</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <input
+                                      list="litres_list"
+                                      type="text"
+                                      id="litres"
+                                      class="form-control"
+                                      v-model="form.litres"
+                                      name="litres"
+                                      placeholder="Displacement (L)"
+                                    />
+                                    <div class="input-group-append">
+                                      <span
+                                        class="input-group-text input-group-text-suffix"
+                                        id="basic-addon2"
+                                        >L</span
+                                      >
+                                    </div>
+                                    <datalist id="litres_list">
+                                      <option
+                                        v-for="litre in litres"
+                                        :value="litre"
+                                        :key="litre.key"
+                                      ></option>
+                                    </datalist>
+                                    <select
+                                      class="custom-select form-control"
+                                      id="engine"
+                                      name="engine"
+                                      v-model="form.engine"
+                                    >
+                                      <option value="" disabled>
+                                        - Select Cylinders -
+                                      </option>
+                                      <option
+                                        :value="cylinder"
+                                        v-for="cylinder in cylinders"
+                                        :key="cylinder"
+                                        v-text="cylinder"
+                                      ></option>
+                                    </select>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Transmission & Drive </label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <select
+                                      class="custom-select form-control mr-1"
+                                      id="transmission"
+                                      v-model="form.transmission"
+                                      name="transmission"
+                                    >
+                                      <option value="" selected disabled>
+                                        Transmission
+                                      </option>
+                                      <option
+                                        :value="transmission"
+                                        v-for="transmission in transmissions"
+                                        :key="transmission"
+                                        v-text="transmission"
+                                      ></option>
+                                    </select>
+                                    <!-- <input type="text" id="speed" class="form-control mr-1" name="stock" placeholder="Transmission Type">     -->
+                                    <select
+                                      class="custom-select form-control"
+                                      id="drivetrain"
+                                      v-model="form.drivetrain"
+                                      name="drivetrain"
+                                    >
+                                      <option value="" selected disabled>
+                                        - Select DriveTrain -
+                                      </option>
+                                      <option
+                                        :value="drivetrain"
+                                        v-for="drivetrain in drivetrains"
+                                        :key="drivetrain"
+                                        v-text="drivetrain"
+                                      ></option>
+                                    </select>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Passengers</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <select
+                                      class="custom-select form-control"
+                                      v-model="form.passengers"
+                                      id="passengers"
+                                      name="passengers"
+                                    >
+                                      <option value="" selected disabled>
+                                        Select
+                                      </option>
+                                      <option
+                                        :value="passenger"
+                                        v-for="passenger in passengers"
+                                        :key="passenger"
+                                        v-text="passenger"
+                                      ></option>
+                                    </select>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Odometer</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <input
+                                      type="text"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'odometer',
+                                        ),
+                                      }"
+                                      @keydown="delete errors.odometer"
+                                      :title="errors.odometer"
+                                      aria-label="Odometer"
+                                      id="odometer"
+                                      class="form-control mr-1"
+                                      v-model="form.odometer"
+                                      placeholder=""
+                                    />
+                                    <select
+                                      class="custom-select form-control"
+                                      id="km_miles"
+                                      name="km_miles"
+                                      v-model="form.km_miles"
+                                    >
+                                      <option value="" selected disabled>
+                                        Select
+                                      </option>
+                                      <option value="KM">KM</option>
+                                      <option value="Miles">Miles</option>
+                                    </select>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-12 col-12">
+                        <div class="m-width-s">
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Fuel Type</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <select
+                                  class="custom-select form-control"
+                                  v-model="form.fuel_type"
+                                  id="fuel_type"
+                                  name="fuel_type"
+                                >
+                                  <option value="" selected disabled>
+                                    Select Fuel Type
+                                  </option>
+                                  <option
+                                    :value="fuel_type"
+                                    v-for="fuel_type in fuel_types"
+                                    :key="fuel_type"
+                                    v-text="fuel_type"
+                                  ></option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Fuel Consumption</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <input
+                                      list="fuel_citys"
+                                      type="text"
+                                      aria-label="City"
+                                      v-model="form.fuel_city"
+                                      class="form-control mr-1"
+                                      placeholder="City"
+                                    />
+                                    <datalist id="fuel_citys">
+                                      <option
+                                        v-for="fuel_city in fuel_citys"
+                                        :value="fuel_city"
+                                        :key="fuel_city.key"
+                                      ></option>
+                                    </datalist>
+                                    <input
+                                      list="fuel_hwys"
+                                      type="text"
+                                      aria-label="Hwy"
+                                      v-model="form.fuel_hwy"
+                                      class="form-control"
+                                      placeholder="Hwy"
+                                    />
+                                    <datalist id="fuel_hwys">
+                                      <option
+                                        v-for="fuel_hwy in fuel_hwys"
+                                        :value="fuel_hwy"
+                                        :key="fuel_hwy.key"
+                                      ></option>
+                                    </datalist>
+                                  </div>
+                                </fieldset>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-12 col-12">
+                        <div class="m-width-s">
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Exterior Color</label>
+                              </div>
+                              <div class="col-md-5 form-group">
+                                <div class="none-color active-color">
+                                  <div
+                                    id="Black"
+                                    @click="form.exterior_color = 'Black'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Black',
+                                    }"
+                                    class="r-bg-color-1 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Grey"
+                                    @click="form.exterior_color = 'Grey'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Grey',
+                                    }"
+                                    class="r-bg-color-2 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Silver"
+                                    @click="form.exterior_color = 'Silver'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Silver',
+                                    }"
+                                    class="r-bg-color-3 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="White"
+                                    @click="form.exterior_color = 'White'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'White',
+                                    }"
+                                    class="r-bg-color-4 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Cream"
+                                    @click="form.exterior_color = 'Cream'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Cream',
+                                    }"
+                                    class="r-bg-color-5 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Tan"
+                                    @click="form.exterior_color = 'Tan'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Tan',
+                                    }"
+                                    class="r-bg-color-6 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Brown"
+                                    @click="form.exterior_color = 'Brown'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Brown',
+                                    }"
+                                    class="r-bg-color-7 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Maroon"
+                                    @click="form.exterior_color = 'Maroon'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Maroon',
+                                    }"
+                                    class="r-bg-color-8 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Red"
+                                    @click="form.exterior_color = 'Red'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Red',
+                                    }"
+                                    class="r-bg-color-9 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Orange"
+                                    @click="form.exterior_color = 'Orange'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Orange',
+                                    }"
+                                    class="r-bg-color-10 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Gold"
+                                    @click="form.exterior_color = 'Gold'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Gold',
+                                    }"
+                                    class="r-bg-color-11 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Yellow"
+                                    @click="form.exterior_color = 'Yellow'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Yellow',
+                                    }"
+                                    class="r-bg-color-12 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Green"
+                                    @click="form.exterior_color = 'Green'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Green',
+                                    }"
+                                    class="r-bg-color-13 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Teal"
+                                    @click="form.exterior_color = 'Teal'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Teal',
+                                    }"
+                                    class="r-bg-color-14 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Blue"
+                                    @click="form.exterior_color = 'Blue'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Blue',
+                                    }"
+                                    class="r-bg-color-15 bg-active-box"
+                                  ></div>
+                                  <div
+                                    id="Purple"
+                                    @click="form.exterior_color = 'Purple'"
+                                    :class="{
+                                      'active-color-c':
+                                        form.exterior_color == 'Purple',
+                                    }"
+                                    class="r-bg-color-16 bg-active-box"
+                                  ></div>
+                                </div>
+                              </div>
+                              <div class="col-md-3 form-group">
+                                <input
+                                  type="text"
+                                  v-model="form.exterior_color"
+                                  class="form-control"
+                                />
+                              </div>
+                            </div>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Interior Color</label>
+                              </div>
+                              <div class="col-md-5 form-group">
+                                <div class="none-color active-color">
+                                  <div
+                                    id="Black"
+                                    @click="form.interior_color = 'Black'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Black',
+                                    }"
+                                    class="i-bg-color-1 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Grey"
+                                    @click="form.interior_color = 'Grey'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Grey',
+                                    }"
+                                    class="i-bg-color-2 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="White"
+                                    @click="form.interior_color = 'White'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'White',
+                                    }"
+                                    class="i-bg-color-3 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Cream"
+                                    @click="form.interior_color = 'Cream'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Cream',
+                                    }"
+                                    class="i-bg-color-4 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Tan"
+                                    @click="form.interior_color = 'Tan'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Tan',
+                                    }"
+                                    class="i-bg-color-5 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Beige"
+                                    @click="form.interior_color = 'Beige'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Beige',
+                                    }"
+                                    class="i-bg-color-6 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Brown"
+                                    @click="form.interior_color = 'Brown'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Brown',
+                                    }"
+                                    class="i-bg-color-7 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Red"
+                                    @click="form.interior_color = 'Red'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Red',
+                                    }"
+                                    class="i-bg-color-8 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Orange"
+                                    @click="form.interior_color = 'Orange'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Orange',
+                                    }"
+                                    class="i-bg-color-9 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Yellow"
+                                    @click="form.interior_color = 'Yellow'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Yellow',
+                                    }"
+                                    class="i-bg-color-10 bg-active-box1"
+                                  ></div>
+                                  <div
+                                    id="Blue"
+                                    @click="form.interior_color = 'Blue'"
+                                    :class="{
+                                      'active-color-s':
+                                        form.interior_color == 'Blue',
+                                    }"
+                                    class="i-bg-color-11 bg-active-box1"
+                                  ></div>
+                                </div>
+                              </div>
+                              <div class="col-md-3 form-group">
+                                <input
+                                  type="text"
+                                  v-model="form.interior_color"
+                                  class="form-control"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-md-12 col-12">
+                        <div class="m-width-s">
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Price</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <div class="input-group-append">
+                                      <span
+                                        class="input-group-text s-color-box"
+                                        style="color: #000"
+                                        >$</span
+                                      >
+                                    </div>
+                                    <input
+                                      type="text"
+                                      v-model="form.price"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'price',
+                                        ),
+                                      }"
+                                      @keydown="delete errors.price"
+                                      :title="errors.price"
+                                      class="form-control"
+                                      aria-label="Dollar amount (with dot and two decimal places)"
+                                      style="
+                                        border-top-left-radius: 0px;
+                                        border-bottom-left-radius: 0px;
+                                      "
+                                    />
+                                    <div
+                                      class="checkbox pr-1"
                                     >
                                       <input
                                         type="checkbox"
-                                        v-model="form.show_stripe"
+                                        v-model="form.hide_price"
                                         :true-value="'1'"
                                         :false-value="'0'"
                                         class="checkbox-input"
-                                        id="checkbox7"
+                                        id="checkbox2"
                                       />
-                                      <label for="checkbox7"
-                                        >Show Countdown On Web
-                                      </label>
+                                      <label for="checkbox2">Hide Price</label>
                                     </div>
+                                    <!-- CARFAX market value lookup (shown only when enabled in settings) -->
+                                    <span class="zd-price-carfax">
+                                      <carfax-valuation-c-t-a :app_metadata="app_metadata"></carfax-valuation-c-t-a>
+                                    </span>
                                   </div>
-                                </div>
+                                </fieldset>
                               </div>
                             </div>
-
-                            <div class="col-12 text-right">
-                              <carfax-valuation-c-t-a
-                                :app_metadata="app_metadata"
-                              ></carfax-valuation-c-t-a>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Special Price</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <div class="custom-control custom-switch">
+                                  <input
+                                    type="checkbox"
+                                    v-model="form.special_price_on"
+                                    :true-value="'1'"
+                                    :false-value="'0'"
+                                    class="custom-control-input"
+                                    id="customSwitch13"
+                                    name="Special Price"
+                                  />
+                                  <label
+                                    class="custom-control-label"
+                                    for="customSwitch13"
+                                    id="on-price-ss"
+                                  ></label>
+                                </div>
+                                <!-- Special price amount: next to the toggle when it is on -->
+                                <div class="zd-special-price" v-show="form.special_price_on == '1'">
+                                <fieldset>
+                                  <div class="input-group">
+                                    <div class="input-group-append">
+                                      <span
+                                        class="input-group-text s-color-box"
+                                        style="color: #000"
+                                        >$</span
+                                      >
+                                    </div>
+                                    <input
+                                      type="text"
+                                      :class="{
+                                        'is-invalid': errors.hasOwnProperty(
+                                          'special_price',
+                                        ),
+                                      }"
+                                      @keydown="delete errors.special_price"
+                                      :title="errors.special_price"
+                                      v-model="form.special_price"
+                                      aria-label="Special Price"
+                                      class="form-control"
+                                      placeholder=""
+                                    />
+                                    <select
+                                      class="custom-select form-control d-none"
+                                      style="height: 37px"
+                                      v-model="form.special_price_type"
+                                      id="dateselector"
+                                      name=""
+                                    >
+                                      <option value="Forever">Forever</option>
+                                      <option value="Limited-Time">
+                                        Limited Time
+                                      </option>
+                                    </select>
+                                    <div
+                                      class="limit-time-block"
+                                      style="display: block"
+                                      v-show="
+                                        form.special_price_type ==
+                                          'Limited-Time'
+                                      "
+                                      id="Limited-Time"
+                                    >
+                                      <div class="input-group d-none">
+                                        <div class="fixed-t">
+                                          <fieldset class="has-icon-left">
+                                            <date-picker
+                                              v-model="
+                                                form.special_price_date
+                                              "
+                                              :format="'MM/DD/YYYY'"
+                                              :value-type="'MM/DD/YYYY'"
+                                            ></date-picker>
+                                            <div
+                                              class="form-control-position"
+                                            >
+                                              <i
+                                                class="bx bx-calendar font-medium-3"
+                                              ></i>
+                                            </div>
+                                          </fieldset>
+                                        </div>
+                                        <input
+                                          type="time"
+                                          v-model="form.special_price_time"
+                                          aria-label="Speical Price Time"
+                                          class="form-control"
+                                          value="12:00"
+                                          placeholder="Time"
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                </fieldset>
+                                </div>
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
                       <div class="col-md-12 col-12">
                         <div class="m-width-s">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Financing</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  v-model="form.financing_on"
-                                  :true-value="'1'"
-                                  :false-value="'0'"
-                                  class="custom-control-input"
-                                  id="customSwitch10"
-                                  name="Financing"
-                                />
-                                <label
-                                  class="custom-control-label"
-                                  for="customSwitch10"
-                                ></label>
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Financing</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <div class="custom-control custom-switch">
+                                  <input
+                                    type="checkbox"
+                                    v-model="form.financing_on"
+                                    :true-value="'1'"
+                                    :false-value="'0'"
+                                    class="custom-control-input"
+                                    id="customSwitch10"
+                                    name="Financing"
+                                  />
+                                  <label
+                                    class="custom-control-label"
+                                    for="customSwitch10"
+                                  ></label>
+                                </div>
                               </div>
                             </div>
-                            <div class="col-md-4">
-                              <label>Financing Special</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  v-model="form.financing_special"
-                                  :true-value="'1'"
-                                  :false-value="'0'"
-                                  class="custom-control-input"
-                                  name="Financing-Special"
-                                  id="customSwitch11"
-                                />
-                                <label
-                                  class="custom-control-label"
-                                  for="customSwitch11"
-                                ></label>
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Financing Special</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <div class="custom-control custom-switch">
+                                  <input
+                                    type="checkbox"
+                                    v-model="form.financing_special"
+                                    :true-value="'1'"
+                                    :false-value="'0'"
+                                    class="custom-control-input"
+                                    name="Financing-Special"
+                                    id="customSwitch11"
+                                  />
+                                  <label
+                                    class="custom-control-label"
+                                    for="customSwitch11"
+                                  ></label>
+                                </div>
                               </div>
                             </div>
-                            <div
-                              class="col-md-12 col-12"
-                              v-show="form.financing_special == '1'"
-                            >
-                              <div class="row">
-                                <div class="col-md-4">
-                                  <label
-                                    class="text-muted"
-                                    >Downpayment</label
-                                  >
-                                </div>
-                                <div class="col-md-8 form-group">
-                                  <div class="zd-slider-row">
-                                    <div class="zd-slider-track">
-                                      <vue-slider
-                                        :height="8"
-                                        width="100%"
-                                        :interval="0.01"
-                                        :tooltip="'always'"
-                                        :tooltip-formatter="'{value} %'"
-                                        v-model="form.downpayment"
-                                      />
+                            <div class="zd-vf zd-vf-full">
+                              <div
+                                class="col-md-12 col-12"
+                                v-show="form.financing_special == '1'"
+                              >
+                                <!-- Financing details: Downpayment | Interest Rate, Term | Payment Frequency -->
+                                <div class="row zd-vgrid">
+                                  <div class="zd-vf">
+                                    <div class="col-md-4">
+                                      <label
+                                        class="text-muted"
+                                        >Downpayment</label
+                                      >
                                     </div>
-                                    <div class="zd-slider-input-wrap">
-                                      <input
-                                        min="0"
-                                        max="100"
-                                        type="number"
-                                        step="0.01"
-                                        @keyup="changeDownpayment()"
-                                        v-model="form.downpayment"
-                                        class="form-control zd-slider-number-input"
-                                      />
-                                      <span class="zd-slider-unit">%</span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div class="col-md-4">
-                                  <label
-                                    class="text-muted"
-                                    >Interest Rate</label
-                                  >
-                                </div>
-                                <div class="col-md-8 form-group">
-                                  <div class="zd-slider-row">
-                                    <div class="zd-slider-track">
-                                      <vue-slider
-                                        :height="8"
-                                        width="100%"
-                                        :interval="0.01"
-                                        :tooltip="'always'"
-                                        :tooltip-formatter="'{value} %'"
-                                        v-model="form.interest_rate"
-                                      />
-                                    </div>
-                                    <div class="zd-slider-input-wrap">
-                                      <input
-                                        min="0"
-                                        max="100"
-                                        type="number"
-                                        step="0.01"
-                                        @keyup="changeInterestRate()"
-                                        v-model="form.interest_rate"
-                                        class="form-control zd-slider-number-input"
-                                      />
-                                      <span class="zd-slider-unit">%</span>
+                                    <div class="col-md-8 form-group">
+                                      <div class="zd-slider-row">
+                                        <div class="zd-slider-track">
+                                          <vue-slider
+                                            :height="8"
+                                            width="100%"
+                                            :interval="0.01"
+                                            :tooltip="'active'"
+                                            :tooltip-formatter="'{value} %'"
+                                            v-model="form.downpayment"
+                                          />
+                                        </div>
+                                        <div class="zd-slider-input-wrap">
+                                          <input
+                                            min="0"
+                                            max="100"
+                                            type="number"
+                                            step="0.01"
+                                            @keyup="changeDownpayment()"
+                                            v-model="form.downpayment"
+                                            class="form-control zd-slider-number-input"
+                                          />
+                                          <span class="zd-slider-unit">%</span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                                <div class="col-md-4">
-                                  <label
-                                    class="text-muted"
-                                    >Term</label
-                                  >
-                                </div>
-                                <div class="col-md-8 form-group">
-                                  <div class="zd-slider-row">
-                                    <div class="zd-slider-track">
-                                      <vue-slider
-                                        :height="8"
-                                        width="100%"
-                                        :max="96"
-                                        :tooltip="'always'"
-                                        :tooltip-formatter="'{value} Months'"
-                                        v-model="form.term"
-                                      />
+                                  <div class="zd-vf">
+                                    <div class="col-md-4">
+                                      <label
+                                        class="text-muted"
+                                        >Interest Rate</label
+                                      >
                                     </div>
-                                    <div class="zd-slider-input-wrap">
-                                      <input
-                                        min="0"
-                                        max="100"
-                                        type="number"
-                                        step="1"
-                                        @keyup="changeTerm()"
-                                        v-model="form.term"
-                                        class="form-control zd-slider-number-input"
-                                      />
-                                      <span class="zd-slider-unit">Months</span>
+                                    <div class="col-md-8 form-group">
+                                      <div class="zd-slider-row">
+                                        <div class="zd-slider-track">
+                                          <vue-slider
+                                            :height="8"
+                                            width="100%"
+                                            :interval="0.01"
+                                            :tooltip="'active'"
+                                            :tooltip-formatter="'{value} %'"
+                                            v-model="form.interest_rate"
+                                          />
+                                        </div>
+                                        <div class="zd-slider-input-wrap">
+                                          <input
+                                            min="0"
+                                            max="100"
+                                            type="number"
+                                            step="0.01"
+                                            @keyup="changeInterestRate()"
+                                            v-model="form.interest_rate"
+                                            class="form-control zd-slider-number-input"
+                                          />
+                                          <span class="zd-slider-unit">%</span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                                <div class="col-md-4">
-                                  <label class="text-muted"
-                                    >Payment Frequency</label
-                                  >
-                                </div>
-                                <div class="col-md-8 form-group">
-                                  <select
-                                    v-model="form.payment_frequency"
-                                    class="custom-select form-control"
-                                    id="PaymentFrequency"
-                                    name="Payment Frequency"
-                                  >
-                                    <option value="" selected disabled>
-                                      Select Payment
-                                    </option>
-                                    <option value="Weekly">Weekly</option>
-                                    <option value="Bi-Weekly">Bi-Weekly</option>
-                                    <option value="Monthly">Monthly</option>
-                                  </select>
-                                </div>
-                                <div class="col-md-4"></div>
-                                <div class="col-md-8 form-group">
-                                  <fieldset>
-                                    <div class="input-group">
-                                      <label class="mr-1">{{ EMI }}</label>
-                                      <label class="text-muted">{{
-                                        downpayment
-                                      }}</label>
+                                  <div class="zd-vf">
+                                    <div class="col-md-4">
+                                      <label
+                                        class="text-muted"
+                                        >Term</label
+                                      >
                                     </div>
-                                  </fieldset>
+                                    <div class="col-md-8 form-group">
+                                      <div class="zd-slider-row">
+                                        <div class="zd-slider-track">
+                                          <vue-slider
+                                            :height="8"
+                                            width="100%"
+                                            :max="96"
+                                            :tooltip="'active'"
+                                            :tooltip-formatter="'{value} Months'"
+                                            v-model="form.term"
+                                          />
+                                        </div>
+                                        <div class="zd-slider-input-wrap">
+                                          <input
+                                            min="0"
+                                            max="100"
+                                            type="number"
+                                            step="1"
+                                            @keyup="changeTerm()"
+                                            v-model="form.term"
+                                            class="form-control zd-slider-number-input"
+                                          />
+                                          <span class="zd-slider-unit">Months</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="zd-vf">
+                                    <div class="col-md-4">
+                                      <label class="text-muted"
+                                        >Payment Frequency</label
+                                      >
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                      <select
+                                        v-model="form.payment_frequency"
+                                        class="custom-select form-control"
+                                        id="PaymentFrequency"
+                                        name="Payment Frequency"
+                                      >
+                                        <option value="" selected disabled>
+                                          Select Payment
+                                        </option>
+                                        <option value="Weekly">Weekly</option>
+                                        <option value="Bi-Weekly">Bi-Weekly</option>
+                                        <option value="Monthly">Monthly</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="zd-vf zd-vf-full zd-emi-summary">
+                                    <div class="col-12 form-group">
+                                      <fieldset>
+                                        <div class="input-group">
+                                          <label class="mr-1">{{ EMI }}</label>
+                                          <label class="text-muted">{{
+                                            downpayment
+                                          }}</label>
+                                        </div>
+                                      </fieldset>
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -1266,28 +1286,30 @@
                       </div>
                       <div class="col-md-12 col-12">
                         <div class="m-width-s mb-0 pb-0 border-0">
-                          <div class="row">
-                            <div class="col-md-4">
-                              <label>Location</label>
-                            </div>
-                            <div class="col-md-8 form-group">
-                              <select
-                                class="custom-select form-control"
-                                v-model="form.location"
-                                id="location"
-                                name="location"
-                              >
-                                <option value="" selected disabled>
-                                  Select location
-                                </option>
-                                <option
-                                  :value="location"
-                                  v-for="location in locations"
-                                  :key="location.index"
+                          <div class="row zd-vgrid">
+                            <div class="zd-vf">
+                              <div class="col-md-4">
+                                <label>Location</label>
+                              </div>
+                              <div class="col-md-8 form-group">
+                                <select
+                                  class="custom-select form-control"
+                                  v-model="form.location"
+                                  id="location"
+                                  name="location"
                                 >
-                                  {{ location }}
-                                </option>
-                              </select>
+                                  <option value="" selected disabled>
+                                    Select location
+                                  </option>
+                                  <option
+                                    :value="location"
+                                    v-for="location in locations"
+                                    :key="location.index"
+                                  >
+                                    {{ location }}
+                                  </option>
+                                </select>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1354,12 +1376,23 @@
               <h4 class="card-title mb-0">
                 Features
               </h4>
-              <button
-                class="btn btn-secondary"
-                @click="populateDefaultOptions"
-              >
-                Populate Vehicle Options
-              </button>
+              <div class="zd-features-actions">
+                <button
+                  class="btn btn-icon btn-primary zd-cf-add"
+                  @click="custom_feature_count += 1"
+                  type="button"
+                  data-repeater-create=""
+                >
+                  <i class="bx bx-plus"></i>Add New Custom Feature
+                </button>
+                <button
+                  class="btn btn-secondary"
+                  type="button"
+                  @click="populateDefaultOptions"
+                >
+                  Populate Vehicle Options
+                </button>
+              </div>
             </div>
             <div class="card-content">
               <div class="card-body">
@@ -1807,52 +1840,32 @@
                   <!-- Standard Collapsable Section : OPEN -->
 
                   <!-- Custom Feature Collapsable Section : OPEN -->
-                  <div class="row record-repeater">
-                    <div class="col-md-4">
-                      <button
-                        class="btn btn-icon btn-primary"
-                        @click="custom_feature_count += 1"
-                        type="button"
-                        data-repeater-create=""
-                      >
-                        <i class="bx bx-plus"></i>Add New Custom Feature
-                      </button>
-                    </div>
-                    <div
-                      class="col-md-5 form-group"
-                      data-repeater-list="custom"
-                    >
+                  <div class="zd-cf" v-if="custom_feature_count > 0">
+                    <div class="zd-cf-grid" data-repeater-list="custom">
                       <div
-                        class="row"
+                        class="zd-cf-item"
                         data-repeater-item="features"
-                        style=""
                         v-for="n in this.custom_feature_count"
                         :key="n"
                       >
-                        <div class="col-md-10 col-12 form-group">
-                          <input
-                            type="text"
-                            class="form-control"
-                            v-model="form.custom_features[n - 1]"
-                            name="custom[0][features]"
-                          />
-                        </div>
-                        <div
-                          class="col-md-2 col-sm-12 form-group d-flex align-items-center"
+                        <input
+                          type="text"
+                          class="form-control"
+                          v-model="form.custom_features[n - 1]"
+                          name="custom[0][features]"
+                        />
+                        <button
+                          class="btn btn-danger zd-cf-remove"
+                          @click="
+                            form.custom_features.splice(n - 1, 1);
+                            custom_feature_count -= 1;
+                          "
+                          data-repeater-delete=""
+                          type="button"
+                          title="Remove feature"
                         >
-                          <button
-                            class="btn btn-danger text-nowrap px-1"
-                            @click="
-                              form.custom_features.splice(n - 1, 1);
-                              custom_feature_count -= 1;
-                            "
-                            data-repeater-delete=""
-                            type="button"
-                          >
-                            <i class="bx bx-x"></i>
-                          </button>
-                        </div>
-                        <!-- New Rows will be here -->
+                          <i class="bx bx-x"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1996,10 +2009,10 @@
                     <div class="row">
                       <div class="col-md-12 col-12 form-group">
                         <ul
-                          class="list-unstyled mt-0 mb-0 m-width-s pb-0 border-0"
+                          class="list-unstyled mt-0 mb-0 pb-0 border-0 zd-syn-grid"
                         >
                           <li
-                            class="d-inline-block mr-2 mb-1 main-syndi-cation"
+                            class="main-syndi-cation zd-syn-item"
                             v-for="syndication_company in active_syndication"
                             :key="syndication_company.slug"
                           >
@@ -2084,6 +2097,11 @@ export default {
         Event.fire("change_inventory_selling_price", newVal);
       }
     },
+    // Tells the page whether General has unsaved changes (the Save button is enabled only then)
+    generalStateText(text) {
+      if (this.general_snapshot === null) return;
+      Event.fire("inventory_general_dirty", text !== this.general_snapshot);
+    },
   },
   components: {
     "v-select": vSelect,
@@ -2101,6 +2119,8 @@ export default {
   data() {
     return {
       global: window.global,
+      // Saved state of the General form (JSON); null until the vehicle has loaded
+      general_snapshot: null,
       created_at: null,
       updated_at: null,
       editorOption: {},
@@ -2196,6 +2216,16 @@ export default {
     };
   },
   computed: {
+    // Everything the General Save sends (form + features), as text, to spot unsaved changes
+    generalStateText() {
+      return JSON.stringify({
+        form: this.form,
+        technical_specification: this.technical_specification,
+        generic_equipment: this.generic_equipment,
+        standard: this.standard,
+        optional: this.optional,
+      });
+    },
     ...mapGetters("inventoryView", [
       "getStatuses",
       "getSubStatues",
@@ -2292,6 +2322,11 @@ export default {
     },
   },
   methods: {
+    // Current values become the saved state (Save button disabled until something changes)
+    markGeneralSaved() {
+      this.general_snapshot = this.generalStateText;
+      Event.fire("inventory_general_dirty", false);
+    },
     populateDefaultOptions() {
       this.optional = this.default_optional;
     },
@@ -2621,6 +2656,7 @@ export default {
     const vm = this;
     this.form.stock_date = moment(new Date()).format("MM/DD/YYYY");
 
+
     this.getYears();
     this.getBodyTypes();
     this.getDoors();
@@ -2785,6 +2821,10 @@ export default {
           created_at: vm.created_at,
           updated_at: vm.updated_at,
         });
+
+        // Values just loaded = saved state. Short wait so dropdown lists / the Title editor
+        // finish filling their values first (they would otherwise count as a change).
+        setTimeout(() => vm.markGeneralSaved(), 800);
       });
     }
   },
@@ -2904,6 +2944,8 @@ export default {
         .then(({ data }) => {
           toast.success(success_message);
           toast.close();
+          // Saved: the Save button goes back to disabled until the next change
+          vm.markGeneralSaved();
 
           setTimeout(function() {
             Event.fire("save_complete", data);
@@ -3074,5 +3116,397 @@ export default {
   color: #475569;
   white-space: nowrap;
   min-width: 46px;
+}
+
+/* ---------- Vehicle Information: two fields per line ----------
+   Each label + box pair (.zd-vf) keeps the old look: label on the left, box on the right.
+   Title, Vehicle and the extra blocks (special price details, Carfax, downpayment) use the full line. */
+#general-block-list .zd-vgrid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 48px;
+  /* No 880px limit (style.css .m-width-s .row): the two columns share the whole card */
+  max-width: none !important;
+  margin-left: 0;
+  margin-right: 0;
+  /* Thin line between the two columns */
+  background: linear-gradient(#e8edf3, #e8edf3) center top / 1px 100% no-repeat;
+}
+
+#general-block-list .zd-vf {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  align-content: start;
+  min-width: 0;
+
+  /* Full line (Title, Vehicle, extra blocks): white behind it so the middle line does not cross it */
+  &.zd-vf-full {
+    grid-column: 1 / -1;
+    position: relative;
+    background: #ffffff;
+  }
+
+  /* Bootstrap column widths do not apply inside a pair; every box goes in the right column */
+  > [class*="col-"] {
+    flex: none;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    grid-column: 2;
+  }
+
+  /* Label on the left (long labels wrap) */
+  /* (the label is 40px high and centred, like the boxes, so it lines up with the first box) */
+  > :first-child {
+    grid-column: 1;
+    grid-row: 1;
+
+    label {
+      margin-bottom: 0;
+      white-space: normal;
+      line-height: 1.3;
+    }
+  }
+
+  /* Boxes that share a line (Status: 2 dropdowns + checkbox, Stock #: number + date) may wrap
+     to a second line instead of being squeezed, so their text shows in full */
+  .input-group {
+    flex-wrap: wrap !important;
+    row-gap: 8px;
+  }
+
+  .input-group > .custom-select {
+    flex: 1 1 0 !important;
+    min-width: 120px;
+  }
+
+  .input-group > input.form-control {
+    flex: 1 1 150px !important;
+    min-width: 150px;
+  }
+
+  .input-group > fieldset.has-icon-left {
+    flex: 0 1 160px;
+    min-width: 140px;
+  }
+
+  .input-group > .checkbox {
+    flex: 0 0 auto;
+  }
+
+  /* Empty spacer columns of the old layout */
+  > .col-md-4:empty {
+    display: none;
+  }
+
+  /* An extra block on its own line (no label) uses the whole width */
+  > .col-12:first-child,
+  > .col-md-12:first-child {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}
+
+/* Colour: picker and text box side by side next to the label */
+#general-block-list .zd-vf:has(> .col-md-5) {
+  grid-template-columns: 130px minmax(0, 5fr) minmax(0, 3fr);
+
+  > .col-md-5 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  > .col-md-3 {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* Smaller screens: one field per line (label still on the left) */
+@media (max-width: 1199.98px) {
+  #general-block-list .zd-vgrid {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+  }
+}
+
+/* Phone: label above the box */
+@media (max-width: 575.98px) {
+  #general-block-list .zd-vf {
+    grid-template-columns: minmax(0, 1fr);
+
+    > [class*="col-"] {
+      grid-column: 1;
+    }
+
+    > :first-child {
+      padding-top: 0;
+      margin-bottom: 4px;
+    }
+  }
+
+  #general-block-list .zd-vf:has(> .col-md-5) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    > .col-md-5 {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    > .col-md-3 {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+}
+
+/* ---------- Compact spacing for the whole General tab (less scrolling) ----------
+   Same fonts and fields; only padding, gaps and box heights are smaller.
+   ("#general-block-list.tab-pane" so these win over the app-wide !important rules in app.scss) */
+#general-block-list.tab-pane {
+  .card {
+    margin-bottom: 0.85rem !important;
+  }
+
+  .card-header.border-line-bottom-title {
+    padding: 0.6rem 1.25rem !important;
+  }
+
+  .card-body {
+    padding: 0.85rem 1.25rem 0.25rem !important;
+  }
+
+  #general .m-width-s {
+    padding-bottom: 0.15rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .card .form-group:not([style*="display: none"]):not([style*="display:none"]) {
+    margin-bottom: 0.55rem !important;
+    min-height: 36px !important;
+  }
+
+  .form-control,
+  .custom-select {
+    height: 36px !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+  }
+
+  .input-group-append .input-group-text,
+  .input-group-prepend .input-group-text,
+  .input-group-text.s-color-box {
+    height: 36px !important;
+  }
+
+  .input-group-append .btn,
+  .input-group > .btn {
+    height: 36px;
+  }
+
+  .col-md-4 > label {
+    min-height: 36px !important;
+  }
+
+  .checkbox {
+    min-height: 30px !important;
+  }
+}
+
+/* ---------- Pricing & financing ---------- */
+#general-block-list.tab-pane {
+  /* CARFAX market value: small button next to Hide Price (the logo was 150px on its own line) */
+  .zd-price-carfax {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+
+    .btn-link {
+      height: auto !important;
+      padding: 0 !important;
+      margin: 0 0 0 4px !important;
+      border: 0 !important;
+    }
+
+    img {
+      width: 92px !important;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+  }
+
+  /* Special price: amount box on the same line as its toggle */
+  .zd-special-price {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 14px;
+
+    .input-group {
+      flex-wrap: nowrap !important;
+    }
+  }
+
+  /* Monthly / bi-weekly payment result under the financing sliders */
+  .zd-emi-summary .form-group {
+    min-height: 0 !important;
+    margin-bottom: 0.6rem !important;
+  }
+
+  .zd-emi-summary .input-group {
+    gap: 6px 16px;
+    padding: 8px 14px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #f0f7ff;
+
+    label {
+      margin: 0 !important;
+    }
+
+    label.mr-1 {
+      color: #1d4ed8 !important;
+    }
+  }
+}
+
+/* ---------- Features header: Add New Custom Feature + Populate Vehicle Options together on the right ---------- */
+#general-block-list .zd-features-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 38px;
+    white-space: nowrap;
+  }
+
+  .zd-cf-add i {
+    font-size: 18px;
+    position: static;
+    top: 0;
+  }
+}
+
+/* ---------- Custom features: full width, 2 per line ---------- */
+#general-block-list .zd-cf {
+  margin-bottom: 0.55rem;
+
+  .zd-cf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+
+  .zd-cf-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    .form-control {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .zd-cf-remove {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    i {
+      font-size: 18px;
+      position: static;
+      top: 0;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .zd-cf-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* ---------- Syndication: same-size logo boxes that fill the whole card width ---------- */
+#general-block-list .zd-syn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  max-width: none;
+  /* The parent .form-group is display:flex (app.scss), so take the full width */
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+
+  .zd-syn-item {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 10px;
+    margin: 0;
+    border: 1px solid #e5e9f0;
+    border-radius: 8px;
+    background: #fff;
+    min-width: 0;
+
+    fieldset,
+    .checkbox {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .checkbox {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 44px;
+    }
+
+    /* Checkbox square sits in the middle of the box height */
+    .checkbox label:before,
+    .checkbox label:after {
+      top: 12px;
+    }
+
+    .checkbox input:checked ~ label:after {
+      top: 18px;
+    }
+
+    .checkbox label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      margin-left: 1.75rem;
+      cursor: pointer;
+    }
+  }
+
+  img.syndi-cation-icon {
+    max-width: 100%;
+    max-height: 40px;
+    object-fit: contain;
+    box-shadow: none;
+  }
 }
 </style>

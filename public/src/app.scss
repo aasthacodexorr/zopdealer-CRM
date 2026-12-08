@@ -1071,3 +1071,68 @@ tr.row-compact {
     }
   }
 }
+
+/* ---------- Inventory section: messages as toasts in the top-right corner ----------
+   SweetAlert toasts (position "bottom" etc.) move below the top header on the right and get the theme look.
+   Only on inventory pages (body.zd-inventory-section is set by the router). Confirm popups are not changed. */
+body.zd-inventory-section.swal2-toast-shown .swal2-container {
+  &.swal2-bottom,
+  &.swal2-bottom-start,
+  &.swal2-bottom-end,
+  &.swal2-bottom-left,
+  &.swal2-bottom-right,
+  &.swal2-top,
+  &.swal2-center {
+    top: 76px !important;
+    right: 16px !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+  }
+}
+
+body.zd-inventory-section .swal2-popup.swal2-toast {
+  min-width: 280px;
+  max-width: 380px;
+  padding: 10px 14px !important;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+
+  .swal2-title {
+    margin: 0 0 0 10px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.4;
+    color: #0f172a;
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .swal2-timer-progress-bar {
+    background: rgba(37, 99, 235, 0.25);
+  }
+
+  &.swal2-icon-success,
+  &:has(.swal2-success.swal2-icon-show) {
+    border-left-color: #16a34a;
+  }
+
+  &.swal2-icon-error,
+  &:has(.swal2-error.swal2-icon-show) {
+    border-left-color: #dc2626;
+  }
+
+  &.swal2-icon-warning,
+  &:has(.swal2-warning.swal2-icon-show) {
+    border-left-color: #f59e0b;
+  }
+
+  &.swal2-icon-info,
+  &:has(.swal2-info.swal2-icon-show) {
+    border-left-color: #2563eb;
+  }
+}

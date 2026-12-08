@@ -48,15 +48,17 @@
           <i class="bx bxs-purchase-tag-alt"></i>
         </button>
         -->
-        <!-- Tags: internal + external tag count; names on hover. Not clickable. -->
-        <span
+        <!-- Tags: internal + external tag count; counts on hover, click opens the tag names -->
+        <inventory-tag-popover
           class="flag-icon flag-tags"
           :class="{ 'is-on': tagCount > 0 }"
-          :title="tagTooltip"
+          :tooltip="tagTooltip"
+          :internal="internalTagList"
+          :external="externalTagList"
         >
           <i class="bx bxs-purchase-tag-alt"></i>
           <span v-if="tagCount > 0" class="tag-count-badge">{{ tagCount }}</span>
-        </span>
+        </inventory-tag-popover>
       </div>
     </td>
 
@@ -311,11 +313,13 @@ import inventoryItemMixin from "./inventoryItemMixin";
 import InventoryItemCurrencyComponent from "./InventoryItemCurrencyComponent.vue";
 import InventoryItemOdometerComponent from "./InventoryItemOdometerComponent.vue";
 import InventoryActionMenu from "./InventoryActionMenu.vue";
+import InventoryTagPopover from "./InventoryTagPopover.vue";
 
 export default {
   name: "InventoryItem",
   mixins: [inventoryItemMixin],
   components: {
+    InventoryTagPopover,
     InventoryItemCurrencyComponent,
     InventoryItemOdometerComponent,
     InventoryActionMenu,
@@ -431,10 +435,13 @@ export default {
   border: 0;
   background: transparent;
 
-  /* Eye and tags are display only (hover shows the text) */
-  &.flag-eye,
-  &.flag-tags {
+  /* Eye is display only (hover shows the text); tags open a small popup on click */
+  &.flag-eye {
     cursor: default;
+  }
+
+  &.flag-tags {
+    cursor: pointer;
   }
 
   &.flag-eye.is-on {
@@ -445,14 +452,14 @@ export default {
     color: #f5b301;
   }
 
-  /* Tags: light grey with no tags; darker icon + blue count badge when the vehicle has tags */
+  /* Tags: grey with no tags; black icon + blue count badge when the vehicle has tags */
   &.flag-tags {
     position: relative;
     font-size: 18px;
     color: #cbd5e1;
 
     &.is-on {
-      color: #64748b;
+      color: #0f172a;
     }
 
     .tag-count-badge {

@@ -5,6 +5,8 @@
       style="overflow: visible"
     >
       <div class="inventory-manage-shell__inner">
+        <!-- Vehicle header, then the section tabs, then the section content (only the content scrolls in update mode) -->
+        <div class="inventory-manage-scroll" :class="{ 'is-scroll': updateView }">
         <!-- Top Page Header: Create Mode -->
         <div v-if="!updateView" class="inventory-manage-page-header inventory-manage-page-header--create">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -121,245 +123,246 @@
             </div>
           </div>
         </div>
+        <!-- Section tabs: below the vehicle header (header and tabs stay fixed; only the content scrolls) -->
+        <nav v-if="updateView" class="inventory-top-tabs" aria-label="Inventory sections">
+          <ul class="nav inventory-top-tabs__list" role="tablist">
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                @click="
+                  show_general_submit_button = true;
+                  show_disclosures_submit_button = false;
+                  show_purchase_submit_button = false;
+                  show_digital_retailing_button = false;
+                "
+                id="general-tab"
+                data-toggle="tab"
+                href="#general-block-list"
+                aria-controls="information"
+                role="tab"
+                aria-selected="true"
+              >
+                <i class="bx bx-car"></i>
+                <span>General</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-show="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = true;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="disclosure-tab"
+                data-toggle="tab"
+                href="#disclosure-block-list"
+                aria-controls="Disclosure Tab"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-file-blank"></i>
+                <span>Disclosures</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-show="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="information-tab"
+                data-toggle="tab"
+                href="#media-block-list"
+                aria-controls="information"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-images"></i>
+                <span>Media</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-if="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="attachment-tab"
+                data-toggle="tab"
+                href="#attachments-block-list"
+                aria-controls="information"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-paperclip"></i>
+                <span>Attachments</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-show="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-note-tab"
+                data-toggle="tab"
+                href="#inventory-notes"
+                aria-controls="Notes"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-note"></i>
+                <span>Notes</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-show="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-inspection-tab"
+                data-toggle="tab"
+                href="#inventory-inspection-panel"
+                aria-controls="Inventory Inspection Tab"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-check-shield"></i>
+                <span>Inspection</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-if="updateView && isAuthorized"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = true;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-purchase-tab"
+                data-toggle="tab"
+                href="#inventory-purchase-panel"
+                aria-controls="information"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-receipt"></i>
+                <span>Purchase</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-if="updateView && isAuthorized"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="update-tab"
+                data-toggle="tab"
+                href="#expenses-block-list"
+                aria-controls="information"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-dollar-circle"></i>
+                <span>Expenses</span>
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-if="updateView && isAuthorized"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-deals-tab"
+                data-toggle="tab"
+                href="#inventory-deals-panel"
+                aria-controls="Inventory Deals Panel"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-briefcase"></i>
+                <span>Deals</span>
+                <span
+                  v-show="deal_count != '0'"
+                  class="badge badge-light-primary badge-pill badge-round ml-auto"
+                  >{{ deal_count }}</span
+                >
+              </a>
+            </li>
+            <li
+              class="nav-item"
+              v-if="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = true;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-digital-retail-tab"
+                data-toggle="tab"
+                href="#inventory-digital-retail-panel"
+                aria-controls="information"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-calculator"></i>
+                <span>e-Quote</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
         <div class="content-overlay"></div>
         <div class="content-body inventory-manage-content-body">
           <div class="inventory-manage-workspace" :class="{ 'is-create-mode': !updateView }">
-            <aside v-if="updateView" class="inventory-side-nav" aria-label="Inventory sections">
-              <ul class="nav flex-column inventory-side-tabs" role="tablist">
-                <li class="nav-item">
-                  <a
-                    class="nav-link active"
-                    @click="
-                      show_general_submit_button = true;
-                      show_disclosures_submit_button = false;
-                      show_purchase_submit_button = false;
-                      show_digital_retailing_button = false;
-                    "
-                    id="general-tab"
-                    data-toggle="tab"
-                    href="#general-block-list"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="true"
-                  >
-                    <i class="bx bx-car"></i>
-                    <span>General</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-show="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = true;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="disclosure-tab"
-                    data-toggle="tab"
-                    href="#disclosure-block-list"
-                    aria-controls="Disclosure Tab"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-file-blank"></i>
-                    <span>Disclosures</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-show="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="information-tab"
-                    data-toggle="tab"
-                    href="#media-block-list"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-images"></i>
-                    <span>Media</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-if="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="attachment-tab"
-                    data-toggle="tab"
-                    href="#attachments-block-list"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-paperclip"></i>
-                    <span>Attachments</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-show="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="inventory-note-tab"
-                    data-toggle="tab"
-                    href="#inventory-notes"
-                    aria-controls="Notes"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-note"></i>
-                    <span>Notes</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-show="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="inventory-inspection-tab"
-                    data-toggle="tab"
-                    href="#inventory-inspection-panel"
-                    aria-controls="Inventory Inspection Tab"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-check-shield"></i>
-                    <span>Inspection</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-if="updateView && isAuthorized"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = true;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="inventory-purchase-tab"
-                    data-toggle="tab"
-                    href="#inventory-purchase-panel"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-receipt"></i>
-                    <span>Purchase</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-if="updateView && isAuthorized"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="update-tab"
-                    data-toggle="tab"
-                    href="#expenses-block-list"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-dollar-circle"></i>
-                    <span>Expenses</span>
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-if="updateView && isAuthorized"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = false;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="inventory-deals-tab"
-                    data-toggle="tab"
-                    href="#inventory-deals-panel"
-                    aria-controls="Inventory Deals Panel"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-briefcase"></i>
-                    <span>Deals</span>
-                    <span
-                      v-show="deal_count != '0'"
-                      class="badge badge-light-primary badge-pill badge-round ml-auto"
-                      >{{ deal_count }}</span
-                    >
-                  </a>
-                </li>
-                <li
-                  class="nav-item"
-                  v-if="updateView"
-                  @click="
-                    show_general_submit_button = false;
-                    show_disclosures_submit_button = false;
-                    show_purchase_submit_button = false;
-                    show_digital_retailing_button = true;
-                  "
-                >
-                  <a
-                    class="nav-link"
-                    id="inventory-digital-retail-tab"
-                    data-toggle="tab"
-                    href="#inventory-digital-retail-panel"
-                    aria-controls="information"
-                    role="tab"
-                    aria-selected="false"
-                  >
-                    <i class="bx bx-calculator"></i>
-                    <span>e-Quote</span>
-                  </a>
-                </li>
-              </ul>
-            </aside>
             <div class="inventory-manage-main">
               <div
                 v-if="
@@ -376,7 +379,8 @@
                   <button
                     v-show="show_general_submit_button"
                     type="submit"
-                    :disabled="!submit_button"
+                    :disabled="!submit_button || !general_dirty"
+                    :title="general_dirty ? 'Save changes' : 'No changes to save'"
                     class="btn btn-sm btn-primary zd-header-btn"
                     @click="createEvent"
                   >
@@ -459,6 +463,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -718,6 +723,8 @@ export default {
       enable_buyers_guide: "0",
       view_number: 0,
       submit_button: true,
+      // General tab has unsaved changes (its Save button is enabled only then)
+      general_dirty: false,
       selling_price: 0,
       purchase: {},
       inventory: {
@@ -1139,6 +1146,9 @@ export default {
   },
   mounted() {
     const vm = this;
+    Event.listen("inventory_general_dirty", (dirty) => {
+      vm.general_dirty = Boolean(dirty);
+    });
     Event.listen("save_complete", (data) => {
       vm.$data.submit_button = true;
       vm.getHeaderImage();
@@ -1188,6 +1198,7 @@ export default {
   },
   beforeUnmount() {
     Event.vue.$off("save_inventory", null);
+    Event.vue.$off("inventory_general_dirty", null);
     Event.vue.$off("save_inventory_purchase", null);
     Event.vue.$off("save_inventory_disclosures", null);
     Event.vue.$off("save_inventory_digital_retailing", null);
@@ -1202,7 +1213,8 @@ ul.nav.nav-tabs {
 .inventory-manage-page-header {
   background: #ffffff !important;
   border-bottom: 1px solid #f1f5f9 !important;
-  padding: 1rem 1.75rem !important;
+  /* compact header (less scrolling) */
+  padding: 0.6rem 1.75rem !important;
   margin-bottom: 0 !important;
   box-shadow: none !important;
 
@@ -1227,8 +1239,8 @@ ul.nav.nav-tabs {
   }
 
   .inventory-header-thumb {
-    width: 68px;
-    height: 50px;
+    width: 58px;
+    height: 42px;
     border-radius: 8px;
     overflow: hidden;
     border: 1px solid #e2e8f0;
@@ -1389,8 +1401,9 @@ ul.nav.nav-tabs {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 8px 18px;
-    margin-bottom: 14px;
+    /* slim bar: section title + Save */
+    padding: 5px 16px;
+    margin-bottom: 10px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 
     &__title {
@@ -1543,7 +1556,164 @@ ul.nav.nav-tabs {
   }
 }
 
+/* ---------- Section tabs: one row below the vehicle header (General, Disclosures, Media ...) ---------- */
+/* No line between the header and the tabs: they read as one block */
+.inventory-manage-page-header:has(+ .inventory-top-tabs) {
+  border-bottom: 0 !important;
+  padding-bottom: 0.35rem !important;
+}
+
+.inventory-top-tabs {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 6;
+  padding: 0 1.75rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+
+  .inventory-top-tabs__list {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+  }
+
+  .nav-item {
+    flex: 0 0 auto;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 14px 11px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+
+    i {
+      font-size: 17px;
+      color: #94a3b8;
+      transition: color 0.15s ease;
+    }
+
+    .badge {
+      margin-left: 2px;
+    }
+
+    &:hover {
+      color: #0f172a;
+
+      i {
+        color: #475569;
+      }
+    }
+
+    &.active {
+      color: #2563eb;
+      font-weight: 600;
+      border-bottom-color: #2563eb;
+      background: transparent;
+
+      i {
+        color: #2563eb;
+      }
+    }
+  }
+}
+
+/* Desktop: tabs and the vehicle header stay fixed at the top; only the section below them scrolls.
+   The section's title + Save bar sticks to the top of that scroll area so Save is always reachable. */
+@media (min-width: 992px) {
+  .inventory-manage-root.is-manage-mode {
+    .inventory-manage-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .inventory-manage-scroll.is-scroll {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f8fafc;
+
+      /* Vehicle header and the tabs below it: fixed, do not scroll */
+      > .inventory-manage-page-header,
+      > .inventory-top-tabs {
+        flex: 0 0 auto;
+      }
+
+      /* Only the section content scrolls */
+      > .inventory-manage-content-body {
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .inventory-manage-workspace,
+      .inventory-manage-main {
+        display: block;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+
+      /* Less grey space around the title + Save bar */
+      .inventory-manage-main {
+        padding: 8px 24px 0;
+      }
+
+      /* Section title + Save: full-width bar right under the tabs (edge to edge, no card look),
+         text lined up with the tabs and Save lined up with the header buttons */
+      .inventory-tab-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        margin: -8px -24px 10px;
+        padding: 6px 1.75rem;
+        border: 0;
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .inventory-manage-main > .tab-content {
+        overflow: visible;
+        padding-bottom: 48px;
+      }
+    }
+  }
+}
+
 @media (max-width: 991.98px) {
+  .inventory-top-tabs {
+    padding: 0 1rem;
+  }
+
   .inventory-manage-workspace {
     flex-direction: column;
     padding: 12px 16px 24px;

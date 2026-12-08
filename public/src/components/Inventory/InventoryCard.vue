@@ -31,15 +31,15 @@
       </label>
 
       <div class="card-flags">
-        <button
-          type="button"
+        <!-- Eye: visibility key from the list API (green = shown, grey = hidden). Not clickable, same as the table. -->
+        <span
           class="card-flag card-flag-eye"
           :class="{ 'is-eye-on': isVisibleOnWebsite }"
-          :title="(isVisibleOnWebsite ? 'Visible on website' : 'Hidden from website') + ' · Click to view information'"
-          @click.stop="openPreview"
+          :title="isVisibleOnWebsite ? 'Shown on website' : 'Hidden from website'"
+          @click.stop
         >
           <i class="bx" :class="isVisibleOnWebsite ? 'bxs-show' : 'bx-hide'"></i>
-        </button>
+        </span>
         <span
           class="card-flag"
           :class="{ 'is-star-on': isFeatured }"
@@ -48,6 +48,7 @@
         >
           <i class="bx" :class="isFeatured ? 'bxs-star' : 'bx-star'"></i>
         </span>
+        <!-- Window sticker download: kept for later, not used for now (same as the table)
         <button
           type="button"
           class="card-flag card-flag-sticker"
@@ -56,6 +57,18 @@
         >
           <i class="bx bxs-purchase-tag-alt"></i>
         </button>
+        -->
+        <!-- Tags: internal + external tag count; counts on hover, click opens the tag names (same as the table) -->
+        <inventory-tag-popover
+          class="card-flag card-flag-tags"
+          :class="{ 'is-on': tagCount > 0 }"
+          :tooltip="tagTooltip"
+          :internal="internalTagList"
+          :external="externalTagList"
+        >
+          <i class="bx bxs-purchase-tag-alt"></i>
+          <span v-if="tagCount > 0" class="tag-count-badge">{{ tagCount }}</span>
+        </inventory-tag-popover>
       </div>
 
       <span v-if="imageCount > 1" class="card-photo-count">
@@ -77,6 +90,7 @@
         >
           {{ vehicleFullTitle }}
         </div>
+        <!-- 3-dot menu: kept for later, not used for now (same as the table)
         <button type="button" class="row-menu-btn" :class="{ 'is-open': menuOpen }" title="More actions" @click.stop="toggleMenu">
           <i class="bx bx-dots-vertical-rounded"></i>
         </button>
@@ -86,6 +100,7 @@
           :menu-style="menuStyle"
           @select="onMenuAction"
         ></inventory-action-menu>
+        -->
       </div>
 
       <!-- Same order as the table: VIN, then Stock -->
@@ -186,7 +201,9 @@
         >
           <i class="bx" :class="hasInspectionReport ? 'bx-check-square' : 'bx-square'"></i>
         </button>
+        <!-- Disclosure tile removed (DISC column is removed from the table too)
         <span class="icon-tile tile-disc" title="Disclosure: coming soon">—</span>
+        -->
         <a
           v-if="vdpHref"
           :href="vdpHref"
@@ -217,11 +234,13 @@ import inventoryItemMixin from "./inventoryItemMixin";
 import InventoryItemCurrencyComponent from "./InventoryItemCurrencyComponent.vue";
 import InventoryItemOdometerComponent from "./InventoryItemOdometerComponent.vue";
 import InventoryActionMenu from "./InventoryActionMenu.vue";
+import InventoryTagPopover from "./InventoryTagPopover.vue";
 
 export default {
   name: "InventoryCard",
   mixins: [inventoryItemMixin],
   components: {
+    InventoryTagPopover,
     InventoryItemCurrencyComponent,
     InventoryItemOdometerComponent,
     InventoryActionMenu,
@@ -305,8 +324,40 @@ export default {
   border: 0;
   cursor: default;
 
+  /* Eye and tags are display only (hover shows the text) */
   &.card-flag-eye {
-    cursor: pointer;
+    cursor: default;
+  }
+
+  &.card-flag-tags {
+    cursor: pointer !important;
+  }
+
+  /* Tags: grey with no tags; black icon + blue count badge when the vehicle has tags */
+  &.card-flag-tags {
+    position: relative;
+    color: #cbd5e1;
+
+    &.is-on {
+      color: #0f172a;
+    }
+
+    .tag-count-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 16px;
+      text-align: center;
+      box-shadow: 0 0 0 1.5px #ffffff;
+    }
   }
 
   &.is-eye-on {
@@ -767,7 +818,7 @@ export default {
 
 /* ---------- Cursor: hand only on clickable parts; status, DIS, star, leads are read-only ---------- */
 .inv-card {
-  .card-flag:not(.card-flag-eye):not(.card-flag-sticker),
+  .card-flag:not(.card-flag-eye):not(.card-flag-sticker):not(.card-flag-tags),
   .lead-pill,
   .sub-status-box,
   .status-line,

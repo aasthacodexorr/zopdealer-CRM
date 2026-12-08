@@ -1,5 +1,8 @@
 <template>
-  <div class="inventory-preview-panel shadow-sm">
+  <div
+    class="inventory-preview-panel shadow-sm"
+    :style="{ '--zd-panel-top': headerOffset + 'px' }"
+  >
     <!-- Vue Easy Lightbox for full image expansion -->
     <vue-easy-lightbox
       escDisabled
@@ -31,7 +34,7 @@
     </button>
 
     <!-- Scrollable Panel Body -->
-    <div class="preview-scroll-container">
+    <div class="preview-scroll-container" ref="scrollContainer">
       <!-- 1. Vehicle Image Gallery -->
       <div class="preview-gallery-container">
         <div class="preview-image-wrapper">
@@ -39,7 +42,8 @@
             :src="currentImageUrl"
             :alt="vehicleTitle"
             class="preview-main-image"
-            @click="lightboxVisible = true"
+            :class="{ 'is-placeholder': !hasRealPhotos }"
+            @click="hasRealPhotos && (lightboxVisible = true)"
             @error="handleImageError"
           />
 
@@ -63,8 +67,8 @@
             <i class="bx bx-chevron-right"></i>
           </button>
 
-          <!-- Counter Badge -->
-          <div class="gallery-counter-badge">
+          <!-- Counter Badge: only with 2 or more real photos (not for the "Photos coming soon" placeholder) -->
+          <div v-if="realPhotoCount > 1" class="gallery-counter-badge">
             # {{ currentImageIndex + 1 }}/{{ totalImagesCount }}
           </div>
         </div>
@@ -85,7 +89,9 @@
             {{ displayStatusText }}
           </span>
 
+          <!-- Only for an Instock vehicle with a website link (same rule as the detail page) -->
           <button
+            v-if="canShowVdp"
             type="button"
             class="preview-website-btn"
             title="Open VDP in new tab"
@@ -110,6 +116,8 @@
             >
               Overview
             </button>
+            <!-- Attachments and Disclosures tabs hidden: their details now show in the
+                 "Attachments & Links" and "Disclosures & Notes" cards below.
             <button
               type="button"
               class="preview-tab-item"
@@ -117,7 +125,7 @@
               @click="activeTab = 'attachments'"
             >
               Attachments
-              <span v-if="files.length > 0" class="tab-count-badge">{{ files.length }}</span>
+              <span v-if="files.length > 0" class="tab-count-badge">{ { files.length } }</span>
             </button>
             <button
               type="button"
@@ -127,6 +135,7 @@
             >
               Disclosures
             </button>
+            -->
             <button
               type="button"
               class="preview-tab-item"
@@ -142,9 +151,16 @@
               @click="activeTab = 'history'"
             >
               History
-              <span v-if="deals.length + all_notes.length > 0" class="tab-count-badge">
-                {{ deals.length + all_notes.length }}
-              </span>
+              <span v-if="deals.length > 0" class="tab-count-badge">{{ deals.length }}</span>
+            </button>
+            <button
+              type="button"
+              class="preview-tab-item"
+              :class="{ active: activeTab === 'notes' }"
+              @click="activeTab = 'notes'"
+            >
+              Notes
+              <span v-if="all_notes.length > 0" class="tab-count-badge">{{ all_notes.length }}</span>
             </button>
           </div>
 
@@ -211,7 +227,7 @@
               </div>
             </div>
 
-            <!-- TAB: Attachments -->
+            <!-- TAB: Attachments (hidden, shown in Attachments & Links card)
             <div v-show="activeTab === 'attachments'" class="tab-pane-content">
               <div v-if="files.length > 0" class="preview-attachments-list">
                 <div
@@ -221,7 +237,7 @@
                 >
                   <div class="preview-attachment-info">
                     <i class="bx bxs-file-pdf attachment-icon"></i>
-                    <span class="attachment-name">{{ file.header || 'Document' }}</span>
+                    <span class="attachment-name">{ { file.header || 'Document' } }</span>
                   </div>
                   <a
                     :href="parseAbsoluteOrRelativeUrl(file.file_url)"
@@ -238,36 +254,38 @@
                 <p>No attachments available for this vehicle.</p>
               </div>
             </div>
+            -->
 
-            <!-- TAB: Disclosures -->
+            <!-- TAB: Disclosures (hidden, shown in Disclosures & Notes card)
             <div v-show="activeTab === 'disclosures'" class="tab-pane-content">
               <div class="preview-key-value-list">
                 <div class="preview-kv-row">
                   <span class="preview-kv-label">Brand</span>
-                  <span class="preview-kv-value">{{ disclosures.brand || 'No' }}</span>
+                  <span class="preview-kv-value">{ { disclosures.brand || 'No' } }</span>
                 </div>
                 <div class="preview-kv-row">
                   <span class="preview-kv-label">Certified</span>
-                  <span class="preview-kv-value">{{ disclosures.certified || 'No' }}</span>
+                  <span class="preview-kv-value">{ { disclosures.certified || 'No' } }</span>
                 </div>
                 <div class="preview-kv-row">
                   <span class="preview-kv-label">Rebuilt Status</span>
-                  <span class="preview-kv-value">{{ disclosures.rebuilt_status || 'No' }}</span>
+                  <span class="preview-kv-value">{ { disclosures.rebuilt_status || 'No' } }</span>
                 </div>
                 <div class="preview-kv-row">
                   <span class="preview-kv-label">Accident History</span>
-                  <span class="preview-kv-value">{{ disclosures.accident_history || 'No' }}</span>
+                  <span class="preview-kv-value">{ { disclosures.accident_history || 'No' } }</span>
                 </div>
                 <div class="preview-kv-row">
                   <span class="preview-kv-label">Lien Status</span>
-                  <span class="preview-kv-value">{{ disclosures.lien_status || 'Clear' }}</span>
+                  <span class="preview-kv-value">{ { disclosures.lien_status || 'Clear' } }</span>
                 </div>
                 <div v-if="disclosures.complete_disclosure" class="mt-2">
                   <label class="preview-kv-label d-block mb-1">Complete Disclosure</label>
-                  <p class="preview-disclosure-text">{{ disclosures.complete_disclosure }}</p>
+                  <p class="preview-disclosure-text">{ { disclosures.complete_disclosure } }</p>
                 </div>
               </div>
             </div>
+            -->
 
             <!-- TAB: Additional Info -->
             <div v-show="activeTab === 'additional'" class="tab-pane-content">
@@ -319,9 +337,12 @@
                     </span>
                     <span class="badge badge-light-primary">{{ deal.status }}</span>
                   </div>
-                  <div class="d-flex justify-content-between text-muted small mt-1">
+                  <!-- Type and date one below the other, so the date is never cut -->
+                  <div class="preview-deal-meta text-muted small mt-1">
                     <span>{{ deal.type }}</span>
-                    <span>{{ formatDate(deal.date) }}</span>
+                    <span class="preview-deal-date">
+                      <i class="bx bx-calendar"></i>{{ formatDate(deal.date) }}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -329,7 +350,10 @@
                 <p>No deals recorded for this vehicle.</p>
               </div>
 
-              <!-- Notes Section -->
+            </div>
+
+            <!-- TAB: Notes -->
+            <div v-show="activeTab === 'notes'" class="tab-pane-content">
               <h5 class="preview-sub-title mb-1">Notes ({{ all_notes.length }})</h5>
               <div v-if="all_notes.length > 0" class="preview-history-list">
                 <div v-for="note in all_notes" :key="note.id" class="preview-history-card">
@@ -348,11 +372,14 @@
         </div>
       </div>
 
-      <!-- 4. Section: Documents & Links -->
+      <!-- 4. Section: Attachments & Links -->
       <div class="preview-section-card">
-        <h4 class="preview-section-title">Documents & Links</h4>
+        <h4 class="preview-section-title">
+          Attachments & Links
+          <span v-if="files.length > 0" class="preview-section-count">({{ files.length }})</span>
+        </h4>
 
-        <div class="preview-doc-row">
+        <div v-if="canShowVdp" class="preview-doc-row">
           <div class="preview-doc-left">
             <i class="bx bx-globe preview-doc-icon text-primary"></i>
             <span class="preview-doc-name">Website / VDP</span>
@@ -417,11 +444,51 @@
             View <i class="bx bx-link-external ml-50"></i>
           </button>
         </div>
+
+        <!-- Other uploaded files (the ones CARFAX / Repair Report rows already open are not repeated) -->
+        <div
+          v-for="file in otherFiles"
+          :key="file.id + '_doc'"
+          class="preview-doc-row"
+        >
+          <div class="preview-doc-left">
+            <i class="bx bxs-file preview-doc-icon text-secondary"></i>
+            <span class="preview-doc-name">{{ file.header || 'Document' }}</span>
+          </div>
+          <a
+            :href="parseAbsoluteOrRelativeUrl(file.file_url)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="preview-doc-view-link"
+          >
+            View <i class="bx bx-link-external ml-50"></i>
+          </a>
+        </div>
       </div>
 
       <!-- 5. Section: Disclosures & Notes -->
       <div class="preview-section-card">
-        <h4 class="preview-section-title">Disclosures & Notes</h4>
+        <h4 class="preview-section-title">Disclosures</h4>
+
+        <div class="preview-disclosure-row">
+          <div class="preview-disclosure-left">
+            <i class="bx bx-purchase-tag text-secondary preview-disc-icon"></i>
+            <span class="preview-disc-label">Brand</span>
+          </div>
+          <span class="preview-disc-value">
+            {{ disclosures.brand || 'No' }}
+          </span>
+        </div>
+
+        <div class="preview-disclosure-row">
+          <div class="preview-disclosure-left">
+            <i class="bx bx-badge-check text-secondary preview-disc-icon"></i>
+            <span class="preview-disc-label">Certified</span>
+          </div>
+          <span class="preview-disc-value">
+            {{ disclosures.certified || 'No' }}
+          </span>
+        </div>
 
         <div class="preview-disclosure-row">
           <div class="preview-disclosure-left">
@@ -453,14 +520,14 @@
           </span>
         </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-info-circle text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Additional Notes</span>
+        <!-- Notes now have their own tab (Notes) above -->
+
+        <div v-if="disclosures.complete_disclosure" class="preview-disclosure-full">
+          <div class="preview-disclosure-left mb-50">
+            <i class="bx bx-file-blank text-secondary preview-disc-icon"></i>
+            <span class="preview-disc-label">Complete Disclosure</span>
           </div>
-          <span class="preview-disc-value">
-            {{ latestNotePreview }}
-          </span>
+          <p class="preview-disclosure-text mb-0">{{ disclosures.complete_disclosure }}</p>
         </div>
       </div>
     </div>
@@ -500,6 +567,8 @@ export default {
   data() {
     return {
       activeTab: "overview",
+      // Height of the top header, so the panel opens below it
+      headerOffset: 64,
       currentImageIndex: 0,
       lightboxVisible: false,
       galleryList: [],
@@ -670,7 +739,8 @@ export default {
       if (text.includes("not advertised") || text.includes("archive") || text.includes("unpub")) return "badge-not-advertised";
       return "badge-active";
     },
-    galleryImageUrls() {
+    // Real vehicle photos only (no placeholder)
+    realImageUrls() {
       const urls = [];
       // 1. From fetched gallery list
       if (this.galleryList && this.galleryList.length > 0) {
@@ -693,15 +763,18 @@ export default {
           }
         });
       }
-      // 3. Fallback placeholder
-      if (urls.length === 0) {
-        if (this.placeholder_image) {
-          urls.push(this.placeholder_image);
-        } else {
-          urls.push("/app-assets/images/slider/01.jpg");
-        }
-      }
       return urls;
+    },
+    realPhotoCount() {
+      return this.realImageUrls.length;
+    },
+    hasRealPhotos() {
+      return this.realPhotoCount > 0;
+    },
+    galleryImageUrls() {
+      if (this.hasRealPhotos) return this.realImageUrls;
+      // No photos: the "Photos coming soon" placeholder
+      return [this.placeholder_image || "/app-assets/images/slider/01.jpg"];
     },
     currentImageUrl() {
       if (this.galleryImageUrls.length > 0) {
@@ -713,14 +786,31 @@ export default {
     totalImagesCount() {
       return this.galleryImageUrls.length;
     },
+    // Website link shows only for an Instock vehicle that has a page URL (same rule as the detail page)
+    canShowVdp() {
+      const status = this.formData.status || (this.item && this.item.status);
+      const url = this.formData.page_url || (this.item && this.item.page_url);
+      return status === "Instock" && !!url;
+    },
+    // Files not already opened by the CARFAX / Repair Report rows
+    otherFiles() {
+      const header = (f) => (f && f.header ? f.header.toLowerCase() : "");
+      const carfax = this.files.find((f) => header(f).includes("carfax") || header(f).includes("history"));
+      const repair = this.files.find((f) => header(f).includes("repair") || header(f).includes("inspection"));
+      return this.files.filter((f) => f && f.file_url && f !== carfax && f !== repair);
+    },
     latestNotePreview() {
       if (this.all_notes && this.all_notes.length > 0) {
-        return this.$helpers.truncate(this.all_notes[0].title || this.all_notes[0].description, 25, "...");
+        return this.all_notes[0].title || this.all_notes[0].description || "—";
       }
       return "—";
     },
   },
   watch: {
+    // Never keep a sideways scroll when switching tabs
+    activeTab() {
+      if (this.$refs.scrollContainer) this.$refs.scrollContainer.scrollLeft = 0;
+    },
     item: {
       immediate: true,
       handler(newItem) {
@@ -731,7 +821,20 @@ export default {
       },
     },
   },
+  mounted() {
+    this.measureHeader();
+    window.addEventListener("resize", this.measureHeader);
+  },
+  beforeUnmount() {
+    window.removeEventListener("resize", this.measureHeader);
+  },
   methods: {
+    // Panel starts below the top header (falls back to 4rem if the header is not found)
+    measureHeader() {
+      const header = document.querySelector(".main-header-navbar");
+      const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
+      this.headerOffset = bottom > 0 ? bottom : 64;
+    },
     initVehicleData(item) {
       this.currentImageIndex = (item && item.image_count > 1) ? 1 : 0;
       // Pre-fill immediately with known row data to prevent blank state
@@ -961,13 +1064,13 @@ export default {
 <style scoped lang="scss">
 .inventory-preview-panel {
   position: fixed;
-  top: 0;
+  top: var(--zd-panel-top, 4rem);
   right: 0;
   bottom: 0;
   width: 420px;
   max-width: 90vw;
-  height: 100vh;
-  max-height: 100vh;
+  height: calc(100vh - var(--zd-panel-top, 4rem));
+  max-height: calc(100vh - var(--zd-panel-top, 4rem));
   z-index: 1051;
   background: #ffffff;
   border: none;
@@ -1039,7 +1142,10 @@ export default {
 .preview-scroll-container {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  /* No sideways scroll: content always fits the panel width */
+  overflow-x: hidden;
+  min-width: 0;
+  padding: 12px;
 
   /* Custom slim scrollbar */
   &::-webkit-scrollbar {
@@ -1057,13 +1163,13 @@ export default {
 /* 1. Gallery */
 .preview-gallery-container {
   width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .preview-image-wrapper {
   position: relative;
   width: 100%;
-  height: 230px;
+  height: 200px;
   border-radius: 10px;
   overflow: hidden;
   background: #f3f4f6;
@@ -1073,10 +1179,16 @@ export default {
 .preview-main-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Show the whole photo (no cropping); empty sides use the light grey box background */
+  object-fit: contain;
   display: block;
   cursor: pointer;
   transition: transform 0.2s ease;
+
+  /* Placeholder photo: nothing to open */
+  &.is-placeholder {
+    cursor: default;
+  }
 
   &:hover {
     transform: scale(1.02);
@@ -1131,8 +1243,8 @@ export default {
 
 /* 2. Header Section */
 .preview-header-section {
-  margin-bottom: 16px;
-  padding-bottom: 14px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #f3f4f6;
 }
 
@@ -1141,7 +1253,7 @@ export default {
   font-weight: 700;
   color: #111827;
   line-height: 1.3;
-  margin: 0 0 8px 0;
+  margin: 0 0 6px 0;
 }
 
 .preview-meta-row {
@@ -1223,14 +1335,14 @@ export default {
 
 /* 3. Tabbed Layout */
 .preview-tabs-container {
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   border-bottom: 1px solid #f3f4f6;
-  padding-bottom: 16px;
+  padding-bottom: 10px;
 }
 
 .preview-tab-layout {
   display: flex;
-  gap: 16px;
+  gap: 12px;
 }
 
 .preview-tabs-sidebar {
@@ -1289,15 +1401,15 @@ export default {
   font-size: 13.5px;
   font-weight: 700;
   color: #111827;
-  margin: 0 0 10px 0;
-  padding-bottom: 4px;
+  margin: 0 0 6px 0;
+  padding-bottom: 2px;
 }
 
 /* Key Value Grid */
 .preview-key-value-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .preview-kv-row {
@@ -1348,13 +1460,13 @@ export default {
   white-space: pre-wrap;
 }
 
-/* 4. Documents & Links Section */
+/* 4. Attachments & Links Section */
 .preview-section-card {
   margin-bottom: 16px;
   background: #f9fafb;
   border: 1px solid #f3f4f6;
   border-radius: 10px;
-  padding: 14px;
+  padding: 10px 12px;
 }
 
 .preview-section-title {
@@ -1374,7 +1486,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 5px 0;
   border-bottom: 1px solid #eef0f3;
 
   &:last-child {
@@ -1428,12 +1540,37 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 0;
+  padding: 5px 0;
   border-bottom: 1px solid #eef0f3;
 
   &:last-child {
     border-bottom: none;
     padding-bottom: 0;
+  }
+}
+
+.preview-section-count {
+  font-weight: 500;
+  color: #6b7280;
+  margin-left: 2px;
+}
+
+/* Note text can be long: show all of it, wrapped */
+.preview-disc-value--note {
+  text-align: right;
+  margin-left: 16px;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.preview-disclosure-full {
+  padding: 8px 0 2px;
+  border-top: 1px solid #eef0f3;
+
+  .preview-disclosure-text {
+    background: #ffffff;
+    border-color: #eef0f3;
+    word-break: break-word;
   }
 }
 
@@ -1466,6 +1603,52 @@ export default {
   border-radius: 8px;
   padding: 10px;
   margin-bottom: 8px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  /* Name + status and type + date wrap to the next line instead of going outside the card */
+  .d-flex {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-width: 0;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
+  .badge {
+    white-space: normal;
+  }
+
+  p {
+    word-break: break-word;
+    white-space: normal;
+  }
+}
+
+.preview-deal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+
+  .preview-deal-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    i {
+      font-size: 13px;
+    }
+  }
+}
+
+.preview-history-list,
+.preview-tab-content-area .tab-pane-content {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .preview-attachment-card {
@@ -1531,12 +1714,12 @@ export default {
 @media (max-width: 1024px) {
   .inventory-preview-panel {
     position: fixed;
-    top: 0;
+    top: var(--zd-panel-top, 4rem);
     right: 0;
     bottom: 0;
     width: 100%;
     max-width: 440px;
-    height: 100vh;
+    height: calc(100vh - var(--zd-panel-top, 4rem));
     z-index: 1051;
     border-radius: 0;
   }

@@ -3996,6 +3996,8 @@ export default {
     padding: 11px 6px;
     border-top: 0;
     white-space: normal;
+    /* Never cut a header: a word longer than its column breaks to the next line */
+    overflow-wrap: break-word;
     line-height: 1.25;
     vertical-align: middle;
     border-bottom: 1px solid #e6eaf0;
@@ -4079,8 +4081,9 @@ export default {
     .th-checkbox { width: 2.5%; }
     .th-flags { width: 2.4%; }
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
-    .th-vehicle { width: 29.3%; }
-    .th-progress { width: 5.3%; }
+    /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
+    .th-vehicle { width: 28.3%; }
+    .th-progress { width: 6.3%; }
     .th-status { width: 11.6%; }
     .th-dis { width: 6.8%; }
     .th-odometer { width: 6.98%; }

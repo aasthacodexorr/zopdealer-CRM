@@ -1,5 +1,5 @@
 <template>
-  <!-- Filter Inventory popup (tabs). Opened by the toolbar "Filters" button (data-target="#filters"). -->
+  <!-- Filters popup (tabs). Opened by the toolbar "Filters" button (data-target="#filters"). -->
   <div
     class="modal fade text-left zd-filter-modal"
     id="filters"
@@ -13,7 +13,7 @@
         <!-- Header -->
         <div class="zd-filter-header">
           <h4 class="zd-filter-title" id="filtersModalLabel">
-            <i class="bx bx-slider-alt"></i> Filter Inventory
+            <i class="bx bx-slider-alt"></i> Filters
           </h4>
           <div class="zd-header-actions">
             <!-- Saved Filters: list of filters the user saved with a name -->
@@ -670,8 +670,8 @@
           </span>
 
           <!-- Save / Edit mode -->
+          <!-- No Reset All while saving / editing: only Cancel (leave save mode) and Save -->
           <div v-if="nameMode !== 'normal'" class="zd-footer-actions">
-            <button type="button" class="zd-link-btn" @click="resetDraft">Reset All</button>
             <button type="button" class="zd-btn zd-btn-outline" @click="cancelNameMode">Cancel</button>
             <button type="button" class="zd-btn zd-btn-primary" :disabled="nameSaving" @click="confirmName">
               {{ nameMode === "edit" ? "Update Filter" : "Save" }}
@@ -680,7 +680,16 @@
 
           <!-- Normal mode -->
           <div v-else class="zd-footer-actions">
-            <button type="button" class="zd-link-btn" @click="resetDraft">Reset All</button>
+            <!-- Disabled when no filter is selected (nothing to reset) -->
+            <button
+              type="button"
+              class="zd-link-btn"
+              :disabled="!selectedCount"
+              :title="selectedCount ? 'Clear all selected filters' : 'No filters to reset'"
+              @click="resetDraft"
+            >
+              Reset All
+            </button>
             <!-- Save Filter: name field opens above the tabs (Saved Filters list in the header).
                  Save as New View / Edit Current View stay in the listing toolbar's Save View menu. -->
             <span :title="selectedCount ? 'Save the chosen filters with a name' : 'Select at least one filter to save'">
@@ -693,18 +702,21 @@
                 <i class="bx bx-bookmark"></i> Save Filter
               </button>
             </span>
-            <button type="button" class="zd-btn zd-btn-outline" data-dismiss="modal">Cancel</button>
+            <!-- No Cancel here: the header close (X) closes the popup -->
             <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filters</button>
           </div>
         </div>
       </div>
     </div>
+    <!-- Common confirm popup (delete saved filter) -->
+    <confirm-dialog ref="confirmDialog"></confirm-dialog>
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
+import ConfirmDialog from "../Common/ConfirmDialog.vue";
 import { EXTRA_GROUPS, groupKeys, emptyGroupValues, groupOptions, rangeLabel, tabRows, presetRange } from "./inventoryFilterGroups";
 
 // Every value the popup edits. Range filters are sent as <key>_min / <key>_max (or _from / _to).
@@ -800,7 +812,7 @@ function sameFilters(a, b) {
 
 export default {
   name: "InventoryFilterModal",
-  components: { "v-select": vSelect },
+  components: { "v-select": vSelect, ConfirmDialog },
   emits: ["apply"],
   data() {
     return {
@@ -1352,16 +1364,15 @@ export default {
         });
     },
     deleteSaved(item) {
-      this.$swal({
-        title: "Delete saved filter?",
-        text: `"${item.name}" will be removed. This cannot be undone.`,
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Delete",
-        confirmButtonColor: "#ef4444",
-        cancelButtonText: "Cancel",
-      }).then((result) => {
-        if (!result.isConfirmed) return;
+      this.$refs.confirmDialog
+        .open({
+          title: "Are you sure?",
+          message: `Do you really want to delete the saved filter "${item.name}"? This action cannot be undone.`,
+          confirmText: "Delete",
+          cancelText: "Cancel",
+        })
+        .then((confirmed) => {
+        if (!confirmed) return;
         // Was this filter's values open in the popup / applied to the list?
         const wasApplied = this.appliedSavedId === item.id;
         const isOpen = wasApplied || sameFilters(item.filters, compactDraft(this.draft));
@@ -2772,6 +2783,11 @@ export default {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+
+  &:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
 }
 
 .zd-btn {

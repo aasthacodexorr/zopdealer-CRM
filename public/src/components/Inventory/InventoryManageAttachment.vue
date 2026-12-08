@@ -786,7 +786,7 @@ export default {
    ========================================================================== */
 #attachments-block-list {
   .at-page {
-    padding: 8px 20px 96px;
+    padding: 8px 20px 12px;
     color: #0f172a;
   }
 
@@ -794,11 +794,12 @@ export default {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
     overflow: visible;
   }
   .at-card-head {
-    padding: 14px 18px;
+    padding: 10px 18px;
+    margin-bottom: 0;
     border-bottom: 1px solid #e2e8f0;
   }
   .at-title {
@@ -817,7 +818,7 @@ export default {
     grid-template-columns: minmax(200px, 260px) 1fr;
     align-items: center;
     gap: 16px;
-    padding: 14px 18px;
+    padding: 7px 18px;
     border-bottom: 1px solid #f1f5f9;
     transition: background 0.15s;
     &:last-child { border-bottom: 0; }
@@ -963,7 +964,46 @@ export default {
     &:hover { background: #fef2f2 !important; }
   }
 
-  .at-carfax { margin-top: 4px; }
+  /* No extra gap above and between the rows */
+  .at-card > form,
+  .at-card .form-body {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Carfax order card: smaller header and a one-line message */
+  .at-carfax {
+    margin-top: 0;
+
+    .card {
+      margin-top: 0 !important;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 10px 18px !important;
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .alert {
+      margin: 10px 18px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .card-body {
+      padding: 0 18px 10px !important;
+    }
+  }
 
   @media (max-width: 1199px) {
     .at-row { grid-template-columns: 1fr; gap: 10px; }
