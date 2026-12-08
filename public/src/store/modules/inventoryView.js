@@ -386,6 +386,9 @@ const state = {
     // Pricing / Readiness / Ownership / Marketing / Leads tabs (inventoryFilterGroups.js)
     ...emptyGroupValues(),
   },
+  // Saved filters of the Filter Inventory popup: [{ id, name, filters, created_at, updated_at }].
+  // Kept in memory only (lost on page refresh) until the backend API is ready.
+  saved_filters: [],
 };
 
 const getters = {
@@ -466,6 +469,7 @@ const getters = {
     },
   ],
   getMapColumns: (state) => state.map_columns,
+  getSavedFilters: (state) => state.saved_filters,
 };
 
 const actions = {
@@ -535,6 +539,40 @@ const actions = {
   },
   async commitActiveSyndicationList({ commit }) {
     commit("fetchActiveSyndicationList");
+  },
+  // ---- Saved filters ----
+  // TODO API: these only change the state for now. When the backend API is ready, call it here
+  // and commit what it returns (map its keys to { id, name, filters, created_at, updated_at }):
+  //   fetch  -> GET  /api/business/inventory/saved-filters
+  //   create -> POST /api/business/inventory/saved-filters            { name, filters }
+  //   update -> POST /api/business/inventory/saved-filters/update/{id} { name, filters }
+  //   delete -> POST /api/business/inventory/saved-filters/delete/{id}
+  // Every action returns a Promise, so the popup does not change when the API is added.
+  fetchSavedFilters({ state }) {
+    return Promise.resolve(state.saved_filters);
+  },
+  createSavedFilter({ commit }, { name, filters }) {
+    const now = new Date().toISOString();
+    const item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name,
+      filters,
+      created_at: now,
+      updated_at: now,
+    };
+    commit("addSavedFilter", item);
+    return Promise.resolve(item);
+  },
+  updateSavedFilter({ commit, state }, { id, changes }) {
+    const current = state.saved_filters.find((item) => item.id === id);
+    if (!current) return Promise.reject(new Error("Saved filter not found"));
+    const item = { ...current, ...changes, updated_at: new Date().toISOString() };
+    commit("replaceSavedFilter", item);
+    return Promise.resolve(item);
+  },
+  deleteSavedFilter({ commit }, id) {
+    commit("removeSavedFilter", id);
+    return Promise.resolve();
   },
 };
 
@@ -701,6 +739,12 @@ const mutations = {
       }
     });
   },
+  setSavedFilters: (state, list) => (state.saved_filters = list),
+  addSavedFilter: (state, item) =>
+    (state.saved_filters = [item, ...state.saved_filters.filter((x) => x.id !== item.id)]),
+  replaceSavedFilter: (state, item) =>
+    (state.saved_filters = state.saved_filters.map((x) => (x.id === item.id ? item : x))),
+  removeSavedFilter: (state, id) => (state.saved_filters = state.saved_filters.filter((x) => x.id !== id)),
 };
 
 export default {

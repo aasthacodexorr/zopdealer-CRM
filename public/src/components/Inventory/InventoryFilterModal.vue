@@ -9,15 +9,104 @@
     aria-hidden="true"
   >
     <div class="modal-dialog modal-dialog-centered zd-filter-dialog" role="document">
-      <div class="modal-content">
+      <div class="modal-content" :class="{ 'is-naming': nameMode !== 'normal' }">
         <!-- Header -->
         <div class="zd-filter-header">
           <h4 class="zd-filter-title" id="filtersModalLabel">
             <i class="bx bx-slider-alt"></i> Filter Inventory
           </h4>
-          <button type="button" class="zd-filter-close" data-dismiss="modal" aria-label="Close">
-            <i class="bx bx-x"></i>
-          </button>
+          <div class="zd-header-actions">
+            <!-- Saved Filters: list of filters the user saved with a name -->
+            <div ref="savedMenu" class="zd-saved">
+              <button
+                type="button"
+                class="zd-saved-btn"
+                :class="{ 'is-applied': appliedSaved, 'is-open': savedOpen }"
+                :disabled="nameMode !== 'normal'"
+                :title="nameMode !== 'normal' ? 'Finish or cancel saving first' : ''"
+                @click="toggleSavedMenu"
+              >
+                <i class="bx" :class="appliedSaved ? 'bxs-bookmark' : 'bx-bookmark'"></i>
+                <span class="zd-saved-btn-label">{{ appliedSaved ? appliedSaved.name : "Saved Filters" }}</span>
+                <span v-if="!appliedSaved && savedFilters.length" class="zd-saved-count">{{ savedFilters.length }}</span>
+                <i class="bx bx-chevron-down zd-saved-chevron"></i>
+              </button>
+
+              <div v-if="savedOpen" class="zd-saved-panel">
+                <div v-if="savedFilters.length" class="zd-saved-search">
+                  <i class="bx bx-search"></i>
+                  <input v-model="savedSearch" type="text" placeholder="Search saved filters" @keydown.esc.stop.prevent="savedOpen = false" />
+                </div>
+
+                <div class="zd-saved-list">
+                  <!-- Empty -->
+                  <div v-if="!savedFilters.length" class="zd-saved-empty">
+                    <i class="bx bx-bookmark"></i>
+                    <div class="zd-saved-empty-title">No saved filters yet</div>
+                    <div class="zd-saved-empty-text">Choose filters and click Save Filter to save them for later.</div>
+                  </div>
+                  <!-- No search match -->
+                  <div v-else-if="!filteredSavedFilters.length" class="zd-saved-empty is-small">
+                    No saved filters match your search
+                  </div>
+
+                  <div
+                    v-for="item in filteredSavedFilters"
+                    :key="item.id"
+                    class="zd-saved-row"
+                    :class="{ 'is-applied': item.id === appliedSavedId }"
+                    title="Apply this filter"
+                    @click="applySavedFilter(item)"
+                  >
+                    <i class="bx zd-saved-row-icon" :class="item.id === appliedSavedId ? 'bx-check' : 'bx-bookmark'"></i>
+                    <div class="zd-saved-info">
+                      <div class="zd-saved-name">{{ item.name }}</div>
+                      <div class="zd-saved-meta">
+                        {{ savedCountLabel(item) }} · Created {{ savedDateLabel(item.created_at) }}
+                      </div>
+                    </div>
+                    <div class="zd-saved-actions" @click.stop>
+                      <!-- Edit opens the filter in the popup: name field above the tabs + all its values -->
+                      <button type="button" class="zd-icon-btn" title="Edit filter" @click="startEdit(item)">
+                        <i class="bx bx-pencil"></i>
+                      </button>
+                      <button type="button" class="zd-icon-btn is-danger" title="Delete" @click="deleteSaved(item)">
+                        <i class="bx bx-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="zd-filter-close" data-dismiss="modal" aria-label="Close">
+              <i class="bx bx-x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Save / Edit mode: filter name above the tabs; the tabs below still work as usual -->
+        <div v-if="nameMode !== 'normal'" class="zd-name-bar">
+          <label for="zdFilterName" class="zd-name-label">
+            <i class="bx" :class="nameMode === 'edit' ? 'bx-edit-alt' : 'bx-bookmark'"></i>
+            {{ nameMode === "edit" ? "Edit Filter" : "Save Filter" }}
+          </label>
+          <div class="zd-name-field">
+            <input
+              id="zdFilterName"
+              ref="nameInput"
+              v-model="nameValue"
+              type="text"
+              class="zd-input"
+              :class="{ 'has-error': nameError }"
+              maxlength="60"
+              placeholder="Filter Name, e.g. My Filter"
+              @input="nameError = ''"
+              @keydown.enter.prevent="confirmName"
+              @keydown.esc.stop.prevent="cancelNameMode"
+            />
+            <div v-if="nameError" class="zd-field-error">{{ nameError }}</div>
+          </div>
         </div>
 
         <!-- Tabs -->
@@ -31,7 +120,11 @@
             @click="activeTab = tab.key"
           >
             <i class="bx" :class="tab.icon"></i>
-            <span>{{ tab.label }}</span>
+            <span class="zd-tab-label">
+              {{ tab.label }}
+              <!-- Number of filters chosen in this tab (hidden when none) -->
+              <span v-if="tabCounts[tab.key]" class="zd-tab-count">{{ tabCounts[tab.key] }}</span>
+            </span>
           </button>
         </nav>
 
@@ -569,28 +662,37 @@
         </div>
 
         <!-- Footer -->
-        <div class="zd-filter-footer">
-          <span class="zd-selected-count">{{ selectedCount }} {{ selectedCount === 1 ? "filter" : "filters" }} selected</span>
-          <div class="zd-footer-actions">
+        <div class="zd-filter-footer" :class="{ 'is-naming': nameMode !== 'normal' }">
+          <span class="zd-selected-count">
+            <template v-if="nameMode === 'edit'">Editing: {{ editingName }} · </template>
+            <template v-else-if="nameMode === 'save'">Saving new filter · </template>
+            {{ selectedCount }} {{ selectedCount === 1 ? "filter" : "filters" }} selected
+          </span>
+
+          <!-- Save / Edit mode -->
+          <div v-if="nameMode !== 'normal'" class="zd-footer-actions">
             <button type="button" class="zd-link-btn" @click="resetDraft">Reset All</button>
-            <div class="dropdown">
-              <button type="button" class="zd-btn zd-btn-outline" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="bx bx-bookmark"></i> Save View <i class="bx bx-chevron-down"></i>
+            <button type="button" class="zd-btn zd-btn-outline" @click="cancelNameMode">Cancel</button>
+            <button type="button" class="zd-btn zd-btn-primary" :disabled="nameSaving" @click="confirmName">
+              {{ nameMode === "edit" ? "Update Filter" : "Save" }}
+            </button>
+          </div>
+
+          <!-- Normal mode -->
+          <div v-else class="zd-footer-actions">
+            <button type="button" class="zd-link-btn" @click="resetDraft">Reset All</button>
+            <!-- Save Filter: name field opens above the tabs (Saved Filters list in the header).
+                 Save as New View / Edit Current View stay in the listing toolbar's Save View menu. -->
+            <span :title="selectedCount ? 'Save the chosen filters with a name' : 'Select at least one filter to save'">
+              <button
+                type="button"
+                class="zd-btn zd-btn-outline zd-btn-save-filter"
+                :disabled="!selectedCount"
+                @click="startSave"
+              >
+                <i class="bx bx-bookmark"></i> Save Filter
               </button>
-              <div class="dropdown-menu dropdown-menu-right">
-                <a href="#" class="dropdown-item" @click.prevent="goTo({ name: 'inventory-view-create' })">
-                  <i class="bx bx-plus"></i> Save as New View
-                </a>
-                <a
-                  v-if="getViewId"
-                  href="#"
-                  class="dropdown-item"
-                  @click.prevent="goTo({ name: 'inventory-view-update', params: { id: getViewId } })"
-                >
-                  <i class="bx bx-edit-alt"></i> Edit Current View
-                </a>
-              </div>
-            </div>
+            </span>
             <button type="button" class="zd-btn zd-btn-outline" data-dismiss="modal">Cancel</button>
             <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filters</button>
           </div>
@@ -601,7 +703,7 @@
 </template>
 
 <script>
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import { EXTRA_GROUPS, groupKeys, emptyGroupValues, groupOptions, rangeLabel, tabRows, presetRange } from "./inventoryFilterGroups";
 
@@ -648,6 +750,54 @@ const PLAIN_KEYS = [
   ...EXTRA_GROUPS.flatMap(groupKeys),
 ];
 
+// Inventory tab filters: label + the draft keys of one filter (a min/max or from/to pair counts as one)
+const BASE_FILTERS = [
+  { label: "Make", keys: ["make"] },
+  { label: "Model", keys: ["model"] },
+  { label: "Trim", keys: ["trim"] },
+  { label: "Year", keys: ["year_from", "year_to"] },
+  { label: "Vehicle Age", keys: ["vehicle_age_min", "vehicle_age_max"], unit: " years" },
+  { label: "Odometer", keys: ["odometer_min", "odometer_max"], number: true },
+  { label: "Body Style", keys: ["body_type"] },
+  { label: "Transmission", keys: ["transmission"] },
+  { label: "Drivetrain", keys: ["drivetrain"] },
+  { label: "Fuel Type", keys: ["fuel_type"] },
+  { label: "Exterior Colour", keys: ["exterior_color"] },
+  { label: "Condition", keys: ["vehicle_type"] },
+  { label: "Status", keys: ["status"] },
+  { label: "Substatus", keys: ["sub_status"] },
+  { label: "Location", keys: ["location"] },
+  { label: "Inventory Age", keys: ["dis_min", "dis_max"], unit: " days" },
+  { label: "Stock Date", keys: ["stock_date_from", "stock_date_to"] },
+  { label: "Purchase Date", keys: ["purchase_date_from", "purchase_date_to"] },
+  { label: "Internal Tags", keys: ["internal_tags"] },
+  { label: "External Tags", keys: ["vehicle_tags"] },
+  { label: "Inventory Type", keys: ["inventory_type"] },
+];
+
+const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
+
+// Only the filled values of a draft (what a saved filter stores)
+function compactDraft(draft) {
+  const out = {};
+  Object.keys(draft).forEach((key) => {
+    const v = draft[key];
+    if (hasValue(v)) out[key] = Array.isArray(v) ? [...v] : v;
+  });
+  return out;
+}
+
+// Same filters? (order of keys / number vs text does not matter)
+function sameFilters(a, b) {
+  const norm = (obj) =>
+    JSON.stringify(
+      Object.keys(obj || {})
+        .sort()
+        .map((key) => [key, Array.isArray(obj[key]) ? obj[key].map(String).sort() : String(obj[key])])
+    );
+  return norm(a) === norm(b);
+}
+
 export default {
   name: "InventoryFilterModal",
   components: { "v-select": vSelect },
@@ -683,7 +833,25 @@ export default {
       modelRequestId: 0,
       trimRequestId: 0,
       subStatusRequestId: 0,
+      // Saved filters UI state (the list itself is in the inventoryView store)
+      savedOpen: false,
+      savedSearch: "",
+      appliedSavedId: null,
+      // "normal" | "save" (new saved filter) | "edit" (a saved filter opened in the popup)
+      nameMode: "normal",
+      editingId: null,
+      nameValue: "",
+      nameError: "",
+      nameSaving: false,
+      draftBeforeEdit: null,
     };
+  },
+  mounted() {
+    this.loadSavedFilters();
+    document.addEventListener("mousedown", this.onDocumentMouseDown);
+  },
+  beforeUnmount() {
+    document.removeEventListener("mousedown", this.onDocumentMouseDown);
   },
   watch: {
     // A new tab starts at the top
@@ -702,7 +870,12 @@ export default {
       "getInternalTags",
       "getViewId",
       "getActiveSyndicationList",
+      "getSavedFilters",
     ]),
+    // Saved filters live in the inventoryView store (in memory until the backend API is ready)
+    savedFilters() {
+      return this.getSavedFilters || [];
+    },
     makes() {
       return this.optionsFor("make");
     },
@@ -767,17 +940,30 @@ export default {
     },
     // "N filters selected" in the footer (a min/max or from/to pair counts as one)
     selectedCount() {
-      const d = this.draft;
-      const has = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
-      const groups = [
-        ["make"], ["model"], ["trim"], ["year_from", "year_to"], ["vehicle_age_min", "vehicle_age_max"],
-        ["odometer_min", "odometer_max"], ["body_type"], ["transmission"], ["drivetrain"], ["fuel_type"],
-        ["exterior_color"], ["vehicle_type"], ["status"], ["sub_status"], ["location"], ["dis_min", "dis_max"],
-        ["stock_date_from", "stock_date_to"], ["purchase_date_from", "purchase_date_to"],
-        ["internal_tags"], ["vehicle_tags"], ["inventory_type"],
-        ...EXTRA_GROUPS.map(groupKeys),
-      ];
-      return groups.filter((keys) => keys.some((k) => has(d[k]))).length;
+      return this.countFilters(this.draft);
+    },
+    // Filters chosen per tab: { inventory: 3, pricing: 1, ... } (they add up to selectedCount)
+    tabCounts() {
+      const counts = { inventory: this.countGroups(BASE_FILTERS.map((f) => f.keys), this.draft) };
+      this.extraTabs.forEach((tab) => {
+        const groups = EXTRA_GROUPS.filter((g) => g.tab === tab.key).map(groupKeys);
+        counts[tab.key] = this.countGroups(groups, this.draft);
+      });
+      return counts;
+    },
+    // Saved filter whose values are applied to the list right now (shown on the header button)
+    appliedSaved() {
+      return this.savedFilters.find((item) => item.id === this.appliedSavedId) || null;
+    },
+    filteredSavedFilters() {
+      const q = this.savedSearch.trim().toLowerCase();
+      if (!q) return this.savedFilters;
+      return this.savedFilters.filter((item) => String(item.name).toLowerCase().includes(q));
+    },
+    // Name of the saved filter open in edit mode (footer text)
+    editingName() {
+      const item = this.savedFilters.find((x) => x.id === this.editingId);
+      return item ? item.name : "";
     },
   },
   methods: {
@@ -815,9 +1001,13 @@ export default {
       }
       this.draft = draft;
       this.search = { readiness: "", ownership: "" };
+      this.closeSavedMenu();
+      this.resetNameMode();
       // Model / Trim / Substatus lists for the Make / Model / Status already applied
       this.loadModels();
       this.loadSubStatuses();
+      // Saved filter that matches the filters on the list (if any) is shown as applied
+      this.loadSavedFilters().then(() => this.matchAppliedSaved());
     },
     resetDraft() {
       this.draft = EMPTY_DRAFT();
@@ -1010,6 +1200,189 @@ export default {
         else values[key] = v === null || v === undefined ? "" : String(v);
       });
       this.$emit("apply", values);
+      this.matchAppliedSaved();
+    },
+
+    // ---------------- Saved filters ----------------
+    // Number of filters in a set of values (a min/max or from/to pair counts as one)
+    countFilters(values) {
+      const groups = [...BASE_FILTERS.map((f) => f.keys), ...EXTRA_GROUPS.map(groupKeys)];
+      return this.countGroups(groups, values);
+    },
+    // How many of these filters (each a list of draft keys) have a value
+    countGroups(groups, values) {
+      return groups.filter((keys) => keys.length && keys.some((k) => hasValue(values[k]))).length;
+    },
+    ...mapActions("inventoryView", ["fetchSavedFilters", "createSavedFilter", "updateSavedFilter", "deleteSavedFilter"]),
+    loadSavedFilters() {
+      return this.fetchSavedFilters()
+        .catch((err) => {
+          console.error("Load saved filters error:", err);
+        });
+    },
+    // Highlights the saved filter that has exactly the values of the popup
+    matchAppliedSaved() {
+      const current = compactDraft(this.draft);
+      const match = Object.keys(current).length
+        ? this.savedFilters.find((item) => sameFilters(item.filters, current))
+        : null;
+      this.appliedSavedId = match ? match.id : null;
+    },
+    toggleSavedMenu() {
+      if (this.savedOpen) this.closeSavedMenu();
+      else {
+        this.savedOpen = true;
+        this.savedSearch = "";
+      }
+    },
+    closeSavedMenu() {
+      this.savedOpen = false;
+      this.savedSearch = "";
+    },
+    onDocumentMouseDown(e) {
+      if (this.savedOpen && this.$refs.savedMenu && !this.$refs.savedMenu.contains(e.target)) {
+        this.closeSavedMenu();
+      }
+    },
+    isNameTaken(name, exceptId = null) {
+      const lower = name.trim().toLowerCase();
+      return this.savedFilters.some((item) => item.id !== exceptId && String(item.name).trim().toLowerCase() === lower);
+    },
+    savedCountLabel(item) {
+      const n = this.countFilters(item.filters || {});
+      return n + (n === 1 ? " filter" : " filters");
+    },
+    savedDateLabel(iso) {
+      const date = new Date(iso);
+      if (isNaN(date.getTime())) return "—";
+      return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    },
+    // Fills every tab with the saved values and applies them to the list
+    applySavedFilter(item) {
+      this.draft = { ...EMPTY_DRAFT(), ...JSON.parse(JSON.stringify(item.filters || {})) };
+      this.loadModels();
+      this.loadSubStatuses();
+      this.apply();
+      this.appliedSavedId = item.id;
+      this.closeSavedMenu();
+      if (window.$) window.$("#filters").modal("hide");
+      this.toast("Filter applied");
+    },
+    // ---- Save / Edit mode: name field above the tabs, filters stay editable ----
+    startSave() {
+      if (!this.selectedCount) return;
+      this.closeSavedMenu();
+      this.nameMode = "save";
+      this.editingId = null;
+      this.nameValue = "";
+      this.nameError = "";
+      this.focusNameInput();
+    },
+    // Opens a saved filter in the popup: its name above the tabs and its values in every tab
+    startEdit(item) {
+      this.closeSavedMenu();
+      this.draftBeforeEdit = JSON.parse(JSON.stringify(this.draft));
+      this.draft = { ...EMPTY_DRAFT(), ...JSON.parse(JSON.stringify(item.filters || {})) };
+      this.loadModels();
+      this.loadSubStatuses();
+      this.nameMode = "edit";
+      this.editingId = item.id;
+      this.nameValue = item.name;
+      this.nameError = "";
+      this.focusNameInput();
+    },
+    focusNameInput() {
+      this.$nextTick(() => {
+        const input = this.$refs.nameInput;
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      });
+    },
+    // Cancel: leaves save / edit mode. Edit goes back to the filters the popup had before.
+    cancelNameMode() {
+      if (this.nameMode === "edit" && this.draftBeforeEdit) {
+        this.draft = { ...EMPTY_DRAFT(), ...this.draftBeforeEdit };
+        this.loadModels();
+        this.loadSubStatuses();
+      }
+      this.resetNameMode();
+    },
+    resetNameMode() {
+      this.nameMode = "normal";
+      this.editingId = null;
+      this.nameValue = "";
+      this.nameError = "";
+      this.nameSaving = false;
+      this.draftBeforeEdit = null;
+    },
+    // Save (new) or Update Filter (edit)
+    confirmName() {
+      const name = this.nameValue.trim();
+      if (!name) {
+        this.nameError = "Please enter a name";
+        this.focusNameInput();
+        return;
+      }
+      if (this.isNameTaken(name, this.editingId)) {
+        this.nameError = "A filter with this name already exists";
+        this.focusNameInput();
+        return;
+      }
+      if (!this.selectedCount) {
+        this.nameError = "Select at least one filter to save";
+        return;
+      }
+      const filters = compactDraft(this.draft);
+      this.nameSaving = true;
+      const isEdit = this.nameMode === "edit";
+      const request = isEdit
+        ? this.updateSavedFilter({ id: this.editingId, changes: { name, filters } })
+        : this.createSavedFilter({ name, filters });
+      request
+        .then(() => {
+          this.resetNameMode();
+          this.toast(isEdit ? "Filter updated" : "Filter saved");
+        })
+        .catch((err) => {
+          console.error("Save filter error:", err);
+          this.nameSaving = false;
+          this.nameError = "Could not save the filter. Please try again.";
+        });
+    },
+    deleteSaved(item) {
+      this.$swal({
+        title: "Delete saved filter?",
+        text: `"${item.name}" will be removed. This cannot be undone.`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Delete",
+        confirmButtonColor: "#ef4444",
+        cancelButtonText: "Cancel",
+      }).then((result) => {
+        if (!result.isConfirmed) return;
+        // Was this filter's values open in the popup / applied to the list?
+        const wasApplied = this.appliedSavedId === item.id;
+        const isOpen = wasApplied || sameFilters(item.filters, compactDraft(this.draft));
+        this.deleteSavedFilter(item.id)
+          .then(() => {
+            if (wasApplied) this.appliedSavedId = null;
+            // Deleted filter's values go away too: every tab is reset (and the list, if it was applied)
+            if (isOpen) {
+              this.resetDraft();
+              if (wasApplied) this.apply();
+            }
+            this.toast("Filter deleted");
+          })
+          .catch((err) => {
+            console.error("Delete filter error:", err);
+          });
+      });
+    },
+    toast(title) {
+      if (!this.$swal) return;
+      this.$swal({ showConfirmButton: false, icon: "success", toast: true, timer: 2000, position: "bottom", title });
     },
     goTo(route) {
       if (window.$) window.$("#filters").modal("hide");
@@ -1092,6 +1465,262 @@ export default {
   }
 }
 
+/* ---------- Saved Filters (header dropdown) ---------- */
+.zd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.zd-saved {
+  position: relative;
+}
+
+.zd-saved-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 300px;
+  padding: 4px 10px;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  > .bx {
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+
+  &:hover,
+  &.is-open {
+    background: #f8fafc;
+    border-color: #bfcbdc;
+  }
+
+  &.is-applied {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  .zd-saved-chevron {
+    color: #475569;
+    transition: transform 0.15s ease;
+  }
+
+  &.is-open .zd-saved-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+/* Long names wrap instead of being cut */
+.zd-saved-btn-label {
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.zd-saved-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.zd-saved-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 330px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.zd-saved-search {
+  position: relative;
+  padding: 10px 10px 6px;
+
+  i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    margin-top: 2px;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 16px;
+  }
+
+  input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px 0 32px;
+    border: 1px solid #d5dbe5;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #1e293b;
+
+    &:focus {
+      outline: 0;
+      border-color: #93c5fd;
+    }
+  }
+}
+
+.zd-saved-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 4px 6px 6px;
+}
+
+.zd-saved-empty {
+  padding: 22px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+
+  > i {
+    font-size: 28px;
+    color: #94a3b8;
+  }
+
+  &.is-small {
+    padding: 16px;
+  }
+}
+
+.zd-saved-empty-title {
+  margin: 6px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.zd-saved-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &.is-applied {
+    background: #eff6ff;
+  }
+
+  &.is-editing {
+    cursor: default;
+    background: #f8fafc;
+  }
+
+  /* Actions show on hover (always on touch screens) */
+  &:hover .zd-saved-actions,
+  &.is-applied .zd-saved-actions {
+    opacity: 1;
+  }
+}
+
+.zd-saved-row-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 16px;
+  color: #94a3b8;
+
+  &.bx-check {
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+}
+
+.zd-saved-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zd-saved-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.zd-saved-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.zd-saved-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+@media (hover: none) {
+  .zd-saved-actions {
+    opacity: 1;
+  }
+}
+
+.zd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  &.is-danger:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  &.is-ok {
+    color: #1d4ed8;
+  }
+}
+
 /* ---------- Tabs: icon above the label, thin line between tabs ---------- */
 .zd-filter-tabs {
   display: flex;
@@ -1103,6 +1732,32 @@ export default {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Tab name + count badge on one line */
+.zd-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.zd-tab-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.zd-filter-tab.active .zd-tab-count {
+  background: #1d4ed8;
+  color: #ffffff;
 }
 
 .zd-filter-tab {
@@ -1169,6 +1824,75 @@ export default {
   /* Fixed height on every tab; longer content scrolls inside */
   height: min(480px, calc(100vh - 260px));
   overflow-y: auto;
+}
+
+/* Save / Edit mode: the name bar takes ~60px, the body gives it back so the popup keeps its size */
+.modal-content.is-naming .zd-filter-body {
+  height: min(420px, calc(100vh - 320px));
+}
+
+/* ---------- Name bar (Save / Edit mode), above the tabs ---------- */
+.zd-name-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 10px 24px 0;
+  padding: 10px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.zd-name-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 36px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d4ed8;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+
+  i {
+    font-size: 17px;
+  }
+}
+
+.zd-name-field {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .zd-input.has-error {
+    border-color: #f87171;
+  }
+}
+
+.zd-field-error {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: #dc2626;
+}
+
+/* Saved Filters button is locked while saving / editing */
+.zd-saved-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Footer text in Save / Edit mode wraps instead of being cut */
+.zd-filter-footer.is-naming .zd-selected-count {
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.zd-footer-actions .zd-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Only the open tab is shown, so a short tab never gets a scrollbar */
@@ -1445,6 +2169,141 @@ export default {
       flex: 1 1 40px;
       min-width: 40px;
     }
+  }
+
+  /* ---- Same box for every dropdown: 36px, value / chips centred top to bottom ---- */
+  .vs__dropdown-toggle {
+    display: flex;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .vs__selected-options {
+    align-items: center;
+    align-content: center;
+    min-height: 34px;
+  }
+
+  .vs__search,
+  .vs__search:focus {
+    height: 26px;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    line-height: 26px;
+    box-shadow: none;
+  }
+
+  .vs__actions {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    padding: 0 4px 0 2px;
+  }
+
+  /* Single select: the chosen value sits where the placeholder was, on the same line,
+     so the box keeps its height (a long value wraps inside instead of being cut) */
+  &.vs--single {
+    .vs__selected-options {
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .vs__selected {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0 4px;
+      border: 0;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    &:not(.vs--open) .vs__selected + .vs__search {
+      flex: 0 0 0;
+      width: 0;
+      min-width: 0;
+      padding: 0;
+    }
+  }
+
+  /* Multi select: chips centred, wrap to a new line when they do not fit */
+  &.vs--multiple {
+    .vs__selected-options {
+      padding: 4px 2px 4px 4px;
+    }
+
+    .vs__selected {
+      height: auto;
+      min-height: 24px;
+      gap: 6px;
+      padding: 2px 6px 2px 9px;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    /* Chip ×: the library icon has no viewBox, so resizing it cuts it. It is hidden and a thin,
+       crisp × is drawn with two 1.5px lines instead (the app-wide black style is overridden here). */
+    .vs__deselect {
+      position: relative;
+      flex: 0 0 auto;
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: transparent !important;
+      opacity: 1 !important;
+
+      svg {
+        display: none !important;
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 9px;
+        height: 1.5px;
+        border-radius: 1px;
+        background: #ef4444;
+      }
+
+      &::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+
+      &::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+
+      &:hover {
+        background: #fee2e2 !important;
+
+        &::before,
+        &::after {
+          background: #dc2626;
+        }
+      }
+    }
+  }
+}
+
+/* Half-width Min / Max dropdowns keep their tighter inner space (so "Max Years" fits in full) */
+.zd-field .zd-range :deep(.v-select) {
+  .vs__search,
+  .vs__search:focus,
+  &.vs--single .vs__selected {
+    padding: 0;
+  }
+
+  .vs__actions {
+    padding: 0 4px 0 0;
   }
 }
 
@@ -1830,6 +2689,8 @@ export default {
     font-size: 17px;
     color: #475569;
     pointer-events: none;
+    /* Above the input (its white background was hiding the icon and leaving an empty gap) */
+    z-index: 2;
   }
 
   .zd-input {
@@ -1861,6 +2722,7 @@ export default {
     font-size: 13.5px;
     color: #475569;
     pointer-events: none;
+    z-index: 2;
   }
 
   &.is-empty {
@@ -1938,10 +2800,16 @@ export default {
   }
 }
 
-/* Save View: blue text, like the toolbar button */
-.dropdown .zd-btn-outline {
+/* Save Filter: blue text, like the toolbar Save View button; faded when nothing is chosen */
+.zd-btn-save-filter {
   color: #1d4ed8;
   margin-right: 10px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
 }
 
 .zd-btn-primary {
@@ -1990,6 +2858,35 @@ export default {
 
   .zd-filter-title {
     font-size: 20px;
+  }
+
+  /* Save / Edit mode: body keeps the phone layout; name label sits above the field */
+  .modal-content.is-naming .zd-filter-body {
+    height: auto;
+  }
+
+  .zd-name-bar {
+    flex-direction: column;
+    gap: 6px;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .zd-name-label {
+    height: auto;
+  }
+
+  .zd-name-field {
+    width: 100%;
+  }
+
+  /* Saved Filters button: smaller, its name may wrap */
+  .zd-header-actions {
+    gap: 8px;
+  }
+
+  .zd-saved-btn {
+    max-width: 170px;
   }
 
   .zd-filter-body {

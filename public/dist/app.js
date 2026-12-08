@@ -34406,6 +34406,98 @@ var EMPTY_DRAFT = function EMPTY_DRAFT() {
 
 // Store keys filled straight from the draft (same name)
 var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max", "odometer_min", "odometer_max", "body_type", "transmission", "drivetrain", "fuel_type", "exterior_color", "vehicle_type", "status", "sub_status", "location", "dis_min", "dis_max", "stock_date_from", "stock_date_to", "purchase_date_from", "purchase_date_to", "internal_tags", "vehicle_tags", "inventory_type"].concat(_toConsumableArray(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.EXTRA_GROUPS.flatMap(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.groupKeys)));
+
+// Inventory tab filters: label + the draft keys of one filter (a min/max or from/to pair counts as one)
+var BASE_FILTERS = [{
+  label: "Make",
+  keys: ["make"]
+}, {
+  label: "Model",
+  keys: ["model"]
+}, {
+  label: "Trim",
+  keys: ["trim"]
+}, {
+  label: "Year",
+  keys: ["year_from", "year_to"]
+}, {
+  label: "Vehicle Age",
+  keys: ["vehicle_age_min", "vehicle_age_max"],
+  unit: " years"
+}, {
+  label: "Odometer",
+  keys: ["odometer_min", "odometer_max"],
+  number: true
+}, {
+  label: "Body Style",
+  keys: ["body_type"]
+}, {
+  label: "Transmission",
+  keys: ["transmission"]
+}, {
+  label: "Drivetrain",
+  keys: ["drivetrain"]
+}, {
+  label: "Fuel Type",
+  keys: ["fuel_type"]
+}, {
+  label: "Exterior Colour",
+  keys: ["exterior_color"]
+}, {
+  label: "Condition",
+  keys: ["vehicle_type"]
+}, {
+  label: "Status",
+  keys: ["status"]
+}, {
+  label: "Substatus",
+  keys: ["sub_status"]
+}, {
+  label: "Location",
+  keys: ["location"]
+}, {
+  label: "Inventory Age",
+  keys: ["dis_min", "dis_max"],
+  unit: " days"
+}, {
+  label: "Stock Date",
+  keys: ["stock_date_from", "stock_date_to"]
+}, {
+  label: "Purchase Date",
+  keys: ["purchase_date_from", "purchase_date_to"]
+}, {
+  label: "Internal Tags",
+  keys: ["internal_tags"]
+}, {
+  label: "External Tags",
+  keys: ["vehicle_tags"]
+}, {
+  label: "Inventory Type",
+  keys: ["inventory_type"]
+}];
+var hasValue = function hasValue(v) {
+  return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "";
+};
+
+// Only the filled values of a draft (what a saved filter stores)
+function compactDraft(draft) {
+  var out = {};
+  Object.keys(draft).forEach(function (key) {
+    var v = draft[key];
+    if (hasValue(v)) out[key] = Array.isArray(v) ? _toConsumableArray(v) : v;
+  });
+  return out;
+}
+
+// Same filters? (order of keys / number vs text does not matter)
+function sameFilters(a, b) {
+  var norm = function norm(obj) {
+    return JSON.stringify(Object.keys(obj || {}).sort().map(function (key) {
+      return [key, Array.isArray(obj[key]) ? obj[key].map(String).sort() : String(obj[key])];
+    }));
+  };
+  return norm(a) === norm(b);
+}
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   name: "InventoryFilterModal",
   components: {
@@ -34468,8 +34560,26 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       subStatusLoading: false,
       modelRequestId: 0,
       trimRequestId: 0,
-      subStatusRequestId: 0
+      subStatusRequestId: 0,
+      // Saved filters UI state (the list itself is in the inventoryView store)
+      savedOpen: false,
+      savedSearch: "",
+      appliedSavedId: null,
+      // "normal" | "save" (new saved filter) | "edit" (a saved filter opened in the popup)
+      nameMode: "normal",
+      editingId: null,
+      nameValue: "",
+      nameError: "",
+      nameSaving: false,
+      draftBeforeEdit: null
     };
+  },
+  mounted: function mounted() {
+    this.loadSavedFilters();
+    document.addEventListener("mousedown", this.onDocumentMouseDown);
+  },
+  beforeUnmount: function beforeUnmount() {
+    document.removeEventListener("mousedown", this.onDocumentMouseDown);
   },
   watch: {
     // A new tab starts at the top
@@ -34477,7 +34587,11 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       if (this.$refs.body) this.$refs.body.scrollTop = 0;
     }
   },
-  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)("inventoryView", ["getFilters", "getAvailableFilters", "getStatuses", "getSubStatues", "getVehicleTags", "getInternalTags", "getViewId", "getActiveSyndicationList"])), {}, {
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)("inventoryView", ["getFilters", "getAvailableFilters", "getStatuses", "getSubStatues", "getVehicleTags", "getInternalTags", "getViewId", "getActiveSyndicationList", "getSavedFilters"])), {}, {
+    // Saved filters live in the inventoryView store (in memory until the backend API is ready)
+    savedFilters: function savedFilters() {
+      return this.getSavedFilters || [];
+    },
     makes: function makes() {
       return this.optionsFor("make");
     },
@@ -34564,19 +34678,48 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
     },
     // "N filters selected" in the footer (a min/max or from/to pair counts as one)
     selectedCount: function selectedCount() {
-      var d = this.draft;
-      var has = function has(v) {
-        return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "";
+      return this.countFilters(this.draft);
+    },
+    // Filters chosen per tab: { inventory: 3, pricing: 1, ... } (they add up to selectedCount)
+    tabCounts: function tabCounts() {
+      var _this2 = this;
+      var counts = {
+        inventory: this.countGroups(BASE_FILTERS.map(function (f) {
+          return f.keys;
+        }), this.draft)
       };
-      var groups = [["make"], ["model"], ["trim"], ["year_from", "year_to"], ["vehicle_age_min", "vehicle_age_max"], ["odometer_min", "odometer_max"], ["body_type"], ["transmission"], ["drivetrain"], ["fuel_type"], ["exterior_color"], ["vehicle_type"], ["status"], ["sub_status"], ["location"], ["dis_min", "dis_max"], ["stock_date_from", "stock_date_to"], ["purchase_date_from", "purchase_date_to"], ["internal_tags"], ["vehicle_tags"], ["inventory_type"]].concat(_toConsumableArray(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.EXTRA_GROUPS.map(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.groupKeys)));
-      return groups.filter(function (keys) {
-        return keys.some(function (k) {
-          return has(d[k]);
-        });
-      }).length;
+      this.extraTabs.forEach(function (tab) {
+        var groups = _inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.EXTRA_GROUPS.filter(function (g) {
+          return g.tab === tab.key;
+        }).map(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.groupKeys);
+        counts[tab.key] = _this2.countGroups(groups, _this2.draft);
+      });
+      return counts;
+    },
+    // Saved filter whose values are applied to the list right now (shown on the header button)
+    appliedSaved: function appliedSaved() {
+      var _this3 = this;
+      return this.savedFilters.find(function (item) {
+        return item.id === _this3.appliedSavedId;
+      }) || null;
+    },
+    filteredSavedFilters: function filteredSavedFilters() {
+      var q = this.savedSearch.trim().toLowerCase();
+      if (!q) return this.savedFilters;
+      return this.savedFilters.filter(function (item) {
+        return String(item.name).toLowerCase().includes(q);
+      });
+    },
+    // Name of the saved filter open in edit mode (footer text)
+    editingName: function editingName() {
+      var _this4 = this;
+      var item = this.savedFilters.find(function (x) {
+        return x.id === _this4.editingId;
+      });
+      return item ? item.name : "";
     }
   }),
-  methods: {
+  methods: _objectSpread(_objectSpread({
     // Values for a dropdown, from /api/website/inventory/filters ({ name, count } rows)
     optionsFor: function optionsFor(key) {
       var list = this.getAvailableFilters && this.getAvailableFilters[key];
@@ -34591,6 +34734,7 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
     },
     // Called before the popup opens: start from the filters applied to the list
     syncFromStore: function syncFromStore() {
+      var _this5 = this;
       var f = this.getFilters || {};
       var draft = EMPTY_DRAFT();
       PLAIN_KEYS.forEach(function (key) {
@@ -34619,9 +34763,15 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
         readiness: "",
         ownership: ""
       };
+      this.closeSavedMenu();
+      this.resetNameMode();
       // Model / Trim / Substatus lists for the Make / Model / Status already applied
       this.loadModels();
       this.loadSubStatuses();
+      // Saved filter that matches the filters on the list (if any) is shown as applied
+      this.loadSavedFilters().then(function () {
+        return _this5.matchAppliedSaved();
+      });
     },
     resetDraft: function resetDraft() {
       this.draft = EMPTY_DRAFT();
@@ -34669,7 +34819,7 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
     },
     // Models of the chosen Make(s); a chosen Model that is not in the new list is removed
     loadModels: function loadModels() {
-      var _this2 = this;
+      var _this6 = this;
       var makes = this.draft.make || [];
       var id = ++this.modelRequestId;
       if (!makes.length) {
@@ -34682,23 +34832,23 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       this.fetchFilterLists({
         make: makes
       }).then(function (data) {
-        if (id !== _this2.modelRequestId) return;
-        _this2.modelList = _this2.namesFrom(data.model);
-        _this2.draft.model = (_this2.draft.model || []).filter(function (m) {
-          return _this2.modelList.includes(m);
+        if (id !== _this6.modelRequestId) return;
+        _this6.modelList = _this6.namesFrom(data.model);
+        _this6.draft.model = (_this6.draft.model || []).filter(function (m) {
+          return _this6.modelList.includes(m);
         });
       })["catch"](function () {
-        if (id === _this2.modelRequestId) _this2.modelList = null;
+        if (id === _this6.modelRequestId) _this6.modelList = null;
       })["finally"](function () {
-        if (id === _this2.modelRequestId) {
-          _this2.modelLoading = false;
-          _this2.loadTrims();
+        if (id === _this6.modelRequestId) {
+          _this6.modelLoading = false;
+          _this6.loadTrims();
         }
       });
     },
     // Trims of the chosen Make(s) / Model(s); a chosen Trim that is not in the new list is removed
     loadTrims: function loadTrims() {
-      var _this3 = this;
+      var _this7 = this;
       var makes = this.draft.make || [];
       var models = this.draft.model || [];
       var id = ++this.trimRequestId;
@@ -34712,21 +34862,21 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       if (makes.length) params.make = makes;
       if (models.length) params.model = models;
       this.fetchFilterLists(params).then(function (data) {
-        if (id !== _this3.trimRequestId) return;
-        _this3.trimList = _this3.namesFrom(data.trim);
-        _this3.draft.trim = (_this3.draft.trim || []).filter(function (t) {
-          return _this3.trimList.includes(t);
+        if (id !== _this7.trimRequestId) return;
+        _this7.trimList = _this7.namesFrom(data.trim);
+        _this7.draft.trim = (_this7.draft.trim || []).filter(function (t) {
+          return _this7.trimList.includes(t);
         });
       })["catch"](function () {
-        if (id === _this3.trimRequestId) _this3.trimList = null;
+        if (id === _this7.trimRequestId) _this7.trimList = null;
       })["finally"](function () {
-        if (id === _this3.trimRequestId) _this3.trimLoading = false;
+        if (id === _this7.trimRequestId) _this7.trimLoading = false;
       });
     },
     // Substatuses of the chosen Status(es): filters?zm_status[]=Instock -> "sub_status".
     // Until the backend sends "sub_status", the full list stays.
     loadSubStatuses: function loadSubStatuses() {
-      var _this4 = this;
+      var _this8 = this;
       var statuses = this.draft.status || [];
       var id = ++this.subStatusRequestId;
       if (!statuses.length) {
@@ -34738,27 +34888,27 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       this.fetchFilterLists({
         status: statuses
       }).then(function (data) {
-        if (id !== _this4.subStatusRequestId) return;
+        if (id !== _this8.subStatusRequestId) return;
         if (!Array.isArray(data.sub_status)) {
-          _this4.subStatusList = null;
+          _this8.subStatusList = null;
           return;
         }
-        _this4.subStatusList = _this4.namesFrom(data.sub_status);
-        _this4.draft.sub_status = (_this4.draft.sub_status || []).filter(function (s) {
-          return _this4.subStatusList.includes(s);
+        _this8.subStatusList = _this8.namesFrom(data.sub_status);
+        _this8.draft.sub_status = (_this8.draft.sub_status || []).filter(function (s) {
+          return _this8.subStatusList.includes(s);
         });
       })["catch"](function () {
-        if (id === _this4.subStatusRequestId) _this4.subStatusList = null;
+        if (id === _this8.subStatusRequestId) _this8.subStatusList = null;
       })["finally"](function () {
-        if (id === _this4.subStatusRequestId) _this4.subStatusLoading = false;
+        if (id === _this8.subStatusRequestId) _this8.subStatusLoading = false;
       });
     },
     // Rows of a tab; with a search, only the groups that match (a row of three keeps three columns only when all show)
     rowsOf: function rowsOf(tab) {
-      var _this5 = this;
+      var _this9 = this;
       return (0,_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.tabRows)(tab).map(function (row) {
         var groups = row.groups.filter(function (g) {
-          return _this5.groupVisible(g);
+          return _this9.groupVisible(g);
         });
         return _objectSpread(_objectSpread({}, row), {}, {
           groups: groups,
@@ -34849,15 +34999,221 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
       return years.length > 1 ? years : "";
     },
     apply: function apply() {
-      var _this6 = this;
+      var _this0 = this;
       var values = {
         year: this.yearValue()
       };
       PLAIN_KEYS.forEach(function (key) {
-        var v = _this6.draft[key];
+        var v = _this0.draft[key];
         if (Array.isArray(v)) values[key] = v.length ? _toConsumableArray(v) : "";else values[key] = v === null || v === undefined ? "" : String(v);
       });
       this.$emit("apply", values);
+      this.matchAppliedSaved();
+    },
+    // ---------------- Saved filters ----------------
+    // Number of filters in a set of values (a min/max or from/to pair counts as one)
+    countFilters: function countFilters(values) {
+      var groups = [].concat(_toConsumableArray(BASE_FILTERS.map(function (f) {
+        return f.keys;
+      })), _toConsumableArray(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.EXTRA_GROUPS.map(_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.groupKeys)));
+      return this.countGroups(groups, values);
+    },
+    // How many of these filters (each a list of draft keys) have a value
+    countGroups: function countGroups(groups, values) {
+      return groups.filter(function (keys) {
+        return keys.length && keys.some(function (k) {
+          return hasValue(values[k]);
+        });
+      }).length;
+    }
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("inventoryView", ["fetchSavedFilters", "createSavedFilter", "updateSavedFilter", "deleteSavedFilter"])), {}, {
+    loadSavedFilters: function loadSavedFilters() {
+      return this.fetchSavedFilters()["catch"](function (err) {
+        console.error("Load saved filters error:", err);
+      });
+    },
+    // Highlights the saved filter that has exactly the values of the popup
+    matchAppliedSaved: function matchAppliedSaved() {
+      var current = compactDraft(this.draft);
+      var match = Object.keys(current).length ? this.savedFilters.find(function (item) {
+        return sameFilters(item.filters, current);
+      }) : null;
+      this.appliedSavedId = match ? match.id : null;
+    },
+    toggleSavedMenu: function toggleSavedMenu() {
+      if (this.savedOpen) this.closeSavedMenu();else {
+        this.savedOpen = true;
+        this.savedSearch = "";
+      }
+    },
+    closeSavedMenu: function closeSavedMenu() {
+      this.savedOpen = false;
+      this.savedSearch = "";
+    },
+    onDocumentMouseDown: function onDocumentMouseDown(e) {
+      if (this.savedOpen && this.$refs.savedMenu && !this.$refs.savedMenu.contains(e.target)) {
+        this.closeSavedMenu();
+      }
+    },
+    isNameTaken: function isNameTaken(name) {
+      var exceptId = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : null;
+      var lower = name.trim().toLowerCase();
+      return this.savedFilters.some(function (item) {
+        return item.id !== exceptId && String(item.name).trim().toLowerCase() === lower;
+      });
+    },
+    savedCountLabel: function savedCountLabel(item) {
+      var n = this.countFilters(item.filters || {});
+      return n + (n === 1 ? " filter" : " filters");
+    },
+    savedDateLabel: function savedDateLabel(iso) {
+      var date = new Date(iso);
+      if (isNaN(date.getTime())) return "—";
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    },
+    // Fills every tab with the saved values and applies them to the list
+    applySavedFilter: function applySavedFilter(item) {
+      this.draft = _objectSpread(_objectSpread({}, EMPTY_DRAFT()), JSON.parse(JSON.stringify(item.filters || {})));
+      this.loadModels();
+      this.loadSubStatuses();
+      this.apply();
+      this.appliedSavedId = item.id;
+      this.closeSavedMenu();
+      if (window.$) window.$("#filters").modal("hide");
+      this.toast("Filter applied");
+    },
+    // ---- Save / Edit mode: name field above the tabs, filters stay editable ----
+    startSave: function startSave() {
+      if (!this.selectedCount) return;
+      this.closeSavedMenu();
+      this.nameMode = "save";
+      this.editingId = null;
+      this.nameValue = "";
+      this.nameError = "";
+      this.focusNameInput();
+    },
+    // Opens a saved filter in the popup: its name above the tabs and its values in every tab
+    startEdit: function startEdit(item) {
+      this.closeSavedMenu();
+      this.draftBeforeEdit = JSON.parse(JSON.stringify(this.draft));
+      this.draft = _objectSpread(_objectSpread({}, EMPTY_DRAFT()), JSON.parse(JSON.stringify(item.filters || {})));
+      this.loadModels();
+      this.loadSubStatuses();
+      this.nameMode = "edit";
+      this.editingId = item.id;
+      this.nameValue = item.name;
+      this.nameError = "";
+      this.focusNameInput();
+    },
+    focusNameInput: function focusNameInput() {
+      var _this1 = this;
+      this.$nextTick(function () {
+        var input = _this1.$refs.nameInput;
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      });
+    },
+    // Cancel: leaves save / edit mode. Edit goes back to the filters the popup had before.
+    cancelNameMode: function cancelNameMode() {
+      if (this.nameMode === "edit" && this.draftBeforeEdit) {
+        this.draft = _objectSpread(_objectSpread({}, EMPTY_DRAFT()), this.draftBeforeEdit);
+        this.loadModels();
+        this.loadSubStatuses();
+      }
+      this.resetNameMode();
+    },
+    resetNameMode: function resetNameMode() {
+      this.nameMode = "normal";
+      this.editingId = null;
+      this.nameValue = "";
+      this.nameError = "";
+      this.nameSaving = false;
+      this.draftBeforeEdit = null;
+    },
+    // Save (new) or Update Filter (edit)
+    confirmName: function confirmName() {
+      var _this10 = this;
+      var name = this.nameValue.trim();
+      if (!name) {
+        this.nameError = "Please enter a name";
+        this.focusNameInput();
+        return;
+      }
+      if (this.isNameTaken(name, this.editingId)) {
+        this.nameError = "A filter with this name already exists";
+        this.focusNameInput();
+        return;
+      }
+      if (!this.selectedCount) {
+        this.nameError = "Select at least one filter to save";
+        return;
+      }
+      var filters = compactDraft(this.draft);
+      this.nameSaving = true;
+      var isEdit = this.nameMode === "edit";
+      var request = isEdit ? this.updateSavedFilter({
+        id: this.editingId,
+        changes: {
+          name: name,
+          filters: filters
+        }
+      }) : this.createSavedFilter({
+        name: name,
+        filters: filters
+      });
+      request.then(function () {
+        _this10.resetNameMode();
+        _this10.toast(isEdit ? "Filter updated" : "Filter saved");
+      })["catch"](function (err) {
+        console.error("Save filter error:", err);
+        _this10.nameSaving = false;
+        _this10.nameError = "Could not save the filter. Please try again.";
+      });
+    },
+    deleteSaved: function deleteSaved(item) {
+      var _this11 = this;
+      this.$swal({
+        title: "Delete saved filter?",
+        text: "\"".concat(item.name, "\" will be removed. This cannot be undone."),
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Delete",
+        confirmButtonColor: "#ef4444",
+        cancelButtonText: "Cancel"
+      }).then(function (result) {
+        if (!result.isConfirmed) return;
+        // Was this filter's values open in the popup / applied to the list?
+        var wasApplied = _this11.appliedSavedId === item.id;
+        var isOpen = wasApplied || sameFilters(item.filters, compactDraft(_this11.draft));
+        _this11.deleteSavedFilter(item.id).then(function () {
+          if (wasApplied) _this11.appliedSavedId = null;
+          // Deleted filter's values go away too: every tab is reset (and the list, if it was applied)
+          if (isOpen) {
+            _this11.resetDraft();
+            if (wasApplied) _this11.apply();
+          }
+          _this11.toast("Filter deleted");
+        })["catch"](function (err) {
+          console.error("Delete filter error:", err);
+        });
+      });
+    },
+    toast: function toast(title) {
+      if (!this.$swal) return;
+      this.$swal({
+        showConfirmButton: false,
+        icon: "success",
+        toast: true,
+        timer: 2000,
+        position: "bottom",
+        title: title
+      });
     },
     goTo: function goTo(route) {
       if (window.$) window.$("#filters").modal("hide");
@@ -34884,7 +35240,7 @@ var PLAIN_KEYS = ["make", "model", "trim", "vehicle_age_min", "vehicle_age_max",
         dropdownList.style.top = rect.bottom + 2 + "px";
       }
     }
-  }
+  })
 });
 
 /***/ }),
@@ -122439,79 +122795,82 @@ var _hoisted_2 = {
   role: "document"
 };
 var _hoisted_3 = {
-  "class": "modal-content"
+  "class": "zd-filter-header"
 };
 var _hoisted_4 = {
+  "class": "zd-header-actions"
+};
+var _hoisted_5 = {
+  ref: "savedMenu",
+  "class": "zd-saved"
+};
+var _hoisted_6 = ["disabled", "title"];
+var _hoisted_7 = {
+  "class": "zd-saved-btn-label"
+};
+var _hoisted_8 = {
+  key: 0,
+  "class": "zd-saved-count"
+};
+var _hoisted_9 = {
+  key: 0,
+  "class": "zd-saved-panel"
+};
+var _hoisted_10 = {
+  key: 0,
+  "class": "zd-saved-search"
+};
+var _hoisted_11 = {
+  "class": "zd-saved-list"
+};
+var _hoisted_12 = {
+  key: 0,
+  "class": "zd-saved-empty"
+};
+var _hoisted_13 = ["onClick"];
+var _hoisted_14 = {
+  "class": "zd-saved-info"
+};
+var _hoisted_15 = {
+  "class": "zd-saved-name"
+};
+var _hoisted_16 = {
+  "class": "zd-saved-meta"
+};
+var _hoisted_17 = ["onClick"];
+var _hoisted_18 = ["onClick"];
+var _hoisted_19 = {
+  key: 0,
+  "class": "zd-name-bar"
+};
+var _hoisted_20 = {
+  "for": "zdFilterName",
+  "class": "zd-name-label"
+};
+var _hoisted_21 = {
+  "class": "zd-name-field"
+};
+var _hoisted_22 = {
+  key: 0,
+  "class": "zd-field-error"
+};
+var _hoisted_23 = {
   "class": "zd-filter-tabs"
 };
-var _hoisted_5 = ["onClick"];
-var _hoisted_6 = {
+var _hoisted_24 = ["onClick"];
+var _hoisted_25 = {
+  "class": "zd-tab-label"
+};
+var _hoisted_26 = {
+  key: 0,
+  "class": "zd-tab-count"
+};
+var _hoisted_27 = {
   ref: "body",
   "class": "zd-filter-body"
 };
-var _hoisted_7 = {
-  "class": "zd-grid zd-grid-3"
-};
-var _hoisted_8 = {
-  "class": "zd-field"
-};
-var _hoisted_9 = {
-  "class": "zd-field"
-};
-var _hoisted_10 = {
-  "class": "zd-field"
-};
-var _hoisted_11 = {
-  "class": "zd-grid zd-grid-3"
-};
-var _hoisted_12 = {
-  "class": "zd-field"
-};
-var _hoisted_13 = {
-  "class": "zd-range"
-};
-var _hoisted_14 = {
-  "class": "zd-field"
-};
-var _hoisted_15 = {
-  "class": "zd-range"
-};
-var _hoisted_16 = {
-  "class": "zd-field"
-};
-var _hoisted_17 = {
-  "class": "zd-range"
-};
-var _hoisted_18 = {
-  "class": "zd-grid zd-grid-4"
-};
-var _hoisted_19 = {
-  "class": "zd-field"
-};
-var _hoisted_20 = {
-  "class": "zd-field"
-};
-var _hoisted_21 = {
-  "class": "zd-field"
-};
-var _hoisted_22 = {
-  "class": "zd-field"
-};
-var _hoisted_23 = {
-  "class": "zd-grid zd-grid-3 zd-grid-line"
-};
-var _hoisted_24 = {
-  "class": "zd-field"
-};
-var _hoisted_25 = {
-  "class": "zd-field zd-span-2"
-};
-var _hoisted_26 = {
-  "class": "zd-segment"
-};
-var _hoisted_27 = ["onClick"];
 var _hoisted_28 = {
-  "class": "zd-grid zd-grid-3 zd-grid-line"
+  "class": "zd-grid zd-grid-3"
 };
 var _hoisted_29 = {
   "class": "zd-field"
@@ -122523,136 +122882,303 @@ var _hoisted_31 = {
   "class": "zd-field"
 };
 var _hoisted_32 = {
-  "class": "zd-row zd-row-split"
+  "class": "zd-grid zd-grid-3"
 };
 var _hoisted_33 = {
-  "class": "zd-field zd-cell"
+  "class": "zd-field"
 };
 var _hoisted_34 = {
   "class": "zd-range"
 };
 var _hoisted_35 = {
-  "class": "zd-cell zd-cell-pair"
+  "class": "zd-field"
 };
 var _hoisted_36 = {
-  "class": "zd-field"
+  "class": "zd-range"
 };
 var _hoisted_37 = {
-  "class": "zd-range"
-};
-var _hoisted_38 = {
   "class": "zd-field"
 };
-var _hoisted_39 = {
+var _hoisted_38 = {
   "class": "zd-range"
+};
+var _hoisted_39 = {
+  "class": "zd-grid zd-grid-4"
 };
 var _hoisted_40 = {
-  "class": "zd-row zd-row-split"
+  "class": "zd-field"
 };
 var _hoisted_41 = {
-  "class": "zd-field zd-cell"
+  "class": "zd-field"
 };
 var _hoisted_42 = {
-  "class": "zd-icon-select"
+  "class": "zd-field"
 };
 var _hoisted_43 = {
-  "class": "zd-icon-select"
+  "class": "zd-field"
 };
 var _hoisted_44 = {
-  "class": "zd-field zd-cell"
+  "class": "zd-grid zd-grid-3 zd-grid-line"
 };
 var _hoisted_45 = {
-  "class": "zd-checks zd-checks-row"
+  "class": "zd-field"
 };
-var _hoisted_46 = ["value"];
+var _hoisted_46 = {
+  "class": "zd-field zd-span-2"
+};
 var _hoisted_47 = {
-  key: 0,
-  "class": "zd-tab-search"
+  "class": "zd-segment"
 };
-var _hoisted_48 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_48 = ["onClick"];
 var _hoisted_49 = {
-  key: 1,
-  "class": "zd-empty zd-no-match"
+  "class": "zd-grid zd-grid-3 zd-grid-line"
 };
-var _hoisted_50 = ["title"];
+var _hoisted_50 = {
+  "class": "zd-field"
+};
 var _hoisted_51 = {
-  key: 0,
-  "class": "zd-range"
+  "class": "zd-field"
 };
 var _hoisted_52 = {
-  key: 0
+  "class": "zd-field"
 };
-var _hoisted_53 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_53 = {
+  "class": "zd-row zd-row-split"
+};
 var _hoisted_54 = {
-  key: 0
+  "class": "zd-field zd-cell"
 };
-var _hoisted_55 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_55 = {
+  "class": "zd-range"
+};
 var _hoisted_56 = {
-  "class": "zd-presets zd-presets-row"
+  "class": "zd-cell zd-cell-pair"
 };
-var _hoisted_57 = ["onClick"];
+var _hoisted_57 = {
+  "class": "zd-field"
+};
 var _hoisted_58 = {
   "class": "zd-range"
 };
 var _hoisted_59 = {
+  "class": "zd-field"
+};
+var _hoisted_60 = {
   "class": "zd-range"
 };
-var _hoisted_60 = ["onUpdate:modelValue"];
-var _hoisted_61 = ["onUpdate:modelValue"];
-var _hoisted_62 = ["value", "onUpdate:modelValue"];
-var _hoisted_63 = ["value", "onUpdate:modelValue"];
+var _hoisted_61 = {
+  "class": "zd-row zd-row-split"
+};
+var _hoisted_62 = {
+  "class": "zd-field zd-cell"
+};
+var _hoisted_63 = {
+  "class": "zd-icon-select"
+};
 var _hoisted_64 = {
-  key: 1,
-  "class": "zd-empty"
+  "class": "zd-icon-select"
 };
 var _hoisted_65 = {
-  "class": "zd-checks zd-checks-inline"
+  "class": "zd-field zd-cell"
 };
-var _hoisted_66 = ["checked", "onChange"];
-var _hoisted_67 = {
-  "class": "zd-radios"
+var _hoisted_66 = {
+  "class": "zd-checks zd-checks-row"
 };
+var _hoisted_67 = ["value"];
 var _hoisted_68 = {
-  "class": "zd-radio"
-};
-var _hoisted_69 = ["name", "onUpdate:modelValue"];
-var _hoisted_70 = ["name", "value", "onUpdate:modelValue"];
-var _hoisted_71 = {
-  "class": "zd-tiles"
-};
-var _hoisted_72 = ["onClick"];
-var _hoisted_73 = {
   key: 0,
-  "class": "zd-carfax"
+  "class": "zd-tab-search"
 };
-var _hoisted_74 = {
-  "class": "zd-segment"
+var _hoisted_69 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_70 = {
+  key: 1,
+  "class": "zd-empty zd-no-match"
 };
-var _hoisted_75 = ["onClick"];
-var _hoisted_76 = ["onClick"];
+var _hoisted_71 = ["title"];
+var _hoisted_72 = {
+  key: 0,
+  "class": "zd-range"
+};
+var _hoisted_73 = {
+  key: 0
+};
+var _hoisted_74 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_75 = {
+  key: 0
+};
+var _hoisted_76 = ["onUpdate:modelValue", "placeholder"];
 var _hoisted_77 = {
   "class": "zd-presets zd-presets-row"
 };
 var _hoisted_78 = ["onClick"];
-var _hoisted_79 = ["onClick"];
-var _hoisted_80 = {
-  "class": "zd-filter-footer"
+var _hoisted_79 = {
+  "class": "zd-range"
 };
-var _hoisted_81 = {
+var _hoisted_80 = {
+  "class": "zd-range"
+};
+var _hoisted_81 = ["onUpdate:modelValue"];
+var _hoisted_82 = ["onUpdate:modelValue"];
+var _hoisted_83 = ["value", "onUpdate:modelValue"];
+var _hoisted_84 = ["value", "onUpdate:modelValue"];
+var _hoisted_85 = {
+  key: 1,
+  "class": "zd-empty"
+};
+var _hoisted_86 = {
+  "class": "zd-checks zd-checks-inline"
+};
+var _hoisted_87 = ["checked", "onChange"];
+var _hoisted_88 = {
+  "class": "zd-radios"
+};
+var _hoisted_89 = {
+  "class": "zd-radio"
+};
+var _hoisted_90 = ["name", "onUpdate:modelValue"];
+var _hoisted_91 = ["name", "value", "onUpdate:modelValue"];
+var _hoisted_92 = {
+  "class": "zd-tiles"
+};
+var _hoisted_93 = ["onClick"];
+var _hoisted_94 = {
+  key: 0,
+  "class": "zd-carfax"
+};
+var _hoisted_95 = {
+  "class": "zd-segment"
+};
+var _hoisted_96 = ["onClick"];
+var _hoisted_97 = ["onClick"];
+var _hoisted_98 = {
+  "class": "zd-presets zd-presets-row"
+};
+var _hoisted_99 = ["onClick"];
+var _hoisted_100 = ["onClick"];
+var _hoisted_101 = {
   "class": "zd-selected-count"
 };
-var _hoisted_82 = {
+var _hoisted_102 = {
+  key: 0,
   "class": "zd-footer-actions"
 };
-var _hoisted_83 = {
-  "class": "dropdown"
+var _hoisted_103 = ["disabled"];
+var _hoisted_104 = {
+  "class": "zd-footer-actions"
 };
-var _hoisted_84 = {
-  "class": "dropdown-menu dropdown-menu-right"
-};
+var _hoisted_105 = ["title"];
+var _hoisted_106 = ["disabled"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_v_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("v-select");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Inventory popup (tabs). Opened by the toolbar \"Filters\" button (data-target=\"#filters\"). "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Header "), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"zd-filter-header\" data-v-9a2c017c><h4 class=\"zd-filter-title\" id=\"filtersModalLabel\" data-v-9a2c017c><i class=\"bx bx-slider-alt\" data-v-9a2c017c></i> Filter Inventory </h4><button type=\"button\" class=\"zd-filter-close\" data-dismiss=\"modal\" aria-label=\"Close\" data-v-9a2c017c><i class=\"bx bx-x\" data-v-9a2c017c></i></button></div>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Tabs "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("nav", _hoisted_4, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.tabs, function (tab) {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Inventory popup (tabs). Opened by the toolbar \"Filters\" button (data-target=\"#filters\"). "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["modal-content", {
+      'is-naming': $data.nameMode !== 'normal'
+    }])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Header "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+    "class": "zd-filter-title",
+    id: "filtersModalLabel"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-slider-alt"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Filter Inventory ")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Saved Filters: list of filters the user saved with a name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-saved-btn", {
+      'is-applied': $options.appliedSaved,
+      'is-open': $data.savedOpen
+    }]),
+    disabled: $data.nameMode !== 'normal',
+    title: $data.nameMode !== 'normal' ? 'Finish or cancel saving first' : '',
+    onClick: _cache[0] || (_cache[0] = function () {
+      return $options.toggleSavedMenu && $options.toggleSavedMenu.apply($options, arguments);
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $options.appliedSaved ? 'bxs-bookmark' : 'bx-bookmark'])
+  }, null, 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.appliedSaved ? $options.appliedSaved.name : "Saved Filters"), 1 /* TEXT */), !$options.appliedSaved && $options.savedFilters.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.savedFilters.length), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-chevron-down zd-saved-chevron"
+  }, null, -1 /* CACHED */))], 10 /* CLASS, PROPS */, _hoisted_6), $data.savedOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [$options.savedFilters.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-search"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+      return $data.savedSearch = $event;
+    }),
+    type: "text",
+    placeholder: "Search saved filters",
+    onKeydown: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)((0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
+      return $data.savedOpen = false;
+    }, ["stop", "prevent"]), ["esc"]))
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.savedSearch]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Empty "), !$options.savedFilters.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, _toConsumableArray(_cache[43] || (_cache[43] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-bookmark"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-saved-empty-title"
+  }, "No saved filters yet", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-saved-empty-text"
+  }, "Choose filters and click Save Filter to save them for later.", -1 /* CACHED */)])))) : !$options.filteredSavedFilters.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" No search match "), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-saved-empty is-small"
+  }, " No saved filters match your search ", -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredSavedFilters, function (item) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      key: item.id,
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-saved-row", {
+        'is-applied': item.id === $data.appliedSavedId
+      }]),
+      title: "Apply this filter",
+      onClick: function onClick($event) {
+        return $options.applySavedFilter(item);
+      }
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx zd-saved-row-icon", item.id === $data.appliedSavedId ? 'bx-check' : 'bx-bookmark'])
+    }, null, 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.savedCountLabel(item)) + " · Created " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.savedDateLabel(item.created_at)), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      "class": "zd-saved-actions",
+      onClick: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["stop"]))
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Edit opens the filter in the popup: name field above the tabs + all its values "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "zd-icon-btn",
+      title: "Edit filter",
+      onClick: function onClick($event) {
+        return $options.startEdit(item);
+      }
+    }, _toConsumableArray(_cache[45] || (_cache[45] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-pencil"
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_17), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "zd-icon-btn is-danger",
+      title: "Delete",
+      onClick: function onClick($event) {
+        return $options.deleteSaved(item);
+      }
+    }, _toConsumableArray(_cache[46] || (_cache[46] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-trash"
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_18)])], 10 /* CLASS, PROPS */, _hoisted_13);
+  }), 128 /* KEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */), _cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-filter-close",
+    "data-dismiss": "modal",
+    "aria-label": "Close"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-x"
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save / Edit mode: filter name above the tabs; the tabs below still work as usual "), $data.nameMode !== 'normal' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $data.nameMode === 'edit' ? 'bx-edit-alt' : 'bx-bookmark'])
+  }, null, 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.nameMode === "edit" ? "Edit Filter" : "Save Filter"), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    id: "zdFilterName",
+    ref: "nameInput",
+    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
+      return $data.nameValue = $event;
+    }),
+    type: "text",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-input", {
+      'has-error': $data.nameError
+    }]),
+    maxlength: "60",
+    placeholder: "Filter Name, e.g. My Filter",
+    onInput: _cache[5] || (_cache[5] = function ($event) {
+      return $data.nameError = '';
+    }),
+    onKeydown: [_cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)((0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.confirmName && $options.confirmName.apply($options, arguments);
+    }, ["prevent"]), ["enter"])), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)((0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.cancelNameMode && $options.cancelNameMode.apply($options, arguments);
+    }, ["stop", "prevent"]), ["esc"]))]
+  }, null, 34 /* CLASS, NEED_HYDRATION */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.nameValue]]), $data.nameError ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.nameError), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Tabs "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("nav", _hoisted_23, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.tabs, function (tab) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
       key: tab.key,
       type: "button",
@@ -122664,68 +123190,68 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", tab.icon])
-    }, null, 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(tab.label), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_5);
-  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Same popup height on every tab; only a tab with more content than fits scrolls "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ================= INVENTORY =================\n               Two designs in one tab: the \"Vehicle\" design on top, the \"Inventory\" design below "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, null, 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(tab.label) + " ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Number of filters chosen in this tab (hidden when none) "), $options.tabCounts[tab.key] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.tabCounts[tab.key]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 10 /* CLASS, PROPS */, _hoisted_24);
+  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Same popup height on every tab; only a tab with more content than fits scrolls "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ================= INVENTORY =================\n               Two designs in one tab: the \"Vehicle\" design on top, the \"Inventory\" design below "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-pane zd-pane-inventory", {
       'is-hidden': $data.activeTab !== 'inventory'
     }])
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ---------- Vehicle ---------- "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Make", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ---------- Vehicle ---------- "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Make", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.make,
-    "onUpdate:modelValue": [_cache[0] || (_cache[0] = function ($event) {
+    "onUpdate:modelValue": [_cache[8] || (_cache[8] = function ($event) {
       return $data.draft.make = $event;
     }), $options.onMakeChange],
     options: $options.makes,
     placeholder: "All Makes"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Model / Trim lists follow the chosen Make / Model (all values when nothing is chosen) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Model", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Model / Trim lists follow the chosen Make / Model (all values when nothing is chosen) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Model", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.model,
-    "onUpdate:modelValue": [_cache[1] || (_cache[1] = function ($event) {
+    "onUpdate:modelValue": [_cache[9] || (_cache[9] = function ($event) {
       return $data.draft.model = $event;
     }), $options.onModelChange],
     options: $options.models,
     loading: $data.modelLoading,
     placeholder: "All Models"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Trim", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Trim", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.trim,
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
       return $data.draft.trim = $event;
     }),
     options: $options.trims,
     loading: $data.trimLoading,
     placeholder: "All Trims"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [_cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Year", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [_cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Year", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.year_from,
-    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
+    "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
       return $data.draft.year_from = $event;
     }),
     options: $options.years,
     placeholder: "Min Year"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"]), _cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"]), _cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.year_to,
-    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
+    "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
       return $data.draft.year_to = $event;
     }),
     options: $options.years,
     placeholder: "Max Year"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Vehicle Age", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Vehicle Age", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.vehicle_age_min,
-    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
+    "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
       return $data.draft.vehicle_age_min = $event;
     }),
     options: $options.vehicleAgeOptions,
@@ -122733,13 +123259,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return o.value;
     },
     placeholder: "Min Years"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce"]), _cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce"]), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.vehicle_age_max,
-    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
+    "onUpdate:modelValue": _cache[14] || (_cache[14] = function ($event) {
       return $data.draft.vehicle_age_max = $event;
     }),
     options: $options.vehicleAgeOptions,
@@ -122747,11 +123273,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return o.value;
     },
     placeholder: "Max Years"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Odometer (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.odometerUnit === "Miles" ? "miles" : "km") + ")", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Odometer (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.odometerUnit === "Miles" ? "miles" : "km") + ")", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.odometer_min,
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
+    "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
       return $data.draft.odometer_min = $event;
     }),
     options: $options.odometerOptions,
@@ -122759,13 +123285,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return o.value;
     },
     placeholder: 'Min ' + $options.odometerUnit
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce", "placeholder"]), _cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce", "placeholder"]), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.odometer_max,
-    "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
+    "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
       return $data.draft.odometer_max = $event;
     }),
     options: $options.odometerOptions,
@@ -122773,57 +123299,57 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return o.value;
     },
     placeholder: 'Max ' + $options.odometerUnit
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce", "placeholder"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Body Style", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "reduce", "placeholder"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [_cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Body Style", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.body_type,
-    "onUpdate:modelValue": _cache[9] || (_cache[9] = function ($event) {
+    "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
       return $data.draft.body_type = $event;
     }),
     options: $options.optionsFor('body_type'),
     placeholder: "All Body Styles"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [_cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Transmission", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Transmission", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.transmission,
-    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
+    "onUpdate:modelValue": _cache[18] || (_cache[18] = function ($event) {
       return $data.draft.transmission = $event;
     }),
     options: $options.optionsFor('transmission'),
     placeholder: "All Transmissions"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Drivetrain", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [_cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Drivetrain", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.drivetrain,
-    "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
+    "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
       return $data.draft.drivetrain = $event;
     }),
     options: $options.optionsFor('drivetrain'),
     placeholder: "All Drivetrains"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Fuel Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Fuel Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.fuel_type,
-    "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
+    "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
       return $data.draft.fuel_type = $event;
     }),
     options: $options.optionsFor('fuel_type'),
     placeholder: "All Fuel Types"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [_cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Exterior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Exterior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     modelValue: $data.draft.exterior_color,
-    "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
+    "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
       return $data.draft.exterior_color = $event;
     }),
     options: $options.optionsFor('exterior_color'),
     placeholder: "All Colours"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Condition", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Values from the filters API (vehicle_type), sent as zm_vehicle_type[] "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Condition", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Values from the filters API (vehicle_type), sent as zm_vehicle_type[] "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
       active: !$data.draft.vehicle_type
     }),
-    onClick: _cache[14] || (_cache[14] = function ($event) {
+    onClick: _cache[22] || (_cache[22] = function ($event) {
       return $data.draft.vehicle_type = null;
     })
   }, "All", 2 /* CLASS */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.conditionOptions, function (c) {
@@ -122836,41 +123362,41 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return $data.draft.vehicle_type = c;
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(c), 11 /* TEXT, CLASS, PROPS */, _hoisted_27);
-  }), 128 /* KEYED_FRAGMENT */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ---------- Inventory ---------- "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(c), 11 /* TEXT, CLASS, PROPS */, _hoisted_48);
+  }), 128 /* KEYED_FRAGMENT */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ---------- Inventory ---------- "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.status,
-    "onUpdate:modelValue": [_cache[15] || (_cache[15] = function ($event) {
+    "onUpdate:modelValue": [_cache[23] || (_cache[23] = function ($event) {
       return $data.draft.status = $event;
     }), $options.loadSubStatuses],
     options: $options.statuses,
     placeholder: "All Statuses"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Substatus list follows the chosen Status (like Model follows Make) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Substatus", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "onUpdate:modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Substatus list follows the chosen Status (like Model follows Make) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Substatus", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.sub_status,
-    "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
+    "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
       return $data.draft.sub_status = $event;
     }),
     options: $options.subStatuses,
     loading: $data.subStatusLoading,
     placeholder: "All Substatuses"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Location", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "loading"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Location", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.location,
-    "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
+    "onUpdate:modelValue": _cache[25] || (_cache[25] = function ($event) {
       return $data.draft.location = $event;
     }),
     options: $options.locations,
     taggable: $options.locations.length === 0,
     placeholder: "All Locations"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "taggable"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Inventory Age | Stock Date, Purchase Date "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Inventory Age (Days)", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[18] || (_cache[18] = function ($event) {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options", "taggable"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Inventory Age | Stock Date, Purchase Date "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Inventory Age (Days)", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
       return $data.draft.dis_min = $event;
     }),
     type: "number",
@@ -122879,10 +123405,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Min Days"
   }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.dis_min, void 0, {
     trim: true
-  }]]), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }]]), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
+    "onUpdate:modelValue": _cache[27] || (_cache[27] = function ($event) {
       return $data.draft.dis_max = $event;
     }),
     type: "number",
@@ -122891,108 +123417,108 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Max Days"
   }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.dis_max, void 0, {
     trim: true
-  }]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Stock Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [_cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Stock Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
       'is-empty': !$data.draft.stock_date_from
     }])
-  }, [_cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
+    "onUpdate:modelValue": _cache[28] || (_cache[28] = function ($event) {
       return $data.draft.stock_date_from = $event;
     }),
     type: "date",
     "class": "zd-input"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.stock_date_from]]), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.stock_date_from]]), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-date-placeholder"
-  }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
       'is-empty': !$data.draft.stock_date_to
     }])
-  }, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
+    "onUpdate:modelValue": _cache[29] || (_cache[29] = function ($event) {
       return $data.draft.stock_date_to = $event;
     }),
     type: "date",
     "class": "zd-input"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.stock_date_to]]), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.stock_date_to]]), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-date-placeholder"
-  }, "To Date", -1 /* CACHED */))], 2 /* CLASS */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Purchase Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, "To Date", -1 /* CACHED */))], 2 /* CLASS */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Purchase Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
       'is-empty': !$data.draft.purchase_date_from
     }])
-  }, [_cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
+    "onUpdate:modelValue": _cache[30] || (_cache[30] = function ($event) {
       return $data.draft.purchase_date_from = $event;
     }),
     type: "date",
     "class": "zd-input"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.purchase_date_from]]), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.purchase_date_from]]), _cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-date-placeholder"
-  }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-range-sep"
   }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
       'is-empty': !$data.draft.purchase_date_to
     }])
-  }, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "onUpdate:modelValue": _cache[23] || (_cache[23] = function ($event) {
+    "onUpdate:modelValue": _cache[31] || (_cache[31] = function ($event) {
       return $data.draft.purchase_date_to = $event;
     }),
     type: "date",
     "class": "zd-input"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.purchase_date_to]]), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft.purchase_date_to]]), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-date-placeholder"
-  }, "To Date", -1 /* CACHED */))], 2 /* CLASS */)])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Tags | Inventory Type "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Tags", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [_cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, "To Date", -1 /* CACHED */))], 2 /* CLASS */)])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Tags | Inventory Type "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Tags", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-purchase-tag"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.internal_tags,
-    "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
+    "onUpdate:modelValue": _cache[32] || (_cache[32] = function ($event) {
       return $data.draft.internal_tags = $event;
     }),
     options: _ctx.getInternalTags,
     placeholder: "Internal Tags (e.g. Wholesale, Priority)"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [_cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-purchase-tag"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "append-to-body": "",
     "calculate-position": $options.positionDropdown,
     multiple: "",
     modelValue: $data.draft.vehicle_tags,
-    "onUpdate:modelValue": _cache[25] || (_cache[25] = function ($event) {
+    "onUpdate:modelValue": _cache[33] || (_cache[33] = function ($event) {
       return $data.draft.vehicle_tags = $event;
     }),
     options: _ctx.getVehicleTags,
     placeholder: "External Tags (e.g. Certified, AWD)"
-  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Inventory Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.inventoryTypeOptions, function (t) {
+  }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "options"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [_cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Inventory Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.inventoryTypeOptions, function (t) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
       key: t,
       "class": "zd-check"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
+      "onUpdate:modelValue": _cache[34] || (_cache[34] = function ($event) {
         return $data.draft.inventory_type = $event;
       }),
       type: "checkbox",
       value: t
-    }, null, 8 /* PROPS */, _hoisted_46), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft.inventory_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(t), 1 /* TEXT */)]);
+    }, null, 8 /* PROPS */, _hoisted_67), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft.inventory_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(t), 1 /* TEXT */)]);
   }), 128 /* KEYED_FRAGMENT */))])])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ================= PRICING / READINESS / OWNERSHIP / MARKETING / LEADS =================\n               Built from inventoryFilterGroups.js; every option list comes from the filters API "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.extraTabs, function (tab) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       key: tab.key,
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-pane zd-pane-rows", {
         'is-hidden': $data.activeTab !== tab.key
       }])
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Search inside the tab (Readiness, Ownership): shows only the sections / options that match "), tab.search ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_47, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Search inside the tab (Readiness, Ownership): shows only the sections / options that match "), tab.search ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_68, [_cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-search"
     }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
@@ -123001,7 +123527,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       type: "text",
       "class": "zd-input",
       placeholder: tab.search
-    }, null, 8 /* PROPS */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.search[tab.key]]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), tab.search && $data.search[tab.key] && !$options.rowsOf(tab.key).length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, " No filters match \"" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.search[tab.key]) + "\" ", 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Rows of two (or three) columns, a line between the columns and between the rows "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.rowsOf(tab.key), function (row) {
+    }, null, 8 /* PROPS */, _hoisted_69), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.search[tab.key]]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), tab.search && $data.search[tab.key] && !$options.rowsOf(tab.key).length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_70, " No filters match \"" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.search[tab.key]) + "\" ", 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Rows of two (or three) columns, a line between the columns and between the rows "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.rowsOf(tab.key), function (row) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
         key: row.row,
         "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-row", {
@@ -123018,11 +123544,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           key: 0,
           "class": "bx bx-info-circle zd-info",
           title: group.info
-        }, null, 8 /* PROPS */, _hoisted_50)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Min / Max amount with \"$\" "), group.type === 'money' || group.type === 'number' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        }, null, 8 /* PROPS */, _hoisted_71)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Min / Max amount with \"$\" "), group.type === 'money' || group.type === 'number' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
             'zd-money': group.prefix
           })
-        }, [group.prefix ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.prefix), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        }, [group.prefix ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.prefix), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return $data.draft[group.key + '_min'] = $event;
           },
@@ -123030,15 +123556,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           min: "0",
           "class": "zd-input",
           placeholder: group.minPlaceholder || 'Min Price'
-        }, null, 8 /* PROPS */, _hoisted_53), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_min'], void 0, {
+        }, null, 8 /* PROPS */, _hoisted_74), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_min'], void 0, {
           trim: true
-        }]])], 2 /* CLASS */), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }]])], 2 /* CLASS */), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "zd-range-sep"
         }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
             'zd-money': group.prefix
           })
-        }, [group.prefix ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_54, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.prefix), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        }, [group.prefix ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.prefix), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return $data.draft[group.key + '_max'] = $event;
           },
@@ -123046,11 +123572,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           min: "0",
           "class": "zd-input",
           placeholder: group.maxPlaceholder || 'Max Price'
-        }, null, 8 /* PROPS */, _hoisted_55), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_max'], void 0, {
+        }, null, 8 /* PROPS */, _hoisted_76), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_max'], void 0, {
           trim: true
         }]])], 2 /* CLASS */)])) : group.type === 'price-presets' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 1
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price presets: fill the Min / Max of the target group "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price presets: fill the Min / Max of the target group "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
             key: o.value,
             type: "button",
@@ -123060,10 +123586,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             onClick: function onClick($event) {
               return $options.setPreset(group, o.value);
             }
-          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_57);
+          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_78);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'range' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 2
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Min / Max "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Min / Max "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
           "append-to-body": "",
           "calculate-position": $options.positionDropdown,
           taggable: "",
@@ -123079,7 +123605,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.numberOption(group, text);
           },
           placeholder: group.minPlaceholder || 'Min'
-        }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "onUpdate:modelValue", "options", "reduce", "create-option", "placeholder"]), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "onUpdate:modelValue", "options", "reduce", "create-option", "placeholder"]), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "zd-range-sep"
         }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
           "append-to-body": "",
@@ -123099,11 +123625,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           placeholder: group.maxPlaceholder || 'Max'
         }, null, 8 /* PROPS */, ["calculate-position", "modelValue", "onUpdate:modelValue", "options", "reduce", "create-option", "placeholder"])])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'date' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 3
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" From / To dates "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Date boxes with a calendar icon; \"From Date\" / \"To Date\" shows while empty, a click anywhere opens the calendar "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" From / To dates "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Date boxes with a calendar icon; \"From Date\" / \"To Date\" shows while empty, a click anywhere opens the calendar "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
             'is-empty': !$data.draft[group.key + '_from']
           }])
-        }, [_cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+        }, [_cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
           "class": "bx bx-calendar"
         }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
@@ -123111,15 +123637,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           },
           type: "date",
           "class": "zd-input"
-        }, null, 8 /* PROPS */, _hoisted_60), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_from']]]), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }, null, 8 /* PROPS */, _hoisted_81), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_from']]]), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "zd-date-placeholder"
-        }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }, "From Date", -1 /* CACHED */))], 2 /* CLASS */), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "zd-range-sep"
         }, "—", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-date", {
             'is-empty': !$data.draft[group.key + '_to']
           }])
-        }, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+        }, [_cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
           "class": "bx bx-calendar"
         }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "onUpdate:modelValue": function onUpdateModelValue($event) {
@@ -123127,7 +123653,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           },
           type: "date",
           "class": "zd-input"
-        }, null, 8 /* PROPS */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_to']]]), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }, null, 8 /* PROPS */, _hoisted_82), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.draft[group.key + '_to']]]), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "zd-date-placeholder"
         }, "To Date", -1 /* CACHED */))], 2 /* CLASS */)])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'checks' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 4
@@ -123147,7 +123673,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "onUpdate:modelValue": function onUpdateModelValue($event) {
               return $data.draft[group.key] = $event;
             }
-          }, null, 8 /* PROPS */, _hoisted_62), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
+          }, null, 8 /* PROPS */, _hoisted_83), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
         }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Options of a merged group (e.g. Syndication Errors Only) at the end "), group.merge ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 0
         }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf($options.groupByKey(group.merge)), function (o) {
@@ -123160,10 +123686,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "onUpdate:modelValue": function onUpdateModelValue($event) {
               return $data.draft[group.merge] = $event;
             }
-          }, null, 8 /* PROPS */, _hoisted_63), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft[group.merge]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
-        }), 128 /* KEYED_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$options.visibleOptions(group).length && !group.merge ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_64, "No options yet")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2 /* CLASS */)], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'single-checks' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+          }, null, 8 /* PROPS */, _hoisted_84), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.draft[group.merge]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
+        }), 128 /* KEYED_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$options.visibleOptions(group).length && !group.merge ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_85, "No options yet")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2 /* CLASS */)], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'single-checks' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 5
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Checkboxes where only one can be ticked "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Checkboxes where only one can be ticked "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_86, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
             key: o.value,
             "class": "zd-check"
@@ -123173,17 +123699,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             onChange: function onChange($event) {
               return $data.draft[group.key] = $data.draft[group.key] === o.value ? '' : o.value;
             }
-          }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_66), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
+          }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_87), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'radio' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 6
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Radio buttons: allLabel first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Radio buttons: allLabel first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           type: "radio",
           name: group.key,
           value: "",
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return $data.draft[group.key] = $event;
           }
-        }, null, 8 /* PROPS */, _hoisted_69), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelRadio, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.allLabel || "All"), 1 /* TEXT */)]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.visibleOptions(group), function (o) {
+        }, null, 8 /* PROPS */, _hoisted_90), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelRadio, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(group.allLabel || "All"), 1 /* TEXT */)]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.visibleOptions(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
             key: o.value,
             "class": "zd-radio"
@@ -123194,10 +123720,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "onUpdate:modelValue": function onUpdateModelValue($event) {
               return $data.draft[group.key] = $event;
             }
-          }, null, 8 /* PROPS */, _hoisted_70), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelRadio, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
+          }, null, 8 /* PROPS */, _hoisted_91), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelRadio, $data.draft[group.key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)]);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'tiles' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 7
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Boxes with an icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.visibleOptions(group), function (o) {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Boxes with an icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.visibleOptions(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
             key: o.value,
             type: "button",
@@ -123207,13 +123733,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             onClick: function onClick($event) {
               return $options.toggleInList(group.key, o.value);
             }
-          }, [$options.tileIcon(group, o.value) === 'carfax' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_73, "CARFAX")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
+          }, [$options.tileIcon(group, o.value) === 'carfax' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_94, "CARFAX")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
             key: 1,
             "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $options.tileIcon(group, o.value)])
-          }, null, 2 /* CLASS */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_72);
+          }, null, 2 /* CLASS */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_93);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'segment' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 8
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" One choice: All first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" One choice: All first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
           type: "button",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
             active: $data.draft[group.key] === ''
@@ -123221,7 +123747,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return $data.draft[group.key] = '';
           }
-        }, "All", 10 /* CLASS, PROPS */, _hoisted_75), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
+        }, "All", 10 /* CLASS, PROPS */, _hoisted_96), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
             key: o.value,
             type: "button",
@@ -123231,10 +123757,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             onClick: function onClick($event) {
               return $data.draft[group.key] = o.value;
             }
-          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_76);
+          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_97);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : group.type === 'presets' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 9
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" One choice: Any first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" One choice: Any first "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
           type: "button",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
             active: $data.draft[group.key] === ''
@@ -123242,7 +123768,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return $data.draft[group.key] = '';
           }
-        }, "Any", 10 /* CLASS, PROPS */, _hoisted_78), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
+        }, "Any", 10 /* CLASS, PROPS */, _hoisted_99), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.optionsOf(group), function (o) {
           return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
             key: o.value,
             type: "button",
@@ -123252,7 +123778,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             onClick: function onClick($event) {
               return $data.draft[group.key] = o.value;
             }
-          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_79);
+          }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(o.label), 11 /* TEXT, CLASS, PROPS */, _hoisted_100);
         }), 128 /* KEYED_FRAGMENT */))])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
           key: 10
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Dropdown (one, or more than one) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
@@ -123278,47 +123804,53 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         }, null, 8 /* PROPS */, ["calculate-position", "multiple", "taggable", "create-option", "modelValue", "onUpdate:modelValue", "options", "reduce", "placeholder"])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))], 2 /* CLASS */);
       }), 128 /* KEYED_FRAGMENT */))], 2 /* CLASS */);
     }), 128 /* KEYED_FRAGMENT */))], 2 /* CLASS */);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Footer "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.selectedCount) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.selectedCount === 1 ? "filter" : "filters") + " selected", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Footer "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-filter-footer", {
+      'is-naming': $data.nameMode !== 'normal'
+    }])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_101, [$data.nameMode === 'edit' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 0
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Editing: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.editingName) + " · ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : $data.nameMode === 'save' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Saving new filter · ")], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.selectedCount) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.selectedCount === 1 ? "filter" : "filters") + " selected ", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save / Edit mode "), $data.nameMode !== 'normal' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "zd-link-btn",
-    onClick: _cache[27] || (_cache[27] = function () {
+    onClick: _cache[35] || (_cache[35] = function () {
       return $options.resetDraft && $options.resetDraft.apply($options, arguments);
     })
-  }, "Reset All"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, "Reset All"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "zd-btn zd-btn-outline",
-    "data-toggle": "dropdown",
-    "aria-haspopup": "true",
-    "aria-expanded": "false"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    onClick: _cache[36] || (_cache[36] = function () {
+      return $options.cancelNameMode && $options.cancelNameMode.apply($options, arguments);
+    })
+  }, "Cancel"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-btn zd-btn-primary",
+    disabled: $data.nameSaving,
+    onClick: _cache[37] || (_cache[37] = function () {
+      return $options.confirmName && $options.confirmName.apply($options, arguments);
+    })
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.nameMode === "edit" ? "Update Filter" : "Save"), 9 /* TEXT, PROPS */, _hoisted_103)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Normal mode "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_104, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-link-btn",
+    onClick: _cache[38] || (_cache[38] = function () {
+      return $options.resetDraft && $options.resetDraft.apply($options, arguments);
+    })
+  }, "Reset All"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save Filter: name field opens above the tabs (Saved Filters list in the header).\n                 Save as New View / Edit Current View stay in the listing toolbar's Save View menu. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    title: $options.selectedCount ? 'Save the chosen filters with a name' : 'Select at least one filter to save'
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-btn zd-btn-outline zd-btn-save-filter",
+    disabled: !$options.selectedCount,
+    onClick: _cache[39] || (_cache[39] = function () {
+      return $options.startSave && $options.startSave.apply($options, arguments);
+    })
+  }, _toConsumableArray(_cache[92] || (_cache[92] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-bookmark"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save View "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-chevron-down"
-  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    href: "#",
-    "class": "dropdown-item",
-    onClick: _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.goTo({
-        name: 'inventory-view-create'
-      });
-    }, ["prevent"]))
-  }, _toConsumableArray(_cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-plus"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save as New View ", -1 /* CACHED */)]))), _ctx.getViewId ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: "#",
-    "class": "dropdown-item",
-    onClick: _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.goTo({
-        name: 'inventory-view-update',
-        params: {
-          id: _ctx.getViewId
-        }
-      });
-    }, ["prevent"]))
-  }, _toConsumableArray(_cache[75] || (_cache[75] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-edit-alt"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Edit Current View ", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save Filter ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_106)], 8 /* PROPS */, _hoisted_105), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "zd-btn zd-btn-outline",
     "data-dismiss": "modal"
@@ -123326,10 +123858,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     type: "button",
     "class": "zd-btn zd-btn-primary",
     "data-dismiss": "modal",
-    onClick: _cache[30] || (_cache[30] = function () {
+    onClick: _cache[40] || (_cache[40] = function () {
       return $options.apply && $options.apply.apply($options, arguments);
     })
-  }, "Apply Filters")])])])])])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
+  }, "Apply Filters")])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))], 2 /* CLASS */)], 2 /* CLASS */)])])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
 
 /***/ }),
@@ -192452,6 +192984,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _components_Inventory_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../components/Inventory/inventoryFilterGroups */ "./public/src/components/Inventory/inventoryFilterGroups.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
@@ -192651,7 +193189,10 @@ var state = {
     purchase_date_to: "",
     inventory_type: "",
     feature_listing: ""
-  }, (0,_components_Inventory_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.emptyGroupValues)())
+  }, (0,_components_Inventory_inventoryFilterGroups__WEBPACK_IMPORTED_MODULE_1__.emptyGroupValues)()),
+  // Saved filters of the Filter Inventory popup: [{ id, name, filters, created_at, updated_at }].
+  // Kept in memory only (lost on page refresh) until the backend API is ready.
+  saved_filters: []
 };
 var getters = {
   list: function list(state) {
@@ -192791,6 +193332,9 @@ var getters = {
   },
   getMapColumns: function getMapColumns(state) {
     return state.map_columns;
+  },
+  getSavedFilters: function getSavedFilters(state) {
+    return state.saved_filters;
   }
 };
 var actions = {
@@ -193101,6 +193645,53 @@ var actions = {
         }
       }, _callee20);
     }))();
+  },
+  // ---- Saved filters ----
+  // TODO API: these only change the state for now. When the backend API is ready, call it here
+  // and commit what it returns (map its keys to { id, name, filters, created_at, updated_at }):
+  //   fetch  -> GET  /api/business/inventory/saved-filters
+  //   create -> POST /api/business/inventory/saved-filters            { name, filters }
+  //   update -> POST /api/business/inventory/saved-filters/update/{id} { name, filters }
+  //   delete -> POST /api/business/inventory/saved-filters/delete/{id}
+  // Every action returns a Promise, so the popup does not change when the API is added.
+  fetchSavedFilters: function fetchSavedFilters(_ref21) {
+    var state = _ref21.state;
+    return Promise.resolve(state.saved_filters);
+  },
+  createSavedFilter: function createSavedFilter(_ref22, _ref23) {
+    var commit = _ref22.commit;
+    var name = _ref23.name,
+      filters = _ref23.filters;
+    var now = new Date().toISOString();
+    var item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name: name,
+      filters: filters,
+      created_at: now,
+      updated_at: now
+    };
+    commit("addSavedFilter", item);
+    return Promise.resolve(item);
+  },
+  updateSavedFilter: function updateSavedFilter(_ref24, _ref25) {
+    var commit = _ref24.commit,
+      state = _ref24.state;
+    var id = _ref25.id,
+      changes = _ref25.changes;
+    var current = state.saved_filters.find(function (item) {
+      return item.id === id;
+    });
+    if (!current) return Promise.reject(new Error("Saved filter not found"));
+    var item = _objectSpread(_objectSpread(_objectSpread({}, current), changes), {}, {
+      updated_at: new Date().toISOString()
+    });
+    commit("replaceSavedFilter", item);
+    return Promise.resolve(item);
+  },
+  deleteSavedFilter: function deleteSavedFilter(_ref26, id) {
+    var commit = _ref26.commit;
+    commit("removeSavedFilter", id);
+    return Promise.resolve();
   }
 };
 var mutations = {
@@ -193163,8 +193754,8 @@ var mutations = {
       },
       // status=true: the API also returns the "status" list (used by the filter popup)
       url: window.location.origin + "/api/website/inventory/filters?status=true"
-    }).then(function (_ref21) {
-      var data = _ref21.data;
+    }).then(function (_ref27) {
+      var data = _ref27.data;
       state.available_filters = data;
     })["catch"](function (e) {
       console.log(e);
@@ -193177,8 +193768,8 @@ var mutations = {
         Authorization: "Bearer " + window.$cookies.get("_token")
       },
       url: "".concat(window.location.origin, "/api/business/configurations/active/syndication")
-    }).then(function (_ref22) {
-      var data = _ref22.data;
+    }).then(function (_ref28) {
+      var data = _ref28.data;
       for (var key in data) {
         if (data.hasOwnProperty(key)) {
           var element = data[key];
@@ -193198,8 +193789,8 @@ var mutations = {
           }
         }
       }
-    }).then(function (_ref23) {
-      var data = _ref23.data;
+    }).then(function (_ref29) {
+      var data = _ref29.data;
       console.log(data.syndication_companies_list);
       var _loop = function _loop(key) {
         data.syndication_companies_list.some(function (x) {
@@ -193248,8 +193839,8 @@ var mutations = {
               headers: {
                 Authorization: "Bearer " + window.$cookies.get("_token")
               }
-            }).then(function (_ref24) {
-              var data = _ref24.data;
+            }).then(function (_ref30) {
+              var data = _ref30.data;
               for (var key in data) {
                 if (data.hasOwnProperty(key)) {
                   var element = data[key];
@@ -193291,8 +193882,8 @@ var mutations = {
               headers: {
                 Authorization: "Bearer " + window.$cookies.get("_token")
               }
-            }).then(function (_ref25) {
-              var data = _ref25.data;
+            }).then(function (_ref31) {
+              var data = _ref31.data;
               for (var key in data) {
                 if (data.hasOwnProperty(key)) {
                   var element = data[key];
@@ -193313,7 +193904,25 @@ var mutations = {
       return _fetchInventoryMakes.apply(this, arguments);
     }
     return fetchInventoryMakes;
-  }()
+  }(),
+  setSavedFilters: function setSavedFilters(state, list) {
+    return state.saved_filters = list;
+  },
+  addSavedFilter: function addSavedFilter(state, item) {
+    return state.saved_filters = [item].concat(_toConsumableArray(state.saved_filters.filter(function (x) {
+      return x.id !== item.id;
+    })));
+  },
+  replaceSavedFilter: function replaceSavedFilter(state, item) {
+    return state.saved_filters = state.saved_filters.map(function (x) {
+      return x.id === item.id ? item : x;
+    });
+  },
+  removeSavedFilter: function removeSavedFilter(state, id) {
+    return state.saved_filters = state.saved_filters.filter(function (x) {
+      return x.id !== id;
+    });
+  }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   namespaced: namespaced,
@@ -210547,7 +211156,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* Same size on every tab: fixed width, and a body height that fits the Inventory tab */\n.zd-filter-dialog[data-v-9a2c017c] {\n  width: 880px;\n  max-width: calc(100vw - 40px);\n}\n.modal-content[data-v-9a2c017c] {\n  border: 0;\n  border-radius: 16px;\n  overflow: hidden;\n  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);\n}\n\n/* ---------- Header ---------- */\n.zd-filter-header[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin: 0 24px;\n  padding: 16px 0 12px;\n  border-bottom: 1px solid #eef2f6;\n}\n.zd-filter-title[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: 700;\n  color: #0f172a;\n}\n.zd-filter-title i[data-v-9a2c017c] {\n  font-size: 24px;\n  color: #1d4ed8;\n}\n.zd-filter-close[data-v-9a2c017c] {\n  border: 0;\n  background: transparent;\n  font-size: 24px;\n  line-height: 1;\n  color: #334155;\n  cursor: pointer;\n}\n.zd-filter-close[data-v-9a2c017c]:hover {\n  color: #0f172a;\n}\n\n/* ---------- Tabs: icon above the label, thin line between tabs ---------- */\n.zd-filter-tabs[data-v-9a2c017c] {\n  display: flex;\n  margin: 8px 24px 0;\n  border-bottom: 1px solid #e2e8f0;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.zd-filter-tabs[data-v-9a2c017c]::-webkit-scrollbar {\n  display: none;\n}\n.zd-filter-tab[data-v-9a2c017c] {\n  position: relative;\n  flex: 1 0 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  min-width: 96px;\n  padding: 8px 12px 7px;\n  border: 0;\n  border-bottom: 3px solid transparent;\n  border-radius: 10px 10px 0 0;\n  background: transparent;\n  color: #1e293b;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  /* No dark focus box after a click; keyboard focus still shows a light ring */\n}\n.zd-filter-tab i[data-v-9a2c017c] {\n  font-size: 20px;\n}\n.zd-filter-tab[data-v-9a2c017c]:not(:last-child)::after {\n  content: \"\";\n  position: absolute;\n  top: 10px;\n  right: 0;\n  bottom: 10px;\n  width: 1px;\n  background: #e2e8f0;\n}\n.zd-filter-tab[data-v-9a2c017c]:hover {\n  color: #1d4ed8;\n}\n.zd-filter-tab[data-v-9a2c017c]:focus {\n  outline: 0;\n  box-shadow: none;\n}\n.zd-filter-tab[data-v-9a2c017c]:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: -2px;\n}\n.zd-filter-tab.active[data-v-9a2c017c] {\n  color: #1d4ed8;\n  background: #eaf2ff;\n  border-bottom-color: #1d4ed8;\n}\n.zd-filter-tab.active[data-v-9a2c017c]::after {\n  display: none;\n}\n\n/* ---------- Body ---------- */\n.zd-filter-body[data-v-9a2c017c] {\n  padding: 16px 24px 10px;\n  /* Fixed height on every tab; longer content scrolls inside */\n  height: min(480px, calc(100vh - 260px));\n  overflow-y: auto;\n}\n\n/* Only the open tab is shown, so a short tab never gets a scrollbar */\n.zd-pane[data-v-9a2c017c] {\n  min-width: 0;\n}\n.zd-pane.is-hidden[data-v-9a2c017c] {\n  display: none;\n}\n\n/* Short tabs fill the fixed height: the free space is shared between the rows, not left at the bottom */\n.zd-pane-rows[data-v-9a2c017c] {\n  display: flex;\n  flex-direction: column;\n  min-height: 100%;\n}\n.zd-pane-rows > .zd-row[data-v-9a2c017c] {\n  flex: 1 0 auto;\n  align-content: center;\n}\n.zd-pane-rows > .zd-tab-search[data-v-9a2c017c],\n.zd-pane-rows > .zd-no-match[data-v-9a2c017c] {\n  flex: 0 0 auto;\n}\n\n/* Inventory: a little less space between the rows */\n.zd-pane-inventory .zd-grid[data-v-9a2c017c] {\n  gap: 12px 16px;\n  margin-bottom: 12px;\n}\n\n/* A line under a row (end of the Vehicle part, under Status / Substatus / Location) */\n.zd-pane-inventory .zd-grid.zd-grid-line[data-v-9a2c017c] {\n  margin-bottom: 0;\n  padding-bottom: 14px;\n  border-bottom: 1px solid #e5e9f0;\n}\n.zd-pane-inventory .zd-grid.zd-grid-line + .zd-grid[data-v-9a2c017c] {\n  margin-top: 12px;\n}\n.zd-span-2[data-v-9a2c017c] {\n  grid-column: span 2;\n}\n\n/* Inventory Age | dates, Tags | Inventory Type: smaller first column */\n.zd-row.zd-row-split[data-v-9a2c017c] {\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);\n}\n\n/* Stock Date and Purchase Date side by side in one column */\n.zd-cell.zd-cell-pair[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 16px;\n}\n\n/* Tag dropdowns with a tag icon in front */\n.zd-icon-select[data-v-9a2c017c] {\n  position: relative;\n}\n.zd-icon-select + .zd-icon-select[data-v-9a2c017c] {\n  margin-top: 8px;\n}\n.zd-icon-select > i[data-v-9a2c017c] {\n  position: absolute;\n  top: 18px;\n  left: 11px;\n  z-index: 1;\n  transform: translateY(-50%);\n  font-size: 17px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-field .zd-icon-select[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  padding-left: 30px;\n}\n.zd-grid[data-v-9a2c017c] {\n  display: grid;\n  gap: 16px 18px;\n  margin-bottom: 16px;\n}\n.zd-grid[data-v-9a2c017c]:last-child {\n  margin-bottom: 0;\n}\n.zd-grid.zd-grid-2[data-v-9a2c017c] {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.zd-grid.zd-grid-3[data-v-9a2c017c] {\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n}\n.zd-field[data-v-9a2c017c] {\n  min-width: 0;\n}\n.zd-field > label[data-v-9a2c017c] {\n  display: block;\n  margin-bottom: 6px;\n  font-size: 13.5px;\n  font-weight: 600;\n  color: #0f172a;\n  text-transform: none;\n  letter-spacing: 0;\n}\n.zd-range[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n.zd-range[data-v-9a2c017c] > * {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.zd-range .zd-range-sep[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  color: #475569;\n}\n\n/* Half-width dropdowns (Min / Max): less inner space so \"Max Years\" / \"Max Year\" fit in full */\n.zd-range[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  padding: 0 2px 0 4px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__selected-options {\n  min-width: 0;\n  padding: 0 2px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  padding: 0;\n  font-size: 13px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__search,\n.zd-range[data-v-9a2c017c] .v-select .vs__search::placeholder,\n.zd-range[data-v-9a2c017c] .v-select .vs__selected {\n  padding: 0;\n  font-size: 13px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__actions {\n  padding: 0 4px 0 0;\n}\n\n/* Every box: 40px, 14px text, light border, 8px corners */\n.zd-input[data-v-9a2c017c] {\n  width: 100%;\n  height: 36px;\n  padding: 0 12px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n  font-size: 14px;\n  color: #1e293b;\n}\n.zd-input[data-v-9a2c017c]::-moz-placeholder {\n  color: #475569;\n}\n.zd-input[data-v-9a2c017c]::placeholder {\n  color: #475569;\n}\n.zd-input[data-v-9a2c017c]:focus {\n  outline: 0;\n  border-color: #93c5fd;\n}\n.zd-field[data-v-9a2c017c] .v-select {\n  /* Thin chevron like the design */\n  /* Small loading ring (Model / Trim lists) */\n  /* Multi-select: selected values as small blue pills with a thin × */\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  min-height: 36px;\n  padding: 0 4px 0 6px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  margin: 0;\n  font-size: 13.5px;\n  color: #1e293b;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__selected,\n.zd-field[data-v-9a2c017c] .v-select .vs__search,\n.zd-field[data-v-9a2c017c] .v-select .vs__search::placeholder {\n  margin: 0;\n  font-size: 13.5px;\n  color: #1e293b;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  color: #334155;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::placeholder {\n  color: #334155;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__selected-options {\n  padding: 0 4px;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__open-indicator {\n  fill: #475569;\n  transform: scale(0.72);\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__clear {\n  fill: #94a3b8;\n  transform: scale(0.85);\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--open .vs__dropdown-toggle {\n  border-color: #93c5fd;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(0.72);\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__spinner {\n  width: 16px;\n  height: 16px;\n  border-width: 2px;\n  margin-right: 4px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected-options {\n  gap: 4px;\n  padding: 3px 2px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 24px;\n  margin: 0;\n  padding: 0 4px 0 9px;\n  border: 1px solid #bfdbfe;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 12.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  padding: 0;\n  border-radius: 50%;\n  fill: #3b82f6;\n  transform: none;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect svg {\n  width: 8px;\n  height: 8px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect:hover {\n  background: #dbeafe;\n  fill: #1d4ed8;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__search {\n  flex: 1 1 40px;\n  min-width: 40px;\n}\n.zd-segment[data-v-9a2c017c] {\n  display: inline-flex;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n}\n.zd-segment button[data-v-9a2c017c] {\n  min-width: 84px;\n  height: 36px;\n  padding: 0 14px;\n  border: 0;\n  border-right: 1px solid #d5dbe5;\n  border-radius: 0;\n  background: transparent;\n  color: #1e293b;\n  font-size: 13.5px;\n  font-weight: 500;\n  cursor: pointer;\n}\n.zd-segment button[data-v-9a2c017c]:last-child {\n  border-right: 0;\n}\n.zd-segment button.active[data-v-9a2c017c] {\n  margin: -1px;\n  border: 1.5px solid #1d4ed8;\n  border-radius: 8px;\n  background: #eaf2ff;\n  color: #1d4ed8;\n  font-weight: 600;\n}\n.zd-presets[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 8px;\n}\n.zd-presets button[data-v-9a2c017c] {\n  padding: 4px 12px;\n  border: 1px solid #d5dbe5;\n  border-radius: 6px;\n  background: #ffffff;\n  color: #334155;\n  font-size: 13px;\n  cursor: pointer;\n}\n.zd-presets button.active[data-v-9a2c017c] {\n  border-color: #93c5fd;\n  background: #eaf2ff;\n  color: #1d4ed8;\n}\n.zd-checks[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px 22px;\n  padding-top: 8px;\n}\n.zd-check[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 14.5px;\n  font-weight: 400;\n  color: #1e293b;\n  text-transform: none;\n  letter-spacing: 0;\n  cursor: pointer;\n}\n.zd-check input[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  width: 17px;\n  height: 17px;\n  accent-color: #1d4ed8;\n  cursor: pointer;\n}\n\n/* Date boxes in a half-width pair: smaller text so dd-mm-yyyy fits */\n.zd-range input[type=date][data-v-9a2c017c] {\n  padding: 0 6px;\n  font-size: 13px;\n}\n\n/* Checkboxes one under the other (narrow columns) */\n.zd-checks.zd-checks-col[data-v-9a2c017c] {\n  flex-direction: column;\n  gap: 9px;\n  padding-top: 2px;\n}\n\n/* ---------- Pricing / Readiness / Ownership / Marketing / Leads: rows of two columns ---------- */\n.zd-row[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  border-bottom: 1px solid #e5e9f0;\n  /* Small first column (e.g. Last Price Change next to the presets) */\n  /* Three sections side by side (Ownership, Marketing) */\n}\n.zd-row[data-v-9a2c017c]:last-child {\n  border-bottom: 0;\n}\n.zd-row.zd-row-narrow[data-v-9a2c017c] {\n  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);\n}\n.zd-row.zd-row-3[data-v-9a2c017c] {\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n.zd-cell[data-v-9a2c017c] {\n  position: relative;\n  padding: 12px 0;\n  /* Line between the columns */\n}\n.zd-cell[data-v-9a2c017c]:not(:last-child) {\n  padding-right: 24px;\n}\n.zd-cell + .zd-cell[data-v-9a2c017c] {\n  padding-left: 24px;\n}\n.zd-cell + .zd-cell[data-v-9a2c017c]::before {\n  content: \"\";\n  position: absolute;\n  top: 12px;\n  bottom: 12px;\n  left: 0;\n  width: 1px;\n  background: #e5e9f0;\n}\n.zd-cell > label[data-v-9a2c017c] {\n  margin-bottom: 8px;\n  font-size: 15px;\n  font-weight: 700;\n}\n.zd-cell.zd-wide[data-v-9a2c017c] {\n  grid-column: 1/-1;\n  padding-right: 0;\n}\n.zd-row:first-child .zd-cell[data-v-9a2c017c] {\n  padding-top: 4px;\n}\n.zd-row:first-child .zd-cell[data-v-9a2c017c]::before {\n  top: 4px;\n}\n\n/* Amount box with \"$\" inside */\n.zd-money[data-v-9a2c017c] {\n  position: relative;\n}\n.zd-money span[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  transform: translateY(-50%);\n  color: #334155;\n  font-size: 14px;\n  pointer-events: none;\n}\n.zd-money .zd-input[data-v-9a2c017c] {\n  padding-left: 30px;\n}\n\n/* Price Range Presets: one row of equal buttons, they wrap on small screens */\n.zd-presets.zd-presets-row[data-v-9a2c017c] {\n  margin-top: 0;\n  gap: 8px;\n}\n.zd-presets.zd-presets-row button[data-v-9a2c017c] {\n  flex: 1 1 auto;\n  height: 34px;\n  padding: 0 12px;\n  border-radius: 8px;\n  font-size: 13.5px;\n  font-weight: 500;\n  color: #1e293b;\n  white-space: nowrap;\n}\n\n/* Checkbox rows: normal case, the ticked row gets a light blue band */\n.zd-cell .zd-checks-col[data-v-9a2c017c] {\n  gap: 2px;\n  padding-top: 0;\n}\n.zd-cell .zd-checks-col .zd-check[data-v-9a2c017c] {\n  display: flex;\n  margin-left: -10px;\n  padding: 3px 10px;\n  border-radius: 6px;\n}\n.zd-cell .zd-checks-col .zd-check[data-v-9a2c017c]:has(input:checked) {\n  background: #eaf2ff;\n}\n.zd-empty[data-v-9a2c017c] {\n  font-size: 13px;\n  color: #64748b;\n}\n\n/* Search box at the top of a tab (Readiness, Ownership), full width */\n.zd-tab-search[data-v-9a2c017c] {\n  position: relative;\n  width: 100%;\n  margin-bottom: 6px;\n}\n.zd-tab-search i[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  transform: translateY(-50%);\n  font-size: 18px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-tab-search .zd-input[data-v-9a2c017c] {\n  padding-left: 38px;\n}\n.zd-no-match[data-v-9a2c017c] {\n  margin: 18px 0 0;\n}\n\n/* (i) note next to a heading */\n.zd-info[data-v-9a2c017c] {\n  margin-left: 4px;\n  font-size: 16px;\n  color: #64748b;\n  vertical-align: -2px;\n  cursor: help;\n}\n\n/* Radio buttons one under the other */\n.zd-radios[data-v-9a2c017c] {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.zd-radio[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 14.5px;\n  font-weight: 400;\n  color: #1e293b;\n  text-transform: none;\n  letter-spacing: 0;\n  cursor: pointer;\n}\n.zd-radio input[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  accent-color: #1d4ed8;\n  cursor: pointer;\n}\n\n/* Missing / Incomplete Items: boxes with an icon, each as wide as its text */\n.zd-tiles[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n}\n.zd-tile[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 14px;\n  white-space: nowrap;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n  color: #1e293b;\n  font-size: 14px;\n  font-weight: 500;\n  text-align: left;\n  cursor: pointer;\n}\n.zd-tile i[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  font-size: 18px;\n  color: #475569;\n}\n.zd-tile[data-v-9a2c017c]:hover {\n  border-color: #93c5fd;\n}\n.zd-tile.active[data-v-9a2c017c] {\n  border-color: #1d4ed8;\n  background: #eaf2ff;\n  color: #1d4ed8;\n}\n.zd-tile.active i[data-v-9a2c017c] {\n  color: #1d4ed8;\n}\n\n/* Small CARFAX mark in place of an icon */\n.zd-carfax[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  padding: 2px 4px;\n  border-radius: 3px;\n  background: #475569;\n  color: #ffffff;\n  font-size: 9px;\n  font-weight: 800;\n  letter-spacing: 0.5px;\n}\n.zd-tile.active .zd-carfax[data-v-9a2c017c] {\n  background: #1d4ed8;\n}\n\n/* Syndication: channels side by side, four in a row */\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 6px 18px;\n  padding-top: 0;\n}\n\n/* Lead Activity / Activity: checkboxes on one line, the ticked one gets a light blue band */\n.zd-checks.zd-checks-row[data-v-9a2c017c] {\n  gap: 8px 14px;\n  margin-left: -10px;\n  padding-top: 2px;\n}\n.zd-checks.zd-checks-row .zd-check[data-v-9a2c017c] {\n  padding: 5px 10px;\n  border-radius: 6px;\n}\n.zd-checks.zd-checks-row .zd-check[data-v-9a2c017c]:has(input:checked) {\n  background: #eaf2ff;\n}\n\n/* Date box: calendar icon on the left, placeholder text while empty */\n.zd-date[data-v-9a2c017c] {\n  position: relative;\n  display: block;\n  margin: 0;\n  cursor: pointer;\n  /* The whole box opens the calendar */\n}\n.zd-date > i[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 11px;\n  transform: translateY(-50%);\n  font-size: 17px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-date .zd-input[data-v-9a2c017c] {\n  position: relative;\n  padding: 0 8px 0 34px;\n  font-size: 13.5px;\n  cursor: pointer;\n}\n.zd-date .zd-input[data-v-9a2c017c]::-webkit-calendar-picker-indicator {\n  position: absolute;\n  inset: 0;\n  width: auto;\n  height: auto;\n  opacity: 0;\n  cursor: pointer;\n}\n.zd-date .zd-date-placeholder[data-v-9a2c017c] {\n  display: none;\n  position: absolute;\n  white-space: nowrap;\n  text-transform: none;\n  letter-spacing: 0;\n  top: 50%;\n  left: 34px;\n  transform: translateY(-50%);\n  font-size: 13.5px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-date.is-empty .zd-input[data-v-9a2c017c] {\n  color: transparent;\n}\n.zd-date.is-empty .zd-date-placeholder[data-v-9a2c017c] {\n  display: block;\n}\n\n/* Featured: two checkboxes on one line */\n.zd-checks.zd-checks-inline[data-v-9a2c017c] {\n  gap: 10px 48px;\n  padding-top: 8px;\n}\n\n/* ---------- Footer ---------- */\n.zd-filter-footer[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 24px 14px;\n  border-top: 1px solid #e2e8f0;\n}\n.zd-selected-count[data-v-9a2c017c] {\n  font-size: 14px;\n  font-weight: 600;\n  color: #1d4ed8;\n}\n.zd-footer-actions[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.zd-link-btn[data-v-9a2c017c] {\n  margin-right: 10px;\n  border: 0;\n  background: transparent;\n  color: #1d4ed8;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.zd-btn[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 16px;\n  border-radius: 8px;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.zd-btn i[data-v-9a2c017c] {\n  font-size: 16px;\n}\n.zd-btn-outline[data-v-9a2c017c] {\n  border: 1px solid #d5dbe5;\n  background: #ffffff;\n  color: #0f172a;\n}\n.zd-btn-outline[data-v-9a2c017c]:hover {\n  background: #f8fafc;\n}\n\n/* Save View: blue text, like the toolbar button */\n.dropdown .zd-btn-outline[data-v-9a2c017c] {\n  color: #1d4ed8;\n  margin-right: 10px;\n}\n.zd-btn-primary[data-v-9a2c017c] {\n  border: 1px solid #1d4ed8;\n  background: #1d4ed8;\n  color: #ffffff;\n}\n.zd-btn-primary[data-v-9a2c017c]:hover {\n  background: #1e40af;\n}\n\n/* ---------- Tablet: 2 columns ---------- */\n@media (max-width: 991px) {\n.zd-grid.zd-grid-3[data-v-9a2c017c],\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n}\n/* ---------- Phone: full screen, one column, buttons wrap ---------- */\n@media (max-width: 576px) {\n.zd-filter-dialog[data-v-9a2c017c] {\n    width: 100%;\n    max-width: none;\n    margin: 0;\n    min-height: 100%;\n}\n.modal-content[data-v-9a2c017c] {\n    display: flex;\n    flex-direction: column;\n    min-height: 100vh;\n    border-radius: 0;\n}\n.zd-filter-header[data-v-9a2c017c],\n.zd-filter-tabs[data-v-9a2c017c] {\n    margin-left: 16px;\n    margin-right: 16px;\n}\n.zd-filter-title[data-v-9a2c017c] {\n    font-size: 20px;\n}\n.zd-filter-body[data-v-9a2c017c] {\n    height: auto;\n    max-height: none;\n    flex: 1 1 auto;\n    padding: 18px 16px 8px;\n}\n.zd-grid.zd-grid-2[data-v-9a2c017c],\n.zd-grid.zd-grid-3[data-v-9a2c017c],\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 16px;\n    margin-bottom: 16px;\n}\n.zd-segment[data-v-9a2c017c] {\n    display: flex;\n    flex-wrap: wrap;\n}\n\n  /* Rows: one column, no line between the columns */\n.zd-row[data-v-9a2c017c],\n.zd-row.zd-row-narrow[data-v-9a2c017c],\n.zd-row.zd-row-3[data-v-9a2c017c],\n.zd-row.zd-row-split[data-v-9a2c017c],\n.zd-cell.zd-cell-pair[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n}\n.zd-span-2[data-v-9a2c017c] {\n    grid-column: auto;\n}\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n}\n.zd-cell[data-v-9a2c017c],\n.zd-cell[data-v-9a2c017c]:not(:last-child),\n.zd-cell + .zd-cell[data-v-9a2c017c] {\n    padding: 12px 0;\n}\n.zd-cell[data-v-9a2c017c]::before,\n.zd-cell[data-v-9a2c017c]:not(:last-child)::before,\n.zd-cell + .zd-cell[data-v-9a2c017c]::before {\n    display: none;\n}\n.zd-filter-footer[data-v-9a2c017c] {\n    flex-direction: column;\n    align-items: stretch;\n    position: sticky;\n    bottom: 0;\n    padding: 12px 16px;\n    background: #ffffff;\n}\n.zd-footer-actions[data-v-9a2c017c] {\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    gap: 8px;\n}\n.zd-link-btn[data-v-9a2c017c],\n.dropdown .zd-btn-outline[data-v-9a2c017c] {\n    margin-right: 0;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* Same size on every tab: fixed width, and a body height that fits the Inventory tab */\n.zd-filter-dialog[data-v-9a2c017c] {\n  width: 880px;\n  max-width: calc(100vw - 40px);\n}\n.modal-content[data-v-9a2c017c] {\n  border: 0;\n  border-radius: 16px;\n  overflow: hidden;\n  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);\n}\n\n/* ---------- Header ---------- */\n.zd-filter-header[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin: 0 24px;\n  padding: 16px 0 12px;\n  border-bottom: 1px solid #eef2f6;\n}\n.zd-filter-title[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 20px;\n  font-weight: 700;\n  color: #0f172a;\n}\n.zd-filter-title i[data-v-9a2c017c] {\n  font-size: 24px;\n  color: #1d4ed8;\n}\n.zd-filter-close[data-v-9a2c017c] {\n  border: 0;\n  background: transparent;\n  font-size: 24px;\n  line-height: 1;\n  color: #334155;\n  cursor: pointer;\n}\n.zd-filter-close[data-v-9a2c017c]:hover {\n  color: #0f172a;\n}\n\n/* ---------- Saved Filters (header dropdown) ---------- */\n.zd-header-actions[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  min-width: 0;\n}\n.zd-saved[data-v-9a2c017c] {\n  position: relative;\n}\n.zd-saved-btn[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 34px;\n  max-width: 300px;\n  padding: 4px 10px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n  color: #1d4ed8;\n  font-size: 13.5px;\n  font-weight: 600;\n  text-align: left;\n  cursor: pointer;\n}\n.zd-saved-btn > .bx[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  font-size: 16px;\n}\n.zd-saved-btn[data-v-9a2c017c]:hover, .zd-saved-btn.is-open[data-v-9a2c017c] {\n  background: #f8fafc;\n  border-color: #bfcbdc;\n}\n.zd-saved-btn.is-applied[data-v-9a2c017c] {\n  background: #eff6ff;\n  border-color: #bfdbfe;\n}\n.zd-saved-btn .zd-saved-chevron[data-v-9a2c017c] {\n  color: #475569;\n  transition: transform 0.15s ease;\n}\n.zd-saved-btn.is-open .zd-saved-chevron[data-v-9a2c017c] {\n  transform: rotate(180deg);\n}\n\n/* Long names wrap instead of being cut */\n.zd-saved-btn-label[data-v-9a2c017c] {\n  min-width: 0;\n  white-space: normal;\n  word-break: break-word;\n  line-height: 1.3;\n}\n.zd-saved-count[data-v-9a2c017c] {\n  min-width: 20px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 10px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 11.5px;\n  font-weight: 700;\n  line-height: 20px;\n  text-align: center;\n}\n.zd-saved-panel[data-v-9a2c017c] {\n  position: absolute;\n  top: calc(100% + 6px);\n  right: 0;\n  z-index: 30;\n  width: 330px;\n  max-width: calc(100vw - 48px);\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  background: #ffffff;\n  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);\n  overflow: hidden;\n}\n.zd-saved-search[data-v-9a2c017c] {\n  position: relative;\n  padding: 10px 10px 6px;\n}\n.zd-saved-search i[data-v-9a2c017c] {\n  position: absolute;\n  left: 20px;\n  top: 50%;\n  margin-top: 2px;\n  transform: translateY(-50%);\n  color: #64748b;\n  font-size: 16px;\n}\n.zd-saved-search input[data-v-9a2c017c] {\n  width: 100%;\n  height: 34px;\n  padding: 0 10px 0 32px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  font-size: 13.5px;\n  color: #1e293b;\n}\n.zd-saved-search input[data-v-9a2c017c]:focus {\n  outline: 0;\n  border-color: #93c5fd;\n}\n.zd-saved-list[data-v-9a2c017c] {\n  max-height: 300px;\n  overflow-y: auto;\n  padding: 4px 6px 6px;\n}\n.zd-saved-empty[data-v-9a2c017c] {\n  padding: 22px 16px;\n  text-align: center;\n  color: #64748b;\n  font-size: 13px;\n}\n.zd-saved-empty > i[data-v-9a2c017c] {\n  font-size: 28px;\n  color: #94a3b8;\n}\n.zd-saved-empty.is-small[data-v-9a2c017c] {\n  padding: 16px;\n}\n.zd-saved-empty-title[data-v-9a2c017c] {\n  margin: 6px 0 4px;\n  font-size: 14px;\n  font-weight: 700;\n  color: #0f172a;\n}\n.zd-saved-row[data-v-9a2c017c] {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 9px 8px;\n  border-radius: 8px;\n  cursor: pointer;\n  /* Actions show on hover (always on touch screens) */\n}\n.zd-saved-row[data-v-9a2c017c]:hover {\n  background: #f8fafc;\n}\n.zd-saved-row.is-applied[data-v-9a2c017c] {\n  background: #eff6ff;\n}\n.zd-saved-row.is-editing[data-v-9a2c017c] {\n  cursor: default;\n  background: #f8fafc;\n}\n.zd-saved-row:hover .zd-saved-actions[data-v-9a2c017c], .zd-saved-row.is-applied .zd-saved-actions[data-v-9a2c017c] {\n  opacity: 1;\n}\n.zd-saved-row-icon[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  margin-top: 2px;\n  font-size: 16px;\n  color: #94a3b8;\n}\n.zd-saved-row-icon.bx-check[data-v-9a2c017c] {\n  color: #1d4ed8;\n  font-weight: 700;\n}\n.zd-saved-info[data-v-9a2c017c] {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-saved-name[data-v-9a2c017c] {\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0f172a;\n  white-space: normal;\n  word-break: break-word;\n  line-height: 1.35;\n}\n.zd-saved-meta[data-v-9a2c017c] {\n  margin-top: 2px;\n  font-size: 12px;\n  color: #64748b;\n}\n.zd-saved-actions[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  display: flex;\n  gap: 2px;\n  opacity: 0;\n  transition: opacity 0.12s ease;\n}\n@media (hover: none) {\n.zd-saved-actions[data-v-9a2c017c] {\n    opacity: 1;\n}\n}\n.zd-icon-btn[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: #475569;\n  font-size: 16px;\n  cursor: pointer;\n}\n.zd-icon-btn[data-v-9a2c017c]:hover:not(:disabled) {\n  background: #e2e8f0;\n  color: #0f172a;\n}\n.zd-icon-btn[data-v-9a2c017c]:disabled {\n  color: #cbd5e1;\n  cursor: not-allowed;\n}\n.zd-icon-btn.is-danger[data-v-9a2c017c]:hover:not(:disabled) {\n  background: #fee2e2;\n  color: #dc2626;\n}\n.zd-icon-btn.is-ok[data-v-9a2c017c] {\n  color: #1d4ed8;\n}\n\n/* ---------- Tabs: icon above the label, thin line between tabs ---------- */\n.zd-filter-tabs[data-v-9a2c017c] {\n  display: flex;\n  margin: 8px 24px 0;\n  border-bottom: 1px solid #e2e8f0;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.zd-filter-tabs[data-v-9a2c017c]::-webkit-scrollbar {\n  display: none;\n}\n\n/* Tab name + count badge on one line */\n.zd-tab-label[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  white-space: nowrap;\n}\n.zd-tab-count[data-v-9a2c017c] {\n  min-width: 18px;\n  height: 18px;\n  padding: 0 5px;\n  border-radius: 9px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 18px;\n  text-align: center;\n}\n.zd-filter-tab.active .zd-tab-count[data-v-9a2c017c] {\n  background: #1d4ed8;\n  color: #ffffff;\n}\n.zd-filter-tab[data-v-9a2c017c] {\n  position: relative;\n  flex: 1 0 auto;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  min-width: 96px;\n  padding: 8px 12px 7px;\n  border: 0;\n  border-bottom: 3px solid transparent;\n  border-radius: 10px 10px 0 0;\n  background: transparent;\n  color: #1e293b;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  /* No dark focus box after a click; keyboard focus still shows a light ring */\n}\n.zd-filter-tab i[data-v-9a2c017c] {\n  font-size: 20px;\n}\n.zd-filter-tab[data-v-9a2c017c]:not(:last-child)::after {\n  content: \"\";\n  position: absolute;\n  top: 10px;\n  right: 0;\n  bottom: 10px;\n  width: 1px;\n  background: #e2e8f0;\n}\n.zd-filter-tab[data-v-9a2c017c]:hover {\n  color: #1d4ed8;\n}\n.zd-filter-tab[data-v-9a2c017c]:focus {\n  outline: 0;\n  box-shadow: none;\n}\n.zd-filter-tab[data-v-9a2c017c]:focus-visible {\n  outline: 2px solid #93c5fd;\n  outline-offset: -2px;\n}\n.zd-filter-tab.active[data-v-9a2c017c] {\n  color: #1d4ed8;\n  background: #eaf2ff;\n  border-bottom-color: #1d4ed8;\n}\n.zd-filter-tab.active[data-v-9a2c017c]::after {\n  display: none;\n}\n\n/* ---------- Body ---------- */\n.zd-filter-body[data-v-9a2c017c] {\n  padding: 16px 24px 10px;\n  /* Fixed height on every tab; longer content scrolls inside */\n  height: min(480px, calc(100vh - 260px));\n  overflow-y: auto;\n}\n\n/* Save / Edit mode: the name bar takes ~60px, the body gives it back so the popup keeps its size */\n.modal-content.is-naming .zd-filter-body[data-v-9a2c017c] {\n  height: min(420px, calc(100vh - 320px));\n}\n\n/* ---------- Name bar (Save / Edit mode), above the tabs ---------- */\n.zd-name-bar[data-v-9a2c017c] {\n  display: flex;\n  align-items: flex-start;\n  gap: 14px;\n  margin: 10px 24px 0;\n  padding: 10px 14px;\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  background: #eff6ff;\n}\n.zd-name-label[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: 0 0 auto;\n  height: 36px;\n  margin: 0;\n  font-size: 14px;\n  font-weight: 700;\n  color: #1d4ed8;\n  text-transform: none;\n  letter-spacing: 0;\n  white-space: nowrap;\n}\n.zd-name-label i[data-v-9a2c017c] {\n  font-size: 17px;\n}\n.zd-name-field[data-v-9a2c017c] {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-name-field .zd-input.has-error[data-v-9a2c017c] {\n  border-color: #f87171;\n}\n.zd-field-error[data-v-9a2c017c] {\n  margin-top: 5px;\n  font-size: 12.5px;\n  color: #dc2626;\n}\n\n/* Saved Filters button is locked while saving / editing */\n.zd-saved-btn[data-v-9a2c017c]:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n\n/* Footer text in Save / Edit mode wraps instead of being cut */\n.zd-filter-footer.is-naming .zd-selected-count[data-v-9a2c017c] {\n  min-width: 0;\n  white-space: normal;\n  word-break: break-word;\n}\n.zd-footer-actions .zd-btn-primary[data-v-9a2c017c]:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n\n/* Only the open tab is shown, so a short tab never gets a scrollbar */\n.zd-pane[data-v-9a2c017c] {\n  min-width: 0;\n}\n.zd-pane.is-hidden[data-v-9a2c017c] {\n  display: none;\n}\n\n/* Short tabs fill the fixed height: the free space is shared between the rows, not left at the bottom */\n.zd-pane-rows[data-v-9a2c017c] {\n  display: flex;\n  flex-direction: column;\n  min-height: 100%;\n}\n.zd-pane-rows > .zd-row[data-v-9a2c017c] {\n  flex: 1 0 auto;\n  align-content: center;\n}\n.zd-pane-rows > .zd-tab-search[data-v-9a2c017c],\n.zd-pane-rows > .zd-no-match[data-v-9a2c017c] {\n  flex: 0 0 auto;\n}\n\n/* Inventory: a little less space between the rows */\n.zd-pane-inventory .zd-grid[data-v-9a2c017c] {\n  gap: 12px 16px;\n  margin-bottom: 12px;\n}\n\n/* A line under a row (end of the Vehicle part, under Status / Substatus / Location) */\n.zd-pane-inventory .zd-grid.zd-grid-line[data-v-9a2c017c] {\n  margin-bottom: 0;\n  padding-bottom: 14px;\n  border-bottom: 1px solid #e5e9f0;\n}\n.zd-pane-inventory .zd-grid.zd-grid-line + .zd-grid[data-v-9a2c017c] {\n  margin-top: 12px;\n}\n.zd-span-2[data-v-9a2c017c] {\n  grid-column: span 2;\n}\n\n/* Inventory Age | dates, Tags | Inventory Type: smaller first column */\n.zd-row.zd-row-split[data-v-9a2c017c] {\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);\n}\n\n/* Stock Date and Purchase Date side by side in one column */\n.zd-cell.zd-cell-pair[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 16px;\n}\n\n/* Tag dropdowns with a tag icon in front */\n.zd-icon-select[data-v-9a2c017c] {\n  position: relative;\n}\n.zd-icon-select + .zd-icon-select[data-v-9a2c017c] {\n  margin-top: 8px;\n}\n.zd-icon-select > i[data-v-9a2c017c] {\n  position: absolute;\n  top: 18px;\n  left: 11px;\n  z-index: 1;\n  transform: translateY(-50%);\n  font-size: 17px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-field .zd-icon-select[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  padding-left: 30px;\n}\n.zd-grid[data-v-9a2c017c] {\n  display: grid;\n  gap: 16px 18px;\n  margin-bottom: 16px;\n}\n.zd-grid[data-v-9a2c017c]:last-child {\n  margin-bottom: 0;\n}\n.zd-grid.zd-grid-2[data-v-9a2c017c] {\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.zd-grid.zd-grid-3[data-v-9a2c017c] {\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n}\n.zd-field[data-v-9a2c017c] {\n  min-width: 0;\n}\n.zd-field > label[data-v-9a2c017c] {\n  display: block;\n  margin-bottom: 6px;\n  font-size: 13.5px;\n  font-weight: 600;\n  color: #0f172a;\n  text-transform: none;\n  letter-spacing: 0;\n}\n.zd-range[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n.zd-range[data-v-9a2c017c] > * {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.zd-range .zd-range-sep[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  color: #475569;\n}\n\n/* Half-width dropdowns (Min / Max): less inner space so \"Max Years\" / \"Max Year\" fit in full */\n.zd-range[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  padding: 0 2px 0 4px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__selected-options {\n  min-width: 0;\n  padding: 0 2px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  padding: 0;\n  font-size: 13px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__search,\n.zd-range[data-v-9a2c017c] .v-select .vs__search::placeholder,\n.zd-range[data-v-9a2c017c] .v-select .vs__selected {\n  padding: 0;\n  font-size: 13px;\n}\n.zd-range[data-v-9a2c017c] .v-select .vs__actions {\n  padding: 0 4px 0 0;\n}\n\n/* Every box: 40px, 14px text, light border, 8px corners */\n.zd-input[data-v-9a2c017c] {\n  width: 100%;\n  height: 36px;\n  padding: 0 12px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n  font-size: 14px;\n  color: #1e293b;\n}\n.zd-input[data-v-9a2c017c]::-moz-placeholder {\n  color: #475569;\n}\n.zd-input[data-v-9a2c017c]::placeholder {\n  color: #475569;\n}\n.zd-input[data-v-9a2c017c]:focus {\n  outline: 0;\n  border-color: #93c5fd;\n}\n.zd-field[data-v-9a2c017c] .v-select {\n  /* Thin chevron like the design */\n  /* Small loading ring (Model / Trim lists) */\n  /* Multi-select: selected values as small blue pills with a thin × */\n  /* ---- Same box for every dropdown: 36px, value / chips centred top to bottom ---- */\n  /* Single select: the chosen value sits where the placeholder was, on the same line,\n     so the box keeps its height (a long value wraps inside instead of being cut) */\n  /* Multi select: chips centred, wrap to a new line when they do not fit */\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  min-height: 36px;\n  padding: 0 4px 0 6px;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  margin: 0;\n  font-size: 13.5px;\n  color: #1e293b;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__selected,\n.zd-field[data-v-9a2c017c] .v-select .vs__search,\n.zd-field[data-v-9a2c017c] .v-select .vs__search::placeholder {\n  margin: 0;\n  font-size: 13.5px;\n  color: #1e293b;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::-moz-placeholder {\n  color: #334155;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search::placeholder {\n  color: #334155;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__selected-options {\n  padding: 0 4px;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__open-indicator {\n  fill: #475569;\n  transform: scale(0.72);\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__clear {\n  fill: #94a3b8;\n  transform: scale(0.85);\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--open .vs__dropdown-toggle {\n  border-color: #93c5fd;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(0.72);\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__spinner {\n  width: 16px;\n  height: 16px;\n  border-width: 2px;\n  margin-right: 4px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected-options {\n  gap: 4px;\n  padding: 3px 2px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 24px;\n  margin: 0;\n  padding: 0 4px 0 9px;\n  border: 1px solid #bfdbfe;\n  border-radius: 999px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 12.5px;\n  font-weight: 500;\n  line-height: 1;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  padding: 0;\n  border-radius: 50%;\n  fill: #3b82f6;\n  transform: none;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect svg {\n  width: 8px;\n  height: 8px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect:hover {\n  background: #dbeafe;\n  fill: #1d4ed8;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__search {\n  flex: 1 1 40px;\n  min-width: 40px;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__dropdown-toggle {\n  display: flex;\n  align-items: center;\n  padding-bottom: 0;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__selected-options {\n  align-items: center;\n  align-content: center;\n  min-height: 34px;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__search,\n.zd-field[data-v-9a2c017c] .v-select .vs__search:focus {\n  height: 26px;\n  margin: 0;\n  padding: 0 4px;\n  border: 0;\n  line-height: 26px;\n  box-shadow: none;\n}\n.zd-field[data-v-9a2c017c] .v-select .vs__actions {\n  display: flex;\n  align-items: center;\n  align-self: center;\n  padding: 0 4px 0 2px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--single .vs__selected-options {\n  flex-wrap: nowrap;\n  min-width: 0;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--single .vs__selected {\n  flex: 1 1 auto;\n  min-width: 0;\n  margin: 0;\n  padding: 0 4px;\n  border: 0;\n  line-height: 1.3;\n  white-space: normal;\n  word-break: break-word;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--single:not(.vs--open) .vs__selected + .vs__search {\n  flex: 0 0 0;\n  width: 0;\n  min-width: 0;\n  padding: 0;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple {\n  /* Chip ×: the library icon has no viewBox, so resizing it cuts it. It is hidden and a thin,\n     crisp × is drawn with two 1.5px lines instead (the app-wide black style is overridden here). */\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected-options {\n  padding: 4px 2px 4px 4px;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__selected {\n  height: auto;\n  min-height: 24px;\n  gap: 6px;\n  padding: 2px 6px 2px 9px;\n  white-space: normal;\n  word-break: break-word;\n  line-height: 1.3;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect {\n  position: relative;\n  flex: 0 0 auto;\n  width: 16px !important;\n  height: 16px !important;\n  margin: 0 !important;\n  padding: 0 !important;\n  border: 0 !important;\n  border-radius: 50% !important;\n  background: transparent !important;\n  opacity: 1 !important;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect svg {\n  display: none !important;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect::before, .zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect::after {\n  content: \"\";\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  width: 9px;\n  height: 1.5px;\n  border-radius: 1px;\n  background: #ef4444;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect::before {\n  transform: translate(-50%, -50%) rotate(45deg);\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect::after {\n  transform: translate(-50%, -50%) rotate(-45deg);\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect:hover {\n  background: #fee2e2 !important;\n}\n.zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect:hover::before, .zd-field[data-v-9a2c017c] .v-select.vs--multiple .vs__deselect:hover::after {\n  background: #dc2626;\n}\n\n/* Half-width Min / Max dropdowns keep their tighter inner space (so \"Max Years\" fits in full) */\n.zd-field .zd-range[data-v-9a2c017c] .v-select .vs__search,\n.zd-field .zd-range[data-v-9a2c017c] .v-select .vs__search:focus, .zd-field .zd-range[data-v-9a2c017c] .v-select.vs--single .vs__selected {\n  padding: 0;\n}\n.zd-field .zd-range[data-v-9a2c017c] .v-select .vs__actions {\n  padding: 0 4px 0 0;\n}\n.zd-segment[data-v-9a2c017c] {\n  display: inline-flex;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n}\n.zd-segment button[data-v-9a2c017c] {\n  min-width: 84px;\n  height: 36px;\n  padding: 0 14px;\n  border: 0;\n  border-right: 1px solid #d5dbe5;\n  border-radius: 0;\n  background: transparent;\n  color: #1e293b;\n  font-size: 13.5px;\n  font-weight: 500;\n  cursor: pointer;\n}\n.zd-segment button[data-v-9a2c017c]:last-child {\n  border-right: 0;\n}\n.zd-segment button.active[data-v-9a2c017c] {\n  margin: -1px;\n  border: 1.5px solid #1d4ed8;\n  border-radius: 8px;\n  background: #eaf2ff;\n  color: #1d4ed8;\n  font-weight: 600;\n}\n.zd-presets[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  margin-top: 8px;\n}\n.zd-presets button[data-v-9a2c017c] {\n  padding: 4px 12px;\n  border: 1px solid #d5dbe5;\n  border-radius: 6px;\n  background: #ffffff;\n  color: #334155;\n  font-size: 13px;\n  cursor: pointer;\n}\n.zd-presets button.active[data-v-9a2c017c] {\n  border-color: #93c5fd;\n  background: #eaf2ff;\n  color: #1d4ed8;\n}\n.zd-checks[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px 22px;\n  padding-top: 8px;\n}\n.zd-check[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 14.5px;\n  font-weight: 400;\n  color: #1e293b;\n  text-transform: none;\n  letter-spacing: 0;\n  cursor: pointer;\n}\n.zd-check input[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  width: 17px;\n  height: 17px;\n  accent-color: #1d4ed8;\n  cursor: pointer;\n}\n\n/* Date boxes in a half-width pair: smaller text so dd-mm-yyyy fits */\n.zd-range input[type=date][data-v-9a2c017c] {\n  padding: 0 6px;\n  font-size: 13px;\n}\n\n/* Checkboxes one under the other (narrow columns) */\n.zd-checks.zd-checks-col[data-v-9a2c017c] {\n  flex-direction: column;\n  gap: 9px;\n  padding-top: 2px;\n}\n\n/* ---------- Pricing / Readiness / Ownership / Marketing / Leads: rows of two columns ---------- */\n.zd-row[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  border-bottom: 1px solid #e5e9f0;\n  /* Small first column (e.g. Last Price Change next to the presets) */\n  /* Three sections side by side (Ownership, Marketing) */\n}\n.zd-row[data-v-9a2c017c]:last-child {\n  border-bottom: 0;\n}\n.zd-row.zd-row-narrow[data-v-9a2c017c] {\n  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);\n}\n.zd-row.zd-row-3[data-v-9a2c017c] {\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n.zd-cell[data-v-9a2c017c] {\n  position: relative;\n  padding: 12px 0;\n  /* Line between the columns */\n}\n.zd-cell[data-v-9a2c017c]:not(:last-child) {\n  padding-right: 24px;\n}\n.zd-cell + .zd-cell[data-v-9a2c017c] {\n  padding-left: 24px;\n}\n.zd-cell + .zd-cell[data-v-9a2c017c]::before {\n  content: \"\";\n  position: absolute;\n  top: 12px;\n  bottom: 12px;\n  left: 0;\n  width: 1px;\n  background: #e5e9f0;\n}\n.zd-cell > label[data-v-9a2c017c] {\n  margin-bottom: 8px;\n  font-size: 15px;\n  font-weight: 700;\n}\n.zd-cell.zd-wide[data-v-9a2c017c] {\n  grid-column: 1/-1;\n  padding-right: 0;\n}\n.zd-row:first-child .zd-cell[data-v-9a2c017c] {\n  padding-top: 4px;\n}\n.zd-row:first-child .zd-cell[data-v-9a2c017c]::before {\n  top: 4px;\n}\n\n/* Amount box with \"$\" inside */\n.zd-money[data-v-9a2c017c] {\n  position: relative;\n}\n.zd-money span[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  transform: translateY(-50%);\n  color: #334155;\n  font-size: 14px;\n  pointer-events: none;\n}\n.zd-money .zd-input[data-v-9a2c017c] {\n  padding-left: 30px;\n}\n\n/* Price Range Presets: one row of equal buttons, they wrap on small screens */\n.zd-presets.zd-presets-row[data-v-9a2c017c] {\n  margin-top: 0;\n  gap: 8px;\n}\n.zd-presets.zd-presets-row button[data-v-9a2c017c] {\n  flex: 1 1 auto;\n  height: 34px;\n  padding: 0 12px;\n  border-radius: 8px;\n  font-size: 13.5px;\n  font-weight: 500;\n  color: #1e293b;\n  white-space: nowrap;\n}\n\n/* Checkbox rows: normal case, the ticked row gets a light blue band */\n.zd-cell .zd-checks-col[data-v-9a2c017c] {\n  gap: 2px;\n  padding-top: 0;\n}\n.zd-cell .zd-checks-col .zd-check[data-v-9a2c017c] {\n  display: flex;\n  margin-left: -10px;\n  padding: 3px 10px;\n  border-radius: 6px;\n}\n.zd-cell .zd-checks-col .zd-check[data-v-9a2c017c]:has(input:checked) {\n  background: #eaf2ff;\n}\n.zd-empty[data-v-9a2c017c] {\n  font-size: 13px;\n  color: #64748b;\n}\n\n/* Search box at the top of a tab (Readiness, Ownership), full width */\n.zd-tab-search[data-v-9a2c017c] {\n  position: relative;\n  width: 100%;\n  margin-bottom: 6px;\n}\n.zd-tab-search i[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 12px;\n  transform: translateY(-50%);\n  font-size: 18px;\n  color: #475569;\n  pointer-events: none;\n}\n.zd-tab-search .zd-input[data-v-9a2c017c] {\n  padding-left: 38px;\n}\n.zd-no-match[data-v-9a2c017c] {\n  margin: 18px 0 0;\n}\n\n/* (i) note next to a heading */\n.zd-info[data-v-9a2c017c] {\n  margin-left: 4px;\n  font-size: 16px;\n  color: #64748b;\n  vertical-align: -2px;\n  cursor: help;\n}\n\n/* Radio buttons one under the other */\n.zd-radios[data-v-9a2c017c] {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.zd-radio[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 14.5px;\n  font-weight: 400;\n  color: #1e293b;\n  text-transform: none;\n  letter-spacing: 0;\n  cursor: pointer;\n}\n.zd-radio input[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  width: 18px;\n  height: 18px;\n  margin: 0;\n  accent-color: #1d4ed8;\n  cursor: pointer;\n}\n\n/* Missing / Incomplete Items: boxes with an icon, each as wide as its text */\n.zd-tiles[data-v-9a2c017c] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n}\n.zd-tile[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 14px;\n  white-space: nowrap;\n  border: 1px solid #d5dbe5;\n  border-radius: 8px;\n  background: #ffffff;\n  color: #1e293b;\n  font-size: 14px;\n  font-weight: 500;\n  text-align: left;\n  cursor: pointer;\n}\n.zd-tile i[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  font-size: 18px;\n  color: #475569;\n}\n.zd-tile[data-v-9a2c017c]:hover {\n  border-color: #93c5fd;\n}\n.zd-tile.active[data-v-9a2c017c] {\n  border-color: #1d4ed8;\n  background: #eaf2ff;\n  color: #1d4ed8;\n}\n.zd-tile.active i[data-v-9a2c017c] {\n  color: #1d4ed8;\n}\n\n/* Small CARFAX mark in place of an icon */\n.zd-carfax[data-v-9a2c017c] {\n  flex: 0 0 auto;\n  padding: 2px 4px;\n  border-radius: 3px;\n  background: #475569;\n  color: #ffffff;\n  font-size: 9px;\n  font-weight: 800;\n  letter-spacing: 0.5px;\n}\n.zd-tile.active .zd-carfax[data-v-9a2c017c] {\n  background: #1d4ed8;\n}\n\n/* Syndication: channels side by side, four in a row */\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 6px 18px;\n  padding-top: 0;\n}\n\n/* Lead Activity / Activity: checkboxes on one line, the ticked one gets a light blue band */\n.zd-checks.zd-checks-row[data-v-9a2c017c] {\n  gap: 8px 14px;\n  margin-left: -10px;\n  padding-top: 2px;\n}\n.zd-checks.zd-checks-row .zd-check[data-v-9a2c017c] {\n  padding: 5px 10px;\n  border-radius: 6px;\n}\n.zd-checks.zd-checks-row .zd-check[data-v-9a2c017c]:has(input:checked) {\n  background: #eaf2ff;\n}\n\n/* Date box: calendar icon on the left, placeholder text while empty */\n.zd-date[data-v-9a2c017c] {\n  position: relative;\n  display: block;\n  margin: 0;\n  cursor: pointer;\n  /* The whole box opens the calendar */\n}\n.zd-date > i[data-v-9a2c017c] {\n  position: absolute;\n  top: 50%;\n  left: 11px;\n  transform: translateY(-50%);\n  font-size: 17px;\n  color: #475569;\n  pointer-events: none;\n  /* Above the input (its white background was hiding the icon and leaving an empty gap) */\n  z-index: 2;\n}\n.zd-date .zd-input[data-v-9a2c017c] {\n  position: relative;\n  padding: 0 8px 0 34px;\n  font-size: 13.5px;\n  cursor: pointer;\n}\n.zd-date .zd-input[data-v-9a2c017c]::-webkit-calendar-picker-indicator {\n  position: absolute;\n  inset: 0;\n  width: auto;\n  height: auto;\n  opacity: 0;\n  cursor: pointer;\n}\n.zd-date .zd-date-placeholder[data-v-9a2c017c] {\n  display: none;\n  position: absolute;\n  white-space: nowrap;\n  text-transform: none;\n  letter-spacing: 0;\n  top: 50%;\n  left: 34px;\n  transform: translateY(-50%);\n  font-size: 13.5px;\n  color: #475569;\n  pointer-events: none;\n  z-index: 2;\n}\n.zd-date.is-empty .zd-input[data-v-9a2c017c] {\n  color: transparent;\n}\n.zd-date.is-empty .zd-date-placeholder[data-v-9a2c017c] {\n  display: block;\n}\n\n/* Featured: two checkboxes on one line */\n.zd-checks.zd-checks-inline[data-v-9a2c017c] {\n  gap: 10px 48px;\n  padding-top: 8px;\n}\n\n/* ---------- Footer ---------- */\n.zd-filter-footer[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 12px 24px 14px;\n  border-top: 1px solid #e2e8f0;\n}\n.zd-selected-count[data-v-9a2c017c] {\n  font-size: 14px;\n  font-weight: 600;\n  color: #1d4ed8;\n}\n.zd-footer-actions[data-v-9a2c017c] {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.zd-link-btn[data-v-9a2c017c] {\n  margin-right: 10px;\n  border: 0;\n  background: transparent;\n  color: #1d4ed8;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.zd-btn[data-v-9a2c017c] {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 16px;\n  border-radius: 8px;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n}\n.zd-btn i[data-v-9a2c017c] {\n  font-size: 16px;\n}\n.zd-btn-outline[data-v-9a2c017c] {\n  border: 1px solid #d5dbe5;\n  background: #ffffff;\n  color: #0f172a;\n}\n.zd-btn-outline[data-v-9a2c017c]:hover {\n  background: #f8fafc;\n}\n\n/* Save Filter: blue text, like the toolbar Save View button; faded when nothing is chosen */\n.zd-btn-save-filter[data-v-9a2c017c] {\n  color: #1d4ed8;\n  margin-right: 10px;\n}\n.zd-btn-save-filter[data-v-9a2c017c]:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n  pointer-events: none;\n}\n.zd-btn-primary[data-v-9a2c017c] {\n  border: 1px solid #1d4ed8;\n  background: #1d4ed8;\n  color: #ffffff;\n}\n.zd-btn-primary[data-v-9a2c017c]:hover {\n  background: #1e40af;\n}\n\n/* ---------- Tablet: 2 columns ---------- */\n@media (max-width: 991px) {\n.zd-grid.zd-grid-3[data-v-9a2c017c],\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n}\n/* ---------- Phone: full screen, one column, buttons wrap ---------- */\n@media (max-width: 576px) {\n.zd-filter-dialog[data-v-9a2c017c] {\n    width: 100%;\n    max-width: none;\n    margin: 0;\n    min-height: 100%;\n}\n.modal-content[data-v-9a2c017c] {\n    display: flex;\n    flex-direction: column;\n    min-height: 100vh;\n    border-radius: 0;\n}\n.zd-filter-header[data-v-9a2c017c],\n.zd-filter-tabs[data-v-9a2c017c] {\n    margin-left: 16px;\n    margin-right: 16px;\n}\n.zd-filter-title[data-v-9a2c017c] {\n    font-size: 20px;\n}\n\n  /* Save / Edit mode: body keeps the phone layout; name label sits above the field */\n.modal-content.is-naming .zd-filter-body[data-v-9a2c017c] {\n    height: auto;\n}\n.zd-name-bar[data-v-9a2c017c] {\n    flex-direction: column;\n    gap: 6px;\n    margin-left: 16px;\n    margin-right: 16px;\n}\n.zd-name-label[data-v-9a2c017c] {\n    height: auto;\n}\n.zd-name-field[data-v-9a2c017c] {\n    width: 100%;\n}\n\n  /* Saved Filters button: smaller, its name may wrap */\n.zd-header-actions[data-v-9a2c017c] {\n    gap: 8px;\n}\n.zd-saved-btn[data-v-9a2c017c] {\n    max-width: 170px;\n}\n.zd-filter-body[data-v-9a2c017c] {\n    height: auto;\n    max-height: none;\n    flex: 1 1 auto;\n    padding: 18px 16px 8px;\n}\n.zd-grid.zd-grid-2[data-v-9a2c017c],\n.zd-grid.zd-grid-3[data-v-9a2c017c],\n.zd-grid.zd-grid-4[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n    gap: 16px;\n    margin-bottom: 16px;\n}\n.zd-segment[data-v-9a2c017c] {\n    display: flex;\n    flex-wrap: wrap;\n}\n\n  /* Rows: one column, no line between the columns */\n.zd-row[data-v-9a2c017c],\n.zd-row.zd-row-narrow[data-v-9a2c017c],\n.zd-row.zd-row-3[data-v-9a2c017c],\n.zd-row.zd-row-split[data-v-9a2c017c],\n.zd-cell.zd-cell-pair[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n}\n.zd-span-2[data-v-9a2c017c] {\n    grid-column: auto;\n}\n.zd-checks.zd-checks-grid[data-v-9a2c017c] {\n    grid-template-columns: minmax(0, 1fr);\n}\n.zd-cell[data-v-9a2c017c],\n.zd-cell[data-v-9a2c017c]:not(:last-child),\n.zd-cell + .zd-cell[data-v-9a2c017c] {\n    padding: 12px 0;\n}\n.zd-cell[data-v-9a2c017c]::before,\n.zd-cell[data-v-9a2c017c]:not(:last-child)::before,\n.zd-cell + .zd-cell[data-v-9a2c017c]::before {\n    display: none;\n}\n.zd-filter-footer[data-v-9a2c017c] {\n    flex-direction: column;\n    align-items: stretch;\n    position: sticky;\n    bottom: 0;\n    padding: 12px 16px;\n    background: #ffffff;\n}\n.zd-footer-actions[data-v-9a2c017c] {\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    gap: 8px;\n}\n.zd-link-btn[data-v-9a2c017c],\n.dropdown .zd-btn-outline[data-v-9a2c017c] {\n    margin-right: 0;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
