@@ -32,94 +32,188 @@
           </div>
         </div>
 
-        <!-- Top Page Header: Update Mode -->
+        <!-- Top Page Header: Update Mode (old header density + one row of info chips) -->
+        <!-- Vehicle header:
+             Line 1: Year Make Model Trim · leads · progress ring | Web, Carfax, Inspection, Create Deal, ‹ ›
+             Line 2: Stock # • VIN (with copy)
+             Line 3: 30 KM • [White] • 0 Days in Stock
+             Line 4: Created: … • Updated: … -->
         <div
           v-else-if="updateView"
-          class="inventory-manage-page-header"
+          class="inventory-manage-page-header zd-zh"
         >
-          <div class="d-flex align-items-center justify-content-between flex-wrap">
-            <div class="d-flex align-items-center">
-              <router-link
-                title="Back To Inventory"
-                tag="a"
-                to="/inventory"
-                aria-label="Back To Inventory"
-                class="btn btn-sm btn-outline-secondary btn-back-nav btn-back-nav--icon mr-1"
-                exact
-              >
-                <i class="bx bx-arrow-back"></i>
-              </router-link>
-              <div class="inventory-header-thumb mr-1">
-                <img
-                  :src="headerThumbnailUrl"
-                  :alt="`${inventory.year} ${inventory.make} ${inventory.model}`"
-                  @error="onHeaderImageError"
-                />
-              </div>
-              <div>
-                <template v-if="inventory.year !== ''">
-                  <div class="d-flex align-items-center flex-wrap mb-0">
-                    <h2 class="inventory-manage-main-title mb-0">
-                      {{ inventory.year }} {{ inventory.make }} {{ inventory.model }}
-                    </h2>
-                    <span v-if="inventory.stock_no" class="badge badge-light-secondary font-weight-bold ml-1 px-1 py-50">#{{ inventory.stock_no }}</span>
-                    <span v-if="inventory.vin" class="text-muted font-small-3 ml-1">({{ inventory.vin }})</span>
-                  </div>
-                  <div v-if="created_at || updated_at" class="text-muted font-small-2 mt-25">
-                    <span v-if="created_at">Created: {{ created_at }}</span>
-                    <span v-if="created_at && updated_at" class="mx-50">•</span>
-                    <span v-if="updated_at">Updated: {{ updated_at }}</span>
-                  </div>
-                </template>
-                <template v-else>
-                  <div class="d-flex align-items-center mb-50" style="gap: 8px;">
-                    <span class="zd-skeleton zd-skeleton--title"></span>
-                    <span class="zd-skeleton zd-skeleton--badge"></span>
-                    <span class="zd-skeleton zd-skeleton--vin"></span>
-                  </div>
-                  <span class="zd-skeleton zd-skeleton--meta"></span>
-                </template>
-              </div>
-            </div>
-            <div class="inventory-header-actions d-flex align-items-center flex-wrap mt-50 mt-sm-0">
-              <a
-                v-show="showVDPUrl"
-                target="_blank"
-                :href="inventory.page_url"
-                class="btn btn-sm btn-outline-primary zd-header-btn"
-                title="View on Website"
-              >
-                <i class="bx bx-link-external mr-50"></i> View on Website
-              </a>
-              <div
-                v-show="getLeadCount > 0"
-                class="position-relative cursor-pointer"
+          <!-- Common back arrow (thin outline, like Zoho CRM) -->
+          <back-arrow-link to="/inventory" label="Back To Inventory" class="zd-zh__back"></back-arrow-link>
+
+          <!-- Vehicle photo; the placeholder image when there is none -->
+          <div class="zd-zh__thumb">
+            <img :src="headerThumbnailUrl" :alt="headerTitle" @error="onHeaderImageError" />
+          </div>
+
+          <template v-if="inventory.year !== ''">
+            <div class="zd-zh__line1">
+              <h2 class="zd-zh__title">{{ headerTitle }}</h2>
+              <!-- Leads: icon + count (also when 0) -->
+              <button
+                type="button"
+                class="zd-zh__leads"
+                :title="getLeadCount + (getLeadCount === 1 ? ' lead' : ' leads') + ' for this vehicle'"
+                :aria-label="getLeadCount + (getLeadCount === 1 ? ' lead' : ' leads') + ' for this vehicle'"
                 @click="searchLeadResponseByStockNumber"
               >
-                <button class="btn btn-sm btn-light-primary zd-header-btn">
-                  <i class="bx bxs-magnet mr-50"></i> Leads
-                  <span class="badge badge-primary ml-50">{{ getLeadCount }}</span>
-                </button>
-              </div>
-              <button
-                id="inventoryPrintDropDown"
-                type="button"
-                class="btn btn-sm btn-outline-secondary zd-header-btn"
-                data-toggle="modal"
-                data-target="#inventory-print-options"
-              >
-                <i class="bx bx-printer mr-50"></i> Print
+                <i class="bx bx-group"></i><span>{{ getLeadCount }}</span>
               </button>
-              <router-link
-                :to="{
-                  name: 'deal-create',
-                  params: { preselected_stock_no: inventory.stock_no },
-                }"
-                class="btn btn-sm btn-outline-secondary zd-header-btn"
-                exact
+              <!-- Progress ring: backend progress + progress_color -->
+              <span
+                class="zd-zh__ring"
+                :class="{ 'is-empty': progressValue === null, 'is-full': progressValue >= 100 }"
+                :title="progressValue === null ? 'Progress: coming soon' : 'Progress ' + progressValue + '%'"
               >
-                Create Deal
-              </router-link>
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" class="ring-track" />
+                  <circle
+                    v-if="progressValue !== null"
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    class="ring-value"
+                    :style="{ stroke: progressInfo.color }"
+                    :stroke-dasharray="progressInfo.dash"
+                  />
+                </svg>
+                <span class="ring-label">{{ progressValue === null ? "—" : progressValue + "%" }}</span>
+              </span>
+            </div>
+
+            <!-- Line 2: Stock # • VIN, with copy -->
+            <div class="zd-zh__ids">
+              <span v-if="inventory.stock_no" class="zd-zh__id" title="Stock #">
+                {{ inventory.stock_no }}
+                <button type="button" class="zd-zh__copy" title="Copy Stock #" aria-label="Copy Stock #" @click="copyHeaderValue(inventory.stock_no)">
+                  <i class="bx bx-copy"></i>
+                </button>
+              </span>
+              <span v-if="inventory.stock_no && inventory.vin" class="zd-zh__bullet">•</span>
+              <span v-if="inventory.vin" class="zd-zh__id" title="VIN">
+                {{ inventory.vin }}
+                <button type="button" class="zd-zh__copy" title="Copy VIN" aria-label="Copy VIN" @click="copyHeaderValue(inventory.vin)">
+                  <i class="bx bx-copy"></i>
+                </button>
+              </span>
+            </div>
+
+            <!-- Line 3: odometer • colour box (filled with that colour, name inside) • days in stock -->
+            <div class="zd-zh__line2">
+              <span>{{ odometerLabel }}</span>
+              <span class="zd-zh__bullet">•</span>
+              <span
+                v-if="inventory.exterior_color"
+                class="zd-zh__colour"
+                :style="exteriorColorChip || null"
+                :title="'Exterior Colour: ' + inventory.exterior_color"
+              >{{ inventory.exterior_color }}</span>
+              <span v-else>—</span>
+              <span class="zd-zh__bullet">•</span>
+              <span :title="'Days in stock: ' + daysInStockLabel">
+                {{ daysInStockNumber }} {{ String(daysInStockNumber) === "1" ? "Day" : "Days" }} in Stock
+              </span>
+            </div>
+
+            <!-- Line 4: updated date (Created date hidden) -->
+            <div class="zd-zh__line3">
+              <span v-if="updated_at">Updated: {{ updated_at }}</span>
+            </div>
+          </template>
+          <!-- Loading: same lines and heights, so nothing moves when the data arrives -->
+          <template v-else>
+            <div class="zd-zh__line1">
+              <span class="zd-skeleton zd-skeleton--title"></span>
+              <span class="zd-skeleton zd-skeleton--badge"></span>
+              <span class="zd-zh__ring is-skeleton"></span>
+            </div>
+            <div class="zd-zh__ids">
+              <span class="zd-skeleton zd-skeleton--badge"></span>
+            </div>
+            <div class="zd-zh__line2">
+              <span class="zd-skeleton zd-skeleton--meta"></span>
+            </div>
+            <div class="zd-zh__line3">
+              <span class="zd-skeleton zd-skeleton--dates"></span>
+            </div>
+          </template>
+
+          <!-- Right side: Web, Carfax, Inspection (same size), Create Deal, previous / next -->
+          <div class="zd-zh__actions">
+            <a
+              v-if="showVDPUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              :href="inventory.page_url"
+              class="zd-zh__icon-btn"
+              title="View on Website"
+              aria-label="View on Website"
+            >
+              <i class="bx bx-globe"></i>
+            </a>
+            <a
+              v-if="carfaxUrl"
+              :href="carfaxUrl"
+              @click="onSampleReportLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="zd-zh__report zd-zh__report--carfax"
+              title="Open Carfax report"
+              aria-label="Open Carfax report"
+            >
+              <span class="zd-zh__cfx">C</span>
+            </a>
+            <span v-else class="zd-zh__report zd-zh__report--carfax is-none" title="No Carfax report attached" aria-label="No Carfax report attached">
+              <span class="zd-zh__cfx">C</span>
+            </span>
+            <a
+              v-if="inspectionUrl"
+              :href="inspectionUrl"
+              @click="onSampleReportLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="zd-zh__report zd-zh__report--insp"
+              title="Open inspection report"
+              aria-label="Open inspection report"
+            >
+              <i class="bx bx-check"></i>
+            </a>
+            <span v-else class="zd-zh__report zd-zh__report--insp is-none" title="No inspection report attached" aria-label="No inspection report attached"></span>
+            <router-link
+              :to="{
+                name: 'deal-create',
+                params: { preselected_stock_no: inventory.stock_no },
+              }"
+              class="zd-zh__btn"
+              exact
+            >
+              Create Deal
+            </router-link>
+            <div class="zd-zh__nav">
+              <button
+                type="button"
+                class="zd-zh__nav-btn"
+                title="Previous vehicle"
+                aria-label="Previous vehicle"
+                :disabled="!siblingNav || !siblingNav.hasPrev || navLoading"
+                @click="goToSibling(-1)"
+              >
+                <i class="bx bx-chevron-left"></i>
+              </button>
+              <button
+                type="button"
+                class="zd-zh__nav-btn"
+                title="Next vehicle"
+                aria-label="Next vehicle"
+                :disabled="!siblingNav || !siblingNav.hasNext || navLoading"
+                @click="goToSibling(1)"
+              >
+                <i class="bx bx-chevron-right"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -364,57 +458,7 @@
         <div class="content-body inventory-manage-content-body">
           <div class="inventory-manage-workspace" :class="{ 'is-create-mode': !updateView }">
             <div class="inventory-manage-main">
-              <div
-                v-if="
-                  updateView &&
-                  (show_general_submit_button ||
-                    show_disclosures_submit_button ||
-                    show_purchase_submit_button ||
-                    show_digital_retailing_button)
-                "
-                class="inventory-tab-toolbar"
-              >
-                <div class="inventory-tab-toolbar__title">{{ activeSectionTitle }}</div>
-                <div class="inventory-tab-toolbar__actions">
-                  <button
-                    v-show="show_general_submit_button"
-                    type="submit"
-                    :disabled="!submit_button || !general_dirty"
-                    :title="general_dirty ? 'Save changes' : 'No changes to save'"
-                    class="btn btn-sm btn-primary zd-header-btn"
-                    @click="createEvent"
-                  >
-                    Save
-                  </button>
-                  <button
-                    v-show="show_disclosures_submit_button"
-                    type="submit"
-                    :disabled="!submit_button"
-                    class="btn btn-sm btn-primary zd-header-btn"
-                    @click="createDisclosureEvent"
-                  >
-                    Save
-                  </button>
-                  <button
-                    v-show="show_purchase_submit_button"
-                    type="submit"
-                    :disabled="!submit_button"
-                    class="btn btn-sm btn-primary zd-header-btn"
-                    @click="createPurchaseEvent"
-                  >
-                    Save
-                  </button>
-                  <button
-                    v-show="show_digital_retailing_button"
-                    type="submit"
-                    :disabled="!submit_button"
-                    class="btn btn-sm btn-primary zd-header-btn"
-                    @click="createDigitalRetailEvent"
-                  >
-                    Save
-                  </button>
-                </div>
-              </div>
+              <!-- No separate section title: the active tab already shows it -->
               <!-- form layout section start -->
               <div class="tab-content">
             <inventory-manage-general
@@ -461,6 +505,92 @@
               :app_metadata="app_metadata"
             ></inventory-manage-digital-retail>
               </div>
+              <!-- Save at the bottom (stays visible while scrolling) -->
+              <div
+                v-if="
+                  updateView &&
+                  true
+                "
+                class="inventory-save-bar"
+              >
+                <!-- Same hint on every tab with change tracking -->
+                <span v-if="activeTabHasSave" class="inventory-save-bar__hint">
+                  {{ activeTabDirty ? "You have unsaved changes" : "No changes to save" }}
+                </span>
+                <div class="inventory-save-bar__actions">
+                  <!-- Print (icon only): on every tab -->
+                  <button
+                    id="inventoryPrintDropDown"
+                    type="button"
+                    class="zd-print-icon-btn"
+                    data-toggle="modal"
+                    data-target="#inventory-print-options"
+                    title="Print"
+                    aria-label="Print"
+                  >
+                    <i class="bx bx-printer"></i>
+                  </button>
+                  <!-- Internal Inspection: Reset and Save (same functions as the old buttons in the tab) -->
+                  <template v-if="showInternalInspectionActions">
+                    <button
+                      type="button"
+                      class="btn btn-light-secondary zd-save-btn"
+                      title="Reset Internal Inspection"
+                      @click="fireInspectionEvent('inspection_internal_reset')"
+                    >
+                      <i class="bx bx-reset"></i> Reset
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-primary zd-save-btn"
+                      title="Save Internal Checklist"
+                      @click="fireInspectionEvent('inspection_internal_save')"
+                    >
+                      Save
+                    </button>
+                  </template>
+                  <button
+                    v-show="show_general_submit_button"
+                    type="submit"
+                    :disabled="!submit_button || !general_dirty"
+                    :title="general_dirty ? 'Save changes' : 'No changes to save'"
+                    class="btn btn-primary zd-save-btn"
+                    @click="createEvent"
+                  >
+                    Save
+                  </button>
+                  <button
+                    v-show="show_disclosures_submit_button"
+                    type="submit"
+                    :disabled="!submit_button || !tab_dirty.disclosures"
+                    :title="tab_dirty.disclosures ? 'Save changes' : 'No changes to save'"
+                    class="btn btn-primary zd-save-btn"
+                    @click="createDisclosureEvent"
+                  >
+                    Save
+                  </button>
+                  <button
+                    v-show="show_purchase_submit_button"
+                    type="submit"
+                    :disabled="!submit_button || !tab_dirty.purchase"
+                    :title="tab_dirty.purchase ? 'Save changes' : 'No changes to save'"
+                    class="btn btn-primary zd-save-btn"
+                    @click="createPurchaseEvent"
+                  >
+                    Save
+                  </button>
+                  <button
+                    v-show="show_digital_retailing_button"
+                    type="submit"
+                    :disabled="!submit_button || !tab_dirty.digital_retail"
+                    :title="tab_dirty.digital_retail ? 'Save changes' : 'No changes to save'"
+                    class="btn btn-primary zd-save-btn"
+                    @click="createDigitalRetailEvent"
+                  >
+                    Save
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -471,7 +601,7 @@
 
     <!-- model for print : START -->
     <div
-      class="modal fade text-left"
+      class="modal fade text-left zd-print-modal"
       id="inventory-print-options"
       tabindex="-1"
       role="dialog"
@@ -483,8 +613,8 @@
         role="document"
       >
         <div class="modal-content">
-          <div class="modal-header pl-1 pr-1">
-            <h3 class="content-header-title" id="myModalLabel19">
+          <div class="modal-header">
+            <h3 class="content-header-title zd-print-modal__title" id="myModalLabel19">
               Print Documents
             </h3>
             <button
@@ -653,29 +783,33 @@
                 </li>
                 <!-- list element : END -->
               </ul>
-              <div
-                class="col-sm-12 d-flex justify-content-left pb-1"
-                v-if="inventory_print_pdfs.length > 0"
-              >
-                <button
-                  type="close"
-                  class="btn btn-primary mr-1 mt-1"
-                  data-dismiss="modal"
-                  aria-label="Close"
-                  @click="unifiedDisclosureStatementWarning()"
-                >
-                  <i class="bx bxs-printer mr-1"></i> Print
-                </button>
-              </div>
             </div>
+          </div>
+          <!-- Print: always in the footer, disabled until something is selected -->
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="zd-print-modal__print"
+              data-dismiss="modal"
+              :disabled="!inventory_print_pdfs.length"
+              @click="unifiedDisclosureStatementWarning()"
+            >
+              <i class="bx bxs-printer"></i> Print
+            </button>
           </div>
         </div>
       </div>
     </div>
     <!-- model for print : END -->
+    <!-- Common confirm popup (leave with unsaved changes) -->
+    <confirm-dialog ref="confirmDialog"></confirm-dialog>
   </div>
 </template>
 <script>
+import { readProgress, INVENTORY_SAMPLE_DATA } from "./inventoryProgress";
+
+// TEMPORARY sample link for Carfax / Inspection when INVENTORY_SAMPLE_DATA is on (opens nothing)
+const SAMPLE_REPORT_LINK = "#sample-report";
 import Toast from "../../library/Toast";
 import InventoryManageAttachment from "./InventoryManageAttachment";
 import InventoryManagePurchase from "./InventoryManagePurchase";
@@ -690,6 +824,8 @@ import InventoryManageInspection from "./InventoryManageInspection";
 import InventoryManageDeal from "./InventoryManageDeal.vue";
 
 import { mapGetters, mapActions } from "vuex";
+import ConfirmDialog from "../Common/ConfirmDialog.vue";
+import BackArrowLink from "../Common/BackArrowLink.vue";
 
 export default {
   props: {
@@ -699,6 +835,8 @@ export default {
   },
   name: "InventoryManage",
   components: {
+    ConfirmDialog,
+    BackArrowLink,
     InventoryManageGeneral,
     InventoryManageGallery,
     InventoryManageAttachment,
@@ -725,6 +863,11 @@ export default {
       submit_button: true,
       // General tab has unsaved changes (its Save button is enabled only then)
       general_dirty: false,
+      // Unsaved changes in the other tabs with a Save button
+      tab_dirty: { disclosures: false, purchase: false, digital_retail: false },
+      // Open section tab and inspection tab (for the Internal Inspection buttons in the Save bar)
+      active_top_tab: "general-tab",
+      inspection_subtab: "",
       selling_price: 0,
       purchase: {},
       inventory: {
@@ -737,6 +880,10 @@ export default {
         status: "",
       },
       lead_count: "",
+      // Attachments of this vehicle (header Carfax / Inspection chips)
+      header_files: [],
+      // Loading the next / previous listing page for the ‹ › buttons
+      navLoading: false,
       inventory_print_pdfs: [],
       header_image_url: "",
       placeholder_image: "",
@@ -770,8 +917,146 @@ export default {
       "getLoadState",
       "getEntitiesCount",
       "getCurrentPage",
+      "getRequestUrl",
     ]),
     ...mapGetters("users", ["allUsers"]),
+    // Header title: Year Make Model Trim
+    // The open tab has a Save button with change tracking (for the "unsaved changes" hint)
+    activeTabHasSave() {
+      return (
+        this.show_general_submit_button ||
+        this.show_disclosures_submit_button ||
+        this.show_purchase_submit_button ||
+        this.show_digital_retailing_button
+      );
+    },
+    showInternalInspectionActions() {
+      return (
+        this.updateView &&
+        this.active_top_tab === "inventory-inspection-tab" &&
+        this.inspection_subtab === "internal-inspection-tab"
+      );
+    },
+    // Unsaved changes in the tab that is open (for the Save bar hint)
+    activeTabDirty() {
+      if (this.show_general_submit_button) return this.general_dirty;
+      if (this.show_disclosures_submit_button) return this.tab_dirty.disclosures;
+      if (this.show_purchase_submit_button) return this.tab_dirty.purchase;
+      if (this.show_digital_retailing_button) return this.tab_dirty.digital_retail;
+      return false;
+    },
+    headerTitle() {
+      const inv = this.inventory || {};
+      return [inv.year, inv.make, inv.model, inv.trim].filter((v) => v !== null && v !== undefined && String(v).trim() !== "").join(" ");
+    },
+    hasHeaderPhoto() {
+      const inv = this.inventory || {};
+      return Boolean(this.header_image_url || inv.image_urls || inv.image_url || inv.image);
+    },
+    odometerLabel() {
+      const value = this.inventory.odometer;
+      if (value === null || value === undefined || value === "") return "—";
+      const n = Number(String(value).replace(/,/g, ""));
+      const text = isNaN(n) ? String(value) : n.toLocaleString("en-US");
+      return text + " " + (this.inventory.km_miles || "KM");
+    },
+    // Exterior colour box: colour found from a word in the name ("Pearl White" -> white).
+    // White and light colours get black text; the others white text. Unknown colour: null (plain text).
+    exteriorColorChip() {
+      const name = String(this.inventory.exterior_color || "").toLowerCase();
+      if (!name.trim()) return null;
+      const colours = [
+        ["charcoal", "#374151", false],
+        ["navy", "#1e3a8a", false],
+        ["maroon", "#7f1d1d", false],
+        ["burgundy", "#7f1d1d", false],
+        ["white", "#ffffff", true],
+        ["black", "#111827", false],
+        ["silver", "#c0c4cc", true],
+        ["grey", "#6b7280", false],
+        ["gray", "#6b7280", false],
+        ["red", "#dc2626", false],
+        ["blue", "#2563eb", false],
+        ["green", "#16a34a", false],
+        ["yellow", "#facc15", true],
+        ["orange", "#f97316", false],
+        ["brown", "#78350f", false],
+        ["beige", "#e8dcc4", true],
+        ["tan", "#d2b48c", true],
+        ["gold", "#d4af37", true],
+        ["purple", "#7c3aed", false],
+        ["pink", "#ec4899", false],
+        ["bronze", "#a16207", false],
+      ];
+      const hit = colours.find(([word]) => new RegExp("\\b" + word + "\\b").test(name));
+      if (!hit) return null;
+      const [, bg, light] = hit;
+      return {
+        background: bg,
+        color: light ? "#111827" : "#ffffff",
+        borderColor: light ? "#d1d5db" : bg,
+      };
+    },
+    // Progress from the API (0-100); null until the API sends it
+    // Progress ring: backend progress + progress_color, same as the listing (inventoryProgress.js)
+    progressInfo() {
+      return readProgress(this.inventory);
+    },
+    progressValue() {
+      return this.progressInfo.value;
+    },
+    // DIS number only (header icon); "—" when unknown
+    daysInStockNumber() {
+      const label = this.daysInStockLabel;
+      return label === "—" ? "—" : String(label).split(" ")[0];
+    },
+    // DIS: the API's days_in_stock; until it is sent, worked out from the stock date
+    daysInStockLabel() {
+      let days = this.inventory.days_in_stock;
+      if (days === null || days === undefined || days === "") {
+        const base = this.inventory.stock_date;
+        days = base && moment(base).isValid() ? Math.max(0, moment().diff(moment(base), "days")) : null;
+      }
+      if (days === null || days === undefined || days === "") return "—";
+      return days + (Number(days) === 1 ? " Day" : " Days");
+    },
+    // Carfax / Inspection: the API's URL when it sends one, otherwise the matching attachment
+    carfaxUrl() {
+      if (this.inventory.carfax_url) return this.inventory.carfax_url;
+      return this.headerFileUrl(["carfax", "history", "vhr"]) || (INVENTORY_SAMPLE_DATA ? SAMPLE_REPORT_LINK : null);
+    },
+    inspectionUrl() {
+      if (this.inventory.inspection_url) return this.inventory.inspection_url;
+      return this.headerFileUrl(["inspection", "repair"]) || (INVENTORY_SAMPLE_DATA ? SAMPLE_REPORT_LINK : null);
+    },
+    // Previous / next vehicle in the order of the listing the user came from (current page)
+    // Vehicle ids of the listing page the user came from (store), in its order
+    listingIds() {
+      const list = Array.isArray(this.getEntities) ? this.getEntities : [];
+      const fromStore = list
+        .map((item) => (item.inventory_id != null ? item.inventory_id : item.id))
+        .filter((id) => id !== null && id !== undefined)
+        .map(String);
+      return fromStore;
+    },
+    // Position in the whole listing (all pages) and whether there is a previous / next vehicle.
+    // At the end of a page the next / previous page is loaded with the same listing API (see goToSibling).
+    siblingNav() {
+      const ids = this.listingIds;
+      const index = ids.indexOf(String(this.$route.params.id));
+      if (index < 0) return null;
+      const pager = this.getPager || {};
+      const page = parseInt(pager.currentPage || this.getCurrentPage || 1, 10) || 1;
+      const perPage = parseInt(pager.perPage || ids.length, 10) || ids.length;
+      const total = pager.total != null ? parseInt(pager.total, 10) : ids.length;
+      return {
+        index,
+        position: (page - 1) * perPage + index + 1,
+        total,
+        hasPrev: index > 0 || Boolean(pager.previous),
+        hasNext: index < ids.length - 1 || Boolean(pager.next),
+      };
+    },
     getLeadCount() {
       const parsed = parseInt(this.lead_count, 10);
       return Number.isNaN(parsed) ? 0 : parsed;
@@ -823,10 +1108,153 @@ export default {
     },
   },
   methods: {
+    // TEMPORARY: the sample Carfax / Inspection link (INVENTORY_SAMPLE_DATA) opens nothing
+    onSampleReportLink(event) {
+      if (event.currentTarget.getAttribute("href") === SAMPLE_REPORT_LINK) event.preventDefault();
+    },
+    headerFileUrl(words) {
+      const file = (this.header_files || []).find((f) => {
+        const name = String((f && f.header) || "").toLowerCase();
+        return f && f.file_url && words.some((w) => name.includes(w));
+      });
+      if (!file) return "";
+      const cdn = window.global && window.global.cdn ? window.global.cdn : "";
+      return this.$helpers.parseAbsoluteOrRelativeUrl(cdn, file.file_url);
+    },
+    getHeaderFiles() {
+      if (!this.updateView) return;
+      axios({
+        method: "get",
+        url: `${window.location.origin}/api/business/inventory/file/${this.$route.params.id}`,
+        headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+      })
+        .then(({ data }) => {
+          this.header_files = data && Array.isArray(data.files) ? data.files : [];
+        })
+        .catch(() => {});
+    },
+    copyHeaderValue(text) {
+      if (text) this.$helpers.doCopy(this, text);
+    },
+    // Opens the previous / next vehicle; asks first when General has unsaved changes
+    // Previous (-1) / next (1) vehicle in the listing order; asks first when General has unsaved changes
+    goToSibling(step) {
+      const nav = this.siblingNav;
+      if (!nav || this.navLoading) return;
+      const go = () => this.openSibling(step);
+      if (!this.general_dirty) {
+        go();
+        return;
+      }
+      this.$refs.confirmDialog
+        .open({
+          title: "Are you sure?",
+          message: "You have unsaved changes on this vehicle. Do you really want to leave without saving?",
+          confirmText: "Leave",
+          cancelText: "Stay",
+          variant: "primary",
+          icon: "bx-error-circle",
+        })
+        .then((ok) => {
+          if (ok) go();
+        });
+    },
+    // Page opened without the listing in the store (refresh, direct link, new tab): load the listing with the
+    // same API the list page uses and find this vehicle, so previous / next work. Checks up to 5 pages.
+    loadListingForNav() {
+      if (this.siblingNav) return;
+      const id = String(this.$route.params.id);
+      const headers = { Authorization: "Bearer " + window.$cookies.get("_token") };
+      const fixUrl = (u) => (u == null ? null : "/api" + u.split("api")[1]);
+      const fetchPage = (url, left) => {
+        if (!url || left <= 0) return Promise.resolve();
+        return axios({ method: "get", headers, url }).then((response) => {
+          const data = response.data || {};
+          const list = Array.isArray(data.inventory) ? data.inventory : [];
+          const found = list.some((item) => String(item.inventory_id != null ? item.inventory_id : item.id) === id);
+          const pager = data.pager ? { ...data.pager } : null;
+          if (pager) {
+            pager.next = fixUrl(pager.next);
+            pager.previous = fixUrl(pager.previous);
+          }
+          if (found) {
+            // The user may have moved on to another vehicle meanwhile
+            if (String(this.$route.params.id) !== id) return;
+            this.commitViewEntities(list);
+            this.commitRequestUrl(url);
+            if (pager) {
+              this.commitViewPager(pager);
+              this.commitCurrentPage(parseInt(pager.currentPage, 10));
+              this.commitEntitiesCount(parseInt(pager.perPage, 10));
+            }
+            return;
+          }
+          return fetchPage(pager && pager.next, left - 1);
+        });
+      };
+      this.navLoading = true;
+      fetchPage(this.getRequestUrl || window.location.origin + "/api/business/user/inventory", 5)
+        .catch((err) => {
+          console.error("Load listing for previous / next error:", err);
+        })
+        .finally(() => {
+          this.navLoading = false;
+        });
+    },
+    fireInspectionEvent(name) {
+      Event.fire(name, null);
+    },
+    openSibling(step) {
+      const nav = this.siblingNav;
+      if (!nav) return;
+      const ids = this.listingIds;
+      const target = ids[nav.index + step];
+      if (target) {
+        this.$router.push({ name: "inventory-update", params: { id: target } });
+        return;
+      }
+      // End of this page: load the next / previous page with the same listing API, then open its first / last vehicle
+      const pager = this.getPager || {};
+      const pageUrl = step > 0 ? pager.next : pager.previous;
+      if (!pageUrl) return;
+      this.navLoading = true;
+      axios({
+        method: "get",
+        headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+        url: pageUrl,
+      })
+        .then((response) => {
+          const list = response.data && Array.isArray(response.data.inventory) ? response.data.inventory : [];
+          this.commitViewEntities(list);
+          this.commitRequestUrl(pageUrl);
+          const newPager = response.data.pager;
+          if (newPager) {
+            newPager.next = newPager.next == null ? null : "/api" + newPager.next.split("api")[1];
+            newPager.previous = newPager.previous == null ? null : "/api" + newPager.previous.split("api")[1];
+            this.commitViewPager(newPager);
+            this.commitCurrentPage(parseInt(newPager.currentPage, 10));
+            this.commitEntitiesCount(parseInt(newPager.perPage, 10));
+          }
+          const item = step > 0 ? list[0] : list[list.length - 1];
+          const id = item ? (item.inventory_id != null ? item.inventory_id : item.id) : null;
+          if (id != null) this.$router.push({ name: "inventory-update", params: { id: String(id) } });
+        })
+        .catch((err) => {
+          console.error("Load next / previous page error:", err);
+        })
+        .finally(() => {
+          this.navLoading = false;
+        });
+    },
     ...mapActions("inventoryView", [
       "commitOnlyEntities",
       "commitCurrentEntity",
       "commitLoadState",
+      "commitViewEntities",
+      "commitViewPager",
+      "commitCurrentPage",
+      "commitRequestUrl",
+      "commitEntitiesCount",
     ]),
     ...mapActions("users", ["getAllUsers"]),
     ...mapActions("leadResponseView", {
@@ -850,11 +1278,20 @@ export default {
           year: match.year || "",
           make: match.make || "",
           model: match.model || "",
+          trim: match.trim || "",
           stock_no: match.stock_no || "",
           vin: match.vin || "",
           page_url: match.page_url || "",
           status: match.status || "",
           image_urls: match.image_urls || "",
+          odometer: match.odometer,
+          km_miles: match.km_miles,
+          exterior_color: match.exterior_color || "",
+          stock_date: match.stock_date,
+          days_in_stock: match.days_in_stock,
+          progress: match.progress,
+          carfax_url: match.carfax_url,
+          inspection_url: match.inspection_url,
         };
         if (match.created_at) {
           this.created_at = this.$helpers.changeUTCtoLocalDate(
@@ -1139,6 +1576,12 @@ export default {
       vm.inventory_print_pdfs = [];
     },
   },
+  beforeMount() {
+    // Registered before the child tabs mount: the Inspection tab tells which inspection tab is open when it mounts
+    Event.listen("inspection_subtab", (id) => {
+      this.inspection_subtab = id || "";
+    });
+  },
   async created() {
     moment.tz.setDefault(this.timeZoneName);
 
@@ -1146,6 +1589,17 @@ export default {
   },
   mounted() {
     const vm = this;
+    // Which section tab is open
+    jQuery(vm.$el)
+      .find('.inventory-top-tabs a[data-toggle="tab"]')
+      .on("shown.bs.tab", (e) => {
+        vm.active_top_tab = e.target.id;
+      });
+    Event.listen("inventory_tab_dirty", (data) => {
+      if (data && Object.prototype.hasOwnProperty.call(vm.tab_dirty, data.tab)) {
+        vm.tab_dirty[data.tab] = Boolean(data.dirty);
+      }
+    });
     Event.listen("inventory_general_dirty", (dirty) => {
       vm.general_dirty = Boolean(dirty);
     });
@@ -1174,8 +1628,13 @@ export default {
       this.selling_price = data;
     });
 
+    // General sends the header values; keep the ones it does not send (e.g. after a save)
     Event.listen("change_inventory", (data) => {
-      this.inventory = data;
+      const next = { ...this.inventory };
+      Object.keys(data || {}).forEach((key) => {
+        if (data[key] !== undefined) next[key] = data[key];
+      });
+      this.inventory = next;
     });
 
     Event.listen("get_inventory_datetime", (data) => {
@@ -1191,6 +1650,8 @@ export default {
       this.prefillHeaderFromStore();
       this.commitCurrentEntity(this.$route.params.id);
       this.getHeaderImage();
+      this.getHeaderFiles();
+      this.loadListingForNav();
     }
 
     this.getPlaceholderImage();
@@ -1199,6 +1660,9 @@ export default {
   beforeUnmount() {
     Event.vue.$off("save_inventory", null);
     Event.vue.$off("inventory_general_dirty", null);
+    Event.vue.$off("inventory_tab_dirty", null);
+    Event.vue.$off("inspection_subtab", null);
+    jQuery(this.$el).find('.inventory-top-tabs a[data-toggle="tab"]').off("shown.bs.tab");
     Event.vue.$off("save_inventory_purchase", null);
     Event.vue.$off("save_inventory_disclosures", null);
     Event.vue.$off("save_inventory_digital_retailing", null);
@@ -1266,6 +1730,7 @@ ul.nav.nav-tabs {
   .zd-skeleton--badge { width: 72px; height: 22px; }
   .zd-skeleton--vin { width: 130px; height: 16px; }
   .zd-skeleton--meta { width: 220px; height: 13px; display: block; }
+  .zd-skeleton--dates { width: 260px; height: 11px; display: block; }
 
   .inventory-header-actions {
     gap: 8px;
@@ -1438,7 +1903,8 @@ ul.nav.nav-tabs {
       overflow: hidden !important;
       display: flex;
       flex-direction: column;
-      padding-top: 4rem !important;
+      /* Exactly below the 45px top bar (+1px border), no extra gap */
+      padding-top: 46px !important;
       padding-bottom: 0 !important;
     }
 
@@ -1560,14 +2026,15 @@ ul.nav.nav-tabs {
 /* No line between the header and the tabs: they read as one block */
 .inventory-manage-page-header:has(+ .inventory-top-tabs) {
   border-bottom: 0 !important;
-  padding-bottom: 0.35rem !important;
+  padding-bottom: 2px !important;
 }
 
 .inventory-top-tabs {
   flex: 0 0 auto;
   position: relative;
   z-index: 6;
-  padding: 0 1.75rem;
+  /* Lined up with the header */
+  padding: 0 16px;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
 
@@ -1599,37 +2066,45 @@ ul.nav.nav-tabs {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 13px 14px 11px;
+    padding: 8px 14px 10px;
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: 0;
     background: transparent;
-    color: #475569;
-    font-size: 13.5px;
+    /* Dark enough to read easily; the active tab stays blue */
+    color: #334155 !important;
+    font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
     transition: color 0.15s ease, border-color 0.15s ease;
 
     i {
       font-size: 17px;
-      color: #94a3b8;
+      color: #475569;
       transition: color 0.15s ease;
     }
 
+    /* Count (e.g. Deals): light blue box, dark blue number */
     .badge {
       margin-left: 2px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dbeafe !important;
+      color: #1d4ed8 !important;
     }
 
     &:hover {
-      color: #0f172a;
+      color: #0f172a !important;
+      border-bottom-color: #cbd5e1;
 
       i {
-        color: #475569;
+        color: #0f172a;
       }
     }
 
     &.active {
-      color: #2563eb;
+      color: #2563eb !important;
       font-weight: 600;
       border-bottom-color: #2563eb;
       background: transparent;
@@ -1666,7 +2141,8 @@ ul.nav.nav-tabs {
 
       /* Only the section content scrolls */
       > .inventory-manage-content-body {
-        display: block;
+        display: flex;
+        flex-direction: column;
         flex: 1 1 auto;
         min-height: 0;
         height: auto;
@@ -1674,17 +2150,30 @@ ul.nav.nav-tabs {
         overflow-x: hidden;
       }
 
+      /* At least as tall as the scroll area, so the Save bar sits at the bottom even when the tab is short */
       .inventory-manage-workspace,
       .inventory-manage-main {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        flex: 1 0 auto;
         height: auto;
         min-height: 0;
         overflow: visible;
       }
 
+      .inventory-manage-main > .tab-content {
+        flex: 0 0 auto;
+      }
+
+      /* Short tab: pushed to the bottom; long tab: sticks to the bottom while scrolling */
+      .inventory-save-bar {
+        margin-top: auto;
+      }
+
       /* Less grey space around the title + Save bar */
+      /* Less grey space at the sides of the cards (sidebar is narrower now) */
       .inventory-manage-main {
-        padding: 8px 24px 0;
+        padding: 8px 12px 0;
       }
 
       /* Section title + Save: full-width bar right under the tabs (edge to edge, no card look),
@@ -1750,6 +2239,1436 @@ ul.nav.nav-tabs {
     .inventory-manage-main {
       width: 100%;
     }
+  }
+}
+
+/* ==========================================================================
+   Record header: old header size and density + one row of info chips.
+   Line 1: back · photo · Year Make Model Trim · #Stock (copy) · (VIN) (copy) | View on Website, Print, Create Deal, ‹ ›
+   Line 2: Odometer · Exterior Colour · Created · Updated (13px, muted)
+   Line 3: Progress · Leads · DIS · Carfax · Inspection chips
+   Sizes in px so the base font size does not change them.
+   ========================================================================== */
+.inventory-manage-page-header.zd-vh {
+  display: grid !important;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back thumb line1 actions"
+    "back thumb line2 actions"
+    "back thumb dates .";
+  /* Each line only as tall as its text; the buttons (top right) do not make line 1 taller */
+  grid-template-rows: minmax(28px, auto) minmax(22px, auto) minmax(18px, auto);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 8px 16px 8px !important;
+}
+
+/* Lines and icons are placed straight in the header grid */
+.zd-vh__main {
+  display: contents !important;
+}
+
+.zd-vh__line1 {
+  grid-area: line1;
+  min-width: 0;
+}
+
+.zd-vh__line2 {
+  grid-area: line2;
+  min-width: 0;
+}
+
+/* Line 3: Created · Updated (small, muted) */
+.zd-vh__dates {
+  grid-area: dates;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #64748b;
+  text-align: left;
+
+  > span + span::before {
+    content: "·";
+    margin: 0 8px;
+    color: #94a3b8;
+  }
+}
+
+/* Small icons in line 2 */
+.zd-vh__icon-wrap {
+  display: inline-flex;
+}
+
+/* Progress ring: same as the listing, 38px like the website icon button */
+.zd-vh__pring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  cursor: default;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: #e5e7eb;
+    stroke-width: 5;
+  }
+
+  .ring-value {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .ring-label {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &.is-empty .ring-label {
+    color: #94a3b8;
+  }
+}
+
+.zd-vh__back {
+  grid-area: back;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Small box, icon at its left edge; centred on the photo */
+  align-self: start;
+  justify-content: flex-start;
+  width: 24px;
+  height: 24px;
+  margin-top: 15px;
+  border-radius: 6px;
+  color: #374151;
+  text-decoration: none;
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    color: #0f172a;
+  }
+}
+
+.zd-vh__thumb {
+  grid-area: thumb;
+  /* Starts with the title (line 1), not centred on the three lines */
+  align-self: start;
+  width: 72px;
+  height: 54px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f5f9;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.zd-vh__main {
+  grid-area: main;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Same height while loading and with data (line 1 + gap + line 2) */
+  min-height: 60px;
+}
+
+/* Line 2: details on the left, DIS / Carfax / Inspection icons on the right */
+.zd-vh__line2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-height: 22px;
+}
+
+.zd-vh__icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zd-vh__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  text-decoration: none;
+  cursor: default;
+
+  i {
+    font-size: 16px;
+    color: #64748b;
+  }
+
+  &[href] {
+    cursor: pointer;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  &--insp i {
+    color: #16a34a;
+  }
+
+  /* No report: grey */
+  &.is-none {
+    i {
+      color: #cbd5e1;
+    }
+
+    .zd-vh__cfx {
+      background: #cbd5e1;
+    }
+  }
+}
+
+.zd-vh__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.zd-vh__line1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 28px;
+}
+
+.zd-vh__title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.zd-vh__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Stock #: bold dark text in a grey box (as before) */
+.zd-vh__stock {
+  font-size: 13.5px;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #e5e9ef !important;
+  color: #334155 !important;
+}
+
+.zd-vh__vin {
+  font-size: 13px;
+  color: #64748b;
+  word-break: break-all;
+}
+
+.zd-vh__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+
+  i {
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: #eef2ff;
+    color: #2563eb;
+  }
+}
+
+/* Line 2: one muted line, items separated by " · " (wraps on narrow screens) */
+.zd-vh__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #64748b;
+
+  > span + span::before {
+    content: "·";
+    margin: 0 8px;
+    color: #94a3b8;
+  }
+}
+
+/* Line 3: info chips */
+.zd-vh__chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zd-vh__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  color: #475569;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: default;
+
+  i {
+    font-size: 14px;
+    color: #64748b;
+  }
+
+  strong {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &[href],
+  &:is(button) {
+    cursor: pointer;
+
+    &:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+    }
+  }
+
+  &--primary {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #2563eb;
+
+    i,
+    strong {
+      color: #2563eb;
+    }
+
+    &:hover {
+      background: #dbeafe !important;
+      color: #2563eb !important;
+    }
+  }
+
+  /* No report attached */
+  &.is-none {
+    border-style: dashed;
+    color: #64748b;
+
+    .zd-vh__cfx {
+      background: #94a3b8;
+    }
+  }
+}
+
+.zd-vh__cfx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* Progress ring (same look as the listing); --p = 0..100 */
+.zd-vh__ring {
+  --p: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(#2563eb calc(var(--p) * 1%), #e2e8f0 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+
+  &.is-empty {
+    background: #e2e8f0;
+  }
+}
+
+/* Right side: same row as line 1 */
+.zd-vh__actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.zd-vh__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  color: #2563eb;
+  background: #ffffff;
+  text-decoration: none;
+
+  i {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+}
+
+.zd-vh__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  i {
+    font-size: 16px;
+  }
+
+  /* Secondary (Print): light grey-lavender, thin border, like Zoho's Convert / Edit */
+  &--outline {
+    background: #f5f5fa;
+    border-color: #d9d9e6;
+    color: #1f2937;
+
+    &:hover {
+      background: #ebebf3;
+      color: #0f172a;
+    }
+  }
+
+  /* Primary (Create Deal): blue, like Zoho's Send Email */
+  &--primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff !important;
+
+    &:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+  }
+}
+
+.zd-vh__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+}
+
+.zd-vh__nav-count {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.zd-vh__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Plain chevron, no box (like Zoho); light background on hover */
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+
+  i {
+    font-size: 22px;
+  }
+
+  &:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+}
+
+/* Narrow screens: the right-side buttons go below the details (nothing is cut) */
+@media (max-width: 1199.98px) {
+  .inventory-manage-page-header.zd-vh {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "back thumb line1"
+      "back thumb line2"
+      "back thumb dates"
+      ".    actions actions";
+    grid-template-rows: auto;
+    row-gap: 2px;
+  }
+
+  .zd-vh__actions {
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .inventory-manage-page-header.zd-vh {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back line1"
+      "back line2"
+      "back dates"
+      "actions actions";
+    padding: 0.6rem 1rem 0.5rem !important;
+  }
+
+  .zd-vh__thumb {
+    display: none;
+  }
+
+  .zd-vh__back {
+    margin-top: 7px;
+  }
+}
+
+/* Section title: plain bold text on the grey background (no bar) */
+.inventory-manage-root.is-manage-mode .inventory-manage-scroll.is-scroll .inventory-tab-toolbar,
+.inventory-manage-root .inventory-tab-toolbar {
+  position: static;
+  margin: 6px 0 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  .inventory-tab-toolbar__title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+}
+
+/* Save at the bottom: sticky bar across the content area */
+.inventory-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  min-height: 56px;
+  margin: 12px -12px 0;
+  /* Lined up with the header (16px at both sides) */
+  padding: 10px 16px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.05);
+
+  &__hint {
+    margin-right: auto;
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zd-save-btn {
+    min-width: 80px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.inventory-manage-root.is-manage-mode .inventory-manage-scroll.is-scroll .inventory-manage-main > .tab-content {
+  padding-bottom: 8px;
+}
+
+/* ==========================================================================
+   Print Documents modal: same layout (2 lists of checkboxes), cleaner look
+   ========================================================================== */
+.zd-print-modal {
+  .modal-dialog {
+    max-width: 640px;
+  }
+
+  .modal-content {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    align-items: center;
+    padding: 14px 20px !important;
+    border-bottom: 1px solid #f1f5f9;
+
+    .close {
+      width: 28px;
+      height: 28px;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      box-shadow: none;
+      opacity: 1;
+      transform: none;
+      color: #475569;
+
+      i {
+        font-size: 18px;
+      }
+
+      &:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+    }
+  }
+
+  .zd-print-modal__title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .modal-body {
+    padding: 16px 20px !important;
+
+    > .row {
+      margin: 0 -6px;
+    }
+
+    .list-group {
+      padding: 0 6px;
+      align-self: flex-start;
+    }
+  }
+
+  .list-group-item {
+    padding: 0;
+    border-color: #e2e8f0;
+
+    &:first-child {
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    &:last-child {
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    &:hover {
+      background: #f8fafc;
+    }
+  }
+
+  /* Whole row is the click area; small gap between the box and the name */
+  .checkbox {
+    position: relative;
+
+    label {
+      position: relative;
+      display: block;
+      margin: 0 !important;
+      padding: 11px 14px 11px 40px !important;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #334155;
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    label::before,
+    label::after {
+      left: 14px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      margin-top: -8px;
+    }
+
+    label::after {
+      border-color: #cbd5e1;
+    }
+
+    input:checked ~ label {
+      color: #0f172a;
+    }
+
+    /* Checked: blue box with a white tick */
+    input:checked ~ label::before {
+      background-color: #2563eb;
+      border: 1px solid #2563eb;
+    }
+
+    input:checked ~ label::after {
+      left: 18px;
+      top: 50%;
+      width: 9px;
+      height: 5px;
+      margin-top: -4px;
+      border-color: #ffffff;
+      border-width: 2px;
+    }
+  }
+
+  .modal-footer {
+    padding: 12px 20px !important;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .zd-print-modal__print {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 16px;
+    margin: 0;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+
+    i {
+      font-size: 16px;
+    }
+
+    &:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    &:disabled {
+      background: #cbd5e1;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .zd-print-modal .modal-body .list-group {
+    flex: 0 0 100%;
+    max-width: 100%;
+
+    & + .list-group {
+      margin-top: 12px;
+    }
+  }
+}
+
+/* ==========================================================================
+   Buttons in every tab (and the Save bar): same size as Create Deal in the header.
+   Size and colours come from the common theme (public/src/styles/_theme.scss, --zd-btn-*).
+   Primary = blue, secondary = light grey (like Print).
+   Not changed: icon-only buttons, buttons joined to an input (e.g. Decode keeps the input's height),
+   dropdown items, segment / status toggles and buttons inside modals.
+   ========================================================================== */
+/* One compound selector (no spaces between :is and :not), so it targets the button itself */
+.inventory-manage-root .inventory-manage-content-body :is(.btn, .at-btn, .ex-btn, .ex-file-btn, .mg-btn, .dc-btn, .nt-primary-btn, .nt-ghost-btn):not(.btn-icon:not(.zd-cf-add)):not(.bx):not([class*="icon-btn"]):not(.input-group-append *):not(.input-group-prepend *):not(.modal *):not(.dropdown-item):not(.dc-seg-btn):not(.wi-status-btn) {
+  /* No !important here: v-show (display: none) and .d-none must still hide a button */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--zd-btn-gap);
+  height: var(--zd-btn-height) !important;
+  min-height: 0 !important;
+  padding: 0 var(--zd-btn-padding-x) !important;
+  border-radius: var(--zd-btn-radius) !important;
+  font-size: var(--zd-btn-font-size) !important;
+  font-weight: var(--zd-btn-font-weight) !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+
+  i,
+  .bx {
+    font-size: var(--zd-btn-icon-size) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+  }
+}
+
+/* Primary: blue */
+.inventory-manage-root .inventory-manage-content-body :is(.btn-primary, .at-btn-primary, .ex-btn-primary, .mg-btn-primary, .dc-btn-primary, .nt-primary-btn):not(.btn-icon:not(.zd-cf-add)):not(.bx):not([class*="icon-btn"]):not(.input-group-append *):not(.input-group-prepend *):not(.modal *) {
+  background: var(--zd-btn-primary-bg) !important;
+  /* No glow / shadow (e.g. AI Rewriter) */
+  box-shadow: none !important;
+  animation: none !important;
+  border: 1px solid var(--zd-btn-primary-border) !important;
+  color: var(--zd-btn-primary-color) !important;
+
+  &:hover:not(:disabled) {
+    background: var(--zd-btn-primary-hover-bg) !important;
+    border-color: var(--zd-btn-primary-hover-border) !important;
+  }
+}
+
+/* Secondary: light grey-lavender with a thin border (like Print) */
+.inventory-manage-root .inventory-manage-content-body :is(.btn-secondary, .btn-info, .at-btn-ghost, .mg-btn-ghost, .dc-btn-ghost, .nt-ghost-btn, .ex-file-btn):not(.btn-icon:not(.zd-cf-add)):not(.bx):not([class*="icon-btn"]):not(.input-group-append *):not(.input-group-prepend *):not(.modal *) {
+  background: var(--zd-btn-secondary-bg) !important;
+  border: 1px solid var(--zd-btn-secondary-border) !important;
+  color: var(--zd-btn-secondary-color) !important;
+  box-shadow: none !important;
+
+  &:hover:not(:disabled) {
+    background: var(--zd-btn-secondary-hover-bg) !important;
+    color: var(--zd-btn-secondary-hover-color) !important;
+  }
+}
+
+/* Cards in every tab: 16px inside at the left and right (the top / bottom spacing of each tab is kept) */
+.inventory-manage-root .inventory-manage-main .tab-content > .tab-pane {
+  .card-header,
+  .card-body {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* Dropdowns: room for the arrow, so the text never runs into it */
+.inventory-manage-root :is(select.form-control, select.custom-select):not([multiple]) {
+  padding-right: 30px !important;
+  background-position: right 10px center !important;
+}
+
+/* A dropdown joined to an input (e.g. Engine: litres · L · cylinders): as wide as its longest option, full text shown */
+.inventory-manage-root .input-group > select:is(.form-control, .custom-select) {
+  flex: 0 0 auto;
+  width: auto !important;
+}
+
+/* Header lines 2 and 3: "Label -" in grey, the value in black */
+.zd-vh__kv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zd-vh__k {
+  color: #64748b;
+}
+
+.zd-vh__v {
+  font-weight: 500;
+  color: #0f172a;
+}
+
+/* Exterior colour: small box in that colour */
+.zd-vh__color {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Every tab: the same side space as General (12px outside the cards, 16px inside), same labels.
+   Each tab had its own page padding (20px) and card padding (18-20px).
+   ========================================================================== */
+.inventory-manage-root .inventory-manage-main .tab-content > .tab-pane {
+  :is(.dc-page, .mg-page, .at-page, .nt-page, .ins-page, .wi-page, .dvi-page, .pu-page, .ex-page, .dl-page, .eq-page) {
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: 12px !important;
+  }
+
+  /* Inspection holds the inspection tabs; no second space around them */
+  .ins-page :is(.dc-page, .wi-page, .dvi-page) {
+    padding-bottom: 0 !important;
+  }
+
+  :is(.pu-card, .eq-card, .at-card-head, .wi-report, .wi-section-head, .ex-card, .dl-card, .dvi-card) {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  /* Form labels like General: 14px, semibold, dark */
+  .row > [class*="col-"] > label {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: #1f2937 !important;
+    text-transform: none;
+  }
+
+  /* Text boxes and dropdowns: 36px like General */
+  :is(input.form-control, select.form-control, select.custom-select):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    height: 36px;
+  }
+
+  /* Inspection: Internal / Web / Digital Vehicle Inspection tabs stay at the top while the content scrolls */
+  .ins-pills {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    /* covers the content scrolling behind it */
+    box-shadow: 0 0 0 8px #f8fafc;
+  }
+}
+
+/* Purchase: fields use the full width (the theme box .m-width-s limited them to 880px, leaving the right side empty).
+   Label columns get a fixed width (like General) and the boxes share the rest. */
+.inventory-manage-root #purchase-initial-section {
+  .m-width-s .row {
+    max-width: none;
+  }
+
+  @media (min-width: 992px) {
+    .pu-card > .row > .col-md-3:not(.form-group) {
+      flex: 0 0 210px;
+      max-width: 210px;
+    }
+
+    .pu-card > .row > :is(.col-md-3, .col-md-4, .col-md-6).form-group {
+      flex: 1 1 0;
+      max-width: none;
+    }
+  }
+}
+
+/* Deals: the icon buttons (the icon is the button itself, e.g. "bx bxs-user btn") keep their own 34px square
+   style; the common button rule above skips .bx buttons. Icon centred both ways. */
+.inventory-manage-root #customer-deals.dl-page .dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+   Vehicle header like Zoho CRM (see the template comment)
+   ========================================================================== */
+.inventory-manage-page-header.zd-zh {
+  display: grid !important;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back thumb line1 actions"
+    ".    thumb ids   ."
+    ".    thumb line2 ."
+    ".    thumb line3 .";
+  grid-template-rows: auto auto auto auto;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 3px;
+  padding: 10px 16px !important;
+}
+
+/* Back arrow and right-side buttons on the title line */
+.zd-zh__back {
+  grid-area: back;
+  align-self: center;
+}
+
+/* Square photo, like Zoho */
+.zd-zh__thumb {
+  grid-area: thumb;
+  align-self: start;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.zd-zh__line1 {
+  grid-area: line1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.zd-zh__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.zd-zh__leads {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  i {
+    font-size: 15px;
+  }
+
+  &:hover {
+    background: #dbeafe;
+  }
+}
+
+/* Stock # and VIN: plain text */
+.zd-zh__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  color: #334155;
+  word-break: break-all;
+}
+
+.zd-zh__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+
+  i {
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+}
+
+/* Small progress ring on the title line */
+.zd-zh__ring {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: #e5e7eb;
+    stroke-width: 5;
+  }
+
+  .ring-value {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .ring-label {
+    position: relative;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &.is-empty .ring-label {
+    color: #94a3b8;
+  }
+
+  /* "100%" is one character longer: smaller so it stays inside the ring */
+  &.is-full .ring-label {
+    font-size: 7.5px;
+    letter-spacing: -0.3px;
+  }
+
+  &.is-skeleton {
+    border-radius: 50%;
+    background: #f1f5f9;
+  }
+}
+
+/* Line 2: Stock # • VIN */
+.zd-zh__ids {
+  grid-area: ids;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.zd-zh__line2,
+.zd-zh__line3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.zd-zh__line2 {
+  grid-area: line2;
+  color: #475569;
+}
+
+.zd-zh__line3 {
+  grid-area: line3;
+  color: #64748b;
+}
+
+.zd-zh__bullet {
+  margin: 0 6px;
+  color: #94a3b8;
+}
+
+/* Colour box: background in that colour, name inside (no match: plain grey box) */
+.zd-zh__colour {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #1f2937;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.zd-zh__actions {
+  grid-area: actions;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Web, Carfax and Inspection: same 32px blue icon buttons; grey when there is no report */
+.zd-zh__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #2563eb;
+  text-decoration: none;
+
+  i {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    text-decoration: none;
+  }
+
+  &.is-none {
+    border-color: #e2e8f0;
+    color: #cbd5e1;
+    cursor: default;
+
+    &:hover {
+      background: #ffffff;
+      color: #cbd5e1;
+    }
+  }
+}
+
+/* Carfax (black box, white C) and Inspection (green border, green tick), like the listing.
+   No report: light grey C / empty grey box */
+.zd-zh__report {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &--carfax {
+    background: #000000;
+    color: #ffffff;
+
+    &:hover {
+      background: #1f2937;
+      color: #ffffff;
+    }
+
+    &.is-none,
+    &.is-none:hover {
+      background: #e2e8f0;
+      color: #ffffff;
+      cursor: default;
+    }
+  }
+
+  &--insp {
+    border: 1.5px solid #16a34a;
+    background: #ffffff;
+    color: #16a34a;
+
+    i {
+      font-size: 22px;
+    }
+
+    &:hover {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    &.is-none,
+    &.is-none:hover {
+      border-color: #cbd5e1;
+      background: #ffffff;
+      cursor: default;
+    }
+  }
+}
+
+.zd-zh__cfx {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.zd-zh__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+
+  &:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    text-decoration: none;
+  }
+}
+
+.zd-zh__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zd-zh__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+
+  i {
+    font-size: 22px;
+  }
+
+  &:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+}
+
+/* Narrow screens: the buttons go below the details */
+@media (max-width: 1199.98px) {
+  .inventory-manage-page-header.zd-zh {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "back thumb line1"
+      ".    thumb ids"
+      ".    thumb line2"
+      ".    thumb line3"
+      ".    actions actions";
+  }
+
+  .zd-zh__actions {
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .inventory-manage-page-header.zd-zh {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back line1"
+      ".    ids"
+      ".    line2"
+      ".    line3"
+      "actions actions";
+  }
+
+  .zd-zh__thumb {
+    display: none;
+  }
+}
+
+/* Print (icon only) in the Save bar */
+.zd-print-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #d9d9e6;
+  border-radius: 6px;
+  background: #f5f5fa;
+  color: #1f2937;
+  cursor: pointer;
+
+  i {
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: #ebebf3;
+    color: #0f172a;
   }
 }
 </style>

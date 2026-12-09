@@ -184,7 +184,7 @@
           <span>Apps</span>
         </li>
         <!-- Inventory : START -->
-        <li v-if="tenantApp" class="nav-item" style="cursor: pointer;">
+        <li v-if="tenantApp" class="nav-item" :class="{ active: isInventoryRoute }" style="cursor: pointer;">
           <a
             @click="
               selected = null;
@@ -902,6 +902,12 @@ export default {
       }
       return null;
     },
+    // Inventory listing, detail, create, settings, bulk updates and views (not Import, which has its own menu item)
+    isInventoryRoute() {
+      const path = String((this.$route && this.$route.path) || "");
+      if (path.startsWith("/inventory/import")) return false;
+      return path === "/inventory" || path.startsWith("/inventory/");
+    },
     userInitials() {
       const name = this.userName || "";
       const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -1055,8 +1061,9 @@ export default {
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    height: 68px !important;
-    padding: 0 1rem 0 1.25rem !important;
+    /* Same height as the top bar (45px + 1px border), so the logo and the page title are on one line */
+    height: 46px !important;
+    padding: 0 0.75rem 0 1.25rem !important;
     background: var(--sb-bg);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     > ul.nav {
@@ -1084,7 +1091,7 @@ export default {
         position: static !important;
         left: 0 !important;
         top: 0 !important;
-        width: 112px !important;
+        width: 96px !important;
         height: auto;
         display: block;
       }
@@ -1095,11 +1102,11 @@ export default {
       position: relative;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       padding: 0 !important;
       margin: 0 !important;
-      border-radius: 10px;
+      border-radius: 8px;
       cursor: pointer;
       transition: background-color 0.16s ease, transform 0.16s ease;
 
@@ -1182,7 +1189,7 @@ export default {
 
   /* Section headings */
   .navigation > .navigation-header {
-    margin: 1.4rem 0 0.4rem 1.6rem !important;
+    margin: 1rem 0 0.3rem 1.25rem !important;
     padding: 0 !important;
     background: transparent !important;
     span {
@@ -1195,29 +1202,30 @@ export default {
   }
 
   /* Items */
+  /* Items: like Zoho CRM. 36px rows, 14px normal text, rounded pill with 8px space at the sides */
   .navigation > li.nav-item {
-    margin: 1px 0.75rem !important;
-    border-radius: 10px;
+    margin: 1px 0.5rem !important;
+    border-radius: 8px;
     background: transparent !important;
     > a {
       position: relative;
       display: flex !important;
       align-items: center;
       gap: 0.15rem;
-      min-height: 40px;
-      padding: 0.55rem 0.8rem !important;
-      border-radius: 10px !important;
+      min-height: 36px;
+      padding: 0.4rem 0.75rem !important;
+      border-radius: 8px !important;
       color: var(--sb-text) !important;
       background: transparent !important;
-      font-size: 0.92rem;
-      font-weight: 500;
-      line-height: 1.2;
+      font-size: 14px !important;
+      font-weight: 400 !important;
+      line-height: 1.25;
       transition: background 0.15s, color 0.15s;
       > i:first-child {
         flex-shrink: 0;
-        width: 22px;
-        margin-right: 0.75rem !important;
-        font-size: 1.25rem !important;
+        width: 20px;
+        margin-right: 0.65rem !important;
+        font-size: 18px !important;
         line-height: 1;
         color: var(--sb-muted) !important;
         transition: color 0.15s;
@@ -1247,23 +1255,15 @@ export default {
       }
     }
     /* Active route */
+    /* Active: blue rounded pill (no side bar), like Zoho */
     &.active > a,
     &.router-link-exact-active > a {
-      background: var(--sb-active-bg) !important;
+      background: rgba(90, 141, 238, 0.24) !important;
       color: var(--sb-text-strong) !important;
+      font-weight: 600 !important;
       box-shadow: none !important;
       > i:first-child {
         color: var(--sb-active) !important;
-      }
-      &::before {
-        content: "";
-        position: absolute;
-        left: -0.75rem;
-        top: 8px;
-        bottom: 8px;
-        width: 3px;
-        border-radius: 0 3px 3px 0;
-        background: var(--sb-accent);
       }
     }
     /* Locked / unavailable modules */
@@ -1539,9 +1539,37 @@ body.menu-collapsed #main-menu.zd-sidebar.expanded {
       .zd-menu-badge {
         display: none !important;
       }
-      &::before {
-        left: -0.5rem;
+    }
+  }
+}
+
+/* ==========================================================================
+   Open sidebar: 210px (theme default 260px): ends just after the longest name (Manage Syndication).
+   The content, top bar, footer and fixed bars move with it. Below 1200px the theme shows the
+   menu over the page, so nothing changes there; the collapsed (68px) sidebar is not changed.
+   ========================================================================== */
+@media (min-width: 1200px) {
+  body.vertical-layout:not(.menu-collapsed):not(.menu-hide):not(.vertical-overlay-menu) {
+    #main-menu.zd-sidebar {
+      width: 210px !important;
+
+      .navbar-header {
+        width: 210px !important;
       }
+    }
+
+    .app-content.content,
+    .footer {
+      margin-left: 210px !important;
+    }
+
+    .header-navbar.fixed-top {
+      left: 210px !important;
+    }
+
+    .custom-footer-fixed-action-bar,
+    .top-space-box {
+      left: 210px !important;
     }
   }
 }

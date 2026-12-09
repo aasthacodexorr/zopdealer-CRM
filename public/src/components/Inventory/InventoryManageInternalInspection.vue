@@ -15,26 +15,7 @@
             the Checklist from the print section to share with customer.</strong
           >
         </h5>
-        <div class="dc-header-actions">
-          <button
-            type="button"
-            class="dc-btn dc-btn-ghost"
-            title="Reset Internal Inspection"
-            @click="confirmResetAction"
-          >
-            <i class="bx bx-reset"></i>
-            <span>Reset</span>
-          </button>
-          <button
-            type="button"
-            class="dc-btn dc-btn-primary"
-            title="Save Internal Checklist"
-            @click="saveInternalInspectionChecklist()"
-          >
-            <i class="bx bx-save"></i>
-            <span>Save</span>
-          </button>
-        </div>
+        <!-- Reset and Save are in the page's Save bar at the bottom (they call the same functions) -->
       </div>
 
       <form class="form form-horizontal webapp-form dc-form">
@@ -442,6 +423,19 @@ export default {
       await vm.getInventoryInternalInspectionConfiguration();
       await vm.getInternalInspectionChecklist(this.$route.params.id);
     }
+  },
+  mounted() {
+    // Reset / Save buttons in the Save bar at the bottom of the page
+    Event.listen("inspection_internal_save", () => {
+      this.saveInternalInspectionChecklist();
+    });
+    Event.listen("inspection_internal_reset", () => {
+      this.confirmResetAction();
+    });
+  },
+  beforeUnmount() {
+    Event.vue.$off("inspection_internal_save", null);
+    Event.vue.$off("inspection_internal_reset", null);
   },
 };
 </script>

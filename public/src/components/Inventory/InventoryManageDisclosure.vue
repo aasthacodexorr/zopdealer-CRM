@@ -6,7 +6,22 @@
     role="tabpanel"
   >
     <section id="disclosures" class="dc-page">
-      <form class="form form-horizontal webapp-form dc-form">
+      <!-- Loading: skeleton cards until the disclosures arrive -->
+      <div v-if="disclosures_loading" class="dc-skeleton" aria-busy="true" aria-label="Loading disclosures">
+        <div v-for="n in 2" :key="'dc_sk_' + n" class="dc-skeleton__card">
+          <span class="dc-sk dc-sk--title"></span>
+          <div v-for="r in 4" :key="'dc_sk_row_' + n + '_' + r" class="dc-skeleton__row">
+            <span class="dc-sk dc-sk--label"></span>
+            <span class="dc-sk dc-sk--box"></span>
+          </div>
+        </div>
+      </div>
+      <!-- Loaded, but no disclosures -->
+      <div v-else-if="!disclosures.length" class="dc-empty">
+        <i class="bx bx-file-blank"></i>
+        <div class="dc-empty__title">No disclosures</div>
+      </div>
+      <form v-else class="form form-horizontal webapp-form dc-form">
         <div
           class="dc-card"
           v-for="(section, sIndex) in sections"
@@ -199,6 +214,9 @@ export default {
       errors: [],
       default_inventory_disclosure_template: [],
       disclosures: [],
+      // Skeleton while loading; saved state for the Save button (enabled only after a change)
+      disclosures_loading: false,
+      disclosures_snapshot: null,
     };
   },
   computed: {
@@ -220,11 +238,28 @@ export default {
       });
       return sections;
     },
+    disclosuresStateText() {
+      return JSON.stringify(this.disclosures || []);
+    },
     updateView() {
       return this.$route.params.id && this.$route.name == "inventory-update";
     },
   },
+  watch: {
+    // Tells the page whether Disclosures has unsaved changes
+    disclosuresStateText(text) {
+      if (this.disclosures_snapshot === null) return;
+      Event.fire("inventory_tab_dirty", { tab: "disclosures", dirty: text !== this.disclosures_snapshot });
+    },
+  },
   methods: {
+    // Current answers become the saved state (Save disabled until something changes)
+    markDisclosuresSaved() {
+      this.$nextTick(() => {
+        this.disclosures_snapshot = this.disclosuresStateText;
+        Event.fire("inventory_tab_dirty", { tab: "disclosures", dirty: false });
+      });
+    },
     optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
     },
@@ -454,6 +489,10 @@ export default {
           vm.disclosures = JSON.parse(
             JSON.stringify(vm.default_inventory_disclosure_template)
           );
+        })
+        .finally(() => {
+          vm.disclosures_loading = false;
+          vm.markDisclosuresSaved();
         });
     },
     checkForPrefilledTemplate(disclosure) {
@@ -494,7 +533,8 @@ export default {
   async created() {
     const vm = this;
     if (vm.updateView) {
-      await vm.getDisclosureConfiguration();
+      vm.disclosures_loading = true;
+      await vm.getDisclosureConfiguration().catch(() => {});
       await vm.getDisclosures(this.$route.params.id);
     }
   },
@@ -530,5 +570,65 @@ export default {
 
 #disclosure-block-list {
   @include checklist-form;
+}
+
+/* Loading skeleton and empty state */
+#disclosures {
+  .dc-skeleton__card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .dc-skeleton__row {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .dc-sk {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+    background-size: 400% 100%;
+    animation: dc-shimmer 1.4s ease infinite;
+
+    &--title { width: 200px; height: 14px; }
+    &--label { width: 140px; height: 12px; }
+    &--box { width: 100%; height: 36px; }
+  }
+
+  .dc-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    color: #64748b;
+
+    i {
+      font-size: 34px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    &__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+  }
+}
+
+@keyframes dc-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
 }
 </style>

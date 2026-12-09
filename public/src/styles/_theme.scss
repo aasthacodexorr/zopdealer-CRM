@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Common theme: font family and buttons, in one place.
+   Loaded once for the whole app from app.scss. To change the font or the button
+   look, change the values here and every page that uses them follows.
+
+   How to use:
+     Font    font-family: var(--zd-font-family);
+     Button  <button class="zd-btn zd-btn--primary">Save</button>
+             <button class="zd-btn zd-btn--secondary">Cancel</button>
+             <button class="zd-icon-btn" title="Print"><i class="bx bx-printer"></i></button>
+   ========================================================================== */
+:root {
+  /* Font (DM Sans is loaded by the router on inventory pages) */
+  --zd-font-family: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Buttons: same size as Create Deal on the inventory detail page */
+  --zd-btn-height: 32px;
+  --zd-btn-padding-x: 12px;
+  --zd-btn-radius: 6px;
+  --zd-btn-font-size: 14px;
+  --zd-btn-font-weight: 500;
+  --zd-btn-icon-size: 16px;
+  --zd-btn-gap: 6px;
+
+  /* Primary: blue */
+  --zd-btn-primary-bg: #2563eb;
+  --zd-btn-primary-border: #2563eb;
+  --zd-btn-primary-color: #ffffff;
+  --zd-btn-primary-hover-bg: #1d4ed8;
+  --zd-btn-primary-hover-border: #1d4ed8;
+
+  /* Secondary: light grey-lavender with a thin border (like Print) */
+  --zd-btn-secondary-bg: #f5f5fa;
+  --zd-btn-secondary-border: #d9d9e6;
+  --zd-btn-secondary-color: #1f2937;
+  --zd-btn-secondary-hover-bg: #ebebf3;
+  --zd-btn-secondary-hover-color: #0f172a;
+}
+
+/* Text button */
+.zd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--zd-btn-gap);
+  height: var(--zd-btn-height);
+  padding: 0 var(--zd-btn-padding-x);
+  border: 1px solid transparent;
+  border-radius: var(--zd-btn-radius);
+  font-family: var(--zd-font-family);
+  font-size: var(--zd-btn-font-size);
+  font-weight: var(--zd-btn-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  i,
+  .bx {
+    font-size: var(--zd-btn-icon-size);
+  }
+
+  &:hover {
+    text-decoration: none;
+  }
+
+  &:disabled,
+  &.disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.zd-btn--primary {
+  background: var(--zd-btn-primary-bg);
+  border-color: var(--zd-btn-primary-border);
+  color: var(--zd-btn-primary-color);
+
+  &:hover:not(:disabled) {
+    background: var(--zd-btn-primary-hover-bg);
+    border-color: var(--zd-btn-primary-hover-border);
+    color: var(--zd-btn-primary-color);
+  }
+}
+
+.zd-btn--secondary {
+  background: var(--zd-btn-secondary-bg);
+  border-color: var(--zd-btn-secondary-border);
+  color: var(--zd-btn-secondary-color);
+
+  &:hover:not(:disabled) {
+    background: var(--zd-btn-secondary-hover-bg);
+    color: var(--zd-btn-secondary-hover-color);
+  }
+}
+
+/* Square icon-only button (same height as .zd-btn) */
+.zd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--zd-btn-height);
+  height: var(--zd-btn-height);
+  padding: 0;
+  border: 1px solid var(--zd-btn-secondary-border);
+  border-radius: var(--zd-btn-radius);
+  background: var(--zd-btn-secondary-bg);
+  color: var(--zd-btn-secondary-color);
+  cursor: pointer;
+
+  i,
+  .bx {
+    font-size: 17px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--zd-btn-secondary-hover-bg);
+    color: var(--zd-btn-secondary-hover-color);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}

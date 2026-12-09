@@ -161,9 +161,21 @@ export default {
         override_default_finance_terms: "0",
         finance_terms: [],
       },
+      // Saved state for the Save button (enabled only after a change)
+      equote_snapshot: null,
     };
   },
+  watch: {
+    // Tells the page whether e-Quote has unsaved changes
+    equoteStateText(text) {
+      if (this.equote_snapshot === null) return;
+      Event.fire("inventory_tab_dirty", { tab: "digital_retail", dirty: text !== this.equote_snapshot });
+    },
+  },
   computed: {
+    equoteStateText() {
+      return JSON.stringify(this.form);
+    },
     showCustomFinanceTerms() {
       return parseInt(this.form.override_default_finance_terms, 10) === 1;
     },
@@ -180,6 +192,13 @@ export default {
     },
   },
   methods: {
+    // Current values become the saved state (Save disabled until something changes)
+    markEquoteSaved() {
+      this.$nextTick(() => {
+        this.equote_snapshot = this.equoteStateText;
+        Event.fire("inventory_tab_dirty", { tab: "digital_retail", dirty: false });
+      });
+    },
     async save() {
       const vm = this;
       let formData = new FormData();
@@ -231,6 +250,7 @@ export default {
         .then(({ data }) => {
           toast.success(data.success);
           toast.close();
+          vm.markEquoteSaved();
 
           setTimeout(function() {
             Event.fire("save_complete", []);
@@ -323,6 +343,7 @@ export default {
   async created() {
     await this.getFinanceTerms();
     await this.getInventoryDigitalRetailData(this.$route.params.id);
+    this.markEquoteSaved();
   },
   async mounted() {
     const vm = this;

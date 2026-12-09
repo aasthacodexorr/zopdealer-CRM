@@ -1439,6 +1439,11 @@ export default {
     DatePicker,
   },
   watch: {
+    // Tells the page whether Purchase has unsaved changes
+    purchaseStateText(text) {
+      if (this.purchase_snapshot === null) return;
+      Event.fire("inventory_tab_dirty", { tab: "purchase", dirty: text !== this.purchase_snapshot });
+    },
     businessTaxSettings: function(newVal, oldVal) {
       if (this.load == true && this.inventory_purchase_id == null) {
         let selected_tax = this.businessTaxSettings.filter(
@@ -1452,6 +1457,8 @@ export default {
           if (selected_tax.length > 1) {
             this.form.tax_type_secondary = selected_tax[1].name;
           }
+          // Default taxes are not a change by the user
+          if (this.purchase_snapshot !== null) this.markPurchaseSaved();
         }
       }
 
@@ -1516,6 +1523,8 @@ export default {
   },
   data() {
     return {
+      // Saved state for the Save button (enabled only after a change)
+      purchase_snapshot: null,
       errors: [],
       selected_company: "",
       inventory_purchase_data_available: false,
@@ -1579,6 +1588,15 @@ export default {
   computed: {
     ...mapGetters("configuration", ["businessTaxSettings"]),
     ...mapGetters("vendor", ["allVendors"]),
+    // Form values without the attachment links (attachments are saved straight away)
+    purchaseStateText() {
+      const skip = ["url", "purchase_receipt_url", "ownership_title_url", "title_transfer_proof_url", "lien_paid_proof_url"];
+      const copy = {};
+      Object.keys(this.form || {}).forEach((key) => {
+        if (!skip.includes(key)) copy[key] = this.form[key];
+      });
+      return JSON.stringify(copy);
+    },
     updateView() {
       return this.$route.params.id && this.$route.name == "inventory-update";
     },
@@ -1667,6 +1685,15 @@ export default {
     },
   },
   methods: {
+    // Current values become the saved state (after the values and calculations have settled)
+    markPurchaseSaved() {
+      this.$nextTick(() => {
+        setTimeout(() => {
+          this.purchase_snapshot = this.purchaseStateText;
+          Event.fire("inventory_tab_dirty", { tab: "purchase", dirty: false });
+        }, 300);
+      });
+    },
     ...mapActions("configuration", ["getBusinessTaxSettings"]),
     ...mapActions("vendor", ["getAllVendors"]),
     parseAttachmentUrl(url) {
@@ -1906,9 +1933,11 @@ export default {
             : null;
 
           this.inventory_purchase_id = data["id"];
+          this.markPurchaseSaved();
         })
         .catch(({ response }) => {
           console.log(response);
+          if (!only_file_attributes) this.markPurchaseSaved();
         });
     },
     saveInventoryPurchaseData() {

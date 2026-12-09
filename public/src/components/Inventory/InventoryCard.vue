@@ -175,11 +175,27 @@
 
     <!-- Footer -->
     <div class="inv-card-footer" @click.stop>
-      <span class="progress-ring is-empty" title="Progress: coming soon">
+      <span
+        class="progress-ring"
+        :class="{ 'is-empty': progressInfo.value === null }"
+        :title="progressInfo.value === null ? 'Progress: coming soon' : 'Progress ' + progressInfo.value + '%'"
+      >
         <svg viewBox="0 0 44 44" aria-hidden="true">
           <circle cx="22" cy="22" r="18" class="ring-track" />
+          <circle
+            v-if="progressInfo.value !== null"
+            cx="22"
+            cy="22"
+            r="18"
+            transform="rotate(-90 22 22)"
+            :style="{ fill: 'none', stroke: progressInfo.color, strokeWidth: 5, strokeLinecap: 'round' }"
+            :stroke-dasharray="progressInfo.dash"
+          />
         </svg>
-        <span class="ring-label">—</span>
+        <span
+          class="ring-label"
+          :style="progressInfo.value !== null ? { color: '#0f172a', fontSize: progressInfo.value >= 100 ? '9px' : '10px', letterSpacing: '-0.3px' } : null"
+        >{{ progressInfo.value === null ? "—" : progressInfo.value + "%" }}</span>
       </span>
 
       <div class="card-icons">
@@ -406,7 +422,7 @@ export default {
 /* Body */
 .inv-card-body {
   flex: 1 1 auto;
-  padding: 12px 14px 10px;
+  padding: 10px 12px 8px;
 }
 
 .card-title-row {
@@ -501,7 +517,7 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
-  margin-top: 10px;
+  margin-top: 6px;
   min-width: 0;
 
   /* status pill stays on one line; sub status wraps below if needed */
@@ -560,7 +576,7 @@ export default {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .card-stat {
@@ -616,7 +632,7 @@ export default {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-top: 10px;
+  margin-top: 6px;
   cursor: default;
 }
 
@@ -675,7 +691,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: 6px 12px;
   border-top: 1px solid #eef2f6;
   cursor: default;
 }
@@ -731,7 +747,7 @@ export default {
   text-decoration: none;
 
   &.tile-carfax {
-    background: #1d4ed8;
+    background: #000000;
     color: #ffffff;
     font-size: 14px;
     font-weight: 800;

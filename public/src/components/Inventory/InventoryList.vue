@@ -2053,9 +2053,9 @@ export default {
 <style scoped lang="scss">
 /* Page container inside CRM - matching Leads page spacing */
 .inventory-module-page {
-  /* top padding clears the fixed theme navbar (~45px) */
+  /* top: the 45px top bar (+1px border) and an 8px gap; sides: 12px, like the inventory detail page */
   /* small bottom gap only: the table card (with pagination inside) uses the rest of the screen */
-  padding: 4rem 1.75rem 0.85rem;
+  padding: 54px 12px 0.85rem;
   background-color: #ffffff;
   font-family: inherit;
   height: 100vh;
@@ -4082,13 +4082,14 @@ export default {
     .th-flags { width: 2.4%; }
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
     /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
-    .th-vehicle { width: 28.3%; }
-    .th-progress { width: 6.3%; }
+    /* Vehicle and Progress a little narrower; the space goes to Leads so "LEADS" stays on one line */
+    .th-vehicle { width: 27.3%; }
+    .th-progress { width: 5.8%; }
     .th-status { width: 11.6%; }
     .th-dis { width: 6.8%; }
     .th-odometer { width: 6.98%; }
     .th-price { width: 8.5%; }
-    .th-leads { width: 3.7%; }
+    .th-leads { width: 5.2%; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
     .th-icon-carfax { width: 4%; }
     .th-icon-insp { width: 2.7%; }
@@ -4194,7 +4195,7 @@ export default {
 .inventory-card-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 @media (max-width: 1500px) {

@@ -129,13 +129,29 @@
     </td>
 
     <template v-if="!getCurrentSyndicationViewStatus">
-      <!-- Progress: no data in API yet -->
+      <!-- Progress: backend progress + progress_color; grey "—" when not sent -->
       <td class="col-progress text-center">
-        <span class="progress-ring is-empty" title="Coming soon">
+        <span
+          class="progress-ring"
+          :class="{ 'is-empty': progressInfo.value === null }"
+          :title="progressInfo.value === null ? 'Progress: coming soon' : 'Progress ' + progressInfo.value + '%'"
+        >
           <svg viewBox="0 0 44 44" aria-hidden="true">
             <circle cx="22" cy="22" r="18" class="ring-track" />
+            <circle
+              v-if="progressInfo.value !== null"
+              cx="22"
+              cy="22"
+              r="18"
+              transform="rotate(-90 22 22)"
+              :style="{ fill: 'none', stroke: progressInfo.color, strokeWidth: 5, strokeLinecap: 'round' }"
+              :stroke-dasharray="progressInfo.dash"
+            />
           </svg>
-          <span class="ring-label">—</span>
+          <span
+            class="ring-label"
+            :style="progressInfo.value !== null ? { color: '#0f172a', fontSize: progressInfo.value >= 100 ? '9px' : '10px', letterSpacing: '-0.3px' } : null"
+          >{{ progressInfo.value === null ? "—" : progressInfo.value + "%" }}</span>
         </span>
       </td>
 
@@ -906,7 +922,7 @@ td.col-vehicle {
   }
 
   &.tile-carfax {
-    background: #1d4ed8;
+    background: #000000;
     color: #ffffff;
     font-size: 13px;
     font-weight: 800;

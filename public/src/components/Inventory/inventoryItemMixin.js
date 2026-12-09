@@ -1,6 +1,7 @@
 const moment = require("moment");
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
+import { readProgress, INVENTORY_SAMPLE_DATA } from "./inventoryProgress";
 
 /**
  * Shared display logic for one inventory record.
@@ -95,16 +96,25 @@ export default {
     filesText() {
       return this.item.files ? String(this.item.files).toLowerCase() : "";
     },
+    // Progress ring: backend keys progress (0-100) + progress_color (see inventoryProgress.js)
+    progressInfo() {
+      return readProgress(this.item);
+    },
     hasCarfaxReport() {
       if (this.item.carfax_url) return true;
       if (this.item.carfax && this.item.carfax !== "0" && this.item.carfax !== 0) return true;
       if (this.item.has_carfax === 1 || this.item.has_carfax === "1") return true;
       const lower = this.filesText;
-      return lower.includes("carfax") || lower.includes("vehicle history report") || lower.includes("vhr");
+      if (lower.includes("carfax") || lower.includes("vehicle history report") || lower.includes("vhr")) return true;
+      return INVENTORY_SAMPLE_DATA;
     },
+    // Backend keys has_inspection / inspection_url; the attachment file name as before
     hasInspectionReport() {
+      if (this.item.inspection_url) return true;
+      if (this.item.has_inspection === 1 || this.item.has_inspection === "1") return true;
       const lower = this.filesText;
-      return lower.includes("inspection") || lower.includes("repair");
+      if (lower.includes("inspection") || lower.includes("repair")) return true;
+      return INVENTORY_SAMPLE_DATA;
     },
     isVisibleOnWebsite() {
       return String(this.item.visibility) === "1";
@@ -396,6 +406,10 @@ export default {
       });
     },
     async openRepairReport() {
+      if (this.item.inspection_url) {
+        window.open(this.item.inspection_url, "_blank");
+        return;
+      }
       try {
         const { data } = await axios.get(
           `${window.location.origin}/api/business/inventory/file/${this.item.inventory_id}`,

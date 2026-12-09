@@ -1,4 +1,6 @@
 @import "_pageloader.scss";
+// Common theme: font family and buttons (see styles/_theme.scss)
+@import "styles/theme";
 
 /* ==========================================================================
    Footer Action Bar - Fixed Dock with Sidebar Clearance
@@ -625,19 +627,30 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   display: flex !important;
   justify-content: flex-end !important;
   align-items: center !important;
-  gap: 0.75rem !important;
+  gap: 8px !important;
   margin-top: 0.75rem !important;
 }
 
+/* Same size as Create Deal in the header (32px, 14px medium, 6px corners) */
 #general-block-list .text-right button,
 #general-block-list .text-right .btn {
   margin: 0 !important;
-  border-radius: 0.267rem !important;
-  height: 38px !important;
+  border-radius: 6px !important;
+  height: 32px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0 1.15rem !important;
+  gap: 6px;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+}
+
+#general-block-list .text-right .btn i {
+  font-size: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* VIN Input & Decode Button */
@@ -656,10 +669,11 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   border-color: #2563eb !important;
 }
 
-#general-block-list #button-addon2 .btn-primary {
-  height: 40px !important;
+#general-block-list .zd-vin-decode.btn-primary {
+  flex: 0 0 auto;
+  height: 36px !important;
   padding: 0 1.25rem !important;
-  border-radius: 0.267rem !important;
+  border-radius: 8px !important;
   font-weight: 600 !important;
   font-size: 0.875rem !important;
   background: #2563eb !important;
@@ -670,7 +684,7 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   justify-content: center !important;
 }
 
-#general-block-list #button-addon2 .btn-primary:hover {
+#general-block-list .zd-vin-decode.btn-primary:hover {
   background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
 }
@@ -1135,4 +1149,430 @@ body.zd-inventory-section .swal2-popup.swal2-toast {
   &:has(.swal2-info.swal2-icon-show) {
     border-left-color: #2563eb;
   }
+}
+
+/* ---------- Inventory listing + detail page font (Zoho-like clean sans-serif) ----------
+   DM Sans is loaded by the router on inventory pages. Icons (boxicons) and the VIN input keep their own font.
+   Base size 14px like Zoho CRM (elements with their own size keep it). */
+:is(#inventory-response-section, .inventory-manage-root) {
+  font-size: 14px;
+}
+
+:is(#inventory-response-section, .inventory-manage-root),
+:is(#inventory-response-section, .inventory-manage-root) :not(.bx):not([class^="bx"]):not([class*=" bx"]):not(#Vin-Number) {
+  font-family: var(--zd-font-family) !important;
+}
+
+/* Detail page Save bar on small screens: a normal box inside the content */
+@media (max-width: 991.98px) {
+  .inventory-save-bar {
+    margin: 12px 0 0 !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+}
+
+
+/* ==========================================================================
+   Inventory modals: Vehicle Description ReWriter and Vehicle Description Templates.
+   Same font, header, spacing and 32px buttons as the inventory detail page.
+   (IDs doubled so these win over the General tab's form rules the modals sit inside.)
+   ========================================================================== */
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) {
+  font-family: var(--zd-font-family);
+  font-size: 14px;
+  color: #0f172a;
+
+  .modal-dialog {
+    max-width: 900px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Header and footer always visible; only the body scrolls */
+  /* Fixed height (same with little or a lot of data); only the body scrolls */
+  .modal-content {
+    height: calc(100vh - 3rem);
+    max-height: calc(100vh - 3rem);
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 14px 20px !important;
+    border-bottom: 1px solid #f1f5f9;
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px !important;
+      font-weight: 600 !important;
+      color: #0f172a !important;
+    }
+
+    .close {
+      width: 28px;
+      height: 28px;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      box-shadow: none;
+      opacity: 1;
+      transform: none;
+      color: #475569;
+      font-size: 20px;
+      line-height: 1;
+
+      &:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+      }
+    }
+  }
+
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px !important;
+  }
+
+  .modal-footer {
+    flex: 0 0 auto;
+    gap: 8px;
+    padding: 12px 20px !important;
+    border-top: 1px solid #f1f5f9;
+
+    > * {
+      margin: 0 !important;
+    }
+  }
+
+  /* Buttons: 32px, like Create Deal */
+  .btn:not(.btn-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px !important;
+    min-height: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+  }
+
+  .btn-primary {
+    background: #2563eb !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+
+    &:hover {
+      background: #1d4ed8 !important;
+      border-color: #1d4ed8 !important;
+    }
+  }
+
+  .btn-secondary {
+    background: #f5f5fa !important;
+    border: 1px solid #d9d9e6 !important;
+    color: #1f2937 !important;
+
+    &:hover {
+      background: #ebebf3 !important;
+      color: #0f172a !important;
+    }
+  }
+
+  label {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+  }
+}
+
+/* ReWriter: label on the left (one line), options on the right */
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal {
+  .form-row {
+    margin: 0;
+  }
+
+  .form-group {
+    display: grid !important;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    /* Only as tall as its content (the form is a column; 100% would mean the full height) */
+    flex: 0 0 auto;
+    min-height: 0 !important;
+    margin-bottom: 8px !important;
+    padding: 0;
+
+    > label {
+      margin: 0 !important;
+      padding: 0 !important;
+      white-space: nowrap;
+    }
+  }
+
+  /* Options: same-size chips that stay inside the modal and wrap to a new line if needed */
+  .btn-group {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 !important;
+
+    /* All options of a row on one line; text never breaks */
+    > .btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0 10px !important;
+      white-space: nowrap;
+      margin: 0 !important;
+      background: #ffffff !important;
+      border: 1px solid #d9d9e6 !important;
+      border-radius: 6px !important;
+      color: #334155 !important;
+
+      &:hover {
+        background: #f5f5fa !important;
+      }
+
+      &.active {
+        background: #2563eb !important;
+        border-color: #2563eb !important;
+        color: #ffffff !important;
+      }
+    }
+  }
+
+  /* Fits the modal without scrolling: options on top, the editor fills the rest */
+  .modal-body {
+    display: flex;
+    flex-direction: column;
+
+    > form {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+  }
+
+  .form-row {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+
+  .quill-editor {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    .ql-container {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 140px !important;
+    }
+  }
+
+  /* Preview: label on top, editor full width, note under it */
+  .form-group:has(.text-danger) {
+    flex: 1 1 auto;
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0;
+    margin-bottom: 0 !important;
+
+    > label {
+      display: block;
+      margin-bottom: 6px !important;
+    }
+
+    .text-danger {
+      display: block;
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+  }
+}
+
+/* Templates: compact list */
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal {
+  /* Add New Template / Show List next to the title, before the close button */
+  .zd-vdt-head-actions {
+    margin-left: auto;
+    margin-right: 10px;
+  }
+
+  /* One scroll only (the modal body) */
+  .zd-vdt-list {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .zd-vdt-skeleton__row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .zd-vdt-skeleton__main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .zd-vdt-skeleton__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .zd-vdt-sk {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+    background-size: 400% 100%;
+    animation: zd-vdt-shimmer 1.4s ease infinite;
+
+    &--title { width: 220px; height: 14px; }
+    &--line { width: 100%; height: 11px; }
+    &--short { width: 60%; }
+    &--icon { width: 20px; height: 20px; }
+    &--btn { width: 72px; height: 32px; }
+  }
+
+  .zd-vdt-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    height: 100%;
+    text-align: center;
+    color: #64748b;
+
+    i {
+      font-size: 36px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    &__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    &__text {
+      margin-top: 2px;
+      font-size: 13px;
+    }
+  }
+
+  .table {
+    margin: 0;
+
+    /* Header sticks to the very top of the scroll area (pulled up by the body's 16px top padding),
+       on a solid white background so rows never show above it */
+    thead th {
+      position: sticky;
+      top: -16px;
+      z-index: 2;
+      background: #ffffff !important;
+      padding: 8px 12px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.04em;
+      color: #64748b !important;
+      border-top: 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody th,
+    tbody td {
+      padding: 12px !important;
+      vertical-align: top;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    tbody th {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    h4 {
+      margin: 0 0 4px;
+      font-size: 15px !important;
+      font-weight: 600 !important;
+      color: #0f172a !important;
+    }
+
+    hr {
+      margin: 6px 0 8px;
+      border-color: #f1f5f9;
+    }
+
+    td > div[class],
+    td > div:not([class]) {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #475569;
+
+      p {
+        margin: 0 0 4px;
+      }
+    }
+
+    .btn-link {
+      padding: 0 !important;
+      font-size: 13px !important;
+      color: #2563eb !important;
+    }
+
+    /* Actions: star, Select and delete on one line, same size */
+    tbody td:last-child {
+      vertical-align: middle;
+      white-space: nowrap;
+
+      .bx {
+        font-size: 20px !important;
+        padding: 0 !important;
+        vertical-align: middle !important;
+      }
+
+      .btn {
+        margin: 0 10px;
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
+@keyframes zd-vdt-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
 }

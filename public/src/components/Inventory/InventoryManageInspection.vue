@@ -114,6 +114,19 @@ export default {
     InventoryManageInternalInspection,
     InventoryManageDigitalVehicleInspection,
   },
+  mounted() {
+    // Tells the page which inspection tab is open (the Save bar shows Reset / Save for Internal Inspection)
+    const active = this.$el.querySelector("#pills-tab .nav-link.active");
+    Event.fire("inspection_subtab", active ? active.id : "");
+    jQuery(this.$el)
+      .find('#pills-tab a[data-toggle="pill"]')
+      .on("shown.bs.tab", (e) => {
+        Event.fire("inspection_subtab", e.target.id);
+      });
+  },
+  beforeUnmount() {
+    jQuery(this.$el).find('#pills-tab a[data-toggle="pill"]').off("shown.bs.tab");
+  },
 };
 </script>
 <style lang="scss" scoped>

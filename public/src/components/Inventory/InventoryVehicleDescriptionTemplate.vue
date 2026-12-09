@@ -26,6 +26,23 @@
           >
             Vehicle Description Templates
           </h5>
+          <!-- Add New Template / Show List: in the header, next to the title -->
+          <div class="zd-vdt-head-actions">
+            <button
+              class="btn btn-primary"
+              v-if="create_view"
+              @click="create_view = false"
+            >
+              Show List
+            </button>
+            <button
+              class="btn btn-primary"
+              v-else
+              @click="create_view = true"
+            >
+              Add New Template
+            </button>
+          </div>
           <button
             type="button"
             id="vehicleDescriptionTemplateModalClose"
@@ -39,24 +56,6 @@
         <!-- Modal Header : END -->
         <!-- Modal Body : START -->
         <div class="modal-body">
-          <div class="row">
-            <div class="col-xs-12 col-12 text-right">
-              <button
-                class="btn btn-primary"
-                v-if="create_view"
-                @click="create_view = false"
-              >
-                Show List
-              </button>
-              <button
-                class="btn btn-primary"
-                v-else
-                @click="create_view = true"
-              >
-                Add New Template
-              </button>
-            </div>
-          </div>
           <form v-if="create_view">
             <div class="form-row">
               <!-- Title : START -->
@@ -141,7 +140,28 @@
               </h6>
             </div>
           </form>
-          <div style="max-height: 70vh; overflow: auto" v-else>
+          <!-- Loading: skeleton rows -->
+          <div v-else-if="templates_loading" class="zd-vdt-skeleton" aria-busy="true" aria-label="Loading templates">
+            <div v-for="n in 3" :key="'vdt_sk_' + n" class="zd-vdt-skeleton__row">
+              <div class="zd-vdt-skeleton__main">
+                <span class="zd-vdt-sk zd-vdt-sk--title"></span>
+                <span class="zd-vdt-sk zd-vdt-sk--line"></span>
+                <span class="zd-vdt-sk zd-vdt-sk--line zd-vdt-sk--short"></span>
+              </div>
+              <div class="zd-vdt-skeleton__actions">
+                <span class="zd-vdt-sk zd-vdt-sk--icon"></span>
+                <span class="zd-vdt-sk zd-vdt-sk--btn"></span>
+                <span class="zd-vdt-sk zd-vdt-sk--icon"></span>
+              </div>
+            </div>
+          </div>
+          <!-- No templates: a short message, no table header -->
+          <div v-else-if="!vehicle_description_templates.length" class="zd-vdt-empty">
+            <i class="bx bx-file-blank"></i>
+            <div class="zd-vdt-empty__title">No templates yet</div>
+            <div class="zd-vdt-empty__text">Use Add New Template to create one.</div>
+          </div>
+          <div class="zd-vdt-list" v-else>
             <table class="table table-striped">
               <thead>
                 <tr>
@@ -275,6 +295,7 @@ export default {
       },
       vehicle_description_template_errors: [],
       view_complete_description_index: "",
+      templates_loading: false,
     };
   },
   methods: {
@@ -353,6 +374,8 @@ export default {
       this.vehicle_description_template_errors = [];
     },
     getVehicleDescriptionTemplates() {
+      // Skeleton only while the list is still empty (first load)
+      if (!this.vehicle_description_templates.length) this.templates_loading = true;
       axios({
         method: "get",
         url: `${window.location.origin}/api/business/vehicle-description-templates?paginate=false&column=favourite&order=DESC`,
@@ -366,6 +389,9 @@ export default {
         })
         .catch(({ response }) => {
           console.log(response);
+        })
+        .finally(() => {
+          this.templates_loading = false;
         });
     },
     changeTemplateNotification(description) {

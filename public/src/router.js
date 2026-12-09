@@ -731,8 +731,20 @@ const router = createRouter({
 });
 
 // Inventory pages get a body class so their messages show as toasts in the top-right corner (see app.scss)
+// and load the DM Sans font (close to Zoho CRM's look) used by the inventory listing and detail page.
+function loadInventoryFont() {
+  if (document.getElementById("zd-inventory-font")) return;
+  const link = document.createElement("link");
+  link.id = "zd-inventory-font";
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap";
+  document.head.appendChild(link);
+}
+
 router.afterEach((to) => {
-  document.body.classList.toggle("zd-inventory-section", String(to.path || "").startsWith("/inventory"));
+  const isInventory = String(to.path || "").startsWith("/inventory");
+  document.body.classList.toggle("zd-inventory-section", isInventory);
+  if (isInventory) loadInventoryFont();
 });
 
 export default router;

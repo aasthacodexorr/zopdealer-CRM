@@ -87,6 +87,120 @@
   }
 }
 /* ==========================================================================
+   Common theme: font family and buttons, in one place.
+   Loaded once for the whole app from app.scss. To change the font or the button
+   look, change the values here and every page that uses them follows.
+
+   How to use:
+     Font    font-family: var(--zd-font-family);
+     Button  <button class="zd-btn zd-btn--primary">Save</button>
+             <button class="zd-btn zd-btn--secondary">Cancel</button>
+             <button class="zd-icon-btn" title="Print"><i class="bx bx-printer"></i></button>
+   ========================================================================== */
+:root {
+  /* Font (DM Sans is loaded by the router on inventory pages) */
+  --zd-font-family: "DM Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Buttons: same size as Create Deal on the inventory detail page */
+  --zd-btn-height: 32px;
+  --zd-btn-padding-x: 12px;
+  --zd-btn-radius: 6px;
+  --zd-btn-font-size: 14px;
+  --zd-btn-font-weight: 500;
+  --zd-btn-icon-size: 16px;
+  --zd-btn-gap: 6px;
+  /* Primary: blue */
+  --zd-btn-primary-bg: #2563eb;
+  --zd-btn-primary-border: #2563eb;
+  --zd-btn-primary-color: #ffffff;
+  --zd-btn-primary-hover-bg: #1d4ed8;
+  --zd-btn-primary-hover-border: #1d4ed8;
+  /* Secondary: light grey-lavender with a thin border (like Print) */
+  --zd-btn-secondary-bg: #f5f5fa;
+  --zd-btn-secondary-border: #d9d9e6;
+  --zd-btn-secondary-color: #1f2937;
+  --zd-btn-secondary-hover-bg: #ebebf3;
+  --zd-btn-secondary-hover-color: #0f172a;
+}
+
+/* Text button */
+.zd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--zd-btn-gap);
+  height: var(--zd-btn-height);
+  padding: 0 var(--zd-btn-padding-x);
+  border: 1px solid transparent;
+  border-radius: var(--zd-btn-radius);
+  font-family: var(--zd-font-family);
+  font-size: var(--zd-btn-font-size);
+  font-weight: var(--zd-btn-font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.zd-btn i,
+.zd-btn .bx {
+  font-size: var(--zd-btn-icon-size);
+}
+.zd-btn:hover {
+  text-decoration: none;
+}
+.zd-btn:disabled, .zd-btn.disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.zd-btn--primary {
+  background: var(--zd-btn-primary-bg);
+  border-color: var(--zd-btn-primary-border);
+  color: var(--zd-btn-primary-color);
+}
+.zd-btn--primary:hover:not(:disabled) {
+  background: var(--zd-btn-primary-hover-bg);
+  border-color: var(--zd-btn-primary-hover-border);
+  color: var(--zd-btn-primary-color);
+}
+
+.zd-btn--secondary {
+  background: var(--zd-btn-secondary-bg);
+  border-color: var(--zd-btn-secondary-border);
+  color: var(--zd-btn-secondary-color);
+}
+.zd-btn--secondary:hover:not(:disabled) {
+  background: var(--zd-btn-secondary-hover-bg);
+  color: var(--zd-btn-secondary-hover-color);
+}
+
+/* Square icon-only button (same height as .zd-btn) */
+.zd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--zd-btn-height);
+  height: var(--zd-btn-height);
+  padding: 0;
+  border: 1px solid var(--zd-btn-secondary-border);
+  border-radius: var(--zd-btn-radius);
+  background: var(--zd-btn-secondary-bg);
+  color: var(--zd-btn-secondary-color);
+  cursor: pointer;
+}
+.zd-icon-btn i,
+.zd-icon-btn .bx {
+  font-size: 17px;
+}
+.zd-icon-btn:hover:not(:disabled) {
+  background: var(--zd-btn-secondary-hover-bg);
+  color: var(--zd-btn-secondary-hover-color);
+}
+.zd-icon-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
    Footer Action Bar - Fixed Dock with Sidebar Clearance
    ========================================================================== */
 .inventory-page-wrapper .btn,
@@ -716,19 +830,30 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   display: flex !important;
   justify-content: flex-end !important;
   align-items: center !important;
-  gap: 0.75rem !important;
+  gap: 8px !important;
   margin-top: 0.75rem !important;
 }
 
+/* Same size as Create Deal in the header (32px, 14px medium, 6px corners) */
 #general-block-list .text-right button,
 #general-block-list .text-right .btn {
   margin: 0 !important;
-  border-radius: 0.267rem !important;
-  height: 38px !important;
+  border-radius: 6px !important;
+  height: 32px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0 1.15rem !important;
+  gap: 6px;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+}
+
+#general-block-list .text-right .btn i {
+  font-size: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* VIN Input & Decode Button */
@@ -747,10 +872,11 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   border-color: #2563eb !important;
 }
 
-#general-block-list #button-addon2 .btn-primary {
-  height: 40px !important;
+#general-block-list .zd-vin-decode.btn-primary {
+  flex: 0 0 auto;
+  height: 36px !important;
   padding: 0 1.25rem !important;
-  border-radius: 0.267rem !important;
+  border-radius: 8px !important;
   font-weight: 600 !important;
   font-size: 0.875rem !important;
   background: #2563eb !important;
@@ -761,7 +887,7 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   justify-content: center !important;
 }
 
-#general-block-list #button-addon2 .btn-primary:hover {
+#general-block-list .zd-vin-decode.btn-primary:hover {
   background: #1d4ed8 !important;
   border-color: #1d4ed8 !important;
 }
@@ -1190,4 +1316,397 @@ body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-warning, body.zd-i
 }
 body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inventory-section .swal2-popup.swal2-toast:has(.swal2-info.swal2-icon-show) {
   border-left-color: #2563eb;
+}
+
+/* ---------- Inventory listing + detail page font (Zoho-like clean sans-serif) ----------
+   DM Sans is loaded by the router on inventory pages. Icons (boxicons) and the VIN input keep their own font.
+   Base size 14px like Zoho CRM (elements with their own size keep it). */
+:is(#inventory-response-section, .inventory-manage-root) {
+  font-size: 14px;
+}
+
+:is(#inventory-response-section, .inventory-manage-root),
+:is(#inventory-response-section, .inventory-manage-root) :not(.bx):not([class^=bx]):not([class*=" bx"]):not(#Vin-Number) {
+  font-family: var(--zd-font-family) !important;
+}
+
+/* Detail page Save bar on small screens: a normal box inside the content */
+@media (max-width: 991.98px) {
+  .inventory-save-bar {
+    margin: 12px 0 0 !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+}
+/* ==========================================================================
+   Inventory modals: Vehicle Description ReWriter and Vehicle Description Templates.
+   Same font, header, spacing and 32px buttons as the inventory detail page.
+   (IDs doubled so these win over the General tab's form rules the modals sit inside.)
+   ========================================================================== */
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) {
+  font-family: var(--zd-font-family);
+  font-size: 14px;
+  color: #0f172a;
+  /* Header and footer always visible; only the body scrolls */
+  /* Fixed height (same with little or a lot of data); only the body scrolls */
+  /* Buttons: 32px, like Create Deal */
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-dialog {
+  max-width: 900px;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-content {
+  height: calc(100vh - 3rem);
+  max-height: calc(100vh - 3rem);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-header {
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 14px 20px !important;
+  border-bottom: 1px solid #f1f5f9;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-header .modal-title {
+  margin: 0;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-header .close {
+  width: 28px;
+  height: 28px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  color: #475569;
+  font-size: 20px;
+  line-height: 1;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-header .close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-footer {
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 12px 20px !important;
+  border-top: 1px solid #f1f5f9;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .modal-footer > * {
+  margin: 0 !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .btn:not(.btn-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px !important;
+  min-height: 0 !important;
+  padding: 0 12px !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .btn-primary {
+  background: #2563eb !important;
+  border: 1px solid #2563eb !important;
+  color: #ffffff !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .btn-primary:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .btn-secondary {
+  background: #f5f5fa !important;
+  border: 1px solid #d9d9e6 !important;
+  color: #1f2937 !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .btn-secondary:hover {
+  background: #ebebf3 !important;
+  color: #0f172a !important;
+}
+:is(#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) label {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+}
+
+/* ReWriter: label on the left (one line), options on the right */
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal {
+  /* Options: same-size chips that stay inside the modal and wrap to a new line if needed */
+  /* Fits the modal without scrolling: options on top, the editor fills the rest */
+  /* Preview: label on top, editor full width, note under it */
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-row {
+  margin: 0;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-group {
+  display: grid !important;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  -moz-column-gap: 12px;
+       column-gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  /* Only as tall as its content (the form is a column; 100% would mean the full height) */
+  flex: 0 0 auto;
+  min-height: 0 !important;
+  margin-bottom: 8px !important;
+  padding: 0;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-group > label {
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .btn-group {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 !important;
+  /* All options of a row on one line; text never breaks */
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .btn-group > .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 10px !important;
+  white-space: nowrap;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border: 1px solid #d9d9e6 !important;
+  border-radius: 6px !important;
+  color: #334155 !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .btn-group > .btn:hover {
+  background: #f5f5fa !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .btn-group > .btn.active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .modal-body {
+  display: flex;
+  flex-direction: column;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .modal-body > form {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-row {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .quill-editor {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .quill-editor .ql-container {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 140px !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-group:has(.text-danger) {
+  flex: 1 1 auto;
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 0 !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-group:has(.text-danger) > label {
+  display: block;
+  margin-bottom: 6px !important;
+}
+#vehicleDescriptionReWriterModal#vehicleDescriptionReWriterModal .form-group:has(.text-danger) .text-danger {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+/* Templates: compact list */
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal {
+  /* Add New Template / Show List next to the title, before the close button */
+  /* One scroll only (the modal body) */
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-head-actions {
+  margin-left: auto;
+  margin-right: 10px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-list {
+  max-height: none;
+  overflow: visible;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+  background-size: 400% 100%;
+  animation: zd-vdt-shimmer 1.4s ease infinite;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--title {
+  width: 220px;
+  height: 14px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--line {
+  width: 100%;
+  height: 11px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--short {
+  width: 60%;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--icon {
+  width: 20px;
+  height: 20px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--btn {
+  width: 72px;
+  height: 32px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  height: 100%;
+  text-align: center;
+  color: #64748b;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-empty i {
+  font-size: 36px;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-empty__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-empty__text {
+  margin-top: 2px;
+  font-size: 13px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table {
+  margin: 0;
+  /* Header sticks to the very top of the scroll area (pulled up by the body's 16px top padding),
+     on a solid white background so rows never show above it */
+  /* Actions: star, Select and delete on one line, same size */
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table thead th {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  background: #ffffff !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  color: #64748b !important;
+  border-top: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody th,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td {
+  padding: 12px !important;
+  vertical-align: top;
+  border-top: 1px solid #f1f5f9;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody th {
+  font-size: 13px;
+  color: #64748b;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table h4 {
+  margin: 0 0 4px;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table hr {
+  margin: 6px 0 8px;
+  border-color: #f1f5f9;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div[class],
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div:not([class]) {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div[class] p,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div:not([class]) p {
+  margin: 0 0 4px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table .btn-link {
+  padding: 0 !important;
+  font-size: 13px !important;
+  color: #2563eb !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child .bx {
+  font-size: 20px !important;
+  padding: 0 !important;
+  vertical-align: middle !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child .btn {
+  margin: 0 10px;
+  vertical-align: middle;
+}
+
+@keyframes zd-vdt-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
 }

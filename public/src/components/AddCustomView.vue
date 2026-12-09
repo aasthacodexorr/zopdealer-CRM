@@ -1,43 +1,22 @@
 <template>
   <!-- BEGIN: Content-->
   <div id="add_custom_view">
-    <div class="app-content content fixed-height-block">
-      <div class="">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center active">
-              <span class="">Inventory Custom View</span>
-            </a>
-          </li>
-          <div class="btn-feild-box">
-            <button type="reset" class="btn btn-light-secondary mr-1 d-none">
-              Cancel
-            </button>
-            <button
-              type="submit"
-              @click="save()"
-              :disabled="!submit_button"
-              class="btn btn-primary mr-1"
-            >
-              Save
-            </button>
-          </div>
-        </ul>
-      </div>
-    </div>
-    <div class="app-content content">
+    <div class="app-content content zd-cv-page">
       <div class="content-overlay"></div>
-      <div class="">
-        <div class="content-body" v-show="submit_button">
+      <div class="zd-cv-shell">
+        <!-- Header: common back arrow + title (like the inventory detail page) -->
+        <div class="zd-cv-header">
+          <back-arrow-link :to="{ name: 'inventory-list' }" label="Back To Inventory"></back-arrow-link>
+          <h2 class="zd-cv-header__title">{{ updateView ? "Edit View" : "Create View" }}</h2>
+        </div>
+        <div class="content-body zd-cv-body" v-show="submit_button">
           <!-- form layout section start -->
           <form class="webapp-form">
-            <div class="card shadow-none mb-0">
+            <div class="card shadow-none mb-0 zd-cv-card">
               <div class="card-header border-line-bottom-title">
                 <h4 class="card-title">Name<sup class="text-danger">*</sup></h4>
               </div>
-            </div>
-            <div class="card shadow-none mb-0">
-              <div class="row">
+              <div class="row zd-cv-name-row">
                 <div class="col-md-7 form-group">
                   <fieldset>
                     <div class="input-group">
@@ -71,7 +50,7 @@
                 </div>
               </div>
             </div>
-            <div class="card shadow-none mt-1 mb-0">
+            <div class="card shadow-none mt-1 mb-0 zd-cv-card">
               <div class="card-header border-line-bottom-title">
                 <h4 class="card-title">Define the criteria ( if any )</h4>
               </div>
@@ -260,7 +239,7 @@
                 </div>
               </div>
             </div>
-            <div class="card shadow-none mt-1 mb-0">
+            <div class="card shadow-none mt-1 mb-0 zd-cv-card">
               <div class="card-header border-line-bottom-title">
                 <h4 class="card-title">Choose Columns</h4>
               </div>
@@ -320,6 +299,19 @@
             <!-- form layout section end -->
           </form>
         </div>
+
+        <!-- Save at the bottom (like the inventory detail page) -->
+        <div class="zd-cv-savebar">
+          <router-link :to="{ name: 'inventory-list' }" class="btn btn-light-secondary">Cancel</router-link>
+          <button
+            type="submit"
+            @click="save()"
+            :disabled="!submit_button"
+            class="btn btn-primary"
+          >
+            Save
+          </button>
+        </div>
       </div>
     </div>
     <!-- END: Content-->
@@ -329,6 +321,7 @@
 import draggable from "vuedraggable";
 import vSelect from "vue-select";
 import DatePicker from "./Common/DatePickerAdapter.vue";
+import BackArrowLink from "./Common/BackArrowLink.vue";
 import "vue-datepicker-next/index.css";
 import Toast from "../library/Toast";
 import { mapGetters, mapActions } from "vuex";
@@ -339,6 +332,7 @@ export default {
     "v-select": vSelect,
     draggable,
     DatePicker,
+    BackArrowLink,
   },
   data() {
     return {
@@ -724,5 +718,215 @@ export default {
 }
 .multi-select-component .vs__dropdown-menu {
   height: 200px;
+}
+
+/* ==========================================================================
+   Inventory custom view page (Save as New View / Edit Current View): same look as the inventory detail page.
+   Only the look changes; fields, criteria, columns and saving work as before.
+   ========================================================================== */
+#add_custom_view {
+  font-size: 14px;
+  color: #0f172a;
+
+  &,
+  *:not(.bx):not([class^="bx"]):not([class*=" bx"]) {
+    font-family: var(--zd-font-family) !important;
+  }
+
+  /* Right below the 45px top bar */
+  .zd-cv-page {
+    padding: 46px 0 0 !important;
+    min-height: 100vh;
+    background: #f8fafc;
+  }
+
+  .zd-cv-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 46px);
+  }
+
+  .zd-cv-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+
+    &__title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
+    }
+  }
+
+  .zd-cv-body {
+    flex: 1 1 auto;
+    padding: 12px;
+  }
+
+  /* White cards with a 15px title and a thin line under it (like Vehicle Information) */
+  .zd-cv-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin: 0 0 12px !important;
+
+    > .card-header.border-line-bottom-title {
+      margin: 0 !important;
+      padding: 10px 16px !important;
+      background: transparent !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      border-radius: 10px 10px 0 0;
+
+      .card-title {
+        margin: 0;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        color: #0f172a !important;
+        text-transform: none;
+        letter-spacing: normal;
+      }
+    }
+
+    .card-body {
+      padding: 12px 16px !important;
+    }
+
+    .m-width-s .row {
+      padding-top: 0;
+    }
+  }
+
+  /* Name + Mark as Favorite on one line */
+  .zd-cv-name-row {
+    margin: 0;
+    padding: 12px 16px;
+
+    > .form-group {
+      margin: 0;
+      padding: 0;
+    }
+
+    .input-group {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .form-control {
+      flex: 1 1 auto;
+      height: 36px;
+      margin: 0 !important;
+      border-radius: 6px !important;
+    }
+
+    .checkbox {
+      margin-top: 0 !important;
+      white-space: nowrap;
+    }
+  }
+
+  /* Criteria dropdowns: 36px */
+  .v-select > div {
+    min-height: 36px;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  /* Buttons: 32px, like Create Deal */
+  .btn:not(.btn-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px !important;
+    padding: 0 12px !important;
+    border-radius: 6px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+
+    i {
+      font-size: 16px !important;
+      margin: 0 !important;
+      top: 0 !important;
+    }
+  }
+
+  /* Remove criteria (x): 32px square */
+  .btn.btn-icon.btn-danger {
+    width: 32px;
+    padding: 0 !important;
+  }
+
+  .btn-primary {
+    background: #2563eb !important;
+    border: 1px solid #2563eb !important;
+    color: #ffffff !important;
+
+    &:hover:not(:disabled) {
+      background: #1d4ed8 !important;
+      border-color: #1d4ed8 !important;
+    }
+  }
+
+  .btn-light-secondary {
+    background: #f5f5fa !important;
+    border: 1px solid #d9d9e6 !important;
+    color: #1f2937 !important;
+
+    &:hover {
+      background: #ebebf3 !important;
+      color: #0f172a !important;
+    }
+  }
+
+  /* Choose Columns: compact rows (40px), handle + checkbox + name on one line */
+  .list-group {
+    max-width: 640px;
+  }
+
+  .list-group-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-color: #e2e8f0;
+
+    .handle {
+      padding: 0 !important;
+      font-size: 18px;
+      color: #94a3b8;
+      cursor: grab !important;
+    }
+
+    .checkbox label {
+      font-size: 14px;
+      color: #334155;
+    }
+  }
+
+  /* Save at the bottom: pushed down when the page is short, sticks to the bottom while scrolling */
+  .zd-cv-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    min-height: 56px;
+    padding: 10px 16px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.05);
+  }
 }
 </style>
