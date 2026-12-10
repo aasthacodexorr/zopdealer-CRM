@@ -351,45 +351,46 @@
                 ></option>
               </select>
 
-              <label class="zd-l" for="litres">Displacement (L)</label>
-              <div class="zd-ctl">
-                <div class="zd-affix zd-affix-suffix">
-                  <input
-                    list="litres_list"
-                    type="text"
-                    id="litres"
-                    class="form-control"
-                    v-model="form.litres"
-                    name="litres"
-                    placeholder="Displacement (L)"
-                  />
-                  <span class="zd-affix-text">L</span>
+              <div class="zd-g4-2col zd-span-6">
+                <label class="zd-l zd-l-nowrap" for="litres">Displacement (L)</label>
+                <div class="zd-ctl">
+                  <div class="zd-affix zd-affix-suffix">
+                    <input
+                      list="litres_list"
+                      type="text"
+                      id="litres"
+                      class="form-control"
+                      v-model="form.litres"
+                      name="litres"
+                      placeholder="Displacement (L)"
+                    />
+                    <span class="zd-affix-text">L</span>
+                  </div>
+                  <datalist id="litres_list">
+                    <option
+                      v-for="litre in litres"
+                      :value="litre"
+                      :key="litre.key"
+                    ></option>
+                  </datalist>
                 </div>
-                <datalist id="litres_list">
+                <label class="zd-l zd-l-nowrap" for="engine">Cylinders</label>
+                <select
+                  class="custom-select form-control"
+                  id="engine"
+                  name="engine"
+                  v-model="form.engine"
+                >
+                  <option value="" disabled>- Select Cylinders -</option>
                   <option
-                    v-for="litre in litres"
-                    :value="litre"
-                    :key="litre.key"
+                    :value="cylinder"
+                    v-for="cylinder in cylinders"
+                    :key="cylinder"
+                    v-text="cylinder"
                   ></option>
-                </datalist>
+                </select>
+                <span class="zd-empty" aria-hidden="true"></span>
               </div>
-              <label class="zd-l" for="engine">Cylinders</label>
-              <select
-                class="custom-select form-control"
-                id="engine"
-                name="engine"
-                v-model="form.engine"
-              >
-                <option value="" disabled>- Select Cylinders -</option>
-                <option
-                  :value="cylinder"
-                  v-for="cylinder in cylinders"
-                  :key="cylinder"
-                  v-text="cylinder"
-                ></option>
-              </select>
-              <span class="zd-empty" aria-hidden="true"></span>
-              <span class="zd-empty" aria-hidden="true"></span>
 
               <label class="zd-l" for="transmission">Transmission</label>
               <select
@@ -437,48 +438,50 @@
                 ></option>
               </select>
 
-              <label class="zd-l" for="odometer">Odometer</label>
-              <div class="zd-odo">
-                <input
-                  type="text"
-                  :class="{
-                    'is-invalid': errors.hasOwnProperty('odometer'),
-                  }"
-                  @keydown="delete errors.odometer"
-                  :title="errors.odometer"
-                  aria-label="Odometer"
-                  id="odometer"
-                  class="form-control"
-                  v-model="form.odometer"
-                  placeholder=""
-                />
+              <div class="zd-g4-odo zd-span-6">
+                <label class="zd-l" for="odometer">Odometer</label>
+                <div class="zd-odo">
+                  <input
+                    type="text"
+                    :class="{
+                      'is-invalid': errors.hasOwnProperty('odometer'),
+                    }"
+                    @keydown="delete errors.odometer"
+                    :title="errors.odometer"
+                    aria-label="Odometer"
+                    id="odometer"
+                    class="form-control"
+                    v-model="form.odometer"
+                    placeholder=""
+                  />
+                  <select
+                    class="custom-select form-control zd-odo-unit"
+                    id="km_miles"
+                    name="km_miles"
+                    aria-label="Odometer unit"
+                    v-model="form.km_miles"
+                  >
+                    <option value="" selected disabled>Select</option>
+                    <option value="KM">KM</option>
+                    <option value="Miles">Miles</option>
+                  </select>
+                </div>
+                <label class="zd-l" for="fuel_type">Fuel Type</label>
                 <select
-                  class="custom-select form-control zd-odo-unit"
-                  id="km_miles"
-                  name="km_miles"
-                  aria-label="Odometer unit"
-                  v-model="form.km_miles"
+                  class="custom-select form-control"
+                  v-model="form.fuel_type"
+                  id="fuel_type"
+                  name="fuel_type"
                 >
-                  <option value="" selected disabled>Select</option>
-                  <option value="KM">KM</option>
-                  <option value="Miles">Miles</option>
+                  <option value="" selected disabled>Select Fuel Type</option>
+                  <option
+                    :value="fuel_type"
+                    v-for="fuel_type in fuel_types"
+                    :key="fuel_type"
+                    v-text="fuel_type"
+                  ></option>
                 </select>
               </div>
-              <label class="zd-l" for="fuel_type">Fuel Type</label>
-              <select
-                class="custom-select form-control zd-span-3"
-                v-model="form.fuel_type"
-                id="fuel_type"
-                name="fuel_type"
-              >
-                <option value="" selected disabled>Select Fuel Type</option>
-                <option
-                  :value="fuel_type"
-                  v-for="fuel_type in fuel_types"
-                  :key="fuel_type"
-                  v-text="fuel_type"
-                ></option>
-              </select>
 
               <label class="zd-l" for="fuel_city">Fuel Consumption</label>
               <div class="zd-fuel zd-span-5">
@@ -519,56 +522,54 @@
                 </div>
               </div>
 
-              <!-- Colour: Exterior and Interior side by side (same layout as Fuel Consumption).
-                   Dropdown with a colour dot; a name not in the list can be typed. -->
-              <label class="zd-l" for="exterior_color">Colour</label>
-              <div class="zd-fuel zd-span-5">
-                <div class="zd-ctl" title="Exterior Colour">
-                  <v-select
-                    class="zd-colour-select"
-                    :modelValue="form.exterior_color || null"
-                    @update:modelValue="(v) => (form.exterior_color = v || '')"
-                    :options="exterior_colour_options"
-                    :inputId="'exterior_color'"
-                    append-to-body
-                    taggable
-                    placeholder="Exterior Colour"
-                  >
-                    <template #option="{ label }">
-                      <span class="zd-colour-opt">
-                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                      </span>
-                    </template>
-                    <template #selected-option="{ label }">
-                      <span class="zd-colour-opt">
-                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                      </span>
-                    </template>
-                  </v-select>
-                </div>
-                <div class="zd-ctl" title="Interior Colour">
-                  <v-select
-                    class="zd-colour-select"
-                    :modelValue="form.interior_color || null"
-                    @update:modelValue="(v) => (form.interior_color = v || '')"
-                    :options="interior_colour_options"
-                    :inputId="'interior_color'"
-                    append-to-body
-                    taggable
-                    placeholder="Interior Colour"
-                  >
-                    <template #option="{ label }">
-                      <span class="zd-colour-opt">
-                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                      </span>
-                    </template>
-                    <template #selected-option="{ label }">
-                      <span class="zd-colour-opt">
-                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                      </span>
-                    </template>
-                  </v-select>
-                </div>
+              <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
+              <label class="zd-l" for="exterior_color">Exterior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Exterior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.exterior_color || null"
+                  @update:modelValue="(v) => (form.exterior_color = v || '')"
+                  :options="exterior_colour_options"
+                  :inputId="'exterior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Exterior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
+              </div>
+              <label class="zd-l" for="interior_color">Interior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Interior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.interior_color || null"
+                  @update:modelValue="(v) => (form.interior_color = v || '')"
+                  :options="interior_colour_options"
+                  :inputId="'interior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Interior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
               </div>
             </div>
 
@@ -2888,6 +2889,10 @@ export default {
     padding-top: 9px;
   }
 
+  .zd-l-nowrap {
+    white-space: nowrap;
+  }
+
   .zd-req {
     color: #ef4444;
     font-weight: 700;
@@ -2983,8 +2988,32 @@ export default {
   }
 
   .zd-g4 {
-    grid-template-columns: 88px minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(0, 1fr);
+    grid-template-columns: 116px minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(0, 1fr);
     gap: 14px 14px;
+  }
+
+  .zd-g4-2col {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1.15fr) 88px minmax(0, 1.15fr) minmax(0, 0.7fr);
+    gap: 14px 14px;
+    align-items: center;
+    min-width: 0;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
+  .zd-g4-odo {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1.45fr) 88px minmax(0, 2.55fr);
+    gap: 14px 14px;
+    align-items: center;
+    min-width: 0;
+
+    > * {
+      min-width: 0;
+    }
   }
 
   .zd-span-2 {
@@ -2993,6 +3022,10 @@ export default {
 
   .zd-span-3 {
     grid-column: span 3;
+  }
+
+  .zd-span-6 {
+    grid-column: 1 / -1;
   }
 
   .zd-span-5 {
@@ -3041,17 +3074,17 @@ export default {
 
     > .form-control {
       width: 100%;
-      padding-right: 86px !important;
+      padding-right: 68px !important;
     }
 
     .zd-odo-unit {
       position: absolute;
       top: 1px;
       right: 1px;
-      width: 80px;
+      width: 62px;
       height: 32px !important;
       min-height: 32px;
-      padding: 0 22px 0 10px !important;
+      padding: 0 20px 0 8px !important;
       border: 0 !important;
       border-left: 1px solid #e2e8f0 !important;
       border-radius: 0 7px 7px 0 !important;
@@ -3431,13 +3464,16 @@ export default {
   #general-block-list.tab-pane .zd-vi {
     .zd-g1,
     .zd-g2,
-    .zd-g4 {
+    .zd-g4,
+    .zd-g4-2col,
+    .zd-g4-odo {
       grid-template-columns: 96px minmax(0, 1fr);
     }
 
     .zd-span-2,
     .zd-span-3,
-    .zd-span-5 {
+    .zd-span-5,
+    .zd-span-6 {
       grid-column: auto;
     }
 
@@ -3664,8 +3700,8 @@ export default {
 .zd-colour-swatch {
   display: inline-block;
   flex: 0 0 auto;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 4px;
   border: 1px solid #cbd5e1;
 }

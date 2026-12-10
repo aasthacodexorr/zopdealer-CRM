@@ -57,7 +57,7 @@
               <span v-if="inventory.sub_status" class="zd-zh__pill zd-zh__pill--sub" title="Sub status">{{ inventory.sub_status }}</span>
             </div>
 
-            <!-- Line 2: Stock # • VIN, with copy • odometer -->
+            <!-- Line 2: Stock # • VIN, with copy • odometer • exterior colour • updated -->
             <div class="zd-zh__ids">
               <span v-if="inventory.stock_no" class="zd-zh__id" title="Stock #">
                 {{ inventory.stock_no }}
@@ -76,8 +76,15 @@
                 <span v-if="inventory.stock_no || inventory.vin" class="zd-zh__bullet">•</span>
                 <span class="zd-zh__id" title="Odometer">{{ odometerLabel }}</span>
               </template>
-              <template v-if="updated_at">
+              <template v-if="inventory.exterior_color">
                 <span v-if="inventory.stock_no || inventory.vin || odometerLabel !== '—'" class="zd-zh__bullet">•</span>
+                <span class="zd-zh__id zd-zh__id--colour" :title="'Exterior Colour: ' + inventory.exterior_color">
+                  <span class="zd-zh__colour" :style="exteriorColorChip || null">{{ inventory.exterior_color }}</span>
+                  <span>Exterior Colour</span>
+                </span>
+              </template>
+              <template v-if="updated_at">
+                <span v-if="inventory.stock_no || inventory.vin || odometerLabel !== '—' || inventory.exterior_color" class="zd-zh__bullet">•</span>
                 <span class="zd-zh__id" title="Last updated">Updated: {{ updated_at }}</span>
               </template>
             </div>
@@ -87,12 +94,6 @@
               <span v-if="daysInStockNumber !== '—'" class="zd-zh__stat" :title="'Days in stock: ' + daysInStockLabel">
                 <i class="bx bx-calendar"></i>
                 <span><strong>{{ daysInStockNumber }}</strong> {{ String(daysInStockNumber) === "1" ? "Day" : "Days" }} in Stock</span>
-              </span>
-
-              <!-- Exterior colour: box filled with that colour, name inside -->
-              <span v-if="inventory.exterior_color" class="zd-zh__stat" :title="'Exterior Colour: ' + inventory.exterior_color">
-                <span class="zd-zh__colour" :style="exteriorColorChip || null">{{ inventory.exterior_color }}</span>
-                <span>Exterior Colour</span>
               </span>
 
               <span v-if="progressValue !== null" class="zd-zh__stat">
@@ -1955,7 +1956,7 @@ ul.nav.nav-tabs {
       align-items: stretch;
       gap: 0;
       padding: 0;
-      background: #f8fafc;
+      background: #ffffff;
 
       &.is-create-mode {
         display: flex;
@@ -2149,7 +2150,7 @@ ul.nav.nav-tabs {
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #f8fafc;
+      background: #ffffff;
 
       /* Vehicle header and the tabs below it: fixed, do not scroll */
       > .inventory-manage-page-header,
@@ -3134,6 +3135,13 @@ ul.nav.nav-tabs {
     padding-left: 16px !important;
     padding-right: 16px !important;
   }
+
+  .card > .card-header,
+  .zd-vi-box > .card-header {
+    background: #eff6ff !important;
+    border-bottom: 1px solid #dbeafe !important;
+    border-radius: 11px 11px 0 0;
+  }
 }
 
 /* Dropdowns: room for the arrow, so the text never runs into it */
@@ -3436,6 +3444,12 @@ ul.nav.nav-tabs {
     font-size: 12.5px;
     color: #64748b;
   }
+
+  .zd-zh__id--colour {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 }
 
 /* Status and sub status pills next to the title (display only) */
@@ -3472,7 +3486,7 @@ ul.nav.nav-tabs {
      5px room above and below (taken back with negative margins) so the progress ring is not cut. */
   overflow: hidden;
   padding: 5px 0;
-  margin: -4px 0 -5px;
+  margin: 4px 0 -5px;
 }
 
 /* Items at their own width, one after another from the left (like the reference); they wrap on small screens */

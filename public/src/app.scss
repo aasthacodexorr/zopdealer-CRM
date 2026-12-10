@@ -265,8 +265,8 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
 
 #general-block-list .card-header.border-line-bottom-title {
   padding: 0.9rem 1.5rem !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-  background: #fcfdfd !important;
+  border-bottom: 1px solid #dbeafe !important;
+  background: #eff6ff !important;
   border-top-left-radius: 12px !important;
   border-top-right-radius: 12px !important;
 }
@@ -319,11 +319,27 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   width: 100% !important;
 }
 
-/* rich-text fields (Title) should fill the column like other inputs */
+/* rich-text fields (Title & Description) should fill the column with rounded corners */
 #general-block-list .form-group > .quill-editor {
   flex: 1 1 auto !important;
   width: 100% !important;
   min-width: 0 !important;
+}
+
+#general-block-list .quill-editor .ql-toolbar.ql-snow {
+  border: 1px solid #e2e8f0 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+  background: #f8fafc !important;
+}
+
+#general-block-list .quill-editor .ql-container.ql-snow {
+  border: 1px solid #e2e8f0 !important;
+  border-top: none !important;
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+  background: #ffffff !important;
 }
 
 #general-block-list .col-md-4 > label {
@@ -945,7 +961,7 @@ div.mx-datepicker {
   position: sticky !important;
   top: 0 !important;
   z-index: 20 !important;
-  background: #f8fafc !important;
+  background: #eff6ff !important;
 }
 
 .inventory-table-row {
