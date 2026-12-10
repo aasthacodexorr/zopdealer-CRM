@@ -72,33 +72,30 @@
                   <i class="bx bx-copy"></i>
                 </button>
               </span>
-              <span class="zd-zh__bullet">•</span>
-              <span class="zd-zh__id" title="Odometer">{{ odometerLabel }}</span>
+              <template v-if="odometerLabel !== '—'">
+                <span v-if="inventory.stock_no || inventory.vin" class="zd-zh__bullet">•</span>
+                <span class="zd-zh__id" title="Odometer">{{ odometerLabel }}</span>
+              </template>
               <template v-if="updated_at">
-                <span class="zd-zh__bullet">•</span>
+                <span v-if="inventory.stock_no || inventory.vin || odometerLabel !== '—'" class="zd-zh__bullet">•</span>
                 <span class="zd-zh__id" title="Last updated">Updated: {{ updated_at }}</span>
               </template>
             </div>
 
             <!-- Strip: one line, items split by thin lines -->
             <div class="zd-zh__strip">
-              <span class="zd-zh__stat" :title="'Days in stock: ' + daysInStockLabel">
+              <span v-if="daysInStockNumber !== '—'" class="zd-zh__stat" :title="'Days in stock: ' + daysInStockLabel">
                 <i class="bx bx-calendar"></i>
                 <span><strong>{{ daysInStockNumber }}</strong> {{ String(daysInStockNumber) === "1" ? "Day" : "Days" }} in Stock</span>
               </span>
 
               <!-- Exterior colour: box filled with that colour, name inside -->
-              <span class="zd-zh__stat" :title="'Exterior Colour: ' + (inventory.exterior_color || '—')">
-                <span
-                  v-if="inventory.exterior_color"
-                  class="zd-zh__colour"
-                  :style="exteriorColorChip || null"
-                >{{ inventory.exterior_color }}</span>
-                <span v-else class="is-none">—</span>
+              <span v-if="inventory.exterior_color" class="zd-zh__stat" :title="'Exterior Colour: ' + inventory.exterior_color">
+                <span class="zd-zh__colour" :style="exteriorColorChip || null">{{ inventory.exterior_color }}</span>
                 <span>Exterior Colour</span>
               </span>
 
-              <span class="zd-zh__stat">
+              <span v-if="progressValue !== null" class="zd-zh__stat">
                 <span
                   class="zd-zh__ring"
                   :class="{ 'is-empty': progressValue === null, 'is-full': progressValue >= 100 }"
@@ -3269,8 +3266,8 @@ ul.nav.nav-tabs {
   grid-template-rows: auto auto auto;
   align-items: center;
   column-gap: 14px;
-  row-gap: 3px;
-  padding: 10px 16px 4px !important;
+  row-gap: 6px;
+  padding: 14px 16px 6px !important;
 }
 
 /* Back arrow and right-side buttons on the title line */
@@ -3357,7 +3354,7 @@ ul.nav.nav-tabs {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: #94a3b8;
+  color: #64748b;
   cursor: pointer;
 
   i {
@@ -3478,16 +3475,19 @@ ul.nav.nav-tabs {
   margin: -4px 0 -5px;
 }
 
-/* Items fill the full width, each centred in its part. On narrow screens they wrap
-   and the items of each row stretch to fill it (no single item left alone in the middle). */
+/* Items at their own width, one after another from the left (like the reference); they wrap on small screens */
 .zd-zh__stat {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   margin-left: -1px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
-  padding: 0 12px;
+  padding: 0 16px;
+
+  &:first-child {
+    padding-left: 0;
+  }
   border: 0;
   border-left: 1px solid #e2e8f0;
   background: transparent;
@@ -3569,7 +3569,7 @@ ul.nav.nav-tabs {
 
 .zd-zh__bullet {
   margin: 0 6px;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 /* Colour box: background in that colour, name inside (no match: plain grey box) */
@@ -3748,10 +3748,10 @@ ul.nav.nav-tabs {
   }
 }
 
-/* Strip on smaller widths: a little tighter so it stays on one line down to ~1000px */
+/* Strip on smaller widths: a little tighter (items wrap to the next line when needed) */
 @media (max-width: 1199.98px) {
   .zd-zh__stat {
-    padding: 0 8px;
+    padding: 0 10px;
     font-size: 12.5px;
 
     > i {
@@ -3762,26 +3762,6 @@ ul.nav.nav-tabs {
   .zd-zh__ring {
     width: 34px;
     height: 34px;
-  }
-}
-
-/* Narrower (tablet / small window): a tidy grid, 4 items per row, instead of one item left alone */
-@media (max-width: 991.98px) {
-  .zd-zh__strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 8px;
-  }
-
-  .zd-zh__stat {
-    justify-content: flex-start;
-    padding: 0 10px;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .zd-zh__strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

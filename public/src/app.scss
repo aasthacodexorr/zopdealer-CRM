@@ -669,17 +669,18 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   border-color: #2563eb !important;
 }
 
-/* Decode (VIN): light blue button next to the VIN input */
+/* Decode (VIN): solid primary button next to the VIN input (common theme colours; the old very light
+   blue looked like plain text on Mac screens) */
 #general-block-list .zd-vin-decode.btn-primary {
   flex: 0 0 auto;
   height: 34px !important;
   padding: 0 14px !important;
-  border-radius: 8px !important;
+  border-radius: var(--zd-btn-radius) !important;
   font-weight: 600 !important;
   font-size: 13px !important;
-  color: #2563eb !important;
-  background: #eff6ff !important;
-  border: 1px solid #dbeafe !important;
+  color: var(--zd-btn-primary-color) !important;
+  background: var(--zd-btn-primary-bg) !important;
+  border: 1px solid var(--zd-btn-primary-border) !important;
   box-shadow: none !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -687,9 +688,9 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
 }
 
 #general-block-list .zd-vin-decode.btn-primary:hover {
-  color: #1d4ed8 !important;
-  background: #dbeafe !important;
-  border-color: #bfdbfe !important;
+  color: var(--zd-btn-primary-color) !important;
+  background: var(--zd-btn-primary-hover-bg) !important;
+  border-color: var(--zd-btn-primary-hover-border) !important;
 }
 
 /* only when visible: v-show hides these links on the edit page */

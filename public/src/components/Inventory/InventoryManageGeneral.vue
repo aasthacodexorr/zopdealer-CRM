@@ -7,7 +7,7 @@
   >
     <!-- form layout section start -->
     <section id="general">
-      <!-- Two cards side by side: Vehicle Information (left) | Colour, Pricing & Financing (right) -->
+      <!-- Two cards side by side: Vehicle Information (left) | Pricing & Financing (right) -->
       <div class="zd-vi-row">
         <!-- ===== Left card: Vehicle Information (label left of the input) ===== -->
         <div class="zd-vi-box zd-vi-left">
@@ -23,7 +23,8 @@
               <label class="zd-l" for="Vin-Number"
                 >VIN Number <span class="zd-req">*</span></label
               >
-              <div class="zd-vin-row">
+              <!-- VIN box + Decode take two columns, so the full 17-character VIN is always visible -->
+              <div class="zd-vin-row zd-span-2">
                 <input
                   type="text"
                   id="Vin-Number"
@@ -46,7 +47,7 @@
                   Decode
                 </button>
               </div>
-              <div class="checkbox zd-check zd-span-2 zd-nolabel">
+              <div class="checkbox zd-check zd-nolabel">
                 <input
                   type="checkbox"
                   class="checkbox-input"
@@ -517,6 +518,58 @@
                   </datalist>
                 </div>
               </div>
+
+              <!-- Colour: Exterior and Interior side by side (same layout as Fuel Consumption).
+                   Dropdown with a colour dot; a name not in the list can be typed. -->
+              <label class="zd-l" for="exterior_color">Colour</label>
+              <div class="zd-fuel zd-span-5">
+                <div class="zd-ctl" title="Exterior Colour">
+                  <v-select
+                    class="zd-colour-select"
+                    :modelValue="form.exterior_color || null"
+                    @update:modelValue="(v) => (form.exterior_color = v || '')"
+                    :options="exterior_colour_options"
+                    :inputId="'exterior_color'"
+                    append-to-body
+                    taggable
+                    placeholder="Exterior Colour"
+                  >
+                    <template #option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                    <template #selected-option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                  </v-select>
+                </div>
+                <div class="zd-ctl" title="Interior Colour">
+                  <v-select
+                    class="zd-colour-select"
+                    :modelValue="form.interior_color || null"
+                    @update:modelValue="(v) => (form.interior_color = v || '')"
+                    :options="interior_colour_options"
+                    :inputId="'interior_color'"
+                    append-to-body
+                    taggable
+                    placeholder="Interior Colour"
+                  >
+                    <template #option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                    <template #selected-option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                  </v-select>
+                </div>
+              </div>
             </div>
 
             <div class="zd-hr"></div>
@@ -546,288 +599,15 @@
           </form>
         </div>
 
-        <!-- ===== Right card: Colour, Pricing & Financing (label above the input) ===== -->
+        <!-- ===== Right card: Pricing & Financing (label above the input) ===== -->
         <div class="zd-vi-box zd-vi-right">
           <div class="card-header border-line-bottom-title">
-            <h4 class="card-title">Colour, Pricing &amp; Financing</h4>
+            <h4 class="card-title">Pricing &amp; Financing</h4>
           </div>
           <form
             class="form webapp-form zd-vi zd-vi-body"
             @submit.prevent
           >
-            <!-- Colours -->
-            <div class="zd-f">
-              <label class="zd-la" for="exterior_color">Exterior Color</label>
-              <div class="zd-colour-row">
-                <div class="none-color active-color">
-                  <div
-                    id="Black"
-                    @click="form.exterior_color = 'Black'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Black',
-                    }"
-                    class="r-bg-color-1 bg-active-box"
-                  ></div>
-                  <div
-                    id="Grey"
-                    @click="form.exterior_color = 'Grey'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Grey',
-                    }"
-                    class="r-bg-color-2 bg-active-box"
-                  ></div>
-                  <div
-                    id="Silver"
-                    @click="form.exterior_color = 'Silver'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Silver',
-                    }"
-                    class="r-bg-color-3 bg-active-box"
-                  ></div>
-                  <div
-                    id="White"
-                    @click="form.exterior_color = 'White'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'White',
-                    }"
-                    class="r-bg-color-4 bg-active-box"
-                  ></div>
-                  <div
-                    id="Cream"
-                    @click="form.exterior_color = 'Cream'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Cream',
-                    }"
-                    class="r-bg-color-5 bg-active-box"
-                  ></div>
-                  <div
-                    id="Tan"
-                    @click="form.exterior_color = 'Tan'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Tan',
-                    }"
-                    class="r-bg-color-6 bg-active-box"
-                  ></div>
-                  <div
-                    id="Brown"
-                    @click="form.exterior_color = 'Brown'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Brown',
-                    }"
-                    class="r-bg-color-7 bg-active-box"
-                  ></div>
-                  <div
-                    id="Maroon"
-                    @click="form.exterior_color = 'Maroon'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Maroon',
-                    }"
-                    class="r-bg-color-8 bg-active-box"
-                  ></div>
-                  <div
-                    id="Red"
-                    @click="form.exterior_color = 'Red'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Red',
-                    }"
-                    class="r-bg-color-9 bg-active-box"
-                  ></div>
-                  <div
-                    id="Orange"
-                    @click="form.exterior_color = 'Orange'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Orange',
-                    }"
-                    class="r-bg-color-10 bg-active-box"
-                  ></div>
-                  <div
-                    id="Gold"
-                    @click="form.exterior_color = 'Gold'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Gold',
-                    }"
-                    class="r-bg-color-11 bg-active-box"
-                  ></div>
-                  <div
-                    id="Yellow"
-                    @click="form.exterior_color = 'Yellow'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Yellow',
-                    }"
-                    class="r-bg-color-12 bg-active-box"
-                  ></div>
-                  <div
-                    id="Green"
-                    @click="form.exterior_color = 'Green'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Green',
-                    }"
-                    class="r-bg-color-13 bg-active-box"
-                  ></div>
-                  <div
-                    id="Teal"
-                    @click="form.exterior_color = 'Teal'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Teal',
-                    }"
-                    class="r-bg-color-14 bg-active-box"
-                  ></div>
-                  <div
-                    id="Blue"
-                    @click="form.exterior_color = 'Blue'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Blue',
-                    }"
-                    class="r-bg-color-15 bg-active-box"
-                  ></div>
-                  <div
-                    id="Purple"
-                    @click="form.exterior_color = 'Purple'"
-                    :class="{
-                      'active-color-c':
-                        form.exterior_color == 'Purple',
-                    }"
-                    class="r-bg-color-16 bg-active-box"
-                  ></div>
-                </div>
-                <input
-                  type="text"
-                  id="exterior_color"
-                  v-model="form.exterior_color"
-                  class="form-control zd-colour-name"
-                />
-              </div>
-            </div>
-            <div class="zd-f">
-              <label class="zd-la" for="interior_color">Interior Color</label>
-              <div class="zd-colour-row">
-                <div class="none-color active-color">
-                  <div
-                    id="Black"
-                    @click="form.interior_color = 'Black'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Black',
-                    }"
-                    class="i-bg-color-1 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Grey"
-                    @click="form.interior_color = 'Grey'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Grey',
-                    }"
-                    class="i-bg-color-2 bg-active-box1"
-                  ></div>
-                  <div
-                    id="White"
-                    @click="form.interior_color = 'White'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'White',
-                    }"
-                    class="i-bg-color-3 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Cream"
-                    @click="form.interior_color = 'Cream'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Cream',
-                    }"
-                    class="i-bg-color-4 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Tan"
-                    @click="form.interior_color = 'Tan'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Tan',
-                    }"
-                    class="i-bg-color-5 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Beige"
-                    @click="form.interior_color = 'Beige'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Beige',
-                    }"
-                    class="i-bg-color-6 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Brown"
-                    @click="form.interior_color = 'Brown'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Brown',
-                    }"
-                    class="i-bg-color-7 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Red"
-                    @click="form.interior_color = 'Red'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Red',
-                    }"
-                    class="i-bg-color-8 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Orange"
-                    @click="form.interior_color = 'Orange'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Orange',
-                    }"
-                    class="i-bg-color-9 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Yellow"
-                    @click="form.interior_color = 'Yellow'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Yellow',
-                    }"
-                    class="i-bg-color-10 bg-active-box1"
-                  ></div>
-                  <div
-                    id="Blue"
-                    @click="form.interior_color = 'Blue'"
-                    :class="{
-                      'active-color-s':
-                        form.interior_color == 'Blue',
-                    }"
-                    class="i-bg-color-11 bg-active-box1"
-                  ></div>
-                </div>
-                <input
-                  type="text"
-                  id="interior_color"
-                  v-model="form.interior_color"
-                  class="form-control zd-colour-name"
-                />
-              </div>
-            </div>
-
-            <div class="zd-hr"></div>
-
             <!-- Price -->
             <div class="zd-f">
               <label class="zd-la" for="price">Price</label>
@@ -1854,6 +1634,26 @@
   </div>
 </template>
 <script>
+// Colours of the old swatches (assets/css/style.css), used for the dot in the colour dropdowns
+const COLOUR_HEX = {
+  black: "#000000",
+  grey: "#939294",
+  silver: "#c1c0c2",
+  white: "#ffffff",
+  cream: "#eee7d0",
+  tan: "#d4b691",
+  beige: "#f5f5dc",
+  brown: "#974700",
+  maroon: "#7f0e24",
+  red: "#f92800",
+  orange: "#f4a201",
+  gold: "#f4b132",
+  yellow: "#fdfb03",
+  green: "#166500",
+  teal: "#1f7d7e",
+  blue: "#1e33ff",
+  purple: "#6e349c",
+};
 import vSelect from "vue-select";
 import VueSlider from "vue-slider-component";
 import DatePicker from "../Common/DatePickerAdapter.vue";
@@ -1915,6 +1715,9 @@ export default {
       internal_tag_options: [],
       action: "new",
       exterior_color: [],
+      // Colour dropdowns (Vehicle Information): same lists as the old swatches
+      exterior_colour_options: ["Black", "Grey", "Silver", "White", "Cream", "Tan", "Brown", "Maroon", "Red", "Orange", "Gold", "Yellow", "Green", "Teal", "Blue", "Purple"],
+      interior_colour_options: ["Black", "Grey", "White", "Cream", "Tan", "Beige", "Brown", "Red", "Orange", "Yellow", "Blue"],
       interior_color: [],
       trim: [],
       trims: [],
@@ -2115,6 +1918,10 @@ export default {
     },
   },
   methods: {
+    // Colour dot for the colour dropdowns (same colours as the old swatches); null for a typed name
+    colourHex(name) {
+      return COLOUR_HEX[String(name || "").trim().toLowerCase()] || null;
+    },
     // Values for the page header (Year Make Model Trim, VIN, Stock, Odometer, colour, progress, DIS, reports)
     headerPayload(apiData = {}) {
       const f = this.form;
@@ -3002,7 +2809,7 @@ export default {
 }
 
 /* ---------- Vehicle Information: two cards side by side ----------
-   Left "Vehicle Information" (label left of the input), right "Colour, Pricing & Financing" (label above).
+   Left "Vehicle Information" (label left of the input), right "Pricing & Financing" (label above).
    "#general-block-list.tab-pane" so these win over the app-wide !important form rules in app.scss. */
 #general-block-list.tab-pane .zd-vi-row {
   display: flex;
@@ -3048,7 +2855,7 @@ export default {
 
   /* Space between groups / fields */
   &.zd-vi-body > * + * {
-    margin-top: 12px;
+    margin-top: 16px;
   }
 
   /* Line between groups */
@@ -3161,23 +2968,23 @@ export default {
   }
 
   .zd-g1 {
-    grid-template-columns: 104px minmax(0, 1fr) 96px minmax(0, 1fr);
-    gap: 10px 14px;
+    grid-template-columns: 112px minmax(0, 1fr) 104px minmax(0, 1fr);
+    gap: 14px 16px;
   }
 
   .zd-g2 {
-    grid-template-columns: 104px minmax(0, 1fr) 220px;
-    gap: 10px 14px;
+    grid-template-columns: 112px minmax(0, 1fr) 220px;
+    gap: 14px 16px;
   }
 
   .zd-g3 {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 10px 14px;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px 16px;
   }
 
   .zd-g4 {
     grid-template-columns: 88px minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(0, 1fr);
-    gap: 10px 12px;
+    gap: 14px 14px;
   }
 
   .zd-span-2 {
@@ -3201,7 +3008,8 @@ export default {
 
     .form-control {
       flex: 1 1 auto;
-      min-width: 0;
+      /* Room for all 17 VIN characters (monospace + letter spacing) */
+      min-width: 24ch;
     }
   }
 
@@ -3844,5 +3652,21 @@ export default {
     object-fit: contain;
     box-shadow: none;
   }
+}
+
+/* Colour dropdowns: colour dot before the name (also in the list, which is appended to body) */
+.zd-colour-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zd-colour-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
 }
 </style>
