@@ -669,24 +669,27 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   border-color: #2563eb !important;
 }
 
+/* Decode (VIN): light blue button next to the VIN input */
 #general-block-list .zd-vin-decode.btn-primary {
   flex: 0 0 auto;
-  height: 36px !important;
-  padding: 0 1.25rem !important;
+  height: 34px !important;
+  padding: 0 14px !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
-  font-size: 0.875rem !important;
-  background: #2563eb !important;
-  border: 1px solid #2563eb !important;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2) !important;
+  font-size: 13px !important;
+  color: #2563eb !important;
+  background: #eff6ff !important;
+  border: 1px solid #dbeafe !important;
+  box-shadow: none !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
 #general-block-list .zd-vin-decode.btn-primary:hover {
-  background: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
+  color: #1d4ed8 !important;
+  background: #dbeafe !important;
+  border-color: #bfdbfe !important;
 }
 
 /* only when visible: v-show hides these links on the edit page */

@@ -158,18 +158,14 @@ export default {
       const n = Number(this.item.image_count);
       return isNaN(n) ? 0 : n;
     },
-    // Same mapping as the original InventoryItem.vue
+    // Status exactly as the API sends it (same as the detail page header); "—" when empty
     statusBadgeText() {
-      const status = this.item.status || "Active";
-      const subStatus = this.item.sub_status;
-      if (subStatus === "Deal Pending" || status === "Pending") return "Pending";
-      if (status === "Instock") return "Active";
-      if (status === "Sold") return "Sold";
-      if (status === "Archive" || status === "Unpublished") return "Not Advertised";
-      return status;
+      return this.item.status ? String(this.item.status) : "—";
     },
+    // Colour only, from the API status (Deal Pending sub status shows the pending colour)
     statusBadgeClass() {
-      const text = String(this.statusBadgeText).toLowerCase();
+      if (this.item.sub_status === "Deal Pending") return "is-pending";
+      const text = String(this.item.status || "").toLowerCase();
       if (text.includes("active") || text.includes("instock")) return "is-active";
       if (text.includes("sold")) return "is-sold";
       if (text.includes("pending")) return "is-pending";

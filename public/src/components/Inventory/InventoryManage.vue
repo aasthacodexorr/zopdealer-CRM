@@ -33,11 +33,10 @@
         </div>
 
         <!-- Top Page Header: Update Mode (old header density + one row of info chips) -->
-        <!-- Vehicle header:
-             Line 1: Year Make Model Trim · leads · progress ring | Web, Carfax, Inspection, Create Deal, ‹ ›
-             Line 2: Stock # • VIN (with copy)
-             Line 3: 30 KM • [White] • 0 Days in Stock
-             Line 4: Created: … • Updated: … -->
+        <!-- Vehicle header (same height as before):
+             Line 1: photo · Year Make Model Trim · [status] [sub status] | Create Deal, ‹ ›
+             Line 2: Stock # • VIN (with copy) • odometer
+             Strip:  Days in Stock │ progress ring + Front Line Ready │ Leads │ Carfax │ Inspection │ Website -->
         <div
           v-else-if="updateView"
           class="inventory-manage-page-header zd-zh"
@@ -51,41 +50,14 @@
           </div>
 
           <template v-if="inventory.year !== ''">
+            <!-- Line 1: title, status and sub status (display only) -->
             <div class="zd-zh__line1">
               <h2 class="zd-zh__title">{{ headerTitle }}</h2>
-              <!-- Leads: icon + count (also when 0) -->
-              <button
-                type="button"
-                class="zd-zh__leads"
-                :title="getLeadCount + (getLeadCount === 1 ? ' lead' : ' leads') + ' for this vehicle'"
-                :aria-label="getLeadCount + (getLeadCount === 1 ? ' lead' : ' leads') + ' for this vehicle'"
-                @click="searchLeadResponseByStockNumber"
-              >
-                <i class="bx bx-group"></i><span>{{ getLeadCount }}</span>
-              </button>
-              <!-- Progress ring: backend progress + progress_color -->
-              <span
-                class="zd-zh__ring"
-                :class="{ 'is-empty': progressValue === null, 'is-full': progressValue >= 100 }"
-                :title="progressValue === null ? 'Progress: coming soon' : 'Progress ' + progressValue + '%'"
-              >
-                <svg viewBox="0 0 44 44" aria-hidden="true">
-                  <circle cx="22" cy="22" r="18" class="ring-track" />
-                  <circle
-                    v-if="progressValue !== null"
-                    cx="22"
-                    cy="22"
-                    r="18"
-                    class="ring-value"
-                    :style="{ stroke: progressInfo.color }"
-                    :stroke-dasharray="progressInfo.dash"
-                  />
-                </svg>
-                <span class="ring-label">{{ progressValue === null ? "—" : progressValue + "%" }}</span>
-              </span>
+              <span v-if="inventory.status" class="zd-zh__pill zd-zh__pill--status" title="Status">{{ inventory.status }}</span>
+              <span v-if="inventory.sub_status" class="zd-zh__pill zd-zh__pill--sub" title="Sub status">{{ inventory.sub_status }}</span>
             </div>
 
-            <!-- Line 2: Stock # • VIN, with copy -->
+            <!-- Line 2: Stock # • VIN, with copy • odometer -->
             <div class="zd-zh__ids">
               <span v-if="inventory.stock_no" class="zd-zh__id" title="Stock #">
                 {{ inventory.stock_no }}
@@ -100,28 +72,112 @@
                   <i class="bx bx-copy"></i>
                 </button>
               </span>
+              <span class="zd-zh__bullet">•</span>
+              <span class="zd-zh__id" title="Odometer">{{ odometerLabel }}</span>
             </div>
 
-            <!-- Line 3: odometer • colour box (filled with that colour, name inside) • days in stock -->
-            <div class="zd-zh__line2">
-              <span>{{ odometerLabel }}</span>
-              <span class="zd-zh__bullet">•</span>
-              <span
-                v-if="inventory.exterior_color"
-                class="zd-zh__colour"
-                :style="exteriorColorChip || null"
-                :title="'Exterior Colour: ' + inventory.exterior_color"
-              >{{ inventory.exterior_color }}</span>
-              <span v-else>—</span>
-              <span class="zd-zh__bullet">•</span>
-              <span :title="'Days in stock: ' + daysInStockLabel">
-                {{ daysInStockNumber }} {{ String(daysInStockNumber) === "1" ? "Day" : "Days" }} in Stock
+            <!-- Strip: one line, items split by thin lines -->
+            <div class="zd-zh__strip">
+              <span class="zd-zh__stat" :title="'Days in stock: ' + daysInStockLabel">
+                <i class="bx bx-calendar"></i>
+                <span><strong>{{ daysInStockNumber }}</strong> {{ String(daysInStockNumber) === "1" ? "Day" : "Days" }} in Stock</span>
               </span>
-            </div>
 
-            <!-- Line 4: updated date (Created date hidden) -->
-            <div class="zd-zh__line3">
-              <span v-if="updated_at">Updated: {{ updated_at }}</span>
+              <!-- Exterior colour: box filled with that colour, name inside -->
+              <span class="zd-zh__stat" :title="'Exterior Colour: ' + (inventory.exterior_color || '—')">
+                <span
+                  v-if="inventory.exterior_color"
+                  class="zd-zh__colour"
+                  :style="exteriorColorChip || null"
+                >{{ inventory.exterior_color }}</span>
+                <span v-else class="is-none">—</span>
+                <span>Exterior Colour</span>
+              </span>
+
+              <span class="zd-zh__stat">
+                <span
+                  class="zd-zh__ring"
+                  :class="{ 'is-empty': progressValue === null, 'is-full': progressValue >= 100 }"
+                  :title="progressValue === null ? 'Progress: coming soon' : 'Progress ' + progressValue + '%'"
+                >
+                  <svg viewBox="0 0 44 44" aria-hidden="true">
+                    <circle cx="22" cy="22" r="18" class="ring-track" />
+                    <circle
+                      v-if="progressValue !== null"
+                      cx="22"
+                      cy="22"
+                      r="18"
+                      class="ring-value"
+                      :style="{ stroke: progressInfo.color }"
+                      :stroke-dasharray="progressInfo.dash"
+                    />
+                  </svg>
+                  <span class="ring-label">{{ progressValue === null ? "—" : progressValue + "%" }}</span>
+                </span>
+                <span>Front Line Ready</span>
+              </span>
+
+              <button
+                type="button"
+                class="zd-zh__stat zd-zh__stat--btn"
+                :title="getLeadCount + (getLeadCount === 1 ? ' lead' : ' leads') + ' for this vehicle'"
+                @click="searchLeadResponseByStockNumber"
+              >
+                <i class="bx bx-group"></i>
+                <span><strong>{{ getLeadCount }}</strong> {{ getLeadCount === 1 ? "Lead" : "Leads" }}</span>
+              </button>
+
+              <span class="zd-zh__stat">
+                <a
+                  v-if="carfaxUrl"
+                  :href="carfaxUrl"
+                  @click="onSampleReportLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="zd-zh__report zd-zh__report--carfax"
+                  title="Open Carfax report"
+                  aria-label="Open Carfax report"
+                >
+                  <span class="zd-zh__cfx">C</span>
+                </a>
+                <span v-else class="zd-zh__report zd-zh__report--carfax is-none" title="No Carfax report attached" aria-label="No Carfax report attached">
+                  <span class="zd-zh__cfx">C</span>
+                </span>
+                <span>Carfax</span>
+              </span>
+
+              <span class="zd-zh__stat">
+                <a
+                  v-if="inspectionUrl"
+                  :href="inspectionUrl"
+                  @click="onSampleReportLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="zd-zh__report zd-zh__report--insp"
+                  title="Open inspection report"
+                  aria-label="Open inspection report"
+                >
+                  <i class="bx bx-check"></i>
+                </a>
+                <span v-else class="zd-zh__report zd-zh__report--insp is-none" title="No inspection report attached" aria-label="No inspection report attached"></span>
+                <span>Inspection</span>
+              </span>
+
+              <a
+                v-if="showVDPUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                :href="inventory.page_url"
+                class="zd-zh__stat zd-zh__stat--link"
+                title="View on Website"
+              >
+                <i class="bx bx-globe"></i>
+                <span>Website</span>
+              </a>
+              <span v-else class="zd-zh__stat is-none" title="Not shown on the website">
+                <i class="bx bx-globe"></i>
+                <span>Website</span>
+              </span>
             </div>
           </template>
           <!-- Loading: same lines and heights, so nothing moves when the data arrives -->
@@ -129,60 +185,17 @@
             <div class="zd-zh__line1">
               <span class="zd-skeleton zd-skeleton--title"></span>
               <span class="zd-skeleton zd-skeleton--badge"></span>
-              <span class="zd-zh__ring is-skeleton"></span>
             </div>
             <div class="zd-zh__ids">
               <span class="zd-skeleton zd-skeleton--badge"></span>
             </div>
-            <div class="zd-zh__line2">
+            <div class="zd-zh__strip">
               <span class="zd-skeleton zd-skeleton--meta"></span>
-            </div>
-            <div class="zd-zh__line3">
-              <span class="zd-skeleton zd-skeleton--dates"></span>
             </div>
           </template>
 
-          <!-- Right side: Web, Carfax, Inspection (same size), Create Deal, previous / next -->
+          <!-- Right side: Create Deal, previous / next -->
           <div class="zd-zh__actions">
-            <a
-              v-if="showVDPUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              :href="inventory.page_url"
-              class="zd-zh__icon-btn"
-              title="View on Website"
-              aria-label="View on Website"
-            >
-              <i class="bx bx-globe"></i>
-            </a>
-            <a
-              v-if="carfaxUrl"
-              :href="carfaxUrl"
-              @click="onSampleReportLink"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="zd-zh__report zd-zh__report--carfax"
-              title="Open Carfax report"
-              aria-label="Open Carfax report"
-            >
-              <span class="zd-zh__cfx">C</span>
-            </a>
-            <span v-else class="zd-zh__report zd-zh__report--carfax is-none" title="No Carfax report attached" aria-label="No Carfax report attached">
-              <span class="zd-zh__cfx">C</span>
-            </span>
-            <a
-              v-if="inspectionUrl"
-              :href="inspectionUrl"
-              @click="onSampleReportLink"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="zd-zh__report zd-zh__report--insp"
-              title="Open inspection report"
-              aria-label="Open inspection report"
-            >
-              <i class="bx bx-check"></i>
-            </a>
-            <span v-else class="zd-zh__report zd-zh__report--insp is-none" title="No inspection report attached" aria-label="No inspection report attached"></span>
             <router-link
               :to="{
                 name: 'deal-create',
@@ -217,6 +230,7 @@
             </div>
           </div>
         </div>
+
         <!-- Section tabs: below the vehicle header (header and tabs stay fixed; only the content scrolls) -->
         <nav v-if="updateView" class="inventory-top-tabs" aria-label="Inventory sections">
           <ul class="nav inventory-top-tabs__list" role="tablist">
@@ -1283,6 +1297,7 @@ export default {
           vin: match.vin || "",
           page_url: match.page_url || "",
           status: match.status || "",
+          sub_status: match.sub_status || "",
           image_urls: match.image_urls || "",
           odometer: match.odometer,
           km_miles: match.km_miles,
@@ -1896,7 +1911,9 @@ ul.nav.nav-tabs {
   }
 }
 
-@media (min-width: 992px) {
+/* Laptop and tablet (768px+, also a small browser window or 125% zoom with DevTools open):
+   page height fixed, header + tabs stay at the top, only the section below scrolls */
+@media (min-width: 768px) {
   .inventory-manage-root.is-manage-mode {
     .app-content.content.inventory-manage-shell {
       height: 100vh !important;
@@ -2118,7 +2135,7 @@ ul.nav.nav-tabs {
 
 /* Desktop: tabs and the vehicle header stay fixed at the top; only the section below them scrolls.
    The section's title + Save bar sticks to the top of that scroll area so Save is always reachable. */
-@media (min-width: 992px) {
+@media (min-width: 768px) {
   .inventory-manage-root.is-manage-mode {
     .inventory-manage-scroll {
       display: flex;
@@ -3243,14 +3260,13 @@ ul.nav.nav-tabs {
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     "back thumb line1 actions"
-    ".    thumb ids   ."
-    ".    thumb line2 ."
-    ".    thumb line3 .";
-  grid-template-rows: auto auto auto auto;
+    ".    thumb ids   ids"
+    ".    strip strip strip";
+  grid-template-rows: auto auto auto;
   align-items: center;
   column-gap: 14px;
   row-gap: 3px;
-  padding: 10px 16px !important;
+  padding: 10px 16px 4px !important;
 }
 
 /* Back arrow and right-side buttons on the title line */
@@ -3350,15 +3366,17 @@ ul.nav.nav-tabs {
   }
 }
 
-/* Small progress ring on the title line */
+/* Progress ring in the strip: same size as the listing table (38px) */
 .zd-zh__ring {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
+  /* Ring stays 38px but doesn't make the strip taller (less space above and below it) */
+  margin: -5px 0;
 
   svg {
     position: absolute;
@@ -3383,8 +3401,9 @@ ul.nav.nav-tabs {
 
   .ring-label {
     position: relative;
-    font-size: 8.5px;
+    font-size: 10px;
     font-weight: 700;
+    letter-spacing: -0.3px;
     color: #0f172a;
   }
 
@@ -3394,7 +3413,7 @@ ul.nav.nav-tabs {
 
   /* "100%" is one character longer: smaller so it stays inside the ring */
   &.is-full .ring-label {
-    font-size: 7.5px;
+    font-size: 9px;
     letter-spacing: -0.3px;
   }
 
@@ -3404,13 +3423,124 @@ ul.nav.nav-tabs {
   }
 }
 
-/* Line 2: Stock # • VIN */
+/* Line 2: Stock # • VIN • odometer (smaller grey text) */
 .zd-zh__ids {
   grid-area: ids;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   min-width: 0;
+
+  .zd-zh__id {
+    font-size: 12.5px;
+    color: #64748b;
+  }
+}
+
+/* Status and sub status pills next to the title (display only) */
+.zd-zh__pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--status {
+    background: #e0ecff;
+    color: #1d4ed8;
+  }
+
+  &--sub {
+    background: #dcfce7;
+    color: #15803d;
+  }
+}
+
+/* Strip: one line under the photo, items split by thin lines */
+.zd-zh__strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-width: 0;
+  /* Hides the divider of the first item on every row (also after wrapping).
+     5px room above and below (taken back with negative margins) so the progress ring is not cut. */
+  overflow: hidden;
+  padding: 5px 0;
+  margin: -4px 0 -5px;
+}
+
+/* Items fill the full width, each centred in its part. On narrow screens they wrap
+   and the items of each row stretch to fill it (no single item left alone in the middle). */
+.zd-zh__stat {
+  flex: 1 1 auto;
+  margin-left: -1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #e2e8f0;
+  background: transparent;
+  font-size: 13px;
+  color: #334155;
+  white-space: nowrap;
+  text-decoration: none;
+
+  > i {
+    font-size: 19px;
+    color: #475569;
+  }
+
+  strong {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Carfax / Inspection icons a little smaller inside the strip */
+  .zd-zh__report {
+    width: 26px;
+    height: 26px;
+
+    i {
+      font-size: 19px;
+    }
+  }
+
+  .zd-zh__cfx {
+    font-size: 14px;
+  }
+
+  &--btn,
+  &--link {
+    cursor: pointer;
+
+    &:hover {
+      color: #2563eb;
+      text-decoration: none;
+
+      > i {
+        color: #2563eb;
+      }
+    }
+  }
+
+  &--link > i {
+    color: #2563eb;
+  }
+
+  &.is-none {
+    color: #94a3b8;
+
+    > i {
+      color: #cbd5e1;
+    }
+  }
 }
 
 .zd-zh__line2,
@@ -3614,15 +3744,51 @@ ul.nav.nav-tabs {
   }
 }
 
-/* Narrow screens: the buttons go below the details */
+/* Strip on smaller widths: a little tighter so it stays on one line down to ~1000px */
 @media (max-width: 1199.98px) {
+  .zd-zh__stat {
+    padding: 0 8px;
+    font-size: 12.5px;
+
+    > i {
+      font-size: 17px;
+    }
+  }
+
+  .zd-zh__ring {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Narrower (tablet / small window): a tidy grid, 4 items per row, instead of one item left alone */
+@media (max-width: 991.98px) {
+  .zd-zh__strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+
+  .zd-zh__stat {
+    justify-content: flex-start;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .zd-zh__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small screens: the buttons go below the details (on laptops they stay on the title line) */
+@media (max-width: 767.98px) {
   .inventory-manage-page-header.zd-zh {
     grid-template-columns: auto auto minmax(0, 1fr);
     grid-template-areas:
       "back thumb line1"
       ".    thumb ids"
-      ".    thumb line2"
-      ".    thumb line3"
+      ".    strip strip"
       ".    actions actions";
   }
 
@@ -3638,8 +3804,7 @@ ul.nav.nav-tabs {
     grid-template-areas:
       "back line1"
       ".    ids"
-      ".    line2"
-      ".    line3"
+      "strip strip"
       "actions actions";
   }
 
