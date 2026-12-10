@@ -74,6 +74,10 @@
               </span>
               <span class="zd-zh__bullet">•</span>
               <span class="zd-zh__id" title="Odometer">{{ odometerLabel }}</span>
+              <template v-if="updated_at">
+                <span class="zd-zh__bullet">•</span>
+                <span class="zd-zh__id" title="Last updated">Updated: {{ updated_at }}</span>
+              </template>
             </div>
 
             <!-- Strip: one line, items split by thin lines -->
