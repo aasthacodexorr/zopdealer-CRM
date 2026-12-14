@@ -13,521 +13,946 @@
       @hide="lightboxVisible = false"
     ></vue-easy-lightbox>
 
-    <!-- Left Floating Toggle/Close Sidebar Handle (matches Image) -->
-    <a
-      class="preview-sidebar-toggle"
-      role="button"
-      title="Close Sidebar"
-      @click="$emit('close')"
-    >
-      <i class="bx bx-chevrons-right text-white"></i>
-    </a>
+    <!-- Top Utility Bar -->
+    <div class="zd-pv-topbar">
+      <button
+        type="button"
+        class="zd-pv-icon-btn zd-pv-icon-btn--plain"
+        title="Close Panel"
+        @click="$emit('close')"
+      >
+        <i class="bx bx-chevron-left"></i>
+      </button>
 
-    <!-- Top Floating Close Button -->
-    <button
-      type="button"
-      class="preview-close-btn"
-      title="Close Preview"
-      @click="$emit('close')"
-    >
-      <i class="bx bx-x"></i>
-    </button>
+      <div class="zd-pv-topbar-right">
+        <button
+          type="button"
+          class="zd-pv-icon-btn zd-pv-icon-btn--plain"
+          title="Download Window Sticker"
+          @click="downloadWindowSticker"
+        >
+          <i class="bx bx-printer"></i>
+        </button>
+        <button
+          type="button"
+          class="zd-pv-icon-btn zd-pv-icon-btn--plain"
+          title="Open Full Vehicle Details"
+          @click="openFullDetails"
+        >
+          <i class="bx bx-link-external"></i>
+        </button>
+        <button
+          type="button"
+          class="zd-pv-icon-btn zd-pv-icon-btn--plain"
+          title="Close Preview"
+          @click="$emit('close')"
+        >
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+    </div>
 
     <!-- Scrollable Panel Body -->
     <div class="preview-scroll-container" ref="scrollContainer">
-      <!-- 1. Vehicle Image Gallery -->
-      <div class="preview-gallery-container">
-        <div class="preview-image-wrapper">
+      <!-- 1. Vehicle Title & Status -->
+      <div class="zd-pv-header">
+        <div class="zd-pv-title-row">
+          <h2 class="zd-pv-title" :title="vehicleTitle">{{ vehicleTitle }}</h2>
+          <div :class="['zd-pv-status-pill', statusBadgeClass]">
+            <div class="zd-pv-status-main">
+              <span class="zd-pv-status-dot"></span>
+              <span>{{ displayStatusText }}</span>
+            </div>
+            <span v-if="displaySubStatus" class="zd-pv-substatus">{{ displaySubStatus }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Photo Mosaic Gallery -->
+      <div class="zd-pv-mosaic" :class="{ 'is-single': mosaicSidePhotos.length === 0 }">
+        <div class="zd-pv-mosaic-main" @click="hasRealPhotos && openLightboxAt(0)">
           <img
-            :src="currentImageUrl"
+            :src="galleryImageUrls[0]"
             :alt="vehicleTitle"
-            class="preview-main-image"
             :class="{ 'is-placeholder': !hasRealPhotos }"
-            @click="hasRealPhotos && (lightboxVisible = true)"
             @error="handleImageError"
           />
-
-          <!-- Navigation Chevrons -->
-          <button
-            v-if="galleryImageUrls.length > 1"
-            type="button"
-            class="gallery-nav-btn gallery-nav-prev"
-            title="Previous Image"
-            @click.stop="prevImage"
-          >
-            <i class="bx bx-chevron-left"></i>
-          </button>
-          <button
-            v-if="galleryImageUrls.length > 1"
-            type="button"
-            class="gallery-nav-btn gallery-nav-next"
-            title="Next Image"
-            @click.stop="nextImage"
-          >
-            <i class="bx bx-chevron-right"></i>
-          </button>
-
-          <!-- Counter Badge: only with 2 or more real photos (not for the "Photos coming soon" placeholder) -->
-          <div v-if="realPhotoCount > 1" class="gallery-counter-badge">
-            # {{ currentImageIndex + 1 }}/{{ totalImagesCount }}
+          <div v-if="realPhotoCount > 0" class="zd-pv-photo-badge">
+            <i class="bx bx-image"></i>
+            <span>1/{{ realPhotoCount }}</span>
           </div>
         </div>
-      </div>
 
-      <!-- 2. Vehicle Information Header -->
-      <div class="preview-header-section">
-        <h2 class="preview-vehicle-title" :title="vehicleTitle">
-          {{ vehicleTitle }}
-        </h2>
-
-        <div class="preview-meta-row">
-          <span class="preview-stock-no">
-            Stock #: <strong>{{ displayStockNo }}</strong>
-          </span>
-
-          <span :class="['preview-status-badge', statusBadgeClass]">
-            {{ displayStatusText }}
-          </span>
-
-          <!-- Only for an Instock vehicle with a website link (same rule as the detail page) -->
-          <button
-            v-if="canShowVdp"
-            type="button"
-            class="preview-website-btn"
-            title="Open VDP in new tab"
-            @click.stop="openVdpInNewTab"
+        <div v-if="mosaicSidePhotos.length > 0" class="zd-pv-mosaic-grid">
+          <div
+            v-for="(thumb, idx) in mosaicSidePhotos"
+            :key="idx"
+            class="zd-pv-mosaic-tile"
+            @click="openLightboxAt(idx + 1)"
           >
-            <span>View on Website</span>
-            <i class="bx bx-link-external ml-1"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. Preview Tabs Navigation & Content -->
-      <div class="preview-tabs-container">
-        <div class="preview-tab-layout">
-          <!-- Left Tab Navigation Sidebar -->
-          <div class="preview-tabs-sidebar">
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'overview' }"
-              @click="activeTab = 'overview'"
+            <img :src="thumb" :alt="vehicleTitle" @error="handleImageError" />
+            <div
+              v-if="idx === 3 && extraPhotosCount > 0"
+              class="zd-pv-mosaic-more"
             >
-              Overview
-            </button>
-            <!-- Attachments and Disclosures tabs hidden: their details now show in the
-                 "Attachments & Links" and "Disclosures & Notes" cards below.
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'attachments' }"
-              @click="activeTab = 'attachments'"
-            >
-              Attachments
-              <span v-if="files.length > 0" class="tab-count-badge">{ { files.length } }</span>
-            </button>
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'disclosures' }"
-              @click="activeTab = 'disclosures'"
-            >
-              Disclosures
-            </button>
-            -->
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'additional' }"
-              @click="activeTab = 'additional'"
-            >
-              Additional Info
-            </button>
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'history' }"
-              @click="activeTab = 'history'"
-            >
-              History
-              <span v-if="deals.length > 0" class="tab-count-badge">{{ deals.length }}</span>
-            </button>
-            <button
-              type="button"
-              class="preview-tab-item"
-              :class="{ active: activeTab === 'notes' }"
-              @click="activeTab = 'notes'"
-            >
-              Notes
-              <span v-if="all_notes.length > 0" class="tab-count-badge">{{ all_notes.length }}</span>
-            </button>
-          </div>
-
-          <!-- Right Content Area For Active Tab -->
-          <div class="preview-tab-content-area">
-            <!-- TAB: Overview -->
-            <div v-show="activeTab === 'overview'" class="tab-pane-content">
-              <h5 class="preview-tab-heading">Overview</h5>
-              <div class="preview-key-value-list">
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Exterior Colour</span>
-                  <span class="preview-kv-value">{{ displayExteriorColor }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Interior Colour</span>
-                  <span class="preview-kv-value">{{ displayInteriorColor }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Engine</span>
-                  <span class="preview-kv-value">{{ displayEngine }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Transmission</span>
-                  <span class="preview-kv-value">{{ displayTransmission }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Drivetrain</span>
-                  <span class="preview-kv-value">{{ displayDrivetrain }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Fuel Type</span>
-                  <span class="preview-kv-value">{{ displayFuelType }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Fuel Economy</span>
-                  <span class="preview-kv-value">{{ displayFuelEconomy }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Doors / Seats</span>
-                  <span class="preview-kv-value">{{ displayDoorsSeats }}</span>
-                </div>
-
-                <div class="preview-kv-row" v-if="displayLocation">
-                  <span class="preview-kv-label">Location</span>
-                  <span class="preview-kv-value">{{ displayLocation }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Feed ID</span>
-                  <span class="preview-kv-value">{{ displayFeedId }}</span>
-                </div>
-
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Last Sync</span>
-                  <span class="preview-kv-value">{{ displayLastSync }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB: Attachments (hidden, shown in Attachments & Links card)
-            <div v-show="activeTab === 'attachments'" class="tab-pane-content">
-              <div v-if="files.length > 0" class="preview-attachments-list">
-                <div
-                  v-for="file in files"
-                  :key="file.id + '_attach'"
-                  class="preview-attachment-card"
-                >
-                  <div class="preview-attachment-info">
-                    <i class="bx bxs-file-pdf attachment-icon"></i>
-                    <span class="attachment-name">{ { file.header || 'Document' } }</span>
-                  </div>
-                  <a
-                    :href="parseAbsoluteOrRelativeUrl(file.file_url)"
-                    target="_blank"
-                    class="attachment-view-link"
-                    title="Open Document"
-                  >
-                    View <i class="bx bx-link-external"></i>
-                  </a>
-                </div>
-              </div>
-              <div v-else class="preview-empty-state">
-                <i class="bx bx-paperclip empty-icon"></i>
-                <p>No attachments available for this vehicle.</p>
-              </div>
-            </div>
-            -->
-
-            <!-- TAB: Disclosures (hidden, shown in Disclosures & Notes card)
-            <div v-show="activeTab === 'disclosures'" class="tab-pane-content">
-              <div class="preview-key-value-list">
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Brand</span>
-                  <span class="preview-kv-value">{ { disclosures.brand || 'No' } }</span>
-                </div>
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Certified</span>
-                  <span class="preview-kv-value">{ { disclosures.certified || 'No' } }</span>
-                </div>
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Rebuilt Status</span>
-                  <span class="preview-kv-value">{ { disclosures.rebuilt_status || 'No' } }</span>
-                </div>
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Accident History</span>
-                  <span class="preview-kv-value">{ { disclosures.accident_history || 'No' } }</span>
-                </div>
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Lien Status</span>
-                  <span class="preview-kv-value">{ { disclosures.lien_status || 'Clear' } }</span>
-                </div>
-                <div v-if="disclosures.complete_disclosure" class="mt-2">
-                  <label class="preview-kv-label d-block mb-1">Complete Disclosure</label>
-                  <p class="preview-disclosure-text">{ { disclosures.complete_disclosure } }</p>
-                </div>
-              </div>
-            </div>
-            -->
-
-            <!-- TAB: Additional Info -->
-            <div v-show="activeTab === 'additional'" class="tab-pane-content">
-              <div class="preview-key-value-list">
-                <div class="preview-kv-row" v-if="formData.vehicle_type || item.vehicle_type">
-                  <span class="preview-kv-label">Vehicle Type</span>
-                  <span class="preview-kv-value">{{ formData.vehicle_type || item.vehicle_type }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="formData.fuel_type">
-                  <span class="preview-kv-label">Fuel Type</span>
-                  <span class="preview-kv-value">{{ formData.fuel_type }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="formData.door">
-                  <span class="preview-kv-label">Doors</span>
-                  <span class="preview-kv-value">{{ formData.door }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="formData.passengers">
-                  <span class="preview-kv-label">Passengers</span>
-                  <span class="preview-kv-value">{{ formData.passengers }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="formData.stock_date || item.stock_date">
-                  <span class="preview-kv-label">Stock Date</span>
-                  <span class="preview-kv-value">{{ formData.stock_date || item.stock_date }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="item.days_in_stock != null">
-                  <span class="preview-kv-label">Days in Stock</span>
-                  <span class="preview-kv-value">{{ item.days_in_stock }}</span>
-                </div>
-                <div class="preview-kv-row" v-if="formData.location || item.location">
-                  <span class="preview-kv-label">Location</span>
-                  <span class="preview-kv-value">{{ formData.location || item.location }}</span>
-                </div>
-                <div class="preview-kv-row">
-                  <span class="preview-kv-label">Website Visibility</span>
-                  <span class="preview-kv-value">{{ item.visibility == '1' ? 'Visible (ON)' : 'Hidden (OFF)' }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB: History -->
-            <div v-show="activeTab === 'history'" class="tab-pane-content">
-              <!-- Deals Section -->
-              <h5 class="preview-sub-title mb-1">Deals ({{ deals.length }})</h5>
-              <div v-if="deals.length > 0" class="preview-history-list mb-2">
-                <div v-for="deal in deals" :key="deal.id" class="preview-history-card">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <span class="font-weight-bold">
-                      {{ getDealCustomerName(deal) }}
-                    </span>
-                    <span class="badge badge-light-primary">{{ deal.status }}</span>
-                  </div>
-                  <!-- Type and date one below the other, so the date is never cut -->
-                  <div class="preview-deal-meta text-muted small mt-1">
-                    <span>{{ deal.type }}</span>
-                    <span class="preview-deal-date">
-                      <i class="bx bx-calendar"></i>{{ formatDate(deal.date) }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div v-else class="preview-empty-state mb-2">
-                <p>No deals recorded for this vehicle.</p>
-              </div>
-
-            </div>
-
-            <!-- TAB: Notes -->
-            <div v-show="activeTab === 'notes'" class="tab-pane-content">
-              <h5 class="preview-sub-title mb-1">Notes ({{ all_notes.length }})</h5>
-              <div v-if="all_notes.length > 0" class="preview-history-list">
-                <div v-for="note in all_notes" :key="note.id" class="preview-history-card">
-                  <div class="font-weight-bold text-dark">{{ note.title }}</div>
-                  <p v-if="note.description" class="small text-muted mb-1">{{ note.description }}</p>
-                  <div class="d-flex justify-content-between text-muted small">
-                    <span>{{ formatDateTime(note.updated_at) }}</span>
-                  </div>
-                </div>
-              </div>
-              <div v-else class="preview-empty-state">
-                <p>No notes for this vehicle.</p>
-              </div>
+              +{{ extraPhotosCount }}
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. Section: Attachments & Links -->
-      <div class="preview-section-card">
-        <h4 class="preview-section-title">
-          Attachments & Links
-          <span v-if="files.length > 0" class="preview-section-count">({{ files.length }})</span>
-        </h4>
-
-        <div v-if="canShowVdp" class="preview-doc-row">
-          <div class="preview-doc-left">
-            <i class="bx bx-globe preview-doc-icon text-primary"></i>
-            <span class="preview-doc-name">Website / VDP</span>
-          </div>
-          <a
-            v-if="formData.page_url || (item && item.page_url)"
-            :href="formData.page_url || item.page_url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="preview-doc-view-link"
-          >
-            View <i class="bx bx-link-external ml-50"></i>
-          </a>
+      <!-- Stock # & VIN row (below gallery, matching reference) -->
+      <div class="zd-pv-ids">
+        <span class="zd-pv-id-item">
+          <span class="zd-pv-id-label">Stock #</span>
+          <strong class="zd-pv-id-val">{{ displayStockNo }}</strong>
           <button
-            v-else
+            v-if="displayStockNo !== '—'"
             type="button"
-            class="preview-doc-view-link"
-            @click="openVdpInNewTab"
+            class="zd-pv-copy-btn"
+            title="Copy Stock #"
+            @click.stop="doCopy(displayStockNo)"
           >
-            View <i class="bx bx-link-external ml-50"></i>
+            <i class="bx bx-copy"></i>
           </button>
-        </div>
-
-        <div class="preview-doc-row">
-          <div class="preview-doc-left">
-            <span class="preview-carfax-logo">CARFAX</span>
-            <span class="preview-doc-name ml-1">CARFAX History Report</span>
-          </div>
+        </span>
+        <span class="zd-pv-id-item">
+          <span class="zd-pv-id-label">VIN</span>
+          <strong class="zd-pv-id-val">{{ displayVin }}</strong>
           <button
+            v-if="displayVin !== '—'"
             type="button"
-            class="preview-doc-view-link"
-            @click="openCarfaxReport"
+            class="zd-pv-copy-btn"
+            title="Copy VIN"
+            @click.stop="doCopy(displayVin)"
           >
-            View <i class="bx bx-link-external ml-50"></i>
+            <i class="bx bx-copy"></i>
           </button>
-        </div>
+        </span>
+      </div>
 
-        <div class="preview-doc-row">
-          <div class="preview-doc-left">
-            <i class="bx bxs-file-pdf preview-doc-icon text-danger"></i>
-            <span class="preview-doc-name">Repair Report</span>
-          </div>
-          <button
-            type="button"
-            class="preview-doc-view-link"
-            @click="openRepairReport"
-          >
-            View <i class="bx bx-link-external ml-50"></i>
-          </button>
-        </div>
-
-        <div class="preview-doc-row">
-          <div class="preview-doc-left">
-            <i class="bx bxs-purchase-tag-alt preview-doc-icon text-warning"></i>
-            <span class="preview-doc-name">Window Sticker</span>
-          </div>
-          <button
-            type="button"
-            class="preview-doc-view-link"
-            @click="downloadWindowSticker"
-          >
-            View <i class="bx bx-link-external ml-50"></i>
-          </button>
-        </div>
-
-        <!-- Other uploaded files (the ones CARFAX / Repair Report rows already open are not repeated) -->
-        <div
-          v-for="file in otherFiles"
-          :key="file.id + '_doc'"
-          class="preview-doc-row"
+      <!-- 3. Primary Action Buttons -->
+      <div class="zd-pv-actions">
+        <router-link
+          :to="{
+            name: 'deal-create',
+            params: { preselected_stock_no: displayStockNo !== '—' ? displayStockNo : '' },
+          }"
+          class="zd-pv-btn zd-pv-btn--primary"
         >
-          <div class="preview-doc-left">
-            <i class="bx bxs-file preview-doc-icon text-secondary"></i>
-            <span class="preview-doc-name">{{ file.header || 'Document' }}</span>
-          </div>
-          <a
-            :href="parseAbsoluteOrRelativeUrl(file.file_url)"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="preview-doc-view-link"
+          Create Deal
+        </router-link>
+
+        <button
+          type="button"
+          class="zd-pv-btn zd-pv-btn--outline"
+          @click="openFullDetails"
+        >
+          <i class="bx bx-briefcase-alt-2"></i>
+          <span>Desk Deal</span>
+        </button>
+
+        <div class="zd-pv-more-wrap">
+          <button
+            type="button"
+            class="zd-pv-btn zd-pv-btn--icon"
+            title="More actions"
+            @click.stop="moreMenuOpen = !moreMenuOpen"
           >
-            View <i class="bx bx-link-external ml-50"></i>
-          </a>
+            <i class="bx bx-dots-vertical-rounded"></i>
+          </button>
+          <div v-if="moreMenuOpen" class="zd-pv-more-menu" @click.stop>
+            <button v-if="canShowVdp" type="button" @click="moreMenuOpen = false; openVdpInNewTab()">
+              <i class="bx bx-globe"></i> View on Website
+            </button>
+            <button type="button" @click="moreMenuOpen = false; openCarfaxReport()">
+              <i class="bx bx-file"></i> CARFAX Report
+            </button>
+            <button type="button" @click="moreMenuOpen = false; openRepairReport()">
+              <i class="bx bxs-file-pdf"></i> Repair Report
+            </button>
+            <button type="button" @click="moreMenuOpen = false; downloadWindowSticker()">
+              <i class="bx bxs-purchase-tag-alt"></i> Window Sticker
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- 5. Section: Disclosures & Notes -->
-      <div class="preview-section-card">
-        <h4 class="preview-section-title">Disclosures</h4>
+      <!-- 4. Horizontal Tabs Bar -->
+      <div class="zd-pv-tabs" role="tablist">
+        <button
+          v-for="tab in tabs"
+          :key="tab.key"
+          type="button"
+          role="tab"
+          class="zd-pv-tab"
+          :class="{ active: activeTab === tab.key }"
+          @click="activeTab = tab.key"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-purchase-tag text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Brand</span>
+      <!-- 5. Tab Panels -->
+      <div class="zd-pv-tab-body">
+        <!-- ==================== TAB: OVERVIEW ==================== -->
+        <div v-show="activeTab === 'overview'" class="zd-pv-stack">
+          <!-- 4 Readiness Summary Pills -->
+          <div class="zd-pv-summary-pills">
+            <div class="zd-pv-pill-card">
+              <i class="bx bxs-check-circle" :class="realPhotoCount > 0 ? 'text-success' : 'text-muted'"></i>
+              <div class="zd-pv-pill-text">
+                <strong>Photos</strong>
+                <span>{{ realPhotoCount }}/{{ Math.max(realPhotoCount, 1) }}</span>
+              </div>
+            </div>
+            <div class="zd-pv-pill-card">
+              <i class="bx bxs-check-circle" :class="dviIsComplete ? 'text-success' : 'text-muted'"></i>
+              <div class="zd-pv-pill-text">
+                <strong>DVI {{ dviIsComplete ? 'Complete' : (dviListing.length > 0 ? 'In Progress' : 'Pending') }}</strong>
+                <a href="javascript:void(0)" @click="activeTab = 'dvi'">View Report</a>
+              </div>
+            </div>
+            <div class="zd-pv-pill-card">
+              <i class="bx bxs-check-circle" :class="hasPurchaseInfo ? 'text-success' : 'text-muted'"></i>
+              <div class="zd-pv-pill-text">
+                <strong>Purchase Info</strong>
+                <span>{{ hasPurchaseInfo ? 'Added' : 'Not Added' }}</span>
+              </div>
+            </div>
+            <div class="zd-pv-pill-card">
+              <i class="bx bxs-check-circle" :class="item.visibility == '1' ? 'text-success' : 'text-muted'"></i>
+              <div class="zd-pv-pill-text">
+                <strong>Advertised</strong>
+                <span>{{ item.visibility == '1' ? 'Visible' : 'Hidden' }}</span>
+              </div>
+            </div>
           </div>
-          <span class="preview-disc-value">
-            {{ disclosures.brand || 'No' }}
-          </span>
+
+          <!-- 2-Column: Vehicle Status + Pricing & Margin -->
+          <div class="zd-pv-grid-2">
+            <div class="zd-pv-card">
+              <div class="zd-pv-card-head">
+                <h6>Vehicle Status</h6>
+                <span v-if="savingField === 'status' || savingField === 'sub_status' || savingField === 'location'" class="zd-pv-saving">Saving...</span>
+              </div>
+              <div class="zd-pv-kv-list">
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Status</span>
+                  <select
+                    v-model="formData.status"
+                    class="zd-pv-inline-select"
+                    :disabled="!!savingField"
+                    @change="saveQuickFields({ status: formData.status })"
+                  >
+                    <option v-for="st in statusOptions" :key="st" :value="st">{{ st }}</option>
+                  </select>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Sub Status</span>
+                  <select
+                    v-model="formData.sub_status"
+                    class="zd-pv-inline-select"
+                    :disabled="!!savingField"
+                    @change="saveQuickFields({ sub_status: formData.sub_status })"
+                  >
+                    <option value="">— Select —</option>
+                    <option v-for="sub in subStatusOptions" :key="sub" :value="sub">{{ sub }}</option>
+                  </select>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Location</span>
+                  <select
+                    v-model="formData.location"
+                    class="zd-pv-inline-select"
+                    :disabled="!!savingField"
+                    @change="saveQuickFields({ location: formData.location })"
+                  >
+                    <option value="">— Select —</option>
+                    <option v-for="loc in locationOptions" :key="loc" :value="loc">{{ loc }}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="zd-pv-card">
+              <div class="zd-pv-card-head zd-pv-card-head--tight">
+                <h6>Pricing & Margin</h6>
+                <button
+                  type="button"
+                  class="zd-pv-eye-btn"
+                  :title="showCostDetails ? 'Hide Cost & Margin' : 'Show Cost & Margin'"
+                  @click="showCostDetails = !showCostDetails"
+                >
+                  <i :class="showCostDetails ? 'bx bx-show' : 'bx bx-hide'"></i>
+                </button>
+              </div>
+              <div class="zd-pv-kv-list">
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Regular Price</span>
+                  <div v-if="editingField === 'price'" class="zd-pv-inline-edit-wrap">
+                    <input
+                      v-model="editPriceValue"
+                      type="number"
+                      class="zd-pv-inline-input"
+                      @keyup.enter="commitPriceEdit"
+                      @keyup.esc="editingField = null"
+                    />
+                    <button type="button" class="zd-pv-mini-edit is-save" title="Save" @click="commitPriceEdit"><i class="bx bx-check"></i></button>
+                    <button type="button" class="zd-pv-mini-edit" title="Cancel" @click="editingField = null"><i class="bx bx-x"></i></button>
+                  </div>
+                  <span v-else class="zd-pv-price-edit">
+                    <span class="zd-pv-v font-weight-bold">{{ displayRegularPrice }}</span>
+                    <button type="button" class="zd-pv-mini-edit" title="Edit Price" @click="startPriceEdit"><i class="bx bx-pencil"></i></button>
+                  </span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Special Price</span>
+                  <div v-if="editingField === 'special_price'" class="zd-pv-inline-edit-wrap">
+                    <input
+                      v-model="editSpecialPriceValue"
+                      type="number"
+                      class="zd-pv-inline-input"
+                      @keyup.enter="commitSpecialPriceEdit"
+                      @keyup.esc="editingField = null"
+                    />
+                    <button type="button" class="zd-pv-mini-edit is-save" title="Save" @click="commitSpecialPriceEdit"><i class="bx bx-check"></i></button>
+                    <button type="button" class="zd-pv-mini-edit" title="Cancel" @click="editingField = null"><i class="bx bx-x"></i></button>
+                  </div>
+                  <span v-else class="zd-pv-price-edit">
+                    <span class="zd-pv-v font-weight-bold">{{ displaySpecialPrice }}</span>
+                    <button type="button" class="zd-pv-mini-edit" title="Edit Special Price" @click="startSpecialPriceEdit"><i class="bx bx-pencil"></i></button>
+                  </span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Cost</span>
+                  <span class="zd-pv-v">{{ showCostDetails ? displayLandedCost : '•••••' }}</span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Gross Profit</span>
+                  <span class="zd-pv-v" :class="showCostDetails && grossProfitValue >= 0 ? 'text-success font-weight-bold' : ''">
+                    {{ showCostDetails ? displayGrossProfit : '•••••' }}
+                  </span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Margin</span>
+                  <span class="zd-pv-v">{{ showCostDetails ? displayMarginPercent : '•••••' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Odometer Strip -->
+          <div class="zd-pv-card zd-pv-odo-bar">
+            <div class="zd-pv-odo-left">
+              <i class="bx bx-tachometer"></i>
+              <span class="zd-pv-k">Odometer</span>
+              <div v-if="editingField === 'odometer'" class="zd-pv-inline-edit-wrap">
+                <input
+                  v-model="editOdometerValue"
+                  type="number"
+                  class="zd-pv-inline-input"
+                  @keyup.enter="commitOdometerEdit"
+                  @keyup.esc="editingField = null"
+                />
+                <select v-model="editOdometerUnit" class="zd-pv-mini-select">
+                  <option value="KM">KM</option>
+                  <option value="Miles">Miles</option>
+                </select>
+                <button type="button" class="zd-pv-mini-edit is-save" title="Save" @click="commitOdometerEdit"><i class="bx bx-check"></i></button>
+                <button type="button" class="zd-pv-mini-edit" title="Cancel" @click="editingField = null"><i class="bx bx-x"></i></button>
+              </div>
+              <strong v-else class="zd-pv-odo-val">{{ displayOdometer }}</strong>
+            </div>
+            <button v-if="editingField !== 'odometer'" type="button" class="zd-pv-mini-edit" title="Edit Odometer" @click="startOdometerEdit">
+              <i class="bx bx-pencil"></i>
+            </button>
+          </div>
+
+          <!-- Lead Activity -->
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Lead Activity ({{ leads.length }} Total)</h6>
+              <button type="button" class="zd-pv-link-btn" @click="activeTab = 'activity'">
+                View All Leads
+              </button>
+            </div>
+            <div class="zd-pv-grid-4">
+              <div class="zd-pv-mini-stat">
+                <i class="bx bx-message-square-detail text-primary"></i>
+                <div>
+                  <strong>{{ leads.length }}</strong>
+                  <span>Leads</span>
+                </div>
+              </div>
+              <div class="zd-pv-mini-stat">
+                <i class="bx bx-briefcase text-danger"></i>
+                <div>
+                  <strong>{{ deals.length }}</strong>
+                  <span>Deals</span>
+                </div>
+              </div>
+              <div class="zd-pv-mini-stat">
+                <i class="bx bx-note text-info"></i>
+                <div>
+                  <strong>{{ all_notes.length }}</strong>
+                  <span>Notes</span>
+                </div>
+              </div>
+              <div class="zd-pv-mini-stat">
+                <i class="bx bx-paperclip text-success"></i>
+                <div>
+                  <strong>{{ files.length }}</strong>
+                  <span>Files</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disclosures -->
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Disclosures</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Edit</button>
+            </div>
+            <ul class="zd-pv-disc-list">
+              <li>Brand: <strong>{{ disclosures.brand || 'No' }}</strong></li>
+              <li>Certified: <strong>{{ disclosures.certified || 'No' }}</strong></li>
+              <li>Rebuilt Status: <strong>{{ disclosures.rebuilt_status || 'No' }}</strong></li>
+              <li>Accident History: <strong>{{ disclosures.accident_history || 'No' }}</strong></li>
+              <li>Lien Status: <strong>{{ disclosures.lien_status || 'Clear' }}</strong></li>
+              <li v-if="disclosures.complete_disclosure">{{ disclosures.complete_disclosure }}</li>
+            </ul>
+          </div>
+
+          <!-- Footer Timestamps (matches reference placement below Disclosures) -->
+          <div class="zd-pv-footer-meta">
+            <span>Created {{ displayCreatedAt }}</span>
+            <span>Modified {{ displayLastSync }}</span>
+          </div>
+
+          <!-- Attachments & Links -->
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Attachments & Links ({{ files.length }})</h6>
+            </div>
+            <div class="zd-pv-doc-list">
+              <div v-if="canShowVdp" class="zd-pv-doc-row">
+                <span><i class="bx bx-globe text-primary mr-50"></i>Website / VDP</span>
+                <button type="button" class="zd-pv-link-btn" @click="openVdpInNewTab">
+                  View <i class="bx bx-link-external"></i>
+                </button>
+              </div>
+              <div class="zd-pv-doc-row">
+                <span><span class="zd-pv-carfax-chip mr-50">CARFAX</span>History Report</span>
+                <button type="button" class="zd-pv-link-btn" @click="openCarfaxReport">
+                  View <i class="bx bx-link-external"></i>
+                </button>
+              </div>
+              <div class="zd-pv-doc-row">
+                <span><i class="bx bxs-file-pdf text-danger mr-50"></i>Repair Report</span>
+                <button type="button" class="zd-pv-link-btn" @click="openRepairReport">
+                  View <i class="bx bx-link-external"></i>
+                </button>
+              </div>
+              <div class="zd-pv-doc-row">
+                <span><i class="bx bxs-purchase-tag-alt text-warning mr-50"></i>Window Sticker</span>
+                <button type="button" class="zd-pv-link-btn" @click="downloadWindowSticker">
+                  View <i class="bx bx-link-external"></i>
+                </button>
+              </div>
+              <div v-for="file in otherFiles" :key="file.id + '_ov'" class="zd-pv-doc-row">
+                <span><i class="bx bxs-file text-secondary mr-50"></i>{{ file.header || 'Document' }}</span>
+                <a
+                  :href="parseAbsoluteOrRelativeUrl(file.file_url)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="zd-pv-link-btn"
+                >
+                  View <i class="bx bx-link-external"></i>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-badge-check text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Certified</span>
+        <!-- ==================== TAB: PRICING & HISTORY ==================== -->
+        <div v-show="activeTab === 'pricing'" class="zd-pv-stack">
+          <div class="zd-pv-grid-2">
+            <div class="zd-pv-card">
+              <div class="zd-pv-kv-list">
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Regular Price</span>
+                  <button type="button" class="zd-pv-link-btn" @click="openFullDetails" title="Edit Price">
+                    <i class="bx bx-pencil"></i>
+                  </button>
+                </div>
+                <div class="zd-pv-big-price">{{ displayRegularPrice }}</div>
+                <div class="zd-pv-kv mt-50">
+                  <span class="zd-pv-k">Special Price</span>
+                  <span class="zd-pv-v font-weight-bold">{{ displaySpecialPrice }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="zd-pv-card">
+              <div class="zd-pv-card-head">
+                <h6>Profitability <small class="text-muted">({{ showCostDetails ? 'Visible' : 'Hidden' }})</small></h6>
+                <button
+                  type="button"
+                  class="zd-pv-eye-btn"
+                  @click="showCostDetails = !showCostDetails"
+                >
+                  <i :class="showCostDetails ? 'bx bx-show' : 'bx bx-hide'"></i>
+                </button>
+              </div>
+              <div class="zd-pv-kv-list">
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Cost</span>
+                  <span class="zd-pv-v">{{ showCostDetails ? displayLandedCost : '•••••' }}</span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Gross Profit</span>
+                  <span class="zd-pv-v" :class="showCostDetails && grossProfitValue >= 0 ? 'text-success font-weight-bold' : ''">
+                    {{ showCostDetails ? displayGrossProfit : '•••••' }}
+                  </span>
+                </div>
+                <div class="zd-pv-kv">
+                  <span class="zd-pv-k">Margin</span>
+                  <span class="zd-pv-v">{{ showCostDetails ? displayMarginPercent : '•••••' }}</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <span class="preview-disc-value">
-            {{ disclosures.certified || 'No' }}
-          </span>
+
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Price History</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Update Price</button>
+            </div>
+            <div class="table-responsive">
+              <table class="zd-pv-table">
+                <thead>
+                  <tr>
+                    <th>Date / Time</th>
+                    <th>Regular Price</th>
+                    <th>Special Price</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>{{ displayLastSync }}</td>
+                    <td>{{ displayRegularPrice }}</td>
+                    <td>{{ displaySpecialPrice }}</td>
+                    <td>Current listed price</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="zd-pv-card zd-pv-odo-bar">
+            <div class="zd-pv-odo-left">
+              <span class="zd-pv-k font-weight-bold text-dark">Market Valuation (Carfax)</span>
+              <span class="zd-pv-carfax-chip">CARFAX</span>
+            </div>
+            <button type="button" class="zd-pv-link-btn" @click="openCarfaxReport">
+              View Full Report
+            </button>
+          </div>
         </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-shield-quarter text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Rebuilt Status</span>
+        <!-- ==================== TAB: TIMELINE ==================== -->
+        <div v-show="activeTab === 'timeline'" class="zd-pv-stack">
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Time to Frontline</h6>
+              <span class="zd-pv-k">Days in Stock: <strong class="text-dark">{{ item.days_in_stock != null ? item.days_in_stock : 0 }}</strong></span>
+            </div>
+            <div class="zd-pv-stepper">
+              <div
+                v-for="step in timelineSteps"
+                :key="step.label"
+                class="zd-pv-step"
+                :class="{ 'is-done': step.done }"
+              >
+                <div class="zd-pv-step-dot"></div>
+                <div class="zd-pv-step-label">{{ step.label }}</div>
+                <div class="zd-pv-step-date">{{ step.date || '—' }}</div>
+              </div>
+            </div>
           </div>
-          <span class="preview-disc-value">
-            {{ disclosures.rebuilt_status || 'No' }}
-          </span>
+
+          <div class="zd-pv-grid-2">
+            <div class="zd-pv-card zd-pv-stat-box">
+              <strong class="zd-pv-stat-big">{{ item.days_in_stock != null ? item.days_in_stock : 0 }} days</strong>
+              <span class="zd-pv-k">Days in Stock</span>
+              <small class="text-muted">{{ displayStockDate }} → Today</small>
+            </div>
+            <div class="zd-pv-card zd-pv-stat-box">
+              <strong class="zd-pv-stat-big">{{ deals.length }} {{ deals.length === 1 ? 'Deal' : 'Deals' }}</strong>
+              <span class="zd-pv-k">Recorded Deals</span>
+              <small class="text-muted">Status: {{ displayStatusText }}</small>
+            </div>
+          </div>
+
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Events Log <span v-if="auditLogs.length > 0" class="text-muted font-weight-normal">({{ auditLogs.length }})</span></h6>
+              <select v-model="timelineFilter" class="zd-pv-mini-select">
+                <option value="all">All Events</option>
+                <option value="price">Price</option>
+                <option value="status">Status</option>
+                <option value="deal">Deals</option>
+                <option value="note">Notes</option>
+              </select>
+            </div>
+            <div v-if="auditLoading && filteredTimelineEvents.length === 0" class="zd-pv-empty">
+              Loading timeline...
+            </div>
+            <div v-else-if="filteredTimelineEvents.length > 0" class="zd-pv-timeline-list">
+              <div v-for="(ev, idx) in filteredTimelineEvents" :key="idx" class="zd-pv-tl-row">
+                <span class="zd-pv-tl-date">{{ ev.date }}</span>
+                <span class="zd-pv-tl-dot"></span>
+                <div class="zd-pv-tl-body">
+                  <strong>{{ ev.title }}</strong>
+                  <span v-if="ev.detail" class="text-muted"> — {{ ev.detail }}</span>
+                  <div v-if="ev.actor" class="zd-pv-tl-actor">by {{ ev.actor }}</div>
+                </div>
+              </div>
+              <button
+                v-if="auditHasMore"
+                type="button"
+                class="zd-pv-outline-xs align-self-center mt-50"
+                :disabled="auditLoading"
+                @click="loadMoreAuditLogs"
+              >
+                {{ auditLoading ? 'Loading...' : 'Load More Events' }}
+              </button>
+            </div>
+            <div v-else class="zd-pv-empty">No timeline events recorded yet.</div>
+          </div>
         </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-file text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Accident History</span>
+        <!-- ==================== TAB: MARKETING ==================== -->
+        <div v-show="activeTab === 'marketing'" class="zd-pv-stack">
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Website & Syndication</h6>
+              <span class="zd-pv-inline-pill" :class="item.visibility == '1' ? 'badge-active' : 'badge-not-advertised'">
+                <span class="zd-pv-status-dot"></span>
+                {{ item.visibility == '1' ? 'Visible on Website' : 'Hidden on Website' }}
+              </span>
+            </div>
+            <div class="zd-pv-kv-list">
+              <div class="zd-pv-kv">
+                <span class="zd-pv-k">Website / VDP</span>
+                <button v-if="canShowVdp" type="button" class="zd-pv-link-btn" @click="openVdpInNewTab">
+                  Open VDP <i class="bx bx-link-external"></i>
+                </button>
+                <span v-else class="zd-pv-v text-muted">Not published</span>
+              </div>
+              <div class="zd-pv-kv">
+                <span class="zd-pv-k">Feed ID</span>
+                <span class="zd-pv-v">{{ displayFeedId }}</span>
+              </div>
+              <div class="zd-pv-kv">
+                <span class="zd-pv-k">Last Sync</span>
+                <span class="zd-pv-v">{{ displayLastSync }}</span>
+              </div>
+            </div>
           </div>
-          <span class="preview-disc-value">
-            {{ disclosures.accident_history || 'No' }}
-          </span>
+
+          <div v-if="syndicationList.length > 0" class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Active Syndication ({{ syndicationList.length }})</h6>
+            </div>
+            <div class="zd-pv-chip-wrap">
+              <span v-for="(syn, idx) in syndicationList" :key="idx" class="zd-pv-tag-chip">
+                {{ syn }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="vehicleTagsList.length > 0" class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Vehicle Tags</h6>
+            </div>
+            <div class="zd-pv-chip-wrap">
+              <span v-for="(tag, idx) in vehicleTagsList" :key="idx" class="zd-pv-tag-chip">
+                {{ tag }}
+              </span>
+            </div>
+          </div>
+
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Vehicle Description</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Edit</button>
+            </div>
+            <div
+              v-if="formData.vehicle_description"
+              class="zd-pv-desc-html"
+              v-html="formData.vehicle_description"
+            ></div>
+            <div v-else class="zd-pv-empty">No description added for this vehicle.</div>
+          </div>
         </div>
 
-        <div class="preview-disclosure-row">
-          <div class="preview-disclosure-left">
-            <i class="bx bx-link text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Lien Status</span>
+        <!-- ==================== TAB: DVI ==================== -->
+        <div v-show="activeTab === 'dvi'" class="zd-pv-stack">
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>DVI (Digital Vehicle Inspection)</h6>
+              <div class="d-flex align-items-center" style="gap: 8px;">
+                <button
+                  v-if="selectedDviId"
+                  type="button"
+                  class="zd-pv-outline-xs"
+                  @click="downloadDviPdf(selectedDviId)"
+                >
+                  <i class="bx bx-download"></i> PDF
+                </button>
+                <button type="button" class="zd-pv-link-btn" @click="openDviReport">
+                  View Full DVI Report <i class="bx bx-link-external"></i>
+                </button>
+              </div>
+            </div>
+
+            <div v-if="dviListing.length > 0" class="zd-pv-dvi-history-bar mb-2">
+              <span class="zd-pv-k">DVI History ({{ dviListing.length }})</span>
+              <select
+                v-model="selectedDviId"
+                class="zd-pv-inline-select"
+                style="max-width: 240px;"
+                @change="fetchDviDetails(selectedDviId)"
+              >
+                <option v-for="dvi in dviListing" :key="dvi.id" :value="dvi.id">
+                  {{ formatDate(dvi.created_at) }} — {{ dvi.status }} ({{ dvi.title || 'DVI' }})
+                </option>
+              </select>
+            </div>
+
+            <div class="zd-pv-dvi-stats">
+              <div class="zd-pv-dvi-stat">
+                <span class="zd-pv-dvi-lbl"><i class="zd-dot zd-dot--green"></i> Good</span>
+                <strong>{{ dviStats.good }}</strong>
+              </div>
+              <div class="zd-pv-dvi-stat">
+                <span class="zd-pv-dvi-lbl"><i class="zd-dot zd-dot--amber"></i> Monitor</span>
+                <strong>{{ dviStats.monitor }}</strong>
+              </div>
+              <div class="zd-pv-dvi-stat">
+                <span class="zd-pv-dvi-lbl"><i class="zd-dot zd-dot--red"></i> Needs Repair</span>
+                <strong>{{ dviStats.repair }}</strong>
+              </div>
+              <div class="zd-pv-dvi-stat">
+                <span class="zd-pv-dvi-lbl">Total</span>
+                <strong>{{ dviStats.total }}</strong>
+              </div>
+            </div>
           </div>
-          <span class="preview-disc-value">
-            {{ disclosures.lien_status || 'Clear' }}
-          </span>
+
+          <div v-if="dviStats.total > 0" class="zd-pv-grid-2">
+            <div class="zd-pv-card">
+              <div class="zd-pv-card-head">
+                <h6><i class="zd-dot zd-dot--red mr-50"></i>Needs Repair ({{ dviRepairItems.length }})</h6>
+              </div>
+              <div v-if="dviRepairItems.length > 0" class="zd-pv-dvi-list">
+                <div v-for="(chk, idx) in dviRepairItems" :key="idx" class="zd-pv-dvi-item">
+                  <span class="zd-pv-k">{{ chk.area }}</span>
+                  <span class="zd-pv-v">{{ chk.item }}</span>
+                </div>
+              </div>
+              <div v-else class="zd-pv-empty">No repairs needed.</div>
+            </div>
+
+            <div class="zd-pv-card">
+              <div class="zd-pv-card-head">
+                <h6><i class="zd-dot zd-dot--amber mr-50"></i>Monitor ({{ dviMonitorItems.length }})</h6>
+              </div>
+              <div v-if="dviMonitorItems.length > 0" class="zd-pv-dvi-list">
+                <div v-for="(chk, idx) in dviMonitorItems" :key="idx" class="zd-pv-dvi-item">
+                  <span class="zd-pv-k">{{ chk.area }}</span>
+                  <span class="zd-pv-v">{{ chk.item }}</span>
+                </div>
+              </div>
+              <div v-else class="zd-pv-empty">No items to monitor.</div>
+            </div>
+          </div>
+          <div v-else-if="dviListing.length > 0" class="zd-pv-card">
+            <div class="table-responsive">
+              <table class="zd-pv-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Issues</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="dvi in dviListing" :key="dvi.id">
+                    <td>{{ dvi.title }}</td>
+                    <td>{{ dvi.status }}</td>
+                    <td>{{ dvi.issues_count || 0 }}</td>
+                    <td>{{ formatDate(dvi.created_at) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div v-else class="zd-pv-card zd-pv-empty">
+            No inspection checkpoints recorded for this vehicle yet.
+          </div>
         </div>
 
-        <!-- Notes now have their own tab (Notes) above -->
-
-        <div v-if="disclosures.complete_disclosure" class="preview-disclosure-full">
-          <div class="preview-disclosure-left mb-50">
-            <i class="bx bx-file-blank text-secondary preview-disc-icon"></i>
-            <span class="preview-disc-label">Complete Disclosure</span>
+        <!-- ==================== TAB: PURCHASE ==================== -->
+        <div v-show="activeTab === 'purchase'" class="zd-pv-stack">
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Purchase Information</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Edit</button>
+            </div>
+            <div v-if="hasPurchaseInfo" class="zd-pv-specs-grid">
+              <div class="zd-pv-spec">
+                <span>Purchase Date</span>
+                <strong>{{ formatDate(purchaseData.purchase_date) || '—' }}</strong>
+              </div>
+              <div class="zd-pv-spec">
+                <span>Purchase Price</span>
+                <strong>{{ formatMoney(purchaseData.price) }}</strong>
+              </div>
+              <div class="zd-pv-spec">
+                <span>Purchased From</span>
+                <strong>{{ purchaseVendorName || '—' }}</strong>
+              </div>
+              <div class="zd-pv-spec">
+                <span>Location</span>
+                <strong>{{ purchaseLocation || '—' }}</strong>
+              </div>
+              <div class="zd-pv-spec">
+                <span>Paid</span>
+                <strong>{{ purchaseData.has_been_paid_for == 1 ? 'Yes' : 'No' }}</strong>
+              </div>
+              <div class="zd-pv-spec">
+                <span>Title Received</span>
+                <strong>{{ purchaseData.has_title_been_received == 1 ? 'Yes' : 'No' }}</strong>
+              </div>
+            </div>
+            <div v-else class="zd-pv-empty">No purchase information added yet.</div>
           </div>
-          <p class="preview-disclosure-text mb-0">{{ disclosures.complete_disclosure }}</p>
+
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Purchase Expenses</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">View All Expenses</button>
+            </div>
+            <div class="zd-pv-kv-list">
+              <div class="zd-pv-kv">
+                <span class="zd-pv-k">Purchase Price</span>
+                <span class="zd-pv-v">{{ formatMoney(purchaseBasePrice) }}</span>
+              </div>
+              <div v-for="(cost, idx) in expensesList" :key="cost.id || idx" class="zd-pv-kv">
+                <span class="zd-pv-k">{{ cost.name || cost.title || cost.description || 'Expense' }}</span>
+                <span class="zd-pv-v">{{ formatMoney(cost.price || cost.amount || cost.total || 0) }}</span>
+              </div>
+              <div class="zd-pv-kv zd-pv-kv-total">
+                <strong>Total Landed Cost</strong>
+                <strong>{{ displayLandedCost }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="zd-pv-card">
+            <div class="zd-pv-card-head">
+              <h6>Purchase Documents</h6>
+              <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">+ Add Document</button>
+            </div>
+            <div v-if="purchaseDocuments.length > 0" class="zd-pv-doc-list">
+              <div v-for="(doc, idx) in purchaseDocuments" :key="idx" class="zd-pv-doc-row">
+                <span><i class="bx bxs-file-pdf text-danger mr-50"></i>{{ doc.label }}</span>
+                <a
+                  :href="parseAbsoluteOrRelativeUrl(doc.url)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="zd-pv-link-btn"
+                >
+                  View <i class="bx bx-link-external"></i>
+                </a>
+              </div>
+            </div>
+            <div v-else class="zd-pv-empty">No purchase documents uploaded.</div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB: ACTIVITY ==================== -->
+        <div v-show="activeTab === 'activity'" class="zd-pv-stack">
+          <div class="zd-pv-grid-4">
+            <div class="zd-pv-mini-stat">
+              <i class="bx bx-group text-primary"></i>
+              <div>
+                <strong>{{ leads.length }}</strong>
+                <span>Total Leads</span>
+              </div>
+            </div>
+            <div class="zd-pv-mini-stat">
+              <i class="bx bx-briefcase text-warning"></i>
+              <div>
+                <strong>{{ deals.length }}</strong>
+                <span>Deals</span>
+              </div>
+            </div>
+            <div class="zd-pv-mini-stat">
+              <i class="bx bx-note text-info"></i>
+              <div>
+                <strong>{{ all_notes.length }}</strong>
+                <span>Notes</span>
+              </div>
+            </div>
+            <div class="zd-pv-mini-stat">
+              <i class="bx bx-check-shield text-success"></i>
+              <div>
+                <strong>{{ dviStats.total }}</strong>
+                <span>DVI Points</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="zd-pv-filter-bar">
+            <select v-model="activityFilter" class="zd-pv-mini-select">
+              <option value="all">All Activity</option>
+              <option value="lead">Leads</option>
+              <option value="deal">Deals</option>
+              <option value="note">Notes</option>
+            </select>
+            <div class="zd-pv-search-box">
+              <i class="bx bx-search"></i>
+              <input
+                v-model="activitySearch"
+                type="text"
+                placeholder="Search activity..."
+              />
+            </div>
+          </div>
+
+          <div v-if="filteredActivities.length > 0" class="zd-pv-card">
+            <div v-for="(act, idx) in filteredActivities" :key="idx" class="zd-pv-act-row">
+              <span class="zd-pv-act-time">{{ act.time }}</span>
+              <span class="zd-pv-act-icon" :class="'is-' + act.type">
+                <i :class="act.icon"></i>
+              </span>
+              <div class="zd-pv-act-body">
+                <strong>{{ act.title }}</strong>
+                <span v-if="act.subtitle">{{ act.subtitle }}</span>
+              </div>
+              <span class="zd-pv-act-avatar">{{ act.initials }}</span>
+            </div>
+          </div>
+          <div v-else class="zd-pv-card zd-pv-empty">
+            No matching activity found for this vehicle.
+          </div>
         </div>
       </div>
     </div>
@@ -536,6 +961,7 @@
 
 <script>
 const moment = require("moment");
+import { mapGetters } from "vuex";
 import VueEasyLightbox from "vue-easy-lightbox";
 import Toast from "../../library/Toast";
 
@@ -567,14 +993,47 @@ export default {
   data() {
     return {
       activeTab: "overview",
-      // Height of the top header, so the panel opens below it
+      tabs: [
+        { key: "overview", label: "Overview" },
+        { key: "pricing", label: "Pricing & History" },
+        { key: "timeline", label: "Timeline" },
+        { key: "marketing", label: "Marketing" },
+        { key: "dvi", label: "DVI" },
+        { key: "purchase", label: "Purchase" },
+        { key: "activity", label: "Activity" },
+      ],
       headerOffset: 64,
       currentImageIndex: 0,
       lightboxVisible: false,
+      moreMenuOpen: false,
+      showCostDetails: false,
+      editingField: null,
+      savingField: "",
+      editPriceValue: "",
+      editSpecialPriceValue: "",
+      editOdometerValue: "",
+      editOdometerUnit: "KM",
+      locationsList: [],
+      fullShowData: null,
+      timelineFilter: "all",
+      activityFilter: "all",
+      activitySearch: "",
       galleryList: [],
       files: [],
       deals: [],
       all_notes: [],
+      leads: [],
+      expensesList: [],
+      inspectionCheckpoints: [],
+      dviListing: [],
+      selectedDviId: null,
+      dviRenderItems: [],
+      auditLogs: [],
+      auditLoading: false,
+      auditPage: 1,
+      auditHasMore: false,
+      purchaseData: {},
+      hasPurchaseInfo: false,
       disclosures: {
         brand: "",
         certified: "",
@@ -593,11 +1052,14 @@ export default {
         exterior_color: "",
         interior_color: "",
         engine: "",
+        litres: "",
         transmission: "",
         drivetrain: "",
         odometer: "",
         km_miles: "KM",
         price: "",
+        special_price: "",
+        special_price_on: "",
         selling_price_numeric: "",
         status: "",
         sub_status: "",
@@ -607,8 +1069,14 @@ export default {
         door: "",
         passengers: "",
         fuel_type: "",
+        fuel_city: "",
+        fuel_hwy: "",
         location: "",
         page_url: "",
+        vehicle_description: "",
+        vehicle_tags: [],
+        syndication: [],
+        created_at: "",
         updated_at: "",
         feed_id: "",
       },
@@ -616,11 +1084,35 @@ export default {
     };
   },
   computed: {
+    ...mapGetters("inventoryView", ["getStatuses", "getSubStatues"]),
+    statusOptions() {
+      const list = Array.isArray(this.getStatuses) && this.getStatuses.length
+        ? [...this.getStatuses]
+        : ["Instock", "Sold", "Archive", "Unpublished"];
+      if (this.formData.status && !list.includes(this.formData.status)) {
+        list.unshift(this.formData.status);
+      }
+      return list;
+    },
+    subStatusOptions() {
+      const list = Array.isArray(this.getSubStatues) && this.getSubStatues.length
+        ? [...this.getSubStatues]
+        : ["Available For Sale", "Reconditioning", "Deal Pending", "Coming Soon"];
+      if (this.formData.sub_status && !list.includes(this.formData.sub_status)) {
+        list.unshift(this.formData.sub_status);
+      }
+      return list;
+    },
+    locationOptions() {
+      const list = [...this.locationsList];
+      if (this.formData.location && !list.includes(this.formData.location)) {
+        list.unshift(this.formData.location);
+      }
+      return list;
+    },
     vehicleTitle() {
-      const year = this.displayYear;
-      const make = this.displayMake;
-      const model = this.displayModel;
-      return `${year} ${make} ${model}`.trim() || "Vehicle Details";
+      const parts = [this.displayYear, this.displayMake, this.displayModel, this.displayTrim].filter(Boolean);
+      return parts.join(" ").trim() || "Vehicle Details";
     },
     displayYear() {
       return this.formData.year || this.item.year || "";
@@ -640,109 +1132,125 @@ export default {
     displayVin() {
       return this.formData.vin || this.item.vin || "—";
     },
-    displayBodyType() {
-      return this.formData.body_type || this.item.body_type || "";
-    },
     displayExteriorColor() {
-      return this.formData.exterior_color || this.item.exterior_color || "Polar White";
+      return this.formData.exterior_color || this.item.exterior_color || "—";
     },
     displayInteriorColor() {
-      return this.formData.interior_color || this.item.interior_color || "Black";
+      return this.formData.interior_color || this.item.interior_color || "—";
     },
     displayEngine() {
       const eng = this.formData.engine || this.item.engine || "";
       const lit = this.formData.litres || this.item.litres || "";
       if (eng && lit && !String(eng).includes(String(lit))) {
-        return `${lit} ${eng}`;
+        return `${lit}L ${eng}`;
       }
-      return eng || lit || "2.0L Turbo 4-Cylinder";
+      return eng || (lit ? `${lit}L` : "—");
     },
     displayTransmission() {
-      return this.formData.transmission || this.item.transmission || "9G-TRONIC Automatic";
+      return this.formData.transmission || this.item.transmission || "—";
     },
     displayDrivetrain() {
-      return this.formData.drivetrain || this.item.drivetrain || "4MATIC AWD";
+      return this.formData.drivetrain || this.item.drivetrain || "—";
     },
     displayFuelType() {
-      return this.formData.fuel_type || this.item.fuel_type || "Gasoline";
-    },
-    displayFuelEconomy() {
-      const city = this.formData.fuel_city || this.item.fuel_city;
-      const hwy = this.formData.fuel_hwy || this.item.fuel_hwy;
-      if (city && hwy) {
-        return `${city} / ${hwy} L/100km`;
-      }
-      if (this.formData.fuel_economy) return this.formData.fuel_economy;
-      if (this.item.fuel_economy) return this.item.fuel_economy;
-      return "10.8 / 8.5 L/100km";
-    },
-    displayDoorsSeats() {
-      const doors = this.formData.door || this.item.door;
-      const passengers = this.formData.passengers || this.item.passengers;
-      if (doors && passengers) {
-        return `${doors} Doors / ${passengers} Seats`;
-      }
-      if (doors) return `${doors} Doors`;
-      if (passengers) return `${passengers} Seats`;
-      return "4 Doors / 5 Seats";
+      return this.formData.fuel_type || this.item.fuel_type || "—";
     },
     displayLocation() {
       return this.formData.location || this.item.location || "";
     },
+    displaySubStatus() {
+      return this.formData.sub_status || this.item.sub_status || "";
+    },
     displayOdometer() {
-      const odo = this.formData.odometer != null && this.formData.odometer !== "" 
-        ? this.formData.odometer 
-        : this.item.odometer;
+      const odo =
+        this.formData.odometer != null && this.formData.odometer !== ""
+          ? this.formData.odometer
+          : this.item.odometer;
       if (odo == null || odo === "") return "—";
       const metric = this.formData.km_miles || this.item.km_miles || "KM";
       const num = Number(odo);
       return !isNaN(num) ? `${num.toLocaleString()} ${metric}` : `${odo} ${metric}`;
     },
-    displayPrice() {
-      const p = this.formData.selling_price_numeric || this.formData.price || this.item.price || this.item.selling_price;
-      if (p == null || p === "") return "—";
-      const num = Number(p);
-      if (isNaN(num)) return p;
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(num);
+    regularPriceNumber() {
+      const p = this.formData.price || this.item.price || this.item.selling_price || 0;
+      const n = Number(String(p).replace(/[^0-9.-]/g, ""));
+      return isNaN(n) ? 0 : n;
+    },
+    specialPriceNumber() {
+      const on = this.formData.special_price_on || this.item.special_price_on;
+      const p = this.formData.special_price || this.item.special_price;
+      if (!p || (on !== undefined && String(on) === "0")) return 0;
+      const n = Number(String(p).replace(/[^0-9.-]/g, ""));
+      return isNaN(n) ? 0 : n;
+    },
+    effectiveSellingPrice() {
+      return this.specialPriceNumber > 0 ? this.specialPriceNumber : this.regularPriceNumber;
+    },
+    displayRegularPrice() {
+      return this.regularPriceNumber > 0 ? this.formatMoney(this.regularPriceNumber) : "—";
+    },
+    displaySpecialPrice() {
+      return this.specialPriceNumber > 0 ? this.formatMoney(this.specialPriceNumber) : "—";
+    },
+    purchaseBasePrice() {
+      const p = Number(this.purchaseData.price || 0);
+      return isNaN(p) ? 0 : p;
+    },
+    expensesTotal() {
+      return this.expensesList.reduce((sum, c) => {
+        const val = Number(c.price || c.amount || c.total || 0);
+        return sum + (isNaN(val) ? 0 : val);
+      }, 0);
+    },
+    landedCostValue() {
+      return this.purchaseBasePrice + this.expensesTotal;
+    },
+    displayLandedCost() {
+      return this.landedCostValue > 0 ? this.formatMoney(this.landedCostValue) : "—";
+    },
+    grossProfitValue() {
+      if (this.effectiveSellingPrice <= 0 || this.landedCostValue <= 0) return 0;
+      return this.effectiveSellingPrice - this.landedCostValue;
+    },
+    displayGrossProfit() {
+      if (this.effectiveSellingPrice <= 0 || this.landedCostValue <= 0) return "—";
+      return this.formatMoney(this.grossProfitValue);
+    },
+    displayMarginPercent() {
+      if (this.effectiveSellingPrice <= 0 || this.landedCostValue <= 0) return "—";
+      return `${((this.grossProfitValue / this.effectiveSellingPrice) * 100).toFixed(1)}%`;
+    },
+    displayCreatedAt() {
+      const dt = this.formData.created_at || this.item.created_at;
+      return dt ? this.formatDateTime(dt) : "—";
     },
     displayLastSync() {
       const dt = this.formData.updated_at || this.item.updated_at || this.item.created_at;
-      if (!dt) return "Sep 24, 2026 10:12 AM";
-      try {
-        return moment(dt).format("MMM D, YYYY h:mm A");
-      } catch (e) {
-        return dt;
-      }
+      return dt ? this.formatDateTime(dt) : "—";
+    },
+    displayStockDate() {
+      const dt = this.formData.stock_date || this.item.stock_date || this.formData.created_at || this.item.created_at;
+      return dt ? this.formatDate(dt) : "—";
     },
     displayFeedId() {
-      return this.item.feed_id || (this.item.inventory_id ? `AT-${this.item.inventory_id}` : "AT-789456");
+      return this.item.feed_id || (this.item.inventory_id ? `AT-${this.item.inventory_id}` : "—");
     },
     displayStatusText() {
-      const status = this.formData.status || this.item.status || "Active";
-      const subStatus = this.formData.sub_status || this.item.sub_status;
-      if (subStatus === "Deal Pending" || status === "Pending") return "Pending";
-      if (status === "Instock") return "Active";
-      if (status === "Sold") return "Sold";
+      const status = this.formData.status || this.item.status || "Instock";
+      if (status === "Instock") return "In Stock";
       if (status === "Archive" || status === "Unpublished") return "Not Advertised";
       return status;
     },
     statusBadgeClass() {
-      const text = this.displayStatusText.toLowerCase();
-      if (text.includes("price") || text.includes("change")) return "badge-price-change";
-      if (text.includes("active") || text.includes("instock")) return "badge-active";
-      if (text.includes("sold")) return "badge-sold";
-      if (text.includes("pending")) return "badge-pending";
+      const text = `${this.displayStatusText} ${this.displaySubStatus}`.toLowerCase();
+      if (text.includes("attention") || text.includes("missing")) return "badge-attention";
+      if (text.includes("recon") || text.includes("detail") || text.includes("pending")) return "badge-pending";
+      if (text.includes("sold") || text.includes("hold")) return "badge-sold";
       if (text.includes("not advertised") || text.includes("archive") || text.includes("unpub")) return "badge-not-advertised";
       return "badge-active";
     },
-    // Real vehicle photos only (no placeholder)
     realImageUrls() {
       const urls = [];
-      // 1. From fetched gallery list
       if (this.galleryList && this.galleryList.length > 0) {
         this.galleryList.forEach((g) => {
           if (g && (g.active == null || g.active === "1" || g.active === 1)) {
@@ -753,10 +1261,8 @@ export default {
           }
         });
       }
-      // 2. From item image_urls string
       if (urls.length === 0 && this.item.image_urls) {
-        const parts = this.item.image_urls.split(";");
-        parts.forEach((p) => {
+        this.item.image_urls.split(";").forEach((p) => {
           const trimmed = p.trim();
           if (trimmed) {
             urls.push(this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, trimmed));
@@ -773,41 +1279,231 @@ export default {
     },
     galleryImageUrls() {
       if (this.hasRealPhotos) return this.realImageUrls;
-      // No photos: the "Photos coming soon" placeholder
       return [this.placeholder_image || "/app-assets/images/slider/01.jpg"];
     },
-    currentImageUrl() {
-      if (this.galleryImageUrls.length > 0) {
-        const safeIdx = Math.min(this.currentImageIndex, this.galleryImageUrls.length - 1);
-        return this.galleryImageUrls[safeIdx] || this.galleryImageUrls[0];
-      }
-      return this.placeholder_image || "/app-assets/images/slider/01.jpg";
+    mosaicSidePhotos() {
+      if (this.realImageUrls.length <= 1) return [];
+      return this.realImageUrls.slice(1, 5);
     },
-    totalImagesCount() {
-      return this.galleryImageUrls.length;
+    extraPhotosCount() {
+      return Math.max(0, this.realImageUrls.length - 5);
     },
-    // Website link shows only for an Instock vehicle that has a page URL (same rule as the detail page)
     canShowVdp() {
       const status = this.formData.status || (this.item && this.item.status);
       const url = this.formData.page_url || (this.item && this.item.page_url);
       return status === "Instock" && !!url;
     },
-    // Files not already opened by the CARFAX / Repair Report rows
     otherFiles() {
       const header = (f) => (f && f.header ? f.header.toLowerCase() : "");
       const carfax = this.files.find((f) => header(f).includes("carfax") || header(f).includes("history"));
       const repair = this.files.find((f) => header(f).includes("repair") || header(f).includes("inspection"));
       return this.files.filter((f) => f && f.file_url && f !== carfax && f !== repair);
     },
-    latestNotePreview() {
-      if (this.all_notes && this.all_notes.length > 0) {
-        return this.all_notes[0].title || this.all_notes[0].description || "—";
+    syndicationList() {
+      const s = this.formData.syndication;
+      if (Array.isArray(s)) return s.filter(Boolean);
+      return [];
+    },
+    vehicleTagsList() {
+      const t = this.formData.vehicle_tags;
+      if (Array.isArray(t)) return t.filter(Boolean);
+      return [];
+    },
+    dviIsComplete() {
+      return this.dviListing.some((d) => String(d.status || "").toUpperCase() === "COMPLETE");
+    },
+    dviSourceItems() {
+      return this.dviRenderItems.length > 0 ? this.dviRenderItems : this.inspectionCheckpoints;
+    },
+    dviStats() {
+      let good = 0;
+      let monitor = 0;
+      let repair = 0;
+      this.dviSourceItems.forEach((chk) => {
+        const val = String(chk.status || chk.answer || chk.selected || "").toLowerCase();
+        if (val.includes("fail") || val.includes("repair") || val.includes("bad") || val.includes("red")) {
+          repair++;
+        } else if (val.includes("monitor") || val.includes("warn") || val.includes("amber") || val.includes("yellow") || val.includes("attention")) {
+          monitor++;
+        } else if (val) {
+          good++;
+        }
+      });
+      return { good, monitor, repair, total: this.dviSourceItems.length };
+    },
+    dviRepairItems() {
+      return this.dviSourceItems
+        .filter((chk) => {
+          const val = String(chk.status || chk.answer || chk.selected || "").toLowerCase();
+          return val.includes("fail") || val.includes("repair") || val.includes("bad") || val.includes("red");
+        })
+        .map((chk) => ({
+          area: chk.category || chk.section || chk.area || "DVI",
+          item: chk.title || chk.question || chk.name || "Item",
+        }));
+    },
+    dviMonitorItems() {
+      return this.dviSourceItems
+        .filter((chk) => {
+          const val = String(chk.status || chk.answer || chk.selected || "").toLowerCase();
+          return val.includes("monitor") || val.includes("warn") || val.includes("amber") || val.includes("yellow") || val.includes("attention");
+        })
+        .map((chk) => ({
+          area: chk.category || chk.section || chk.area || "DVI",
+          item: chk.title || chk.question || chk.name || "Item",
+        }));
+    },
+    purchaseVendorName() {
+      if (this.purchaseData.company_name) return this.purchaseData.company_name;
+      const full = `${this.purchaseData.first_name || ""} ${this.purchaseData.last_name || ""}`.trim();
+      return full || "";
+    },
+    purchaseLocation() {
+      return [this.purchaseData.city, this.purchaseData.province].filter(Boolean).join(", ");
+    },
+    purchaseDocuments() {
+      const docs = [];
+      const addIf = (url, label) => {
+        if (url) docs.push({ url, label });
+      };
+      addIf(this.purchaseData.purchase_receipt_url, "Purchase Receipt");
+      addIf(this.purchaseData.ownership_title_url, "Ownership / Title");
+      addIf(this.purchaseData.title_transfer_proof_url, "Title Transfer Proof");
+      addIf(this.purchaseData.lien_paid_proof_url, "Lien Paid Proof");
+      addIf(this.purchaseData.url, "Purchase Document");
+      return docs;
+    },
+    timelineSteps() {
+      return [
+        { label: "Purchased", date: this.purchaseData.purchase_date ? this.formatDate(this.purchaseData.purchase_date) : "", done: !!this.purchaseData.purchase_date },
+        { label: "Stocked", date: this.displayStockDate !== "—" ? this.displayStockDate : "", done: this.displayStockDate !== "—" },
+        { label: "DVI", date: this.dviStats.total > 0 ? `${this.dviStats.total} pts` : "", done: this.dviStats.total > 0 },
+        { label: "Frontline", date: this.item.visibility == "1" ? "Live" : "", done: this.item.visibility == "1" },
+      ];
+    },
+    filteredTimelineEvents() {
+      let events = [];
+
+      if (this.auditLogs.length > 0) {
+        events = this.auditLogs.map((log) => {
+          const dt = log.created_at || log.timestamp || log.date || "";
+          const formattedDate = dt ? this.formatDateTime(dt) : "—";
+          const action = String(log.action || log.event || "UPDATE").toLowerCase();
+          const sub = log.sub_module ? this.humanizeKey(log.sub_module) : "";
+          const fields = Array.isArray(log.changed_fields) ? log.changed_fields : [];
+
+          let title = log.title || log.description || "";
+          if (!title) {
+            if (fields.length === 1) {
+              title = `${this.humanizeKey(fields[0])} ${action === "create" ? "added" : "changed"}`;
+            } else if (sub) {
+              title = `${sub} ${action}`;
+            } else {
+              title = `Inventory ${action}`;
+            }
+          }
+
+          let detail = "";
+          if (log.changes && typeof log.changes === "object") {
+            const parts = [];
+            const entries = Array.isArray(log.changes)
+              ? log.changes.map((c) => [c.field || "", c])
+              : Object.entries(log.changes);
+            entries.slice(0, 3).forEach(([field, val]) => {
+              if (val && typeof val === "object" && ("old" in val || "new" in val)) {
+                const oldV = val.old !== undefined && val.old !== null && val.old !== "" ? val.old : "—";
+                const newV = val.new !== undefined && val.new !== null && val.new !== "" ? val.new : "—";
+                parts.push(`${field ? this.humanizeKey(field) + ": " : ""}${oldV} → ${newV}`);
+              } else if (field) {
+                parts.push(this.humanizeKey(field));
+              }
+            });
+            detail = parts.join(", ");
+          } else if (fields.length > 1) {
+            detail = fields.slice(0, 4).map((f) => this.humanizeKey(f)).join(", ");
+          }
+
+          const actor =
+            log.user_name ||
+            log.actor_name ||
+            (log.actor && log.actor.name) ||
+            (log.user && log.user.name) ||
+            log.created_by_name ||
+            "";
+
+          const typeText = `${title} ${sub} ${fields.join(" ")}`.toLowerCase();
+          let type = "other";
+          if (typeText.includes("price")) type = "price";
+          else if (typeText.includes("status")) type = "status";
+          else if (typeText.includes("deal")) type = "deal";
+          else if (typeText.includes("note")) type = "note";
+
+          return { type, date: formattedDate, title, detail, actor };
+        });
+      } else {
+        if (this.purchaseData.purchase_date) {
+          events.push({ type: "purchase", date: this.formatDate(this.purchaseData.purchase_date), title: "Vehicle purchased", detail: this.purchaseVendorName, actor: "" });
+        }
+        if (this.formData.created_at || this.item.created_at) {
+          events.push({ type: "created", date: this.displayCreatedAt, title: "Added to inventory", detail: this.displayStockNo, actor: "" });
+        }
+        this.deals.forEach((d) => {
+          events.push({ type: "deal", date: this.formatDateTime(d.date || d.created_at), title: `Deal (${d.status || "Active"})`, detail: this.getDealCustomerName(d), actor: "" });
+        });
+        this.all_notes.forEach((n) => {
+          events.push({ type: "note", date: this.formatDateTime(n.updated_at || n.created_at), title: n.title || "Note added", detail: n.description, actor: "" });
+        });
       }
-      return "—";
+
+      if (this.timelineFilter === "all") return events;
+      return events.filter((e) => e.type === this.timelineFilter);
+    },
+    filteredActivities() {
+      const list = [];
+      this.leads.forEach((l) => {
+        const name = `${l.first_name || ""} ${l.last_name || ""}`.trim() || l.email || "Lead";
+        list.push({
+          type: "lead",
+          icon: "bx bx-envelope",
+          time: this.formatDateTime(l.created_at || l.updated_at),
+          title: `Lead Inquiry — ${name}`,
+          subtitle: l.lead_source || l.source || "Website Lead",
+          initials: this.getInitials(name),
+        });
+      });
+      this.deals.forEach((d) => {
+        const name = this.getDealCustomerName(d);
+        list.push({
+          type: "deal",
+          icon: "bx bx-purchase-tag",
+          time: this.formatDateTime(d.date || d.created_at),
+          title: `Deal ${d.status || ""}`.trim(),
+          subtitle: `${d.type || "Deal"} • ${name}`,
+          initials: this.getInitials(name),
+        });
+      });
+      this.all_notes.forEach((n) => {
+        list.push({
+          type: "note",
+          icon: "bx bx-note",
+          time: this.formatDateTime(n.updated_at || n.created_at),
+          title: n.title || "Note",
+          subtitle: n.description || "",
+          initials: "NT",
+        });
+      });
+
+      return list.filter((a) => {
+        if (this.activityFilter !== "all" && a.type !== this.activityFilter) return false;
+        if (this.activitySearch.trim()) {
+          const q = this.activitySearch.toLowerCase();
+          return `${a.title} ${a.subtitle}`.toLowerCase().includes(q);
+        }
+        return true;
+      });
     },
   },
   watch: {
-    // Never keep a sideways scroll when switching tabs
     activeTab() {
       if (this.$refs.scrollContainer) this.$refs.scrollContainer.scrollLeft = 0;
     },
@@ -815,49 +1511,173 @@ export default {
       immediate: true,
       handler(newItem) {
         if (newItem && newItem.inventory_id) {
+          this.moreMenuOpen = false;
           this.initVehicleData(newItem);
-          this.loadAllVehicleDetails(newItem.inventory_id);
+          this.loadAllVehicleDetails(newItem.inventory_id, newItem.stock_no);
         }
       },
     },
   },
   mounted() {
     this.measureHeader();
+    this.getLocations();
     window.addEventListener("resize", this.measureHeader);
+    window.addEventListener("click", this.closeMoreMenu);
   },
   beforeUnmount() {
     window.removeEventListener("resize", this.measureHeader);
+    window.removeEventListener("click", this.closeMoreMenu);
   },
   methods: {
-    // Panel starts below the top header (falls back to 4rem if the header is not found)
+    closeMoreMenu() {
+      this.moreMenuOpen = false;
+    },
     measureHeader() {
       const header = document.querySelector(".main-header-navbar");
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
       this.headerOffset = bottom > 0 ? bottom : 64;
     },
     initVehicleData(item) {
-      this.currentImageIndex = (item && item.image_count > 1) ? 1 : 0;
-      // Pre-fill immediately with known row data to prevent blank state
+      this.currentImageIndex = 0;
+      this.editingField = null;
+      this.fullShowData = null;
       for (const key in this.formData) {
         if (item[key] !== undefined) {
           this.formData[key] = item[key];
         }
       }
     },
-    prevImage() {
-      if (this.galleryImageUrls.length <= 1) return;
-      if (this.currentImageIndex > 0) {
-        this.currentImageIndex--;
-      } else {
-        this.currentImageIndex = this.galleryImageUrls.length - 1;
+    getLocations() {
+      axios
+        .get(`${window.location.origin}/api/business/location/active`, {
+          headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+        })
+        .then(({ data }) => {
+          if (data && Array.isArray(data.locations)) {
+            this.locationsList = data.locations.map((l) => l.name).filter(Boolean);
+          }
+        })
+        .catch(() => {});
+    },
+    startPriceEdit() {
+      this.editPriceValue = this.regularPriceNumber || "";
+      this.editingField = "price";
+    },
+    commitPriceEdit() {
+      const val = String(this.editPriceValue ?? "").trim();
+      this.editingField = null;
+      this.saveQuickFields({ price: val });
+    },
+    startSpecialPriceEdit() {
+      this.editSpecialPriceValue = this.specialPriceNumber || "";
+      this.editingField = "special_price";
+    },
+    commitSpecialPriceEdit() {
+      const val = String(this.editSpecialPriceValue ?? "").trim();
+      this.editingField = null;
+      this.saveQuickFields({
+        special_price: val,
+        special_price_on: val && Number(val) > 0 ? "1" : "0",
+      });
+    },
+    startOdometerEdit() {
+      this.editOdometerValue =
+        this.formData.odometer != null && this.formData.odometer !== ""
+          ? this.formData.odometer
+          : this.item.odometer || "";
+      this.editOdometerUnit = this.formData.km_miles || this.item.km_miles || "KM";
+      this.editingField = "odometer";
+    },
+    commitOdometerEdit() {
+      const val = String(this.editOdometerValue ?? "").trim();
+      this.editingField = null;
+      this.saveQuickFields({
+        odometer: val,
+        km_miles: this.editOdometerUnit || "KM",
+      });
+    },
+    async saveQuickFields(updates) {
+      const id = this.item && this.item.inventory_id;
+      if (!id) return;
+      const firstKey = Object.keys(updates)[0] || "saving";
+      this.savingField = firstKey;
+
+      try {
+        // Ensure we have full vehicle payload before updating so no field is cleared
+        let baseData = this.fullShowData;
+        if (!baseData) {
+          const { data } = await axios.get(
+            `${window.location.origin}/api/business/inventory/show/${id}`,
+            { headers: { Authorization: "Bearer " + window.$cookies.get("_token") } }
+          );
+          baseData = data || {};
+          this.fullShowData = baseData;
+        }
+
+        const merged = { ...baseData, ...updates };
+        const fd = new FormData();
+        const arrayKeys = ["vehicle_tags", "internal_tags", "custom_features", "syndication"];
+        const objectKeys = ["technical_specification", "generic_equipment", "standard", "optional"];
+
+        Object.keys(merged).forEach((key) => {
+          if (arrayKeys.includes(key)) {
+            const arr = Array.isArray(merged[key]) ? merged[key] : [];
+            fd.append(key, JSON.stringify(arr));
+          } else if (objectKeys.includes(key)) {
+            if (merged[key] && typeof merged[key] === "object" && Object.keys(merged[key]).length > 0) {
+              fd.append(key, JSON.stringify(merged[key]));
+            }
+          } else if (merged[key] !== undefined && merged[key] !== null) {
+            fd.append(key, merged[key]);
+          }
+        });
+
+        await axios({
+          method: "post",
+          url: `${window.location.origin}/api/business/inventory/update/${id}`,
+          data: fd,
+          headers: {
+            Authorization: "Bearer " + window.$cookies.get("_token"),
+            "Content-Type": "multipart/form-data",
+          },
+        });
+
+        Object.assign(this.formData, updates);
+        Object.assign(this.item, updates);
+        if (this.fullShowData) Object.assign(this.fullShowData, updates);
+        Event.fire("refresh_inventory");
+
+        this.$swal({
+          showConfirmButton: false,
+          icon: "success",
+          toast: true,
+          position: "top-end",
+          timer: 2000,
+          title: "Vehicle updated",
+        });
+      } catch (e) {
+        this.$swal({
+          showConfirmButton: false,
+          icon: "error",
+          toast: true,
+          position: "top-end",
+          timer: 3000,
+          title: "Unable to update vehicle",
+        });
+      } finally {
+        this.savingField = "";
       }
     },
-    nextImage() {
-      if (this.galleryImageUrls.length <= 1) return;
-      if (this.currentImageIndex < this.galleryImageUrls.length - 1) {
-        this.currentImageIndex++;
-      } else {
-        this.currentImageIndex = 0;
+    openLightboxAt(idx) {
+      this.currentImageIndex = idx;
+      this.lightboxVisible = true;
+    },
+    openFullDetails() {
+      if (this.item && this.item.inventory_id) {
+        this.$router.push({
+          name: "inventory-update",
+          params: { id: String(this.item.inventory_id) },
+        });
       }
     },
     handleImageError(e) {
@@ -870,6 +1690,20 @@ export default {
       if (!text || text === "—") return;
       this.$helpers.doCopy(this, text);
     },
+    formatMoney(val) {
+      const num = Number(val || 0);
+      if (isNaN(num)) return val;
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(num);
+    },
+    getInitials(name) {
+      const parts = String(name || "").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return String(name || "Z").slice(0, 2).toUpperCase();
+    },
     async openVdpInNewTab() {
       const directUrl = (this.formData && this.formData.page_url) || (this.item && this.item.page_url);
       if (directUrl) {
@@ -878,13 +1712,10 @@ export default {
       }
       if (this.item && this.item.inventory_id) {
         try {
-          const { data } = await axios({
-            method: "get",
-            url: `${window.location.origin}/api/business/inventory/show/${this.item.inventory_id}`,
-            headers: {
-              Authorization: "Bearer " + window.$cookies.get("_token"),
-            },
-          });
+          const { data } = await axios.get(
+            `${window.location.origin}/api/business/inventory/show/${this.item.inventory_id}`,
+            { headers: { Authorization: "Bearer " + window.$cookies.get("_token") } }
+          );
           if (data && data.page_url) {
             this.formData.page_url = data.page_url;
             window.open(data.page_url, "_blank", "noopener,noreferrer");
@@ -901,21 +1732,18 @@ export default {
         title: "Website URL is not available for this vehicle.",
       });
     },
-    async openCarfaxReport() {
-      // Find Carfax in files
-      const carfaxFile = this.files.find((f) => 
-        f.header && (f.header.toLowerCase().includes("carfax") || f.header.toLowerCase().includes("history"))
+    openCarfaxReport() {
+      const carfaxFile = this.files.find(
+        (f) => f.header && (f.header.toLowerCase().includes("carfax") || f.header.toLowerCase().includes("history"))
       );
       if (carfaxFile && carfaxFile.file_url) {
         window.open(this.parseAbsoluteOrRelativeUrl(carfaxFile.file_url), "_blank");
         return;
       }
-      // Check if item has carfax_url
       if (this.item.carfax_url) {
         window.open(this.item.carfax_url, "_blank");
         return;
       }
-      // Or show helpful notification
       this.$swal({
         showConfirmButton: false,
         icon: "info",
@@ -925,9 +1753,9 @@ export default {
         title: "No Carfax report document attached for this vehicle.",
       });
     },
-    async openRepairReport() {
-      const repairFile = this.files.find((f) => 
-        f.header && (f.header.toLowerCase().includes("repair") || f.header.toLowerCase().includes("inspection"))
+    openRepairReport() {
+      const repairFile = this.files.find(
+        (f) => f.header && (f.header.toLowerCase().includes("repair") || f.header.toLowerCase().includes("inspection"))
       );
       if (repairFile && repairFile.file_url) {
         window.open(this.parseAbsoluteOrRelativeUrl(repairFile.file_url), "_blank");
@@ -967,13 +1795,98 @@ export default {
     parseAbsoluteOrRelativeUrl(file_url) {
       return this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, file_url);
     },
+    humanizeKey(key) {
+      return String(key || "")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    },
+    openDviReport() {
+      if (this.selectedDviId) {
+        this.$router.push({ name: "dvi-update", params: { id: this.selectedDviId } });
+      } else {
+        this.openFullDetails();
+      }
+    },
+    fetchDviDetails(dviId) {
+      if (!dviId) {
+        this.dviRenderItems = [];
+        return;
+      }
+      axios
+        .get(`${window.location.origin}/api/business/dvi/render/${dviId}`, {
+          headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+        })
+        .then(({ data }) => {
+          if (data && Array.isArray(data.items)) {
+            this.dviRenderItems = data.items;
+          } else {
+            this.dviRenderItems = [];
+          }
+        })
+        .catch(() => {
+          this.dviRenderItems = [];
+        });
+    },
+    downloadDviPdf(dviId) {
+      if (!dviId) return;
+      axios({
+        method: "get",
+        url: `${window.location.origin}/api/business/dvi/pdf/dvi-complete/generate/${dviId}`,
+        responseType: "blob",
+        headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+      })
+        .then((response) => {
+          const blob = new Blob([response.data], { type: response.headers["content-type"] || "application/pdf" });
+          const url = window.URL.createObjectURL(blob);
+          window.open(url, "_blank");
+        })
+        .catch(() => {});
+    },
+    fetchAuditLogs(id, page = 1, append = false) {
+      if (!id) return;
+      this.auditLoading = true;
+      const authHeader = { Authorization: "Bearer " + window.$cookies.get("_token") };
+      axios
+        .get(`${window.location.origin}/api/business/audit-logs/inventory/main_entity/${id}?page=${page}`, {
+          headers: authHeader,
+        })
+        .then(({ data }) => {
+          const rows = Array.isArray(data)
+            ? data
+            : (data && (data.data || data.logs || data.audit_logs || data.items)) || [];
+          this.auditLogs = append ? [...this.auditLogs, ...rows] : rows;
+          this.auditPage = page;
+          if (data && !Array.isArray(data)) {
+            this.auditHasMore = Boolean(
+              data.next_page_url ||
+              data.has_more ||
+              (data.current_page && data.last_page && data.current_page < data.last_page) ||
+              (data.meta && data.meta.current_page < data.meta.last_page)
+            );
+          } else {
+            this.auditHasMore = false;
+          }
+        })
+        .catch(() => {
+          if (!append) this.auditLogs = [];
+          this.auditHasMore = false;
+        })
+        .finally(() => {
+          this.auditLoading = false;
+        });
+    },
+    loadMoreAuditLogs() {
+      if (this.item && this.item.inventory_id && !this.auditLoading) {
+        this.fetchAuditLogs(this.item.inventory_id, this.auditPage + 1, true);
+      }
+    },
     formatDate(d) {
       if (!d) return "";
-      return moment(d).isValid() ? moment(d).format("MM/DD/YYYY") : d;
+      return moment(d).isValid() ? moment(d).format("MMM D, YYYY") : d;
     },
     formatDateTime(dt) {
       if (!dt) return "";
-      return moment(dt).isValid() ? moment(dt).format("MM/DD/YYYY h:mm A") : dt;
+      return moment(dt).isValid() ? moment(dt).format("MMM D, YYYY h:mm A") : dt;
     },
     getDealCustomerName(deal) {
       if (deal && deal.customers && deal.customers.length > 0) {
@@ -984,15 +1897,33 @@ export default {
       }
       return "Customer";
     },
-    async loadAllVehicleDetails(id) {
+    async loadAllVehicleDetails(id, stockNo) {
       this.loadingDetails = true;
-      const token = window.$cookies.get("_token");
-      const authHeader = { Authorization: "Bearer " + token };
+      const authHeader = { Authorization: "Bearer " + window.$cookies.get("_token") };
+      const base = window.location.origin;
 
-      // 1. Fetch Show Details
-      axios.get(`${window.location.origin}/api/business/inventory/show/${id}`, { headers: authHeader })
+      this.galleryList = [];
+      this.files = [];
+      this.deals = [];
+      this.all_notes = [];
+      this.leads = [];
+      this.expensesList = [];
+      this.inspectionCheckpoints = [];
+      this.dviListing = [];
+      this.selectedDviId = null;
+      this.dviRenderItems = [];
+      this.auditLogs = [];
+      this.auditPage = 1;
+      this.auditHasMore = false;
+      this.purchaseData = {};
+      this.hasPurchaseInfo = false;
+
+      this.fetchAuditLogs(id, 1, false);
+
+      axios.get(`${base}/api/business/inventory/show/${id}`, { headers: authHeader })
         .then(({ data }) => {
           if (data) {
+            this.fullShowData = data;
             for (const key in this.formData) {
               if (data[key] !== undefined && data[key] !== null) {
                 this.formData[key] = data[key];
@@ -1002,26 +1933,19 @@ export default {
         })
         .catch(() => {});
 
-      // 2. Fetch Gallery Images
-      axios.get(`${window.location.origin}/api/business/inventory/image/${id}`, { headers: authHeader })
+      axios.get(`${base}/api/business/inventory/image/${id}`, { headers: authHeader })
         .then(({ data }) => {
-          if (data && data.gallery) {
-            this.galleryList = data.gallery;
-          }
+          if (data && data.gallery) this.galleryList = data.gallery;
         })
         .catch(() => {});
 
-      // 3. Fetch Files / Attachments
-      axios.get(`${window.location.origin}/api/business/inventory/file/${id}`, { headers: authHeader })
+      axios.get(`${base}/api/business/inventory/file/${id}`, { headers: authHeader })
         .then(({ data }) => {
-          if (data && data.files) {
-            this.files = data.files;
-          }
+          if (data && data.files) this.files = data.files;
         })
         .catch(() => {});
 
-      // 4. Fetch Disclosures
-      axios.get(`${window.location.origin}/api/business/inventory/${id}/common/disclosures`, { headers: authHeader })
+      axios.get(`${base}/api/business/inventory/${id}/common/disclosures`, { headers: authHeader })
         .then(({ data }) => {
           if (Array.isArray(data)) {
             data.forEach((elem) => {
@@ -1036,26 +1960,63 @@ export default {
         })
         .catch(() => {});
 
-      // 5. Fetch Notes
-      axios.get(`${window.location.origin}/api/business/inventory/${id}/notes`, { headers: authHeader })
+      axios.get(`${base}/api/business/inventory/${id}/notes`, { headers: authHeader })
         .then(({ data }) => {
-          if (data && data.all_notes) {
-            this.all_notes = data.all_notes;
+          if (data && data.all_notes) this.all_notes = data.all_notes;
+        })
+        .catch(() => {});
+
+      axios.get(`${base}/api/business/inventory/${id}/deals`, { headers: authHeader })
+        .then(({ data }) => {
+          if (data && data.deals) this.deals = data.deals;
+        })
+        .catch(() => {});
+
+      axios.get(`${base}/api/business/inventory/${id}/purchase`, { headers: authHeader })
+        .then(({ data }) => {
+          if (data && data.id != null) {
+            this.purchaseData = data;
+            this.hasPurchaseInfo = true;
           }
         })
         .catch(() => {});
 
-      // 6. Fetch Deals
-      axios.get(`${window.location.origin}/api/business/inventory/${id}/deals`, { headers: authHeader })
+      axios.get(`${base}/api/business/inventory/${id}/costs`, { headers: authHeader })
         .then(({ data }) => {
-          if (data && data.deals) {
-            this.deals = data.deals;
-          }
+          if (Array.isArray(data)) this.expensesList = data;
         })
-        .catch(() => {})
-        .finally(() => {
-          this.loadingDetails = false;
-        });
+        .catch(() => {});
+
+      axios.get(`${base}/api/business/inventory/${id}/common/internal-inspection`, { headers: authHeader })
+        .then(({ data }) => {
+          if (Array.isArray(data)) this.inspectionCheckpoints = data;
+        })
+        .catch(() => {});
+
+      const stk = stockNo || (this.item && this.item.stock_no);
+      if (stk) {
+        axios.get(`${base}/api/business/dvi?all=true&paginate=false&zm_stock_no[]=${encodeURIComponent(stk)}`, { headers: authHeader })
+          .then(({ data }) => {
+            const list = (data && Array.isArray(data.digital_vehicle_inspection_listing))
+              ? data.digital_vehicle_inspection_listing
+              : [];
+            this.dviListing = list;
+            if (list.length > 0 && list[0].id) {
+              this.selectedDviId = list[0].id;
+              this.fetchDviDetails(list[0].id);
+            }
+          })
+          .catch(() => {});
+
+        axios.get(`${base}/api/business/leads/responses/filters?zm_stock_no[]=${encodeURIComponent(stk)}`, { headers: authHeader })
+          .then(({ data }) => {
+            if (Array.isArray(data)) this.leads = data;
+            else if (data && Array.isArray(data.data)) this.leads = data.data;
+          })
+          .catch(() => {});
+      }
+
+      this.loadingDetails = false;
     },
   },
 };
@@ -1064,664 +2025,1200 @@ export default {
 <style scoped lang="scss">
 .inventory-preview-panel {
   position: fixed;
-  top: var(--zd-panel-top, 4rem);
+  top: 0;
   right: 0;
   bottom: 0;
-  width: 420px;
-  max-width: 90vw;
-  height: calc(100vh - var(--zd-panel-top, 4rem));
-  max-height: calc(100vh - var(--zd-panel-top, 4rem));
+  width: 520px;
+  max-width: 92vw;
+  height: 100vh;
+  max-height: 100vh;
   z-index: 1051;
   background: #ffffff;
-  border: none;
   border-left: 1px solid #e2e8f0;
-  border-radius: 0;
   display: flex;
   flex-direction: column;
   overflow: visible;
-  box-shadow: -5px 0 25px rgba(0, 0, 0, 0.12);
+  box-shadow: -8px 0 30px rgba(15, 23, 42, 0.12);
   font-family: inherit;
 }
 
 .preview-sidebar-toggle {
   position: absolute;
   top: 50%;
-  left: -38px;
+  left: -36px;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
-  background-color: #5a8dee;
+  width: 36px;
+  height: 36px;
+  background-color: #2563eb;
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-top-left-radius: 6px;
-  border-bottom-left-radius: 6px;
-  box-shadow: -3px 0 8px rgba(0, 0, 0, 0.1);
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+  box-shadow: -3px 0 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
   z-index: 10;
-  text-decoration: none;
 
   i {
-    font-size: 24px;
-    line-height: 1;
+    font-size: 22px;
     color: #ffffff;
   }
 
   &:hover {
-    background-color: #4676d7;
+    background-color: #1d4ed8;
   }
 }
 
-.preview-close-btn {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e5e7eb;
+/* Top Utility Bar */
+.zd-pv-topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 2px;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.zd-pv-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zd-pv-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  font-size: 20px;
-  color: #4b5563;
   cursor: pointer;
-  z-index: 10;
+  font-size: 16px;
   transition: all 0.15s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 
   &:hover {
-    background: #ffffff;
-    color: #111827;
-    transform: scale(1.05);
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  &--plain {
+    border-color: transparent;
+    background: transparent;
+    font-size: 20px;
+
+    &:hover {
+      background: #f1f5f9;
+      border-color: transparent;
+    }
   }
 }
 
 .preview-scroll-container {
   flex: 1;
   overflow-y: auto;
-  /* No sideways scroll: content always fits the panel width */
   overflow-x: hidden;
   min-width: 0;
-  padding: 12px;
+  padding: 14px 16px 20px;
 
-  /* Custom slim scrollbar */
   &::-webkit-scrollbar {
     width: 6px;
   }
   &::-webkit-scrollbar-thumb {
-    background: #d1d5db;
+    background: #cbd5e1;
     border-radius: 3px;
   }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
 }
 
-/* 1. Gallery */
-.preview-gallery-container {
-  width: 100%;
-  margin-bottom: 10px;
+/* Header */
+.zd-pv-header {
+  margin-bottom: 12px;
 }
 
-.preview-image-wrapper {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-}
-
-.preview-main-image {
-  width: 100%;
-  height: 100%;
-  /* Show the whole photo (no cropping); empty sides use the light grey box background */
-  object-fit: contain;
-  display: block;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-
-  /* Placeholder photo: nothing to open */
-  &.is-placeholder {
-    cursor: default;
-  }
-
-  &:hover {
-    transform: scale(1.02);
-  }
-}
-
-.gallery-nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e5e7eb;
+.zd-pv-title-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: #1f2937;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  transition: all 0.15s ease;
-  z-index: 2;
-
-  &:hover {
-    background: #ffffff;
-    color: #000000;
-  }
-
-  &.gallery-nav-prev {
-    left: 10px;
-  }
-  &.gallery-nav-next {
-    right: 10px;
-  }
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
 }
 
-.gallery-counter-badge {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: rgba(17, 24, 39, 0.75);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
-  z-index: 2;
-}
-
-/* 2. Header Section */
-.preview-header-section {
-  margin-bottom: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.preview-vehicle-title {
-  font-size: 19px;
+.zd-pv-title {
+  margin: 0;
+  font-size: 17px;
   font-weight: 700;
-  color: #111827;
-  line-height: 1.3;
-  margin: 0 0 6px 0;
+  color: #0f172a;
+  line-height: 1.25;
 }
 
-.preview-meta-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.preview-stock-no {
-  font-size: 13px;
-  color: #4b5563;
-}
-
-.preview-status-badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 6px;
-  line-height: 1.2;
-}
-
-.preview-status-badge-inline {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 4px;
-  display: inline-block;
-}
-
-.badge-price-change {
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-}
-
-.badge-active {
-  background: #dcfce7;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
-
-.badge-sold {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-}
-
-.badge-pending {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
-}
-
-.badge-not-advertised {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-}
-
-.preview-website-btn {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-
-  &:hover {
-    background: #1d4ed8;
-  }
-}
-
-/* 3. Tabbed Layout */
-.preview-tabs-container {
-  margin-bottom: 10px;
-  border-bottom: 1px solid #f3f4f6;
-  padding-bottom: 10px;
-}
-
-.preview-tab-layout {
-  display: flex;
-  gap: 12px;
-}
-
-.preview-tabs-sidebar {
-  width: 115px;
+.zd-pv-status-pill {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-right: 1px solid #f3f4f6;
-  padding-right: 8px;
+  align-items: flex-end;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+
+  .zd-pv-status-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .zd-pv-substatus {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  &.badge-active {
+    background: #dcfce7;
+    color: #166534;
+    .zd-pv-status-dot { background: #16a34a; }
+  }
+  &.badge-pending {
+    background: #fef3c7;
+    color: #92400e;
+    .zd-pv-status-dot { background: #d97706; }
+  }
+  &.badge-attention {
+    background: #fee2e2;
+    color: #991b1b;
+    .zd-pv-status-dot { background: #dc2626; }
+  }
+  &.badge-sold {
+    background: #e2e8f0;
+    color: #334155;
+    .zd-pv-status-dot { background: #64748b; }
+  }
+  &.badge-not-advertised {
+    background: #f1f5f9;
+    color: #475569;
+    .zd-pv-status-dot { background: #94a3b8; }
+  }
 }
 
-.preview-tab-item {
-  text-align: left;
-  background: none;
-  border: none;
-  border-left: 3px solid transparent;
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #4b5563;
+.zd-pv-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.zd-pv-ids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.zd-pv-id-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zd-pv-id-label {
+  color: #64748b;
+}
+
+.zd-pv-id-val {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.zd-pv-copy-btn {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  color: #64748b;
   cursor: pointer;
-  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  line-height: 1;
+
+  &:hover {
+    color: #2563eb;
+  }
+}
+
+/* Mosaic Gallery */
+.zd-pv-mosaic {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 6px;
+  height: 156px;
+  margin-bottom: 10px;
+
+  &.is-single {
+    grid-template-columns: 1fr;
+  }
+}
+
+.zd-pv-mosaic-main {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+  cursor: pointer;
+  height: 100%;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+
+    &.is-placeholder {
+      object-fit: contain;
+      background: #f8fafc;
+      padding: 6px;
+    }
+  }
+}
+
+.zd-pv-photo-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zd-pv-mosaic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+  height: 100%;
+}
+
+.zd-pv-mosaic-tile {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f1f5f9;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.zd-pv-mosaic-more {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Primary Actions */
+.zd-pv-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zd-pv-btn {
+  height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none !important;
   transition: all 0.15s ease;
+
+  &--primary {
+    flex: 1;
+    background: #2563eb;
+    color: #ffffff !important;
+    border: 1px solid #2563eb;
+
+    &:hover {
+      background: #1d4ed8;
+    }
+  }
+
+  &--outline {
+    flex: 1;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+
+    &:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+  }
+
+  &--icon {
+    width: 36px;
+    padding: 0;
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+
+    &:hover {
+      background: #f8fafc;
+    }
+  }
+}
+
+.zd-pv-more-wrap {
+  position: relative;
+}
+
+.zd-pv-more-menu {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  min-width: 175px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  padding: 4px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+
+  button {
+    border: 0;
+    background: transparent;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #1e293b;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+
+    &:hover {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+  }
+}
+
+/* Horizontal Tabs */
+.zd-pv-tabs {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 2px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.zd-pv-tab {
+  flex: 0 0 auto;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease;
 
   &:hover {
-    color: #111827;
-    background: #f9fafb;
+    color: #0f172a;
+  }
+
+  &:focus {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   &.active {
     color: #2563eb;
-    border-left-color: #2563eb;
-    font-weight: 600;
-    background: #eff6ff;
+    border-bottom-color: #2563eb;
   }
 }
 
-.tab-count-badge {
-  font-size: 10px;
-  background: #e5e7eb;
-  color: #374151;
-  padding: 1px 5px;
+/* Cards & Content */
+.zd-pv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zd-pv-summary-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.zd-pv-pill-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 11px;
+  line-height: 1.25;
+
+  i {
+    font-size: 15px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .zd-pv-pill-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    span, a {
+      color: #64748b;
+      font-size: 10.5px;
+    }
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+  }
+}
+
+.zd-pv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.zd-pv-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.zd-pv-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
+  padding: 12px;
 }
 
-.preview-tab-content-area {
-  flex: 1;
-  min-width: 0;
+.zd-pv-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  &--tight {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  h6 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+  }
 }
 
-.preview-tab-heading {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 6px 0;
-  padding-bottom: 2px;
+.zd-pv-eye-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 15px;
+
+  &:hover {
+    color: #0f172a;
+  }
 }
 
-/* Key Value Grid */
-.preview-key-value-list {
+.zd-pv-link-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.zd-pv-outline-xs {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+.zd-pv-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zd-pv-kv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.zd-pv-kv-total {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.zd-pv-k {
+  color: #64748b;
+}
+
+.zd-pv-v {
+  color: #0f172a;
+  text-align: right;
+}
+
+.zd-pv-inline-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  background: #ffffff;
+  max-width: 138px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zd-pv-price-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zd-pv-mini-edit {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    color: #2563eb;
+    border-color: #cbd5e1;
+    background: #f8fafc;
+  }
+
+  &.is-save {
+    color: #16a34a;
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+  }
+}
+
+.zd-pv-inline-select {
+  height: 26px;
+  max-width: 144px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  cursor: pointer;
+  outline: none;
+
+  &:focus {
+    border-color: #2563eb;
+  }
+}
+
+.zd-pv-inline-edit-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zd-pv-inline-input {
+  width: 78px;
+  height: 24px;
+  border: 1px solid #2563eb;
+  border-radius: 5px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0f172a;
+  outline: none;
+}
+
+.zd-pv-saving {
+  font-size: 11px;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.zd-pv-inline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.badge-active { background: #dcfce7; color: #166534; .zd-pv-status-dot { background: #16a34a; } }
+  &.badge-pending { background: #fef3c7; color: #92400e; .zd-pv-status-dot { background: #d97706; } }
+  &.badge-attention { background: #fee2e2; color: #991b1b; .zd-pv-status-dot { background: #dc2626; } }
+  &.badge-sold { background: #e2e8f0; color: #334155; .zd-pv-status-dot { background: #64748b; } }
+  &.badge-not-advertised { background: #f1f5f9; color: #475569; .zd-pv-status-dot { background: #94a3b8; } }
+}
+
+.zd-pv-odo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+
+.zd-pv-odo-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+
+  i {
+    font-size: 17px;
+    color: #475569;
+  }
+}
+
+.zd-pv-odo-val {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.zd-pv-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.zd-pv-spec {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+
+  span {
+    color: #64748b;
+    font-size: 11px;
+  }
+  strong {
+    color: #0f172a;
+    font-weight: 600;
+  }
+}
+
+.zd-pv-mini-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  background: #f8fafc;
+
+  i {
+    font-size: 18px;
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+
+    strong {
+      font-size: 13px;
+      color: #0f172a;
+    }
+    span {
+      font-size: 10.5px;
+      color: #64748b;
+    }
+  }
+}
+
+.zd-pv-disc-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: #334155;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.preview-kv-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12.5px;
-  line-height: 1.4;
-  padding: 2px 0;
-}
-
-.preview-kv-label {
-  color: #6b7280;
-  font-weight: 400;
-  flex-shrink: 0;
-  margin-right: 8px;
-}
-
-.preview-kv-value {
-  color: #111827;
-  font-weight: 500;
-  text-align: right;
-  word-break: break-word;
-
-  &.copyable-value {
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-style: dotted;
-
-    &:hover {
-      color: #2563eb;
-    }
-  }
-
-  .copy-icon {
-    font-size: 12px;
-    vertical-align: middle;
-  }
-}
-
-.preview-disclosure-text {
-  font-size: 12px;
-  color: #374151;
-  background: #f9fafb;
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid #f3f4f6;
-  white-space: pre-wrap;
-}
-
-/* 4. Attachments & Links Section */
-.preview-section-card {
-  margin-bottom: 16px;
-  background: #f9fafb;
-  border: 1px solid #f3f4f6;
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.preview-section-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 10px 0;
-}
-
-.preview-sub-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
-}
-
-.preview-doc-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid #eef0f3;
-
-  &:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-}
-
-.preview-doc-left {
-  display: flex;
-  align-items: center;
-  font-size: 13px;
-  color: #1f2937;
-  font-weight: 500;
-}
-
-.preview-doc-icon {
-  font-size: 18px;
-  margin-right: 8px;
-}
-
-.preview-carfax-logo {
-  background: #111827;
-  color: #ffffff;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.preview-doc-view-link {
-  background: none;
-  border: none;
-  color: #2563eb;
-  font-size: 12.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  padding: 2px 4px;
-
-  &:hover {
-    text-decoration: underline;
-    color: #1d4ed8;
-  }
-}
-
-/* 5. Disclosures & Notes */
-.preview-disclosure-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid #eef0f3;
-
-  &:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-}
-
-.preview-section-count {
-  font-weight: 500;
-  color: #6b7280;
-  margin-left: 2px;
-}
-
-/* Note text can be long: show all of it, wrapped */
-.preview-disc-value--note {
-  text-align: right;
-  margin-left: 16px;
-  word-break: break-word;
-  white-space: normal;
-}
-
-.preview-disclosure-full {
-  padding: 8px 0 2px;
-  border-top: 1px solid #eef0f3;
-
-  .preview-disclosure-text {
-    background: #ffffff;
-    border-color: #eef0f3;
-    word-break: break-word;
-  }
-}
-
-.preview-disclosure-left {
-  display: flex;
-  align-items: center;
-  font-size: 12.5px;
-  color: #4b5563;
-}
-
-.preview-disc-icon {
-  font-size: 16px;
-  margin-right: 8px;
-}
-
-.preview-disc-label {
-  color: #4b5563;
-}
-
-.preview-disc-value {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #111827;
-}
-
-/* History Cards */
-.preview-history-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 8px;
-  max-width: 100%;
-  min-width: 0;
-  overflow-wrap: anywhere;
-
-  /* Name + status and type + date wrap to the next line instead of going outside the card */
-  .d-flex {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    min-width: 0;
-
-    > * {
-      min-width: 0;
-    }
-  }
-
-  .badge {
-    white-space: normal;
-  }
-
-  p {
-    word-break: break-word;
-    white-space: normal;
-  }
-}
-
-.preview-deal-meta {
+.zd-pv-doc-list {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-
-  .preview-deal-date {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-
-    i {
-      font-size: 13px;
-    }
-  }
+  gap: 6px;
 }
 
-.preview-history-list,
-.preview-tab-content-area .tab-pane-content {
-  max-width: 100%;
-  min-width: 0;
-}
-
-.preview-attachment-card {
+.zd-pv-doc-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
   border-radius: 6px;
-  padding: 8px 10px;
-  margin-bottom: 6px;
+  background: #f8fafc;
+  font-size: 12px;
+  color: #1e293b;
 }
 
-.preview-attachment-info {
+.zd-pv-carfax-chip {
+  display: inline-block;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+}
+
+.zd-pv-footer-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  padding: 4px 2px;
+}
+
+.zd-pv-big-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.zd-pv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+
+  th {
+    text-align: left;
+    color: #64748b;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #eff6ff;
+  }
+
+  td {
+    padding: 7px 8px;
+    color: #1e293b;
+    border-bottom: 1px solid #f1f5f9;
+  }
+}
+
+/* Timeline */
+.zd-pv-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  padding: 6px 0;
+}
+
+.zd-pv-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 8px);
+    width: calc(100% - 10px);
+    height: 2px;
+    background: #e2e8f0;
+    z-index: 0;
+  }
+
+  &.is-done:not(:last-child)::after {
+    background: #93c5fd;
+  }
+
+  .zd-pv-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px #e2e8f0;
+  }
+
+  &.is-done .zd-pv-step-dot {
+    background: #2563eb;
+    box-shadow: 0 0 0 2px #bfdbfe;
+  }
+
+  .zd-pv-step-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .zd-pv-step-date {
+    font-size: 10px;
+    color: #64748b;
+  }
+}
+
+.zd-pv-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .zd-pv-stat-big {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+}
+
+.zd-pv-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zd-pv-tl-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  padding-bottom: 4px;
+
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 121px;
+    top: 14px;
+    bottom: -6px;
+    width: 1.5px;
+    background: #cbd5e1;
+  }
+
+  .zd-pv-tl-date {
+    width: 110px;
+    flex-shrink: 0;
+    color: #64748b;
+    font-size: 11px;
+  }
+  .zd-pv-tl-dot {
+    position: relative;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2563eb;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .zd-pv-tl-body {
+    color: #1e293b;
+  }
+  .zd-pv-tl-actor {
+    font-size: 11px;
+    color: #64748b;
+  }
+}
+
+/* DVI */
+.zd-pv-dvi-history-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 12px;
-  font-weight: 500;
-  color: #1f2937;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.attachment-icon {
-  font-size: 18px;
-  color: #ef4444;
-  margin-right: 6px;
+.zd-pv-dvi-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.attachment-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 140px;
+.zd-pv-dvi-stat {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  background: #f8fafc;
+
+  .zd-pv-dvi-lbl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #475569;
+  }
+  strong {
+    font-size: 18px;
+    color: #0f172a;
+  }
 }
 
-.attachment-view-link {
-  font-size: 12px;
-  color: #2563eb;
+.zd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  &--green { background: #16a34a; }
+  &--amber { background: #f59e0b; }
+  &--red { background: #dc2626; }
+}
+
+.zd-pv-dvi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zd-pv-dvi-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 4px;
+}
+
+/* Marketing */
+.zd-pv-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zd-pv-tag-chip {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
   font-weight: 600;
-  text-decoration: none;
+}
+
+.zd-pv-desc-html {
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.5;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+/* Activity */
+.zd-pv-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zd-pv-mini-select {
+  height: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #1e293b;
+  background: #ffffff;
+}
+
+.zd-pv-search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #ffffff;
+
+  i {
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  input {
+    border: 0;
+    outline: none;
+    width: 100%;
+    font-size: 12px;
+    color: #0f172a;
+  }
+}
+
+.zd-pv-act-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.zd-pv-act-time {
+  width: 95px;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.zd-pv-act-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
 
-  &:hover {
-    text-decoration: underline;
+  &.is-lead { background: #eff6ff; color: #2563eb; }
+  &.is-deal { background: #fef3c7; color: #d97706; }
+  &.is-note { background: #f1f5f9; color: #475569; }
+}
+
+.zd-pv-act-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    color: #0f172a;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  span {
+    color: #64748b;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
-.preview-empty-state {
+.zd-pv-act-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zd-pv-empty {
   text-align: center;
-  padding: 20px 10px;
-  color: #9ca3af;
+  color: #94a3b8;
   font-size: 12px;
-
-  .empty-icon {
-    font-size: 28px;
-    margin-bottom: 6px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .inventory-preview-panel {
-    position: fixed;
-    top: var(--zd-panel-top, 4rem);
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    max-width: 440px;
-    height: calc(100vh - var(--zd-panel-top, 4rem));
-    z-index: 1051;
-    border-radius: 0;
-  }
+  padding: 16px 8px;
 }
 </style>

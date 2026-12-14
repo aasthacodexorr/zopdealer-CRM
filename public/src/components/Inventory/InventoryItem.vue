@@ -93,7 +93,7 @@
           >
             {{ vehicleFullTitle }}
           </div>
-          <!-- Same order as the column header: VIN, then Stock # -->
+          <!-- Row 1: VIN + Stock # side by side -->
           <div class="vehicle-meta-line">
             <span class="meta-label">VIN:</span>
             <span class="copyable-text" :title="'Click to copy VIN'" @click.stop="copyVin">
@@ -108,8 +108,7 @@
             >
               <i class="bx bx-copy"></i>
             </button>
-          </div>
-          <div class="vehicle-meta-line">
+            <span class="meta-sep">•</span>
             <span class="meta-label">Stock:</span>
             <span class="copyable-text" :title="'Click to copy Stock #'" @click.stop="copyStockNo">
               {{ item.stock_no || "—" }}
@@ -123,6 +122,15 @@
             >
               <i class="bx bx-copy"></i>
             </button>
+          </div>
+          <!-- Row 2: Exterior Colour and Odometer -->
+          <div v-if="item.exterior_color || displayOdometerText" class="vehicle-meta-line vehicle-meta-line--extras">
+            <span v-if="item.exterior_color" class="zd-list-colour-wrap" :title="'Exterior Colour: ' + item.exterior_color">
+              <span class="zd-list-colour-chip" :style="exteriorColorChip || null">{{ item.exterior_color }}</span>
+              <span class="meta-label">Exterior Colour</span>
+            </span>
+            <span v-if="item.exterior_color && displayOdometerText" class="meta-sep">•</span>
+            <span v-if="displayOdometerText" title="Odometer">{{ displayOdometerText }}</span>
           </div>
         </div>
       </div>
@@ -339,6 +347,50 @@ export default {
     InventoryItemCurrencyComponent,
     InventoryItemOdometerComponent,
     InventoryActionMenu,
+  },
+  computed: {
+    displayOdometerText() {
+      const odo = this.item && this.item.odometer;
+      if (odo === null || odo === undefined || odo === "") return "";
+      const num = Number(String(odo).replace(/,/g, ""));
+      const unit = (this.item && this.item.km_miles) || "KM";
+      return !isNaN(num) ? `${num.toLocaleString()} ${unit}` : `${odo} ${unit}`;
+    },
+    exteriorColorChip() {
+      const name = String((this.item && this.item.exterior_color) || "").toLowerCase();
+      if (!name.trim()) return null;
+      const colours = [
+        ["charcoal", "#374151", false],
+        ["navy", "#1e3a8a", false],
+        ["maroon", "#7f1d1d", false],
+        ["burgundy", "#7f1d1d", false],
+        ["white", "#ffffff", true],
+        ["black", "#111827", false],
+        ["silver", "#c0c4cc", true],
+        ["grey", "#6b7280", false],
+        ["gray", "#6b7280", false],
+        ["red", "#dc2626", false],
+        ["blue", "#2563eb", false],
+        ["green", "#16a34a", false],
+        ["yellow", "#facc15", true],
+        ["orange", "#f97316", false],
+        ["brown", "#78350f", false],
+        ["beige", "#e8dcc4", true],
+        ["tan", "#d2b48c", true],
+        ["gold", "#d4af37", true],
+        ["purple", "#7c3aed", false],
+        ["pink", "#ec4899", false],
+        ["bronze", "#a16207", false],
+      ];
+      const hit = colours.find(([word]) => new RegExp("\\b" + word + "\\b").test(name));
+      if (!hit) return null;
+      const [, bg, light] = hit;
+      return {
+        background: bg,
+        color: light ? "#111827" : "#ffffff",
+        borderColor: light ? "#d1d5db" : bg,
+      };
+    },
   },
 };
 </script>
@@ -628,6 +680,7 @@ td.col-vehicle {
 
 .vehicle-meta-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
   margin-top: 1px;
@@ -639,6 +692,11 @@ td.col-vehicle {
     color: #475569;
   }
 
+  .meta-sep {
+    color: #94a3b8;
+    margin: 0 2px;
+  }
+
   .copyable-text {
     cursor: pointer;
     overflow-wrap: anywhere;
@@ -647,6 +705,31 @@ td.col-vehicle {
       color: #2563eb;
     }
   }
+
+  &--extras {
+    margin-top: 3px;
+  }
+}
+
+.zd-list-colour-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.zd-list-colour-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #1f2937;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .zd-inline-copy-btn {

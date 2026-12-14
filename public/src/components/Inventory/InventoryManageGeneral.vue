@@ -609,9 +609,16 @@
             class="form webapp-form zd-vi zd-vi-body"
             @submit.prevent
           >
-            <!-- Price -->
+            <!-- Price & Special Price (on the same row when Special Price toggle is enabled) -->
             <div class="zd-f">
-              <label class="zd-la" for="price">Price</label>
+              <div class="zd-price-labels">
+                <label class="zd-la" for="price">Price</label>
+                <label
+                  v-show="form.special_price_on == '1'"
+                  class="zd-la zd-la-special"
+                  for="special_price_input"
+                >Special Price</label>
+              </div>
               <div class="zd-price-row">
                 <div class="zd-affix zd-affix-prefix zd-price-input">
                   <span class="zd-affix-text">$</span>
@@ -626,6 +633,25 @@
                     :title="errors.price"
                     class="form-control"
                     aria-label="Dollar amount (with dot and two decimal places)"
+                  />
+                </div>
+                <div
+                  v-show="form.special_price_on == '1'"
+                  class="zd-affix zd-affix-prefix zd-price-input zd-special-price-inline"
+                >
+                  <span class="zd-affix-text">$</span>
+                  <input
+                    type="text"
+                    id="special_price_input"
+                    :class="{
+                      'is-invalid': errors.hasOwnProperty('special_price'),
+                    }"
+                    @keydown="delete errors.special_price"
+                    :title="errors.special_price"
+                    v-model="form.special_price"
+                    aria-label="Special Price"
+                    class="form-control"
+                    placeholder="Special Price"
                   />
                 </div>
                 <!-- CARFAX market value lookup (shown only when enabled in settings) -->
@@ -668,26 +694,10 @@
                   </div>
                   <label class="zd-switch-text" for="customSwitch13">Special Price</label>
                 </div>
-                <!-- Special price amount: under the switch when it is on -->
                 <div
-                  class="zd-special-price"
+                  class="zd-special-price d-none"
                   v-show="form.special_price_on == '1'"
                 >
-                  <div class="zd-affix zd-affix-prefix">
-                    <span class="zd-affix-text">$</span>
-                    <input
-                      type="text"
-                      :class="{
-                        'is-invalid': errors.hasOwnProperty('special_price'),
-                      }"
-                      @keydown="delete errors.special_price"
-                      :title="errors.special_price"
-                      v-model="form.special_price"
-                      aria-label="Special Price"
-                      class="form-control"
-                      placeholder=""
-                    />
-                  </div>
                   <select
                     class="custom-select form-control d-none"
                     v-model="form.special_price_type"
@@ -3287,15 +3297,26 @@ export default {
     }
   }
 
-  /* Price: 40px box, big value, CARFAX on the right */
-  .zd-price-row {
+  /* Price: 40px box, big value, optional Special Price + CARFAX on the right */
+  .zd-price-labels {
     display: flex;
     align-items: center;
     gap: 12px;
+
+    .zd-la {
+      flex: 1 1 0;
+    }
+  }
+
+  .zd-price-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .zd-price-input {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
 
     .form-control {
       height: 40px !important;

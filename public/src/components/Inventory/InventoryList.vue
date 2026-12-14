@@ -1315,6 +1315,9 @@ export default {
     },
   },
   watch: {
+    isPreviewOpen(val) {
+      document.body.classList.toggle("zd-inv-preview-open", Boolean(val));
+    },
     getViewTitle: {
       immediate: true,
       handler(val) {
@@ -2040,6 +2043,7 @@ export default {
     }
   },
   beforeUnmount() {
+    document.body.classList.remove("zd-inv-preview-open");
     Event.vue.$off("update_bulk_syndication", null);
     document.removeEventListener("click", this.closeDropdowns);
     if (this.phoneMedia) {
