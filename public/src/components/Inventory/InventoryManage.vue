@@ -46,9 +46,29 @@
           </div>
 
           <template v-if="inventory.year !== ''">
-            <!-- Line 1: title -->
+            <!-- Line 1: title + Website link -->
             <div class="zd-zh__line1">
               <h2 class="zd-zh__title">{{ headerTitle }}</h2>
+              <a
+                v-if="showVDPUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                :href="inventory.page_url"
+                class="inventory-top-tabs__website zd-zh__website"
+                title="View on Website"
+              >
+                <i class="bx bx-globe"></i>
+                <span>Website</span>
+                <i class="bx bx-link-external inventory-top-tabs__ext"></i>
+              </a>
+              <span
+                v-else
+                class="inventory-top-tabs__website zd-zh__website is-none"
+                title="Not shown on the website"
+              >
+                <i class="bx bx-globe"></i>
+                <span>Website</span>
+              </span>
             </div>
 
             <!-- Line 2: Stock # • VIN | odometer | exterior colour -->
@@ -80,7 +100,6 @@
                     class="zd-zh__swatch"
                     :style="exteriorColorChip ? { background: exteriorColorChip.background, borderColor: exteriorColorChip.borderColor } : null"
                   ></span>
-                  <span>{{ inventory.exterior_color }} Exterior</span>
                 </span>
               </template>
             </div>
@@ -462,28 +481,6 @@
               </a>
             </li>
           </ul>
-          <div class="inventory-top-tabs__right">
-            <a
-              v-if="showVDPUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              :href="inventory.page_url"
-              class="inventory-top-tabs__website"
-              title="View on Website"
-            >
-              <i class="bx bx-globe"></i>
-              <span>Website</span>
-              <i class="bx bx-link-external inventory-top-tabs__ext"></i>
-            </a>
-            <span
-              v-else
-              class="inventory-top-tabs__website is-none"
-              title="Not shown on the website"
-            >
-              <i class="bx bx-globe"></i>
-              <span>Website</span>
-            </span>
-          </div>
         </nav>
         <div class="content-overlay"></div>
         <div class="content-body inventory-manage-content-body">
@@ -627,6 +624,21 @@
         </div>
         </div>
       </div>
+      <inventory-detail-sidebar
+        v-if="updateView"
+        :inventory="inventory"
+        :inventory-id="$route.params.id"
+        :days-in-stock="daysInStockNumber"
+        :lead-count="getLeadCount"
+        :can-show-website="canShowWebsite"
+        :updated-at="updated_at"
+        :active-tab-has-save="activeTabHasSave"
+        :active-tab-dirty="activeTabDirty"
+        :progress-info="progressInfo"
+        @download-sticker="downloadWindowSticker"
+        @print-recap="printInventoryRecap"
+        @save-changes="saveChanges"
+      ></inventory-detail-sidebar>
     </div>
     <!-- END: Content-->
 
@@ -853,6 +865,7 @@ import InventoryManageWebInspection from "./InventoryManageWebInspection";
 import InventoryManageNote from "./InventoryManageNote";
 import InventoryManageInspection from "./InventoryManageInspection";
 import InventoryManageDeal from "./InventoryManageDeal.vue";
+import InventoryDetailSidebar from "./InventoryDetailSidebar.vue";
 
 import { mapGetters, mapActions } from "vuex";
 import ConfirmDialog from "../Common/ConfirmDialog.vue";
@@ -879,6 +892,7 @@ export default {
     InventoryManageInspection,
     InventoryManageDigitalRetail,
     InventoryManageDeal,
+    InventoryDetailSidebar,
   },
   data() {
     return {
@@ -3384,6 +3398,45 @@ ul.nav.nav-tabs {
   line-height: 1.25;
   color: #0f172a;
   word-break: break-word;
+}
+
+.zd-zh__website {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #2563eb !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  i {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .inventory-top-tabs__ext {
+    font-size: 12px;
+  }
+
+  &:hover {
+    background: #dbeafe;
+    color: #1d4ed8 !important;
+  }
+
+  &.is-none {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #94a3b8 !important;
+    cursor: default;
+  }
 }
 
 .zd-zh__leads {

@@ -614,7 +614,7 @@
               <div class="zd-price-labels">
                 <label class="zd-la" for="price">Price</label>
                 <label
-                  v-show="form.special_price_on == '1'"
+                  v-if="form.special_price_on == '1'"
                   class="zd-la zd-la-special"
                   for="special_price_input"
                 >Special Price</label>
@@ -636,7 +636,7 @@
                   />
                 </div>
                 <div
-                  v-show="form.special_price_on == '1'"
+                  v-if="form.special_price_on == '1'"
                   class="zd-affix zd-affix-prefix zd-price-input zd-special-price-inline"
                 >
                   <span class="zd-affix-text">$</span>

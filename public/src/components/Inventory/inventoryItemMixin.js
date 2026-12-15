@@ -195,7 +195,7 @@ export default {
     },
     daysInStockLabel() {
       if (this.daysInStock === null) return "—";
-      return `${this.daysInStock} ${Number(this.daysInStock) === 1 ? "Day" : "Days"}`;
+      return `${this.daysInStock}`;
     },
     daysInStockClass() {
       const d = this.daysInStock === null ? null : Number(this.daysInStock);

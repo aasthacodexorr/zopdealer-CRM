@@ -1596,34 +1596,3 @@ body.zd-inventory-section .swal2-popup.swal2-toast {
   0% { background-position: 100% 0; }
   100% { background-position: 0 0; }
 }
-
-/* Inventory Quick-View Side Drawer: shrink main page & topbar cleanly on desktop */
-@media (min-width: 992px) {
-  body.zd-inv-preview-open {
-    .main-header-navbar.zd-topbar {
-      right: 520px !important;
-      width: auto !important;
-      transition: right 0.2s ease;
-    }
-
-    .app-content.content {
-      margin-right: 520px !important;
-      transition: margin-right 0.2s ease;
-    }
-
-    #inventory-response-section .inventory-module-page {
-      min-width: 0 !important;
-    }
-
-    #inventory-response-section .inventory-table-card,
-    #inventory-response-section .inventory-table-scroll {
-      min-width: 0 !important;
-      max-width: 100% !important;
-    }
-
-    .zd-topbar .zd-header-tools {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-  }
-}

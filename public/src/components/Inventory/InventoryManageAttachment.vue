@@ -19,7 +19,6 @@
             <div class="at-list">
                 <div class="at-row">
                   <div class="at-row-label">
-                    <span class="at-icon at-icon--0"><i class="bx bx-history"></i></span>
                     <label>Vehicle History Report</label>
                   </div>
                   <div class="at-row-controls">
@@ -115,7 +114,6 @@
                 </div>
                 <div class="at-row">
                   <div class="at-row-label">
-                    <span class="at-icon at-icon--1"><i class="bx bx-wrench"></i></span>
                     <label>Vehicle Repair Report </label>
                   </div>
                   <div class="at-row-controls">
@@ -211,7 +209,6 @@
                 </div>
                 <div class="at-row">
                   <div class="at-row-label">
-                    <span class="at-icon at-icon--2"><i class="bx bx-receipt"></i></span>
                     <label>Window Sticker</label>
                   </div>
                   <div class="at-row-controls">
@@ -307,7 +304,6 @@
                 </div>
                 <div class="at-row">
                   <div class="at-row-label">
-                    <span class="at-icon at-icon--3"><i class="bx bx-file"></i></span>
                     <label>Other</label>
                   </div>
                   <div class="at-row-controls">
@@ -404,7 +400,6 @@
                 <!-- Video -->
                 <div class="at-row">
                   <div class="at-row-label">
-                    <span class="at-icon at-icon--4"><i class="bx bx-video"></i></span>
                     <label>Video URL</label>
                   </div>
                   <div class="at-row-controls">

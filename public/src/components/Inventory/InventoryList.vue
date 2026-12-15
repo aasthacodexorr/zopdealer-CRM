@@ -2032,6 +2032,9 @@ export default {
     Event.listen("update_bulk_syndication", ({ slugs, inventory_ids, action }) => {
       this.updateBulkSyndication(slugs, inventory_ids, action);
     });
+    Event.listen("refresh_inventory", () => {
+      this.inventoryListing(true);
+    });
     document.addEventListener("click", this.closeDropdowns);
     if (window.matchMedia) {
       this.phoneMedia = window.matchMedia("(max-width: 576px)");
@@ -2045,6 +2048,7 @@ export default {
   beforeUnmount() {
     document.body.classList.remove("zd-inv-preview-open");
     Event.vue.$off("update_bulk_syndication", null);
+    Event.vue.$off("refresh_inventory", null);
     document.removeEventListener("click", this.closeDropdowns);
     if (this.phoneMedia) {
       if (this.phoneMedia.removeEventListener) this.phoneMedia.removeEventListener("change", this.onPhoneMediaChange);
@@ -4051,7 +4055,7 @@ export default {
   .th-checkbox { width: 32px; min-width: 32px; max-width: 32px; }
   .th-flags { width: 32px; min-width: 32px; max-width: 32px; }
   .th-vehicle { width: 336px; min-width: 336px; max-width: 336px; }
-  .th-progress { width: 56px; min-width: 56px; }
+  .th-progress { width: 76px; min-width: 76px; white-space: nowrap; }
   .th-status { width: 128px; min-width: 128px; text-align: left; }
   .th-dis { width: 108px; min-width: 108px; }
   .th-created,
@@ -4087,8 +4091,8 @@ export default {
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
     /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
     /* Vehicle and Progress a little narrower; the space goes to Leads so "LEADS" stays on one line */
-    .th-vehicle { width: 27.3%; }
-    .th-progress { width: 5.8%; }
+    .th-vehicle { width: 26.5%; }
+    .th-progress { width: 6.6%; white-space: nowrap; }
     .th-status { width: 11.6%; }
     .th-dis { width: 6.8%; }
     .th-odometer { width: 6.98%; }

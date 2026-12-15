@@ -577,7 +577,9 @@
                 class="zd-pv-step"
                 :class="{ 'is-done': step.done }"
               >
-                <div class="zd-pv-step-dot"></div>
+                <div class="zd-pv-step-dot">
+                  <i v-if="step.done" class="bx bx-check"></i>
+                </div>
                 <div class="zd-pv-step-label">{{ step.label }}</div>
                 <div class="zd-pv-step-date">{{ step.date || '—' }}</div>
               </div>
@@ -1616,19 +1618,49 @@ export default {
 
         const merged = { ...baseData, ...updates };
         const fd = new FormData();
+        const scalarKeys = [
+          "vin_company", "vin", "vindisplay", "stock_no", "stock_date", "status", "sub_status",
+          "feature_listing", "vehicle_type", "visibility", "title", "year", "make", "model", "trim",
+          "body_type", "door", "engine", "litres", "transmission", "drivetrain", "passengers",
+          "odometer", "km_miles", "fuel_type", "fuel_city", "fuel_hwy", "exterior_color",
+          "interior_color", "price", "hide_price", "special_price_on", "special_price",
+          "special_price_type", "special_price_date", "special_price_time", "show_stripe",
+          "financing_on", "financing_special", "downpayment", "interest_rate", "term",
+          "payment_frequency", "location", "vehicle_description", "kijiji_category",
+          "autotrader_category", "facebook_category", "kijijinpv_category", "page_url",
+        ];
         const arrayKeys = ["vehicle_tags", "internal_tags", "custom_features", "syndication"];
         const objectKeys = ["technical_specification", "generic_equipment", "standard", "optional"];
 
-        Object.keys(merged).forEach((key) => {
-          if (arrayKeys.includes(key)) {
-            const arr = Array.isArray(merged[key]) ? merged[key] : [];
-            fd.append(key, JSON.stringify(arr));
-          } else if (objectKeys.includes(key)) {
-            if (merged[key] && typeof merged[key] === "object" && Object.keys(merged[key]).length > 0) {
-              fd.append(key, JSON.stringify(merged[key]));
+        scalarKeys.forEach((key) => {
+          if (merged[key] !== undefined && merged[key] !== null) {
+            if (key === "stock_date" && merged[key]) {
+              const m = moment(merged[key], ["YYYY-MM-DD", "MM/DD/YYYY", moment.ISO_8601]);
+              fd.append(key, m.isValid() ? m.format("MM/DD/YYYY") : merged[key]);
+            } else if (key === "special_price_date") {
+              const m = moment(merged[key], ["YYYY-MM-DD HH:mm:ss", "MM/DD/YYYY HH:mm", "MM/DD/YYYY", moment.ISO_8601]);
+              if (m.isValid()) fd.append(key, m.format("MM/DD/YYYY HH:mm"));
+            } else {
+              fd.append(key, merged[key]);
             }
-          } else if (merged[key] !== undefined && merged[key] !== null) {
-            fd.append(key, merged[key]);
+          }
+        });
+
+        arrayKeys.forEach((key) => {
+          let val = merged[key];
+          if (typeof val === "string") {
+            try { val = JSON.parse(val); } catch (e) { val = []; }
+          }
+          fd.append(key, JSON.stringify(Array.isArray(val) ? val : []));
+        });
+
+        objectKeys.forEach((key) => {
+          let val = merged[key];
+          if (typeof val === "string") {
+            try { val = JSON.parse(val); } catch (e) { val = null; }
+          }
+          if (val && typeof val === "object" && Object.keys(val).length > 0) {
+            fd.append(key, JSON.stringify(val));
           }
         });
 
@@ -2915,32 +2947,38 @@ export default {
   &:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: 5px;
-    left: calc(50% + 8px);
-    width: calc(100% - 10px);
+    top: 9px;
+    left: calc(50% + 12px);
+    width: calc(100% - 16px);
     height: 2px;
     background: #e2e8f0;
     z-index: 0;
   }
 
   &.is-done:not(:last-child)::after {
-    background: #93c5fd;
+    background: #34d399;
   }
 
   .zd-pv-step-dot {
     position: relative;
     z-index: 1;
-    width: 12px;
-    height: 12px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #cbd5e1;
+    background: #e2e8f0;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
     border: 2px solid #ffffff;
-    box-shadow: 0 0 0 2px #e2e8f0;
+    box-shadow: 0 0 0 1.5px #cbd5e1;
   }
 
   &.is-done .zd-pv-step-dot {
-    background: #2563eb;
-    box-shadow: 0 0 0 2px #bfdbfe;
+    background: #10b981;
+    box-shadow: 0 0 0 1.5px #6ee7b7;
   }
 
   .zd-pv-step-label {

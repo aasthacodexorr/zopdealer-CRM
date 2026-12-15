@@ -93,9 +93,8 @@
           >
             {{ vehicleFullTitle }}
           </div>
-          <!-- Row 1: VIN + Stock # side by side -->
+          <!-- Row 1: VIN + Stock # side by side (numbers only) -->
           <div class="vehicle-meta-line">
-            <span class="meta-label">VIN:</span>
             <span class="copyable-text" :title="'Click to copy VIN'" @click.stop="copyVin">
               {{ item.vin || "—" }}
             </span>
@@ -109,7 +108,6 @@
               <i class="bx bx-copy"></i>
             </button>
             <span class="meta-sep">•</span>
-            <span class="meta-label">Stock:</span>
             <span class="copyable-text" :title="'Click to copy Stock #'" @click.stop="copyStockNo">
               {{ item.stock_no || "—" }}
             </span>
@@ -124,12 +122,11 @@
             </button>
           </div>
           <!-- Row 2: Exterior Colour and Odometer -->
-          <div v-if="item.exterior_color || displayOdometerText" class="vehicle-meta-line vehicle-meta-line--extras">
-            <span v-if="item.exterior_color" class="zd-list-colour-wrap" :title="'Exterior Colour: ' + item.exterior_color">
-              <span class="zd-list-colour-chip" :style="exteriorColorChip || null">{{ item.exterior_color }}</span>
-              <span class="meta-label">Exterior Colour</span>
+          <div v-if="displayExteriorColor || displayOdometerText" class="vehicle-meta-line vehicle-meta-line--extras">
+            <span v-if="displayExteriorColor" class="zd-list-colour-wrap" :title="'Exterior Colour: ' + displayExteriorColor">
+              <span class="zd-list-colour-chip" :style="exteriorColorChip || null">{{ displayExteriorColor }}</span>
             </span>
-            <span v-if="item.exterior_color && displayOdometerText" class="meta-sep">•</span>
+            <span v-if="displayExteriorColor && displayOdometerText" class="meta-sep">•</span>
             <span v-if="displayOdometerText" title="Odometer">{{ displayOdometerText }}</span>
           </div>
         </div>
@@ -349,6 +346,11 @@ export default {
     InventoryActionMenu,
   },
   computed: {
+    displayExteriorColor() {
+      const c = String((this.item && this.item.exterior_color) || "").trim();
+      if (!c || c.toLowerCase() === "null" || c === "—" || c === "-") return "";
+      return c;
+    },
     displayOdometerText() {
       const odo = this.item && this.item.odometer;
       if (odo === null || odo === undefined || odo === "") return "";
@@ -357,8 +359,8 @@ export default {
       return !isNaN(num) ? `${num.toLocaleString()} ${unit}` : `${odo} ${unit}`;
     },
     exteriorColorChip() {
-      const name = String((this.item && this.item.exterior_color) || "").toLowerCase();
-      if (!name.trim()) return null;
+      const name = this.displayExteriorColor.toLowerCase();
+      if (!name) return null;
       const colours = [
         ["charcoal", "#374151", false],
         ["navy", "#1e3a8a", false],
@@ -532,17 +534,17 @@ export default {
 
     .tag-count-badge {
       position: absolute;
-      top: -5px;
-      right: -7px;
-      min-width: 15px;
-      height: 15px;
-      padding: 0 3px;
-      border-radius: 8px;
+      top: -3px;
+      right: -5px;
+      min-width: 12px;
+      height: 12px;
+      padding: 0 2.5px;
+      border-radius: 6px;
       background: #2563eb;
       color: #ffffff;
-      font-size: 9.5px;
+      font-size: 8px;
       font-weight: 700;
-      line-height: 15px;
+      line-height: 12px;
       text-align: center;
       box-shadow: 0 0 0 1.5px #ffffff;
     }
