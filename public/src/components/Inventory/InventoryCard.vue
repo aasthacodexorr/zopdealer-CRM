@@ -481,7 +481,7 @@ export default {
 
   .copyable-text {
     cursor: pointer;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
 
     &:hover {
       color: #2563eb;

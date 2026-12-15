@@ -4076,7 +4076,7 @@ export default {
 .inventory-main-table.is-fixed {
   table-layout: fixed;
   width: 100%;
-  min-width: 1200px;
+  min-width: 1280px;
 
   .inventory-table-head-row {
     th {
@@ -4091,19 +4091,19 @@ export default {
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
     /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
     /* Vehicle and Progress a little narrower; the space goes to Leads so "LEADS" stays on one line */
-    .th-vehicle { width: 26.5%; }
+    .th-vehicle { width: 27.5%; } /* wide enough for photo + 17-char VIN + 8-char stock # on one line */
     .th-progress { width: 6.6%; white-space: nowrap; }
-    .th-status { width: 11.6%; }
-    .th-dis { width: 6.8%; }
+    .th-status { width: 10.3%; }
+    .th-dis { width: 6.3%; }
     .th-odometer { width: 6.98%; }
-    .th-price { width: 8.5%; }
-    .th-leads { width: 5.2%; }
+    .th-price { width: 8%; }
+    .th-leads { width: 4.8%; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
     .th-icon-carfax { width: 4%; }
     .th-icon-insp { width: 2.7%; }
     .th-icon-web { width: 2.7%; }
-    .th-created { width: 6.75%; }
-    .th-updated { width: 6.75%; }
+    .th-created { width: 7.6%; }
+    .th-updated { width: 7.6%; }
   }
 
   /* No "…": text that does not fit wraps to the next line */

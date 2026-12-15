@@ -36,8 +36,8 @@
         <button
           type="button"
           class="zd-pv-icon-btn zd-pv-icon-btn--plain"
-          title="Open Full Vehicle Details"
-          @click="openFullDetails"
+          title="View on Website"
+          @click="openVdpInNewTab"
         >
           <i class="bx bx-link-external"></i>
         </button>
@@ -129,6 +129,11 @@
             <i class="bx bx-copy"></i>
           </button>
         </span>
+      </div>
+
+      <div class="zd-pv-footer-meta">
+        <span>Created {{ displayCreatedAt }}</span>
+        <span>Modified {{ displayLastSync }}</span>
       </div>
 
       <!-- 3. Primary Action Buttons -->
@@ -306,7 +311,7 @@
                     <button type="button" class="zd-pv-mini-edit" title="Edit Price" @click="startPriceEdit"><i class="bx bx-pencil"></i></button>
                   </span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displaySpecialPrice !== '—' || editingField === 'special_price'" class="zd-pv-kv">
                   <span class="zd-pv-k">Special Price</span>
                   <div v-if="editingField === 'special_price'" class="zd-pv-inline-edit-wrap">
                     <input
@@ -324,17 +329,17 @@
                     <button type="button" class="zd-pv-mini-edit" title="Edit Special Price" @click="startSpecialPriceEdit"><i class="bx bx-pencil"></i></button>
                   </span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displayLandedCost !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Cost</span>
                   <span class="zd-pv-v">{{ showCostDetails ? displayLandedCost : '•••••' }}</span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displayGrossProfit !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Gross Profit</span>
                   <span class="zd-pv-v" :class="showCostDetails && grossProfitValue >= 0 ? 'text-success font-weight-bold' : ''">
                     {{ showCostDetails ? displayGrossProfit : '•••••' }}
                   </span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displayMarginPercent !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Margin</span>
                   <span class="zd-pv-v">{{ showCostDetails ? displayMarginPercent : '•••••' }}</span>
                 </div>
@@ -343,7 +348,7 @@
           </div>
 
           <!-- Odometer Strip -->
-          <div class="zd-pv-card zd-pv-odo-bar">
+          <div v-if="displayOdometer !== '—' || editingField === 'odometer'" class="zd-pv-card zd-pv-odo-bar">
             <div class="zd-pv-odo-left">
               <i class="bx bx-tachometer"></i>
               <span class="zd-pv-k">Odometer</span>
@@ -370,7 +375,7 @@
           </div>
 
           <!-- Lead Activity -->
-          <div class="zd-pv-card">
+          <div v-if="leads.length || deals.length || all_notes.length || files.length" class="zd-pv-card">
             <div class="zd-pv-card-head">
               <h6>Lead Activity ({{ leads.length }} Total)</h6>
               <button type="button" class="zd-pv-link-btn" @click="activeTab = 'activity'">
@@ -378,29 +383,25 @@
               </button>
             </div>
             <div class="zd-pv-grid-4">
-              <div class="zd-pv-mini-stat">
-                <i class="bx bx-message-square-detail text-primary"></i>
+              <div v-if="leads.length" class="zd-pv-mini-stat">
                 <div>
                   <strong>{{ leads.length }}</strong>
                   <span>Leads</span>
                 </div>
               </div>
-              <div class="zd-pv-mini-stat">
-                <i class="bx bx-briefcase text-danger"></i>
+              <div v-if="deals.length" class="zd-pv-mini-stat">
                 <div>
                   <strong>{{ deals.length }}</strong>
                   <span>Deals</span>
                 </div>
               </div>
-              <div class="zd-pv-mini-stat">
-                <i class="bx bx-note text-info"></i>
+              <div v-if="all_notes.length" class="zd-pv-mini-stat">
                 <div>
                   <strong>{{ all_notes.length }}</strong>
                   <span>Notes</span>
                 </div>
               </div>
-              <div class="zd-pv-mini-stat">
-                <i class="bx bx-paperclip text-success"></i>
+              <div v-if="files.length" class="zd-pv-mini-stat">
                 <div>
                   <strong>{{ files.length }}</strong>
                   <span>Files</span>
@@ -425,52 +426,32 @@
             </ul>
           </div>
 
-          <!-- Footer Timestamps (matches reference placement below Disclosures) -->
-          <div class="zd-pv-footer-meta">
-            <span>Created {{ displayCreatedAt }}</span>
-            <span>Modified {{ displayLastSync }}</span>
-          </div>
-
-          <!-- Attachments & Links -->
-          <div class="zd-pv-card">
+          <!-- Attachments & Links (a row shows only when it has a link) -->
+          <div v-if="canShowVdp || hasCarfaxLink || hasRepairLink || otherFiles.length" class="zd-pv-card">
             <div class="zd-pv-card-head">
               <h6>Attachments & Links ({{ files.length }})</h6>
             </div>
             <div class="zd-pv-doc-list">
               <div v-if="canShowVdp" class="zd-pv-doc-row">
-                <span><i class="bx bx-globe text-primary mr-50"></i>Website / VDP</span>
-                <button type="button" class="zd-pv-link-btn" @click="openVdpInNewTab">
-                  View <i class="bx bx-link-external"></i>
-                </button>
+                <span>Website / VDP</span>
+                <button type="button" class="zd-pv-link-btn" @click="openVdpInNewTab">View</button>
               </div>
-              <div class="zd-pv-doc-row">
-                <span><span class="zd-pv-carfax-chip mr-50">CARFAX</span>History Report</span>
-                <button type="button" class="zd-pv-link-btn" @click="openCarfaxReport">
-                  View <i class="bx bx-link-external"></i>
-                </button>
+              <div v-if="hasCarfaxLink" class="zd-pv-doc-row">
+                <span>CARFAX History Report</span>
+                <button type="button" class="zd-pv-link-btn" @click="openCarfaxReport">View</button>
               </div>
-              <div class="zd-pv-doc-row">
-                <span><i class="bx bxs-file-pdf text-danger mr-50"></i>Repair Report</span>
-                <button type="button" class="zd-pv-link-btn" @click="openRepairReport">
-                  View <i class="bx bx-link-external"></i>
-                </button>
-              </div>
-              <div class="zd-pv-doc-row">
-                <span><i class="bx bxs-purchase-tag-alt text-warning mr-50"></i>Window Sticker</span>
-                <button type="button" class="zd-pv-link-btn" @click="downloadWindowSticker">
-                  View <i class="bx bx-link-external"></i>
-                </button>
+              <div v-if="hasRepairLink" class="zd-pv-doc-row">
+                <span>Repair Report</span>
+                <button type="button" class="zd-pv-link-btn" @click="openRepairReport">View</button>
               </div>
               <div v-for="file in otherFiles" :key="file.id + '_ov'" class="zd-pv-doc-row">
-                <span><i class="bx bxs-file text-secondary mr-50"></i>{{ file.header || 'Document' }}</span>
+                <span>{{ file.header || 'Document' }}</span>
                 <a
                   :href="parseAbsoluteOrRelativeUrl(file.file_url)"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="zd-pv-link-btn"
-                >
-                  View <i class="bx bx-link-external"></i>
-                </a>
+                >View</a>
               </div>
             </div>
           </div>
@@ -488,7 +469,7 @@
                   </button>
                 </div>
                 <div class="zd-pv-big-price">{{ displayRegularPrice }}</div>
-                <div class="zd-pv-kv mt-50">
+                <div v-if="displaySpecialPrice !== '—'" class="zd-pv-kv mt-50">
                   <span class="zd-pv-k">Special Price</span>
                   <span class="zd-pv-v font-weight-bold">{{ displaySpecialPrice }}</span>
                 </div>
@@ -507,17 +488,17 @@
                 </button>
               </div>
               <div class="zd-pv-kv-list">
-                <div class="zd-pv-kv">
+                <div v-if="displayLandedCost !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Cost</span>
                   <span class="zd-pv-v">{{ showCostDetails ? displayLandedCost : '•••••' }}</span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displayGrossProfit !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Gross Profit</span>
                   <span class="zd-pv-v" :class="showCostDetails && grossProfitValue >= 0 ? 'text-success font-weight-bold' : ''">
                     {{ showCostDetails ? displayGrossProfit : '•••••' }}
                   </span>
                 </div>
-                <div class="zd-pv-kv">
+                <div v-if="displayMarginPercent !== '—'" class="zd-pv-kv">
                   <span class="zd-pv-k">Margin</span>
                   <span class="zd-pv-v">{{ showCostDetails ? displayMarginPercent : '•••••' }}</span>
                 </div>
@@ -1295,6 +1276,17 @@ export default {
       const url = this.formData.page_url || (this.item && this.item.page_url);
       return status === "Instock" && !!url;
     },
+    hasCarfaxLink() {
+      const h = (f) => (f && f.header ? f.header.toLowerCase() : "");
+      return !!(
+        this.files.find((f) => f && f.file_url && (h(f).includes("carfax") || h(f).includes("history"))) ||
+        (this.item && this.item.carfax_url)
+      );
+    },
+    hasRepairLink() {
+      const h = (f) => (f && f.header ? f.header.toLowerCase() : "");
+      return !!this.files.find((f) => f && f.file_url && (h(f).includes("repair") || h(f).includes("inspection")));
+    },
     otherFiles() {
       const header = (f) => (f && f.header ? f.header.toLowerCase() : "");
       const carfax = this.files.find((f) => header(f).includes("carfax") || header(f).includes("history"));
@@ -2060,7 +2052,7 @@ export default {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 520px;
+  width: 364px; /* 30% narrower than the previous 520px */
   max-width: 92vw;
   height: 100vh;
   max-height: 100vh;
@@ -2468,7 +2460,7 @@ export default {
 .zd-pv-tabs {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 2px;
   border-bottom: 1px solid #e2e8f0;
   margin-bottom: 12px;
@@ -2519,7 +2511,7 @@ export default {
 
 .zd-pv-summary-pills {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -2562,13 +2554,13 @@ export default {
 
 .zd-pv-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr); /* stacked: the panel is narrow */
   gap: 10px;
 }
 
 .zd-pv-grid-4 {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2895,10 +2887,11 @@ export default {
 
 .zd-pv-footer-meta {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   font-size: 11px;
   color: #94a3b8;
-  padding: 4px 2px;
+  margin: -4px 0 10px;
 }
 
 .zd-pv-big-price {

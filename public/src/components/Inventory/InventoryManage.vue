@@ -69,6 +69,8 @@
                 <i class="bx bx-globe"></i>
                 <span>Website</span>
               </span>
+              <!-- Trim goes on its own line below Year Make Model + Website -->
+              <div v-if="headerTrim" class="zd-zh__trim" :title="headerTrim">{{ headerTrim }}</div>
             </div>
 
             <!-- Line 2: Stock # • VIN | odometer | exterior colour -->
@@ -992,7 +994,11 @@ export default {
     },
     headerTitle() {
       const inv = this.inventory || {};
-      return [inv.year, inv.make, inv.model, inv.trim].filter((v) => v !== null && v !== undefined && String(v).trim() !== "").join(" ");
+      return [inv.year, inv.make, inv.model].filter((v) => v !== null && v !== undefined && String(v).trim() !== "").join(" ");
+    },
+    headerTrim() {
+      const t = (this.inventory || {}).trim;
+      return t === null || t === undefined ? "" : String(t).trim();
     },
     hasHeaderPhoto() {
       const inv = this.inventory || {};
@@ -3389,6 +3395,15 @@ ul.nav.nav-tabs {
   flex-wrap: wrap;
   gap: 4px 12px;
   min-width: 0;
+}
+
+.zd-zh__trim {
+  flex: 0 0 100%;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #475569;
+  word-break: break-word;
 }
 
 .zd-zh__title {

@@ -6,6 +6,7 @@
       class="zd-ds-toggle"
       :class="{ 'is-open': isOpen }"
       :title="isOpen ? 'Close Vehicle Insights' : 'Open Vehicle Insights'"
+      @mouseenter="openSidebar"
       @click="toggleSidebar"
     >
       <i :class="isOpen ? 'bx bx-chevron-right' : 'bx bx-chevron-left'"></i>
@@ -697,6 +698,10 @@ export default {
       const header = document.querySelector(".main-header-navbar");
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
       this.headerOffset = bottom > 0 ? bottom : 64;
+    },
+    /* Hovering the edge tab opens the panel automatically (click still closes it) */
+    openSidebar() {
+      if (!this.isOpen) this.toggleSidebar();
     },
     toggleSidebar() {
       this.isOpen = !this.isOpen;

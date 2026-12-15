@@ -94,7 +94,7 @@
             {{ vehicleFullTitle }}
           </div>
           <!-- Row 1: VIN + Stock # side by side (numbers only) -->
-          <div class="vehicle-meta-line">
+          <div class="vehicle-meta-line vehicle-meta-line--ids">
             <span class="copyable-text" :title="'Click to copy VIN'" @click.stop="copyVin">
               {{ item.vin || "—" }}
             </span>
@@ -711,6 +711,18 @@ td.col-vehicle {
   &--extras {
     margin-top: 3px;
   }
+
+  /* VIN (max 17) + Stock # (max 8) always stay on one line with their copy icons */
+  &--ids {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+
+    .copyable-text {
+      white-space: nowrap;
+      overflow-wrap: normal;
+      flex: 0 0 auto;
+    }
+  }
 }
 
 .zd-list-colour-wrap {
@@ -1190,7 +1202,7 @@ tr.row-compact {
   text-align: center;
   font-size: 11.5px;
   color: #1e293b;
-  white-space: normal;
+  white-space: nowrap; /* date on one line, e.g. "Dec 11, 2026" */
 
   .date-time {
     margin-top: 2px;
