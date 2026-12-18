@@ -2120,14 +2120,14 @@ input:read-only {
     width: 100%;
     margin: 0 0 4px;
     padding: 0 8px;
-    font-size: 16.16px;
+    font-size: 17.16px;
     font-weight: 600;
     color: #0f172a;
   }
 
   /* labels */
   label:not(.custom-control-label):not(.btn) {
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 500;
     color: #475569;
     text-transform: none;
@@ -2139,7 +2139,7 @@ input:read-only {
   .pu-card--status > .row > .col-md-4 > label,
   .pu-card--status > .row > .col-md-3 > label,
   .pu-card--seller > .row > .col-md-2 > label {
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #1e293b;
     line-height: 38px;
     margin: 0;
@@ -2151,7 +2151,7 @@ input:read-only {
     height: 38px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #0f172a;
     box-shadow: none;
     &:focus {
@@ -2195,13 +2195,13 @@ input:read-only {
     justify-content: center;
     gap: 5px;
     border-radius: 8px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     font-weight: 500;
     text-transform: none !important;
     letter-spacing: 0;
     box-shadow: none !important;
     vertical-align: middle !important;
-    i { position: static; top: 0; font-size: 16.16px; }
+    i { position: static; top: 0; font-size: 17.16px; }
   }
   .btn-secondary {
     background: #ffffff !important;
@@ -2215,7 +2215,7 @@ input:read-only {
     &::before {
       font-family: "boxicons";
       content: "\eb01";
-      font-size: 16.16px;
+      font-size: 17.16px;
     }
     &:hover { background: #eff6ff !important; border-color: #93c5fd !important; }
   }
@@ -2247,19 +2247,19 @@ input:read-only {
     border-radius: 10px;
     background: #eff6ff !important;
     color: #1e40af !important;
-    font-size: 13.13px;
+    font-size: 14.13px;
     opacity: 1;
     &::before {
       font-family: "boxicons";
       content: "\eabf";
-      font-size: 17.17px;
+      font-size: 18.17px;
     }
   }
   .pu-private {
     width: 100%;
     margin: 0 8px 14px;
     padding: 0;
-    font-size: 12.12px !important;
+    font-size: 13.12px !important;
     font-weight: 500;
     color: #b91c1c !important;
   }

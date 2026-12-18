@@ -2721,7 +2721,7 @@ export default {
     margin: 0 !important;
     padding: 0 8px !important;
     border: 0 !important;
-    font-size: 14.14px !important;
+    font-size: 15.14px !important;
     line-height: 30px !important;
     height: 30px !important;
   }
@@ -2734,7 +2734,7 @@ export default {
     margin: 0 !important;
     height: 24px !important;
     padding: 0 8px !important;
-    font-size: 13.13px;
+    font-size: 14.13px;
   }
 
   .vs__actions {
@@ -2793,7 +2793,7 @@ export default {
 }
 #general-block-list .checkbox label {
   color: #212529;
-  font-size: 14.14px;
+  font-size: 15.14px;
   text-transform: capitalize;
   line-height: 1.5;
 }
@@ -2837,7 +2837,7 @@ export default {
 }
 
 #general-block-list .zd-slider-unit {
-  font-size: 13.13px;
+  font-size: 14.13px;
   font-weight: 500;
   color: #475569;
   white-space: nowrap;
@@ -2913,7 +2913,7 @@ export default {
   .zd-la {
     display: block !important;
     margin: 0 !important;
-    font-size: 12.12px !important;
+    font-size: 13.12px !important;
     font-weight: 700 !important;
     line-height: 1.3 !important;
     letter-spacing: 0 !important;
@@ -2950,7 +2950,7 @@ export default {
     padding: 0 10px !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 8px !important;
-    font-size: 13.13px !important;
+    font-size: 14.13px !important;
   }
 
   .custom-select {
@@ -2985,7 +2985,7 @@ export default {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       box-shadow: none;
-      font-size: 13.13px;
+      font-size: 14.13px;
       color: #0f172a;
     }
   }
@@ -2998,7 +2998,7 @@ export default {
 
   .v-select .vs__search,
   .v-select .vs__search::placeholder {
-    font-size: 13.13px !important;
+    font-size: 14.13px !important;
     line-height: 28px !important;
     height: 28px !important;
   }
@@ -3093,7 +3093,7 @@ export default {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
-    font-size: 13.13px;
+    font-size: 14.13px;
 
     i {
       vertical-align: middle;
@@ -3153,7 +3153,7 @@ export default {
       bottom: 0;
       display: flex;
       align-items: center;
-      font-size: 13.13px;
+      font-size: 14.13px;
       color: #64748b;
       pointer-events: none;
     }
@@ -3197,7 +3197,7 @@ export default {
       align-items: center !important;
       min-height: 18px;
       margin: 0 !important;
-      font-size: 13.13px !important;
+      font-size: 14.13px !important;
       font-weight: 500 !important;
       line-height: 18px !important;
       white-space: normal !important;
@@ -3215,7 +3215,7 @@ export default {
   .zd-switch-text {
     display: inline !important;
     margin: 0 !important;
-    font-size: 13.13px !important;
+    font-size: 14.13px !important;
     font-weight: 500 !important;
     line-height: 1.35 !important;
     letter-spacing: 0 !important;
@@ -3352,12 +3352,12 @@ export default {
 
     .form-control {
       height: 40px !important;
-      font-size: 18.18px !important;
+      font-size: 19.18px !important;
       font-weight: 700 !important;
     }
 
     .zd-affix-text {
-      font-size: 16.16px;
+      font-size: 17.16px;
       font-weight: 700;
       color: #475569;
     }
@@ -3425,7 +3425,7 @@ export default {
       right: 10px;
       display: flex;
       align-items: center;
-      font-size: 12.12px;
+      font-size: 13.12px;
       color: #64748b;
       pointer-events: none;
     }
@@ -3459,7 +3459,7 @@ export default {
   }
 
   .zd-emi-label {
-    font-size: 11.11px;
+    font-size: 12.11px;
     font-weight: 700;
     color: #64748b;
   }
@@ -3472,20 +3472,20 @@ export default {
   }
 
   .zd-emi-amount {
-    font-size: 20.2px;
+    font-size: 21.2px;
     font-weight: 700;
     line-height: 1.2;
     color: #1d4ed8;
   }
 
   .zd-emi-freq {
-    font-size: 13.13px;
+    font-size: 14.13px;
     font-weight: 500;
     color: #475569;
   }
 
   .zd-emi-down {
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #475569;
   }
 
@@ -3500,7 +3500,7 @@ export default {
       left: 10px;
       display: flex;
       align-items: center;
-      font-size: 16.16px;
+      font-size: 17.16px;
       color: #64748b;
       pointer-events: none;
       z-index: 1;
@@ -3631,7 +3631,7 @@ export default {
   }
 
   .zd-cf-add i {
-    font-size: 18.18px;
+    font-size: 19.18px;
     position: static;
     top: 0;
   }
@@ -3669,7 +3669,7 @@ export default {
     justify-content: center;
 
     i {
-      font-size: 18.18px;
+      font-size: 19.18px;
       position: static;
       top: 0;
     }

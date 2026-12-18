@@ -14,26 +14,19 @@
             <i class="bx bx-arrow-back"></i>
           </router-link>
           <span
+            v-if="leadHeader.initials && leadHeader.initials !== '?'"
             class="zd-lh__avatar"
             :style="leadHeader.avatarStyle"
           >{{ leadHeader.initials }}</span>
           <div class="zd-lh__text">
             <div class="zd-lh__title-row">
               <h2 class="zd-lh__name">{{ leadHeader.name || name || "Unnamed lead" }}</h2>
-              <div class="zd-lh__actions">
-                <a
-                  v-if="leadHeader.phoneFormat"
-                  class="zd-lh__btn"
-                  :href="'tel:' + leadHeader.phone"
-                  title="Call lead"
-                ><i class="bx bx-phone-call"></i><span>Call</span></a>
-                <a
-                  v-if="leadHeader.email"
-                  class="zd-lh__btn"
-                  :href="'mailto:' + leadHeader.email"
-                  title="Email lead"
-                ><i class="bx bx-envelope"></i><span>Email</span></a>
-              </div>
+              <span
+                class="zd-lh__assigned"
+                :class="{ 'is-empty': !leadHeader.hasAssignee }"
+                title="Assigned to"
+              ><i class="bx bx-user-circle"></i>Assigned to
+                <strong>{{ leadHeader.assigneeName }}</strong></span>
             </div>
             <div class="zd-lh__meta zd-lh__skel-row" v-if="!leadHeader.loaded">
               <span class="zd-lh__skel" style="width: 56px"></span>
@@ -50,17 +43,25 @@
                 v-if="leadHeader.source"
                 class="zd-lh__chip text-capitalize"
               ><i class="bx bx-purchase-tag-alt"></i>{{ leadHeader.source }}</span>
-              <span
-                class="zd-lh__assigned"
-                :class="{ 'is-empty': !leadHeader.hasAssignee }"
-                title="Assigned to"
-              ><i class="bx bx-user-circle"></i>Assigned to
-                <strong>{{ leadHeader.assigneeName }}</strong></span>
             </div>
             <div v-if="leadHeader.createdAt" class="zd-lh__created"><span><i class="bx bx-calendar"></i>Created {{ leadHeader.createdAt }}</span><span v-if="leadHeader.updatedAt"><i class="bx bx-time-five"></i>Last updated {{ leadHeader.updatedAt }}</span></div>
           </div>
         </div>
         <div class="zd-lh__right">
+          <div class="zd-lh__actions">
+            <a
+              v-if="leadHeader.phoneFormat"
+              class="zd-lh__action"
+              :href="'tel:' + leadHeader.phone"
+              title="Call lead"
+            ><i class="bx bx-phone-call"></i><span>Call</span></a>
+            <a
+              v-if="leadHeader.email"
+              class="zd-lh__action"
+              :href="'mailto:' + leadHeader.email"
+              title="Email lead"
+            ><i class="bx bx-envelope"></i><span>Email</span></a>
+          </div>
           <div class="btn-group" role="group">
             <button
               id="customerActionDropDown"
@@ -95,9 +96,9 @@
       </div>
 
     </div>
-    <div class="app-content content zd-lead-layout" :class="{ 'zd-lead-layout--side': !createorUpdateView }">
+    <div class="app-content content zd-lead-layout">
       <aside class="zd-lead-side">
-        <ul class="nav nav-tabs zd-lead-top-tabs" :class="{ 'right-scroll-list': createorUpdateView }" role="tablist">
+        <ul class="right-scroll-list nav nav-tabs zd-lead-top-tabs" role="tablist">
           <li v-if="createorUpdateView" class="nav-item pr-0 pl-0 zd-lead-back-item">
             <router-link
               title="Back To List"
@@ -108,6 +109,13 @@
             >
               <i class="bx bx-arrow-back"></i>
             </router-link>
+          </li>
+          <li v-if="createorUpdateView" class="zd-lead-page-title">
+            <h2>{{ pageTitle }}</h2>
+            <p>
+              {{ pageSubtitle }}
+              Fields marked <span class="zd-lead-required">*</span> are required.
+            </p>
           </li>
           <li class="nav-item" v-if="!createorUpdateView">
             <a
@@ -411,6 +419,16 @@ export default {
     viewKey() {
       return this.$route.params.id + "-" + this.$route.name;
     },
+    pageTitle() {
+      return this.$route.name == "lead-response-update"
+        ? "Update The Lead"
+        : "Create New Lead";
+    },
+    pageSubtitle() {
+      return this.$route.name == "lead-response-update"
+        ? "Update the contact and lead details below."
+        : "Add a new lead with their contact details and the vehicle they're interested in.";
+    },
     createorUpdateView() {
       return (
         this.$route.name == "lead-response-create" ||
@@ -434,8 +452,9 @@ export default {
       const shell = root.querySelector(".zd-lead-detail-tabs-shell");
       const body = root.querySelector(".zd-lead-detail-body");
       if (!shell || !body) return;
-      const r = shell.getBoundingClientRect();
-      const h = Math.max(200, Math.round(window.innerHeight - r.bottom));
+      // the tab bar sits between the header and the scrolling area
+      const r = body.getBoundingClientRect();
+      const h = Math.max(200, Math.round(window.innerHeight - r.top));
       body.style.setProperty("height", h + "px", "important");
       body.style.setProperty("max-height", h + "px", "important");
       body.style.setProperty("overflow-y", "auto", "important");
@@ -543,6 +562,13 @@ export default {
     this.layoutScroll();
   },
   mounted() {
+    // The leads list highlights this lead's row when the user comes back to it
+    const viewedId = this.id || this.$route.params.id;
+    if (viewedId) {
+      try {
+        sessionStorage.setItem("zd_lead_last_viewed", String(viewedId));
+      } catch (e) {}
+    }
     document.body.classList.add("zd-lead-detail-noscroll");
     window.addEventListener("resize", this.layoutScroll);
     this.scrollTimer = setInterval(this.layoutScroll, 400);
@@ -619,7 +645,7 @@ body.zd-lead-detail-noscroll {
   background: #f5f7fb;
   min-height: 100vh;
   font-family: var(--zd-font-family);
-  font-size: 14.14px;
+  font-size: 15.14px;
   color: #0f172a;
 
   .zd-lead-detail-tabs-shell,
@@ -663,7 +689,7 @@ body.zd-lead-detail-noscroll {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 16.16px;
+    font-size: 17.16px;
     font-weight: 700;
     letter-spacing: 0.02em;
   }
@@ -682,7 +708,7 @@ body.zd-lead-detail-noscroll {
 
   .zd-lh__name {
     margin: 0;
-    font-size: 18.18px;
+    font-size: 19.18px;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #0f172a;
@@ -701,7 +727,7 @@ body.zd-lead-detail-noscroll {
     align-items: center;
     padding: 2px 9px;
     border-radius: 6px;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 600;
     background: #eff6ff;
     color: #1d4ed8;
@@ -722,10 +748,10 @@ body.zd-lead-detail-noscroll {
     border-radius: 6px;
     background: #f1f5f9;
     color: #334155;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 500;
     i {
-      font-size: 13.13px;
+      font-size: 14.13px;
     }
     &--muted {
       background: transparent;
@@ -766,10 +792,10 @@ body.zd-lead-detail-noscroll {
     flex-wrap: wrap;
     gap: 4px 16px;
     margin-top: 4px;
-    font-size: 12.12px;
+    font-size: 13.12px;
     color: #64748b;
     span { display: inline-flex; align-items: center; gap: 4px; }
-    i { font-size: 13.13px; }
+    i { font-size: 14.13px; }
   }
 
   .zd-lh__right {
@@ -794,7 +820,7 @@ body.zd-lead-detail-noscroll {
   }
 
   .zd-lh__assignee-label {
-    font-size: 10.605px;
+    font-size: 11.605px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -806,11 +832,11 @@ body.zd-lead-detail-noscroll {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     font-weight: 600;
     color: #1d4ed8;
     i {
-      font-size: 15.15px;
+      font-size: 16.15px;
     }
   }
 
@@ -822,10 +848,10 @@ body.zd-lead-detail-noscroll {
     border-radius: 7px;
     background: #eff6ff;
     color: #64748b;
-    font-size: 13.13px;
+    font-size: 14.13px;
     font-weight: 500;
     i {
-      font-size: 16.16px;
+      font-size: 17.16px;
       color: #1d4ed8;
     }
     strong {
@@ -843,6 +869,7 @@ body.zd-lead-detail-noscroll {
 
   .zd-lh__action {
     display: inline-flex;
+    text-decoration: none !important;
     align-items: center;
     gap: 6px;
     height: 36px;
@@ -851,13 +878,13 @@ body.zd-lead-detail-noscroll {
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #334155;
-    font-size: 13.635px;
+    font-size: 14.635px;
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     i {
-      font-size: 17.17px;
+      font-size: 18.17px;
     }
     &:hover {
       border-color: #bfdbfe;
@@ -896,12 +923,12 @@ body.zd-lead-detail-noscroll {
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #334155;
-    font-size: 12.625px;
+    font-size: 13.625px;
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     i {
-      font-size: 14.14px;
+      font-size: 15.14px;
       color: #2563eb;
     }
     &:hover {
@@ -923,7 +950,7 @@ body.zd-lead-detail-noscroll {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    font-size: 17.17px !important;
+    font-size: 18.17px !important;
     flex-shrink: 0;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
 
@@ -953,6 +980,29 @@ body.zd-lead-detail-noscroll {
       margin: 0 !important;
     }
 
+    .zd-lead-page-title {
+      margin: 0 0 0 6px;
+      padding: 6px 0;
+      list-style: none;
+      min-width: 0;
+      h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #0f172a;
+      }
+      p {
+        margin: 2px 0 0;
+        font-size: 0.9rem;
+        color: #64748b;
+        line-height: 1.3;
+      }
+      .zd-lead-required {
+        color: #c23434;
+      }
+    }
+
     .zd-lead-back-item {
       margin-right: 6px !important;
     }
@@ -968,7 +1018,7 @@ body.zd-lead-detail-noscroll {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      font-size: 17.17px !important;
+      font-size: 18.17px !important;
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
 
       &:hover {
@@ -990,14 +1040,14 @@ body.zd-lead-detail-noscroll {
       border-radius: 0 !important;
       background: transparent !important;
       color: #334155 !important;
-      font-size: 13.635px !important;
+      font-size: 14.635px !important;
       font-weight: 500 !important;
       white-space: nowrap !important;
       transition: color 0.15s ease, border-color 0.15s ease !important;
 
       .badge {
         padding: 2px 7px !important;
-        font-size: 11.615px !important;
+        font-size: 12.615px !important;
         font-weight: 600 !important;
         background: #dbeafe !important;
         color: #1d4ed8 !important;
@@ -1024,6 +1074,19 @@ body.zd-lead-detail-noscroll {
     margin-top: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
+  }
+
+  /* Horizontal tab bar (icon + label), like the inventory detail tabs */
+  .zd-lead-layout .zd-lead-side {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .zd-lead-layout .zd-lead-top-tabs.nav-tabs .nav-link:not(.zd-lead-back-btn) i {
+    font-size: 20px;
+    color: #64748b;
+  }
+  .zd-lead-layout .zd-lead-top-tabs.nav-tabs .nav-link:not(.zd-lead-back-btn).active i {
+    color: #2563eb;
   }
 
   .zd-lead-layout--side {
@@ -1084,10 +1147,10 @@ body.zd-lead-detail-noscroll {
       padding: 10px 12px !important;
       border-bottom: 0 !important;
       border-radius: 8px !important;
-      font-size: 14.14px !important;
+      font-size: 15.14px !important;
 
       i {
-        font-size: 19px;
+        font-size: 20px;
         color: #64748b;
       }
       .badge { margin-left: auto !important; }
@@ -1171,7 +1234,7 @@ body.zd-lead-detail-noscroll {
     }
 
     .tab-content > .tab-pane:not(#lead-view) .card-title {
-      font-size: 0.959rem !important;
+      font-size: 1.0215rem !important;
       font-weight: 700 !important;
       color: #0f172a !important;
       margin-bottom: 0.75rem;
@@ -1183,7 +1246,7 @@ body.zd-lead-detail-noscroll {
       thead th {
         background: #ffffff !important;
         color: #0f172a !important;
-        font-size: 11.11px !important;
+        font-size: 12.11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 0.02em;
@@ -1193,7 +1256,7 @@ body.zd-lead-detail-noscroll {
       }
 
       tbody td {
-        font-size: 13.13px;
+        font-size: 14.13px;
         color: #1e293b;
         border-top: 0 !important;
         border-bottom: 1px solid #f1f5f9 !important;
@@ -1223,7 +1286,7 @@ body.zd-lead-detail-noscroll {
     .tab-content > .tab-pane .custom-select {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 13.13px;
+      font-size: 14.13px;
       color: #0f172a;
 
       &:focus {

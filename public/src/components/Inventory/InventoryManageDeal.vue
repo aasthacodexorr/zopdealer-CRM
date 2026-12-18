@@ -210,7 +210,7 @@ export default {
       background: #f8fafc;
       border-top: 0;
       border-bottom: 1px solid #e2e8f0;
-      font-size: 12.12px;
+      font-size: 13.12px;
       font-weight: 600;
       color: #475569;
       text-transform: none;
@@ -221,7 +221,7 @@ export default {
       padding: 12px 16px;
       border-top: 1px solid #f1f5f9;
       vertical-align: middle;
-      font-size: 13.13px;
+      font-size: 14.13px;
       color: #1e293b;
     }
     tbody tr:first-child td { border-top: 0; }
@@ -237,14 +237,14 @@ export default {
     h6 {
       display: inline;
       margin: 0;
-      font-size: 14.14px;
+      font-size: 15.14px;
       font-weight: 600;
       color: #0f172a;
     }
     i.bx {
       margin: 0 10px 0 4px;
       color: #94a3b8;
-      font-size: 14.14px;
+      font-size: 15.14px;
       top: 0.15em !important;
     }
   }
@@ -254,13 +254,13 @@ export default {
     border-radius: 999px;
     background: #f1f5f9;
     color: #334155;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 500;
   }
   .dl-status .badge {
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 11.11px;
+    font-size: 12.11px;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -271,7 +271,7 @@ export default {
     padding: 0;
     margin-left: 6px;
     border-radius: 8px;
-    font-size: 16.16px;
+    font-size: 17.16px;
     line-height: 34px;
     text-align: center;
     box-shadow: none !important;

@@ -547,8 +547,8 @@ export default {
     border-radius: 10px;
     background: #fef2f2;
     color: #b91c1c;
-    font-size: 13.13px;
-    i { font-size: 17.17px; margin-top: 1px; }
+    font-size: 14.13px;
+    i { font-size: 18.17px; margin-top: 1px; }
     strong { font-weight: 500; }
   }
   .wi-card {
@@ -567,12 +567,12 @@ export default {
   .wi-report-text { flex: 1 1 auto; min-width: 0; }
   .wi-report-title {
     margin: 0 0 4px;
-    font-size: 17.17px;
+    font-size: 18.17px;
     font-weight: 600;
     color: #0f172a;
   }
   .wi-report-desc {
-    font-size: 13.13px;
+    font-size: 14.13px;
     line-height: 1.55;
     color: #64748b;
     white-space: pre-line;
@@ -593,7 +593,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18.18px;
+    font-size: 19.18px;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
     &:hover { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
@@ -603,12 +603,12 @@ export default {
       color: #ffffff;
       &:hover { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
     }
-    &--sm { width: 30px; height: 30px; font-size: 16.16px; }
+    &--sm { width: 30px; height: 30px; font-size: 17.16px; }
   }
   .wi-input {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #0f172a;
     box-shadow: none;
     &:focus {
@@ -630,7 +630,7 @@ export default {
   .wi-meta-item { display: flex; flex-direction: column; gap: 6px; }
   .wi-label {
     margin: 0;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 500;
     color: #475569;
     text-transform: none;
@@ -641,13 +641,13 @@ export default {
     height: 38px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 13.13px;
+    font-size: 14.13px;
   }
   .wi-date { position: relative; display: inline-block; margin: 0; }
   .wi-switch { min-height: 38px; display: flex; align-items: center; }
   .wi-stamp {
     margin-top: 12px;
-    font-size: 12.12px;
+    font-size: 13.12px;
     color: #94a3b8;
     text-align: right;
   }
@@ -663,7 +663,7 @@ export default {
   }
   .wi-section-title {
     margin: 0;
-    font-size: 14.14px;
+    font-size: 15.14px;
     font-weight: 600;
     color: #0f172a;
   }
@@ -672,7 +672,7 @@ export default {
     gap: 6px;
     width: 120px;
     justify-content: space-around;
-    font-size: 18.18px;
+    font-size: 19.18px;
   }
   .wi-c-pass { color: #16a34a; }
   .wi-c-warn { color: #d97706; }
@@ -696,7 +696,7 @@ export default {
     border-radius: 50%;
     background: #f1f5f9;
     color: #475569;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -704,13 +704,13 @@ export default {
   }
   .wi-item-title {
     margin: 0;
-    font-size: 14.14px;
+    font-size: 15.14px;
     font-weight: 500;
     color: #1e293b;
   }
   .wi-item-desc {
     margin-top: 2px;
-    font-size: 12.12px;
+    font-size: 13.12px;
     font-style: italic;
     color: #64748b;
   }
@@ -728,7 +728,7 @@ export default {
     border-radius: 50%;
     background: transparent;
     color: #cbd5e1;
-    font-size: 22.22px;
+    font-size: 23.22px;
     display: inline-flex;
     align-items: center;
     justify-content: center;

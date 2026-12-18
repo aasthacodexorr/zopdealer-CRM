@@ -2394,6 +2394,14 @@ export default {
       &.is-selected {
         background: var(--lr-primary-soft);
       }
+      /* Row of the lead the user just came back from */
+      &.row-last-viewed {
+        background: #fff8e1;
+        animation: lr-row-flash 1.6s ease-out 1;
+        td:first-child {
+          box-shadow: inset 3px 0 0 #f59e0b;
+        }
+      }
     }
     tbody td {
       padding: 9px 10px;
@@ -2524,7 +2532,7 @@ export default {
     }
   }
   .lr-cell-strong {
-    font-weight: 500;
+    font-weight: 400;
     color: var(--lr-text);
   }
   .lr-cell-muted {
@@ -2577,7 +2585,7 @@ export default {
     align-items: center;
     padding: 0.3rem 0.7rem;
     border-radius: 7px;
-    font-size: 0.858rem;
+    font-size: 13.13px;
     font-weight: 500;
     white-space: nowrap;
     line-height: 1.2;
@@ -3160,5 +3168,9 @@ export default {
   .vdpComponent .vdpClearInput {
     display: none !important;
   }
+}
+@keyframes lr-row-flash {
+  0% { background-color: #fde68a; }
+  100% { background-color: #fff8e1; }
 }
 </style>

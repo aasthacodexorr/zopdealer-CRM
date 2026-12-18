@@ -614,13 +614,13 @@ export default {
     color: #64748b;
 
     i {
-      font-size: 34.34px;
+      font-size: 35.34px;
       color: #cbd5e1;
       margin-bottom: 6px;
     }
 
     &__title {
-      font-size: 15.15px;
+      font-size: 16.15px;
       font-weight: 600;
       color: #0f172a;
     }

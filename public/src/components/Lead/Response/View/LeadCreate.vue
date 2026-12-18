@@ -7,24 +7,6 @@
   >
     <!-- form layout section start -->
     <section id="lead-create-main" class="lc-page">
-      <!-- Page header : START -->
-      <div class="lc-header">
-        <span class="lc-header-icon"
-          ><i class="bx" :class="updateView ? 'bx-edit' : 'bx-user-plus'"></i
-        ></span>
-        <div>
-          <h2 class="lc-title">{{ title }}</h2>
-          <p class="lc-subtitle">
-            {{
-              updateView
-                ? "Update the contact and lead details below."
-                : "Add a new lead with their contact details and the vehicle they're interested in."
-            }}
-            Fields marked <span class="lc-required">*</span> are required.
-          </p>
-        </div>
-      </div>
-      <!-- Page header : END -->
 
       <div class="lc-layout">
         <form class="needs-validation lc-form" @submit.prevent>
@@ -37,7 +19,7 @@
                 <p class="lc-card-hint">How your team will reach this lead.</p>
               </div>
             </div>
-            <div class="lc-grid lc-grid-4">
+            <div class="lc-grid lc-grid-4 lc-grid-contact">
               <!-- first name -->
               <div class="lc-field">
                 <label class="lc-label" for="first-name"
@@ -242,6 +224,84 @@
             </div>
           </div>
           <!-- Lead details : END -->
+
+          <!-- Vehicle of interest : START -->
+          <div class="lc-card lc-vehicle" v-show="website.vin != null && website.vin != ''">
+            <div class="lc-card-header">
+              <span class="lc-card-icon lc-tone-green"><i class="bx bx-car"></i></span>
+              <div>
+                <h4 class="lc-card-title">Vehicle of Interest</h4>
+                <p class="lc-card-hint">Selected from inventory.</p>
+              </div>
+            </div>
+            <div class="lc-vehicle-row">
+            <router-link
+              class="lc-photo"
+              :to="{
+                name: 'inventory-update',
+                params: { id: form.inventory_id },
+              }"
+              exact
+              title="Open vehicle in inventory"
+            >
+              <i class="bx bx-car lc-photo-fallback"></i>
+              <img
+                :src="imageUrl"
+                :alt="website.year + ' ' + website.make + ' ' + website.model"
+                @error="$event.target.style.display = 'none'"
+              />
+            </router-link>
+            <div class="lc-vehicle-body">
+              <h3 class="lc-vehicle-title">
+                {{ website.year }} {{ website.make }} {{ website.model }}
+              </h3>
+              <p class="lc-vehicle-trim" v-if="website.trim">{{ website.trim }}</p>
+              <div class="lc-spec-grid">
+                <div class="lc-spec lc-spec--wide">
+                  <span class="lc-spec-label">VIN</span>
+                  <span class="lc-spec-value lc-mono" v-text="website.vin"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Stock #</span>
+                  <span class="lc-spec-value lc-mono" v-text="website.stock_no"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Year</span>
+                  <span class="lc-spec-value" v-text="website.year"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Make</span>
+                  <span class="lc-spec-value" v-text="website.make"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Model</span>
+                  <span class="lc-spec-value" v-text="website.model"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Trim</span>
+                  <span class="lc-spec-value" v-text="website.trim || '—'"></span>
+                </div>
+                <div class="lc-spec">
+                  <span class="lc-spec-label">Odometer</span>
+                  <span class="lc-spec-value"
+                    >{{ website.odometer }} {{ website.km_miles }}</span
+                  >
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="lc-card lc-vehicle-empty" v-show="!(website.vin != null && website.vin != '')">
+            <div class="lc-empty">
+              <span class="lc-empty-icon"><i class="bx bx-car"></i></span>
+              <p class="lc-empty-title">No vehicle selected</p>
+              <p class="lc-empty-text">
+                Choose a vehicle in the <strong>Inventory</strong> field to link
+                it to this lead and preview it here.
+              </p>
+            </div>
+          </div>
+          <!-- Vehicle of interest : END -->
 
           <!-- Address : START -->
           <div class="lc-card" v-show="!updateView">
@@ -519,78 +579,6 @@
           <!-- Comments : END -->
         </form>
 
-        <!-- start of inventory display -->
-        <aside class="lc-aside">
-          <div class="lc-card lc-vehicle" v-show="website.vin != null && website.vin != ''">
-            <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-green"><i class="bx bx-car"></i></span>
-              <div>
-                <h4 class="lc-card-title">Vehicle of Interest</h4>
-                <p class="lc-card-hint">Selected from inventory.</p>
-              </div>
-            </div>
-            <router-link
-              class="lc-photo"
-              :to="{
-                name: 'inventory-update',
-                params: { id: form.inventory_id },
-              }"
-              exact
-              title="Open vehicle in inventory"
-            >
-              <img :src="imageUrl" :alt="website.year + ' ' + website.make + ' ' + website.model" />
-            </router-link>
-            <div class="lc-vehicle-body">
-              <h3 class="lc-vehicle-title">
-                {{ website.year }} {{ website.make }} {{ website.model }}
-              </h3>
-              <p class="lc-vehicle-trim" v-if="website.trim">{{ website.trim }}</p>
-              <div class="lc-spec-grid">
-                <div class="lc-spec lc-spec--wide">
-                  <span class="lc-spec-label">VIN</span>
-                  <span class="lc-spec-value lc-mono" v-text="website.vin"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Stock #</span>
-                  <span class="lc-spec-value lc-mono" v-text="website.stock_no"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Year</span>
-                  <span class="lc-spec-value" v-text="website.year"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Make</span>
-                  <span class="lc-spec-value" v-text="website.make"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Model</span>
-                  <span class="lc-spec-value" v-text="website.model"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Trim</span>
-                  <span class="lc-spec-value" v-text="website.trim || '—'"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Odometer</span>
-                  <span class="lc-spec-value"
-                    >{{ website.odometer }} {{ website.km_miles }}</span
-                  >
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="lc-card lc-vehicle-empty" v-show="!(website.vin != null && website.vin != '')">
-            <div class="lc-empty">
-              <span class="lc-empty-icon"><i class="bx bx-car"></i></span>
-              <p class="lc-empty-title">No vehicle selected</p>
-              <p class="lc-empty-text">
-                Choose a vehicle in the <strong>Inventory</strong> field to link
-                it to this lead and preview it here.
-              </p>
-            </div>
-          </div>
-        </aside>
-        <!-- end of inventory display -->
       </div>
     </section>
   </div>
@@ -1003,18 +991,18 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.364rem;
+    font-size: 1.4265rem;
   }
   .lc-title {
     margin: 0;
-    font-size: 1.364rem;
+    font-size: 1.4265rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--lc-text);
   }
   .lc-subtitle {
     margin: 0.1rem 0 0;
-    font-size: 0.858rem;
+    font-size: 0.9205rem;
     color: var(--lc-muted);
   }
   .lc-required {
@@ -1024,7 +1012,7 @@ export default {
   /* Layout */
   .lc-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
   }
@@ -1066,7 +1054,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.06rem;
+    font-size: 1.1225rem;
   }
   .lc-tone-blue { background: #e6efff; color: #2f62d6; }
   .lc-tone-purple { background: #efe8ff; color: #6b46c1; }
@@ -1076,14 +1064,14 @@ export default {
   .lc-tone-gray { background: #f1f4f8; color: #5b6575; }
   .lc-card-title {
     margin: 0;
-    font-size: 0.959rem;
+    font-size: 1.0215rem;
     font-weight: 600;
     color: var(--lc-text);
     white-space: nowrap;
   }
   .lc-card-hint {
     margin: 0;
-    font-size: 0.808rem;
+    font-size: 0.8705rem;
     color: var(--lc-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1100,6 +1088,10 @@ export default {
   }
   .lc-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Contact row: the email field gets the most room */
+  .lc-grid-contact {
+    grid-template-columns: 1fr 1fr 1.5fr 1.1fr;
   }
   .lc-body {
     padding: 0.85rem 1.1rem;
@@ -1119,7 +1111,7 @@ export default {
   .lc-label {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 0.808rem;
+    font-size: 0.8705rem;
     font-weight: 500;
     color: var(--lc-text-2);
     text-transform: none;
@@ -1128,13 +1120,13 @@ export default {
   .lc-help {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.788rem;
+    font-size: 0.8505rem;
     color: var(--lc-muted);
   }
   .lc-error {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.808rem;
+    font-size: 0.8705rem;
     color: #c23434;
   }
   .form-control,
@@ -1143,7 +1135,7 @@ export default {
     border: 1px solid var(--lc-border);
     border-radius: 9px;
     background-color: var(--lc-surface);
-    font-size: 0.909rem;
+    font-size: 0.9715rem;
     color: var(--lc-text);
     box-shadow: none;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -1177,7 +1169,7 @@ export default {
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.111rem;
+      font-size: 1.1735rem;
       color: var(--lc-muted);
       pointer-events: none;
       z-index: 1;
@@ -1219,7 +1211,7 @@ export default {
     }
     .vs__search,
     .vs__selected {
-      font-size: 0.909rem;
+      font-size: 0.9715rem;
       color: var(--lc-text);
       margin-top: 0;
     }
@@ -1259,6 +1251,44 @@ export default {
   }
 
   /* Vehicle preview */
+  .lc-vehicle-row {
+    display: flex;
+    align-items: stretch;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem 1.25rem;
+    > .lc-photo {
+      flex: 0 0 280px;
+      align-self: flex-start;
+      border-radius: 12px;
+    }
+    > .lc-vehicle-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0;
+      .lc-spec-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .lc-spec--wide {
+        grid-column: span 2;
+      }
+    }
+  }
+  .lc-photo-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: #cbd5e1;
+  }
+  .lc-photo {
+    position: relative;
+    img {
+      position: absolute;
+      inset: 0;
+    }
+  }
   .lc-photo {
     display: block;
     aspect-ratio: 16 / 10;
@@ -1280,13 +1310,13 @@ export default {
   }
   .lc-vehicle-title {
     margin: 0;
-    font-size: 1.161rem;
+    font-size: 1.2235rem;
     font-weight: 700;
     color: var(--lc-text);
   }
   .lc-vehicle-trim {
     margin: 0.15rem 0 0;
-    font-size: 0.889rem;
+    font-size: 0.9515rem;
     color: var(--lc-muted);
   }
   .lc-spec-grid {
@@ -1306,13 +1336,13 @@ export default {
   }
   .lc-spec-label {
     display: block;
-    font-size: 0.747rem;
+    font-size: 0.8095rem;
     font-weight: 500;
     color: var(--lc-muted);
   }
   .lc-spec-value {
     display: block;
-    font-size: 0.929rem;
+    font-size: 0.9915rem;
     font-weight: 500;
     color: var(--lc-text);
     overflow: hidden;
@@ -1336,7 +1366,7 @@ export default {
     border-radius: 16px;
     background: var(--lc-primary-soft);
     color: var(--lc-primary);
-    font-size: 1.717rem;
+    font-size: 1.7795rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1344,19 +1374,26 @@ export default {
   }
   .lc-empty-title {
     margin: 0;
-    font-size: 1.01rem;
+    font-size: 1.0725rem;
     font-weight: 600;
     color: var(--lc-text);
   }
   .lc-empty-text {
     margin: 0.3rem 0 0;
-    font-size: 0.879rem;
+    font-size: 0.9415rem;
     color: var(--lc-muted);
   }
 
   @media (max-width: 1399.98px) {
     .lc-grid-4 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767.98px) {
+    .lc-vehicle-row {
+      flex-direction: column;
+      > .lc-photo { flex: none; width: 100%; }
+      > .lc-vehicle-body .lc-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   }
   @media (max-width: 1199.98px) {

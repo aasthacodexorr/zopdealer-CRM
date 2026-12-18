@@ -1367,14 +1367,14 @@ export default {
   }
   .ac-title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.3125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--ac-text);
   }
   .ac-subtitle {
     margin: 0.15rem 0 0;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     color: var(--ac-muted);
   }
   .ac-primary-btn {
@@ -1390,7 +1390,7 @@ export default {
     i {
       position: static;
       top: 0;
-      font-size: 1.15rem;
+      font-size: 1.2125rem;
       line-height: 1;
     }
   }
@@ -1436,12 +1436,12 @@ export default {
     border: 1px solid var(--ac-border);
     background: var(--ac-surface);
     color: var(--ac-text-2);
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     i {
-      font-size: 1rem;
+      font-size: 1.0625rem;
     }
     &:hover {
       border-color: #d6dce5;
@@ -1460,7 +1460,7 @@ export default {
     border-radius: 999px;
     background: #eef1f5;
     color: var(--ac-text-2);
-    font-size: 0.72rem;
+    font-size: 0.7825rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1516,7 +1516,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.3125rem;
     box-shadow: 0 0 0 4px var(--ac-surface);
   }
   .ac-item-card {
@@ -1546,7 +1546,7 @@ export default {
   }
   .ac-item-title {
     margin: 0 0 0.4rem;
-    font-size: 1rem;
+    font-size: 1.0625rem;
     font-weight: 600;
     color: var(--ac-text);
     overflow: hidden;
@@ -1564,7 +1564,7 @@ export default {
     align-items: center;
     padding: 0.18rem 0.55rem;
     border-radius: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8425rem;
     font-weight: 500;
   }
   .ac-tag--plain {
@@ -1576,7 +1576,7 @@ export default {
     align-items: center;
     padding: 0.18rem 0.55rem;
     border-radius: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8425rem;
     font-weight: 500;
   }
   .ac-pill--amber { background: #fff3d1; color: #a26a00; }
@@ -1588,10 +1588,10 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
-    font-size: 0.8rem;
+    font-size: 0.8625rem;
     font-weight: 600;
     i {
-      font-size: 0.95rem;
+      font-size: 1.0125rem;
     }
   }
   .ac-item-actions {
@@ -1608,7 +1608,7 @@ export default {
     border-radius: 8px;
     background: transparent;
     color: var(--ac-text-2);
-    font-size: 1.15rem;
+    font-size: 1.2125rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1625,7 +1625,7 @@ export default {
   .ac-item-desc {
     margin: 0.65rem 0 0;
     color: var(--ac-text-2);
-    font-size: 0.9rem;
+    font-size: 0.9625rem;
     line-height: 1.5;
     white-space: pre-line;
   }
@@ -1643,10 +1643,10 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     color: var(--ac-text-2);
     i {
-      font-size: 1.05rem;
+      font-size: 1.1125rem;
       color: var(--ac-muted);
     }
   }
@@ -1659,7 +1659,7 @@ export default {
     border-radius: 50%;
     background: var(--ac-primary-soft);
     color: #2f62d6;
-    font-size: 0.65rem;
+    font-size: 0.7125rem;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -1681,7 +1681,7 @@ export default {
     border-radius: 16px;
     background: var(--ac-primary-soft);
     color: var(--ac-primary);
-    font-size: 1.7rem;
+    font-size: 1.7625rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1689,7 +1689,7 @@ export default {
   }
   .ac-empty-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.1125rem;
     font-weight: 600;
     color: var(--ac-text);
   }
@@ -1697,7 +1697,7 @@ export default {
     margin: 0.3rem 0 1rem;
     max-width: 380px;
     color: var(--ac-muted);
-    font-size: 0.9rem;
+    font-size: 0.9625rem;
   }
 
   /* ---------- Modal ---------- */
@@ -1731,17 +1731,17 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.3rem;
+    font-size: 1.3625rem;
   }
   .ac-modal-title {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.2625rem;
     font-weight: 600;
     color: var(--ac-text);
   }
   .ac-modal-subtitle {
     margin: 0.15rem 0 0;
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     color: var(--ac-muted);
   }
   .ac-close {
@@ -1751,7 +1751,7 @@ export default {
     border-radius: 8px;
     background: transparent;
     color: var(--ac-muted);
-    font-size: 1.4rem;
+    font-size: 1.4625rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1778,7 +1778,7 @@ export default {
   }
   .ac-side-heading {
     margin: 0 0 0.85rem;
-    font-size: 0.72rem;
+    font-size: 0.7825rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1795,7 +1795,7 @@ export default {
   .ac-label {
     display: block;
     margin-bottom: 0.4rem;
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     font-weight: 500;
     color: var(--ac-text-2);
     text-transform: none;
@@ -1811,7 +1811,7 @@ export default {
     border-radius: 10px;
     background-color: var(--ac-surface);
     color: var(--ac-text);
-    font-size: 0.95rem;
+    font-size: 1.0125rem;
     box-shadow: none;
     transition: border-color 0.15s, box-shadow 0.15s;
     &:hover {
@@ -1835,7 +1835,7 @@ export default {
   .ac-error {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.8rem;
+    font-size: 0.8625rem;
     color: #c23434;
   }
   .ac-notice {
@@ -1847,9 +1847,9 @@ export default {
     border-radius: 10px;
     background: #fff3d1;
     color: #8a5a00;
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     i {
-      font-size: 1.1rem;
+      font-size: 1.1625rem;
     }
   }
 
@@ -1872,11 +1872,11 @@ export default {
     background: transparent;
     color: var(--ac-text-2);
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: 0.9625rem;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, box-shadow 0.15s;
     i {
-      font-size: 1.1rem;
+      font-size: 1.1625rem;
     }
     &:hover {
       color: var(--ac-text);
@@ -1903,7 +1903,7 @@ export default {
     border: 1px solid var(--ac-border);
     border-radius: 9px;
     background: var(--ac-surface);
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     font-weight: 600;
     cursor: pointer;
     opacity: 0.7;
@@ -1941,12 +1941,12 @@ export default {
     flex-direction: column;
   }
   .ac-toggle-title {
-    font-size: 0.9rem;
+    font-size: 0.9625rem;
     font-weight: 500;
     color: var(--ac-text);
   }
   .ac-toggle-hint {
-    font-size: 0.78rem;
+    font-size: 0.8425rem;
     color: var(--ac-muted);
   }
   .ac-switch {
@@ -2007,10 +2007,10 @@ export default {
     align-items: flex-start;
     gap: 0.35rem;
     margin: -0.35rem 0 0.9rem;
-    font-size: 0.8rem;
+    font-size: 0.8625rem;
     font-weight: 500;
     i {
-      font-size: 1rem;
+      font-size: 1.0625rem;
     }
   }
 
@@ -2025,7 +2025,7 @@ export default {
     border: 1px solid var(--ac-border);
     border-radius: 10px;
     box-shadow: none;
-    font-size: 0.95rem;
+    font-size: 1.0125rem;
     color: var(--ac-text);
     &:hover {
       border-color: #d6dce5;
@@ -2050,7 +2050,7 @@ export default {
       border-radius: 6px;
       background: var(--ac-primary-soft);
       color: #2f62d6;
-      font-size: 0.8rem;
+      font-size: 0.8625rem;
     }
   }
 

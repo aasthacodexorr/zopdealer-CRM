@@ -430,14 +430,14 @@ export default {
   }
   .pl-title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.3125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--pl-text);
   }
   .pl-subtitle {
     margin: 0.15rem 0 0;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     color: var(--pl-muted);
   }
   /* Style the AcceptPayment trigger without touching that component */
@@ -456,7 +456,7 @@ export default {
       position: static;
       top: 0;
       margin: 0 !important;
-      font-size: 1.15rem;
+      font-size: 1.2125rem;
       line-height: 1;
     }
   }
@@ -469,9 +469,9 @@ export default {
     border-radius: 10px;
     background: #fff3d1;
     color: #8a5a00;
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     i {
-      font-size: 1.1rem;
+      font-size: 1.1625rem;
     }
   }
 
@@ -501,20 +501,20 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.3125rem;
   }
   .pl-tone-green { background: #e3f6e8; color: #1e8a43; }
   .pl-tone-red { background: #fde6e6; color: #c23434; }
   .pl-tone-blue { background: #e6efff; color: #2f62d6; }
   .pl-stat-label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.8425rem;
     font-weight: 500;
     color: var(--pl-muted);
   }
   .pl-stat-value {
     display: block;
-    font-size: 1.15rem;
+    font-size: 1.2125rem;
     font-weight: 700;
     color: var(--pl-text);
     font-variant-numeric: tabular-nums;
@@ -528,14 +528,14 @@ export default {
     margin: 0;
     width: 100%;
     color: var(--pl-text);
-    font-size: 0.93rem;
+    font-size: 0.9925rem;
     thead th {
       padding: 0.85rem 1rem;
       background: #f8fafc;
       border-top: 0;
       border-bottom: 1px solid var(--pl-border);
       color: var(--pl-text-2);
-      font-size: 0.85rem;
+      font-size: 0.9125rem;
       font-weight: 500;
       text-transform: none;
       letter-spacing: 0;
@@ -573,7 +573,7 @@ export default {
     gap: 0.4rem;
     i {
       color: var(--pl-muted);
-      font-size: 1.05rem;
+      font-size: 1.1125rem;
     }
   }
   .pl-mono {
@@ -583,7 +583,7 @@ export default {
     text-overflow: ellipsis;
     vertical-align: middle;
     font-family: SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.82rem;
+    font-size: 0.8825rem;
     color: var(--pl-text-2);
     background: #f1f4f8;
     padding: 0.18rem 0.45rem;
@@ -611,12 +611,12 @@ export default {
     gap: 0.25rem;
     padding: 0.22rem 0.6rem;
     border-radius: 7px;
-    font-size: 0.8rem;
+    font-size: 0.8625rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
     i {
-      font-size: 0.95rem;
+      font-size: 1.0125rem;
     }
   }
   .pl-pill--green { background: #e3f6e8; color: #1e8a43; }
@@ -635,12 +635,12 @@ export default {
     border-radius: 8px;
     background: var(--pl-surface);
     color: var(--pl-text-2);
-    font-size: 0.85rem;
+    font-size: 0.9125rem;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     i {
-      font-size: 1rem;
+      font-size: 1.0625rem;
     }
     &:hover {
       border-color: var(--pl-primary);
@@ -655,7 +655,7 @@ export default {
     border-radius: 8px;
     background: transparent;
     color: var(--pl-text-2);
-    font-size: 1.1rem;
+    font-size: 1.1625rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -686,7 +686,7 @@ export default {
     border-radius: 16px;
     background: var(--pl-primary-soft);
     color: var(--pl-primary);
-    font-size: 1.7rem;
+    font-size: 1.7625rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -694,7 +694,7 @@ export default {
   }
   .pl-empty-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.1125rem;
     font-weight: 600;
     color: var(--pl-text);
   }
@@ -702,7 +702,7 @@ export default {
     margin: 0.3rem 0 0;
     max-width: 360px;
     color: var(--pl-muted);
-    font-size: 0.9rem;
+    font-size: 0.9625rem;
   }
 
   @media (max-width: 767.98px) {

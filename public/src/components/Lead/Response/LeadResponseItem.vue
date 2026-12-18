@@ -1,7 +1,7 @@
 <template>
   <tr
     :id="'lead_response_' + item.id"
-    :class="{ 'is-selected': checkValue == '1' }"
+    :class="{ 'is-selected': checkValue == '1', 'row-last-viewed': isLastViewed }"
   >
     <td class="lr-col-check" id="d-list">
       <label class="lr-custom-chk-container" @click.stop>
@@ -27,8 +27,6 @@
         v-if="element.visibility == '1'"
       >
         <span v-if="element.component == 'name'" class="lr-lead-cell">
-          <span v-if="fullName" class="lr-cell-strong">{{ fullName }}</span>
-          <span v-else class="lr-cell-muted">—</span>
           <button
             type="button"
             class="lr-snapshot-btn"
@@ -37,6 +35,8 @@
           >
             <i class="bx bx-search-alt"></i>
           </button>
+          <span v-if="fullName" class="lr-cell-strong">{{ fullName }}</span>
+          <span v-else class="lr-cell-muted">—</span>
         </span>
         <span v-else-if="element.component == 'vehicle'" class="lr-vehicle-cell">
           <span v-if="vehicleName" class="lr-cell-strong">{{ vehicleName }}</span>
@@ -263,10 +263,24 @@ export default {
     allUsers: Array,
   },
   data() {
+    let lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_lead_last_viewed") || "";
+    } catch (e) {}
     return {
       checkValue: "0",
       components: components,
+      lastViewedId: lastViewed,
     };
+  },
+  mounted() {
+    if (this.isLastViewed) {
+      this.$nextTick(() => {
+        if (this.$el && this.$el.scrollIntoView) {
+          this.$el.scrollIntoView({ block: "center", behavior: "auto" });
+        }
+      });
+    }
   },
   watch: {
     childCheck: {
@@ -280,6 +294,12 @@ export default {
   },
   computed: {
     ...mapGetters("leadResponse", ["getLeadResponseIds", "getLeadStatuses"]),
+    isLastViewed() {
+      return (
+        this.lastViewedId !== "" &&
+        String(this.item.id) === String(this.lastViewedId)
+      );
+    },
     fullName() {
       return [this.item.first_name, this.item.last_name]
         .filter((part) => part)

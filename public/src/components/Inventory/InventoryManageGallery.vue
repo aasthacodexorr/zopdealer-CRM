@@ -502,9 +502,9 @@ export default {
     border-radius: 10px;
     background: #fffbeb;
     color: #92400e;
-    font-size: 13.13px;
+    font-size: 14.13px;
     line-height: 1.5;
-    i { font-size: 18.18px; margin-top: 1px; }
+    i { font-size: 19.18px; margin-top: 1px; }
   }
 
   .mg-toolbar {
@@ -527,7 +527,7 @@ export default {
     flex-wrap: wrap;
   }
   .mg-select-count {
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #475569;
     padding: 4px 10px;
     border-radius: 999px;
@@ -542,12 +542,12 @@ export default {
     height: 36px;
     padding: 0 14px;
     border-radius: 8px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     font-weight: 500;
     border: 1px solid transparent;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
-    i { font-size: 16.16px; position: static; top: 0; }
+    i { font-size: 17.16px; position: static; top: 0; }
     &:disabled { opacity: 0.45; cursor: not-allowed; }
     &:focus { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
   }
@@ -585,9 +585,9 @@ export default {
       gap: 8px;
       padding: 8px 10px;
       border-radius: 6px;
-      font-size: 13.13px;
+      font-size: 14.13px;
       color: #334155;
-      i { font-size: 16.16px; color: #64748b; position: static; top: 0; }
+      i { font-size: 17.16px; color: #64748b; position: static; top: 0; }
       &:hover { background: #f1f5f9; color: #0f172a; }
     }
     .mg-dropdown-danger,
@@ -648,7 +648,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 16.16px;
+    font-size: 17.16px;
     opacity: 0;
     transition: opacity 0.15s;
     z-index: 3;
@@ -678,7 +678,7 @@ export default {
 
   .mg-footer {
     margin-top: 14px;
-    font-size: 13.13px;
+    font-size: 14.13px;
     color: #64748b;
     strong { color: #0f172a; }
   }

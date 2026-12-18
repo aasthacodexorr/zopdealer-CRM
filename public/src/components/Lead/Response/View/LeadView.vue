@@ -657,7 +657,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.414rem;
+    font-size: 1.4765rem;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -666,7 +666,7 @@ export default {
   }
   .lv-name {
     margin: 0 0 0.45rem;
-    font-size: 1.616rem;
+    font-size: 1.6785rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--lv-text);
@@ -686,10 +686,10 @@ export default {
     border-radius: 7px;
     background: #f1f4f8;
     color: var(--lv-text-2);
-    font-size: 0.858rem;
+    font-size: 0.9205rem;
     font-weight: 500;
     i {
-      font-size: 1.01rem;
+      font-size: 1.0725rem;
     }
   }
   .lv-chip--muted {
@@ -717,7 +717,7 @@ export default {
     }
   }
   .lv-assignee-label {
-    font-size: 0.727rem;
+    font-size: 0.7895rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -730,7 +730,7 @@ export default {
     font-weight: 600;
     color: #1d4ed8;
     i {
-      font-size: 1.161rem;
+      font-size: 1.2235rem;
     }
   }
   .lv-quick-actions {
@@ -747,11 +747,11 @@ export default {
     border: 1px solid var(--lv-border);
     background: var(--lv-surface);
     color: var(--lv-text-2);
-    font-size: 13.635px;
+    font-size: 14.635px;
     font-weight: 500;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     i {
-      font-size: 1.111rem;
+      font-size: 1.1735rem;
       color: var(--lv-primary);
     }
     &:hover {
@@ -789,23 +789,23 @@ export default {
   }
   .lv-card-title {
     margin: 0;
-    font-size: 0.959rem;
+    font-size: 1.0215rem;
     font-weight: 700;
     color: var(--lv-text);
   }
   .lv-card-hint {
-    font-size: 0.858rem;
+    font-size: 0.9205rem;
     color: var(--lv-muted);
   }
   .lv-card-link {
     display: inline-flex;
     align-items: center;
     gap: 0.15rem;
-    font-size: 0.909rem;
+    font-size: 0.9715rem;
     font-weight: 500;
     color: var(--lv-primary);
     i {
-      font-size: 1.111rem;
+      font-size: 1.1735rem;
     }
     &:hover {
       text-decoration: underline;
@@ -814,7 +814,7 @@ export default {
 
   .lv-label {
     display: block;
-    font-size: 0.788rem;
+    font-size: 0.8505rem;
     font-weight: 500;
     color: var(--lv-muted);
     margin-bottom: 0.15rem;
@@ -864,7 +864,7 @@ export default {
   }
   .lv-value {
     display: block;
-    font-size: 0.959rem;
+    font-size: 1.0215rem;
     font-weight: 500;
     color: var(--lv-text);
     word-break: break-word;
@@ -917,7 +917,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.212rem;
+    font-size: 1.2745rem;
   }
   .lv-icon-blue { background: #eff6ff; color: #1d4ed8; }
   .lv-icon-teal { background: #def6f3; color: #11806f; }
@@ -932,7 +932,7 @@ export default {
     align-items: center;
     padding: 0.28rem 0.7rem;
     border-radius: 7px;
-    font-size: 0.858rem;
+    font-size: 0.9205rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
@@ -963,7 +963,7 @@ export default {
   }
   .lv-subtitle {
     margin: 0 0 0.8rem;
-    font-size: 0.959rem;
+    font-size: 1.0215rem;
     font-weight: 600;
     color: var(--lv-text);
   }
@@ -979,7 +979,7 @@ export default {
     color: var(--lv-muted);
     text-align: center;
     i {
-      font-size: 2.222rem;
+      font-size: 2.2845rem;
       color: #c3cad6;
     }
   }
@@ -1014,7 +1014,7 @@ export default {
     border-radius: 999px;
     background: rgba(17, 24, 39, 0.65);
     color: #fff;
-    font-size: 0.788rem;
+    font-size: 0.8505rem;
     font-weight: 500;
   }
   .lv-thumbs {
@@ -1052,7 +1052,7 @@ export default {
   }
   .lv-vehicle-title {
     margin: 0;
-    font-size: 1.212rem;
+    font-size: 1.2745rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--lv-text);
@@ -1060,7 +1060,7 @@ export default {
   .lv-vehicle-trim {
     margin: 0.15rem 0 0;
     color: var(--lv-muted);
-    font-size: 0.909rem;
+    font-size: 0.9715rem;
   }
   .lv-spec-grid {
     display: grid;
@@ -1089,12 +1089,12 @@ export default {
       padding: 1.1rem;
     }
     .lv-name {
-      font-size: 1.364rem;
+      font-size: 1.4265rem;
     }
     .lv-avatar {
       width: 52px;
       height: 52px;
-      font-size: 1.161rem;
+      font-size: 1.2235rem;
     }
   }
 }

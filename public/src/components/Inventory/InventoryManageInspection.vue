@@ -151,14 +151,14 @@ export default {
       height: 36px;
       padding: 0 16px;
       border-radius: 9px;
-      font-size: 13.13px;
+      font-size: 14.13px;
       font-weight: 500;
       color: #475569;
       text-decoration: none;
       background: transparent;
       box-shadow: none;
       transition: background 0.15s, color 0.15s;
-      i { font-size: 16.16px; }
+      i { font-size: 17.16px; }
       &:hover { color: #0f172a; background: rgba(255, 255, 255, 0.6); }
     }
     a.active {

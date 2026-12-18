@@ -443,7 +443,7 @@ export default {
   td {
     padding: 7px 8px;
     vertical-align: middle;
-    font-size: 12.625px;
+    font-size: 14.625px;
     line-height: 1.3;
     white-space: nowrap;
     border-bottom: 1px solid #eef2f6;
@@ -696,7 +696,7 @@ td.col-vehicle {
 }
 
 .vehicle-primary-title {
-  font-size: 13.635px;
+  font-size: 15.635px;
   font-weight: 600;
   color: #0f172a;
   line-height: 1.3;
@@ -715,7 +715,7 @@ td.col-vehicle {
   align-items: center;
   gap: 3px;
   margin-top: 1px;
-  font-size: 12.12px;
+  font-size: 14.12px;
   line-height: 1.3;
   color: #334155;
 
@@ -769,7 +769,7 @@ td.col-vehicle {
   border-radius: 5px;
   background: #f8fafc;
   color: #1f2937;
-  font-size: 11.615px;
+  font-size: 13.615px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -790,7 +790,7 @@ td.col-vehicle {
   cursor: pointer;
 
   i {
-    font-size: 12.12px;
+    font-size: 14.12px;
   }
 
   &:hover {
@@ -847,7 +847,7 @@ td.col-vehicle {
   white-space: nowrap; /* status pill always on one line */
   padding: 1px 6px;
   border-radius: 5px;
-  font-size: 12.625px;
+  font-size: 14.625px;
   font-weight: 600;
 
   .status-dot {
@@ -884,7 +884,7 @@ td.col-vehicle {
   justify-content: space-between;
   gap: 4px;
   margin-top: 3px;
-  font-size: 12.12px;
+  font-size: 14.12px;
   line-height: 1.35;
   color: #64748b;
   white-space: normal;
@@ -909,7 +909,7 @@ td.col-vehicle {
   display: inline-block;
   padding: 2px 12px;
   border-radius: 7px;
-  font-size: 13.13px;
+  font-size: 15.13px;
   font-weight: 700;
   line-height: 1.35;
 
@@ -936,7 +936,7 @@ td.col-vehicle {
 
 .dis-stock-date {
   margin-top: 3px;
-  font-size: 11.615px;
+  font-size: 13.615px;
   color: #475569;
 }
 
@@ -945,7 +945,7 @@ td.col-vehicle {
   width: 92px;
   min-width: 92px;
   text-align: center;
-  font-size: 12.625px;
+  font-size: 14.625px;
 }
 
 .col-price {
@@ -995,7 +995,7 @@ td.col-vehicle {
   padding: 2px 8px;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
-  font-size: 12.625px;
+  font-size: 14.625px;
   font-weight: 700;
   line-height: 1.3;
 
@@ -1125,11 +1125,11 @@ tr.row-compact {
   }
 
   .vehicle-primary-title {
-    font-size: 12.625px;
+    font-size: 14.625px;
   }
 
   .vehicle-meta-line {
-    font-size: 11.11px;
+    font-size: 13.11px;
     margin-top: 0;
   }
 
@@ -1144,7 +1144,7 @@ tr.row-compact {
   }
 
   .dis-pill {
-    font-size: 12.12px;
+    font-size: 14.12px;
     padding: 1px 10px;
   }
 
@@ -1229,19 +1229,19 @@ tr.row-compact {
 /* Created / Updated dates */
 .inventory-table-row .col-date {
   text-align: center;
-  font-size: 11.615px;
+  font-size: 13.615px;
   color: #1e293b;
   white-space: nowrap; /* date on one line, e.g. "Dec 11, 2026" */
 
   .date-time {
     margin-top: 2px;
-    font-size: 11.11px;
+    font-size: 13.11px;
     color: #64748b;
   }
 }
 
 .inventory-table-row .dis-stock-date {
-  font-size: 11.11px;
+  font-size: 13.11px;
   white-space: nowrap;
 }
 

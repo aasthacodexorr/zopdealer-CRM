@@ -3264,7 +3264,7 @@ export default {
   &.compact {
     .inventory-table-head-row th {
       padding: 0.35rem 0.65rem !important;
-      font-size: 0.833rem !important;
+      font-size: calc(0.833rem + 2px) !important;
     }
     .inventory-table-row td {
       padding: 0.15rem 0.65rem !important;
@@ -3998,7 +3998,7 @@ export default {
   th {
     background: #ffffff;
     color: #0f172a;
-    font-size: 11.11px;
+    font-size: 13.11px;
     font-weight: 700;
     letter-spacing: 0.01em;
     padding: 11px 6px;
@@ -4013,7 +4013,7 @@ export default {
 
   .lr-sort {
     color: #0f172a;
-    font-size: 11.11px;
+    font-size: 13.11px;
     letter-spacing: 0.01em;
 
     .sort-idle.is-disabled {
@@ -4042,7 +4042,7 @@ export default {
     align-items: center;
     flex-wrap: nowrap;
     gap: 4px;
-    font-size: 10.605px;
+    font-size: 12.605px;
     letter-spacing: 0;
     white-space: nowrap;
 
@@ -4076,7 +4076,13 @@ export default {
 .inventory-main-table.is-fixed {
   table-layout: fixed;
   width: 100%;
-  min-width: 1280px;
+  min-width: 1520px;
+
+  /* a little room after the last column */
+  th:last-child,
+  td:last-child {
+    padding-right: 28px !important;
+  }
 
   .inventory-table-head-row {
     th {
@@ -4091,17 +4097,17 @@ export default {
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
     /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
     /* Vehicle and Progress a little narrower; the space goes to Leads so "LEADS" stays on one line */
-    .th-vehicle { width: 27.5%; } /* wide enough for photo + 17-char VIN + 8-char stock # on one line */
+    .th-vehicle { width: 24.9%; } /* wide enough for photo + 17-char VIN + 8-char stock # on one line */
     .th-progress { width: 6.6%; white-space: nowrap; }
     .th-status { width: 10.3%; }
     .th-dis { width: 6.3%; }
-    .th-odometer { width: 6.98%; }
+    .th-odometer { width: 8%; }
     .th-price { width: 8%; }
     .th-leads { width: 4.8%; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
-    .th-icon-carfax { width: 4%; }
-    .th-icon-insp { width: 2.7%; }
-    .th-icon-web { width: 2.7%; }
+    .th-icon-carfax { width: 4.6%; white-space: nowrap; }
+    .th-icon-insp { width: 3.2%; white-space: nowrap; }
+    .th-icon-web { width: 3.2%; white-space: nowrap; }
     .th-created { width: 7.6%; }
     .th-updated { width: 7.6%; }
   }
@@ -4801,7 +4807,7 @@ export default {
     line-height: 1.25 !important;
   }
   .inventory-table-head-row th {
-    font-size: 10.1px !important;
+    font-size: 12.1px !important;
     letter-spacing: 0 !important;
     white-space: normal !important;
   }
