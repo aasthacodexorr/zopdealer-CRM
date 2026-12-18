@@ -7,6 +7,7 @@
       :class="{ 'is-open': isOpen }"
       :title="isOpen ? 'Close Vehicle Insights' : 'Open Vehicle Insights'"
       @mouseenter="openSidebar"
+      @mouseleave="scheduleClose"
       @click="toggleSidebar"
     >
       <i :class="isOpen ? 'bx bx-chevron-right' : 'bx bx-chevron-left'"></i>
@@ -17,6 +18,8 @@
       v-if="isOpen"
       class="zd-ds-panel"
       :style="{ '--zd-ds-top': headerOffset + 'px' }"
+      @mouseenter="cancelClose"
+      @mouseleave="scheduleClose"
     >
       <div class="zd-ds-scroll">
         <!-- 1. Current Stage -->
@@ -574,6 +577,7 @@ export default {
     document.body.classList.remove("zd-detail-sidebar-open");
     window.removeEventListener("resize", this.measureHeader);
     window.removeEventListener("click", this.closeStageMenu);
+    clearTimeout(this.closeTimer);
   },
   methods: {
     closeStageMenu() {
@@ -699,9 +703,32 @@ export default {
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
       this.headerOffset = bottom > 0 ? bottom : 64;
     },
-    /* Hovering the edge tab opens the panel automatically (click still closes it) */
+    /* Hovering the edge tab opens the panel automatically; moving the cursor away closes it */
     openSidebar() {
+      this.cancelClose();
       if (!this.isOpen) this.toggleSidebar();
+    },
+    cancelClose() {
+      clearTimeout(this.closeTimer);
+    },
+    scheduleClose() {
+      if (!this.isOpen) return;
+      clearTimeout(this.closeTimer);
+      // short delay so the cursor can travel between the edge tab and the panel
+      this.closeTimer = setTimeout(this.closeIfIdle, 300);
+    },
+    closeIfIdle() {
+      if (!this.isOpen) return;
+      // keep it open while the user is typing/choosing inside it, or a dialog is open
+      const active = document.activeElement;
+      const panel = this.$el && this.$el.querySelector(".zd-ds-panel");
+      const editing =
+        active &&
+        panel &&
+        panel.contains(active) &&
+        /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+      if (editing || this.stageMenuOpen || document.body.classList.contains("modal-open")) return;
+      this.toggleSidebar();
     },
     toggleSidebar() {
       this.isOpen = !this.isOpen;
