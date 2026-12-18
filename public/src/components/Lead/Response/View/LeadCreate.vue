@@ -1003,18 +1003,18 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
+    font-size: 1.364rem;
   }
   .lc-title {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: 1.364rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--lc-text);
   }
   .lc-subtitle {
     margin: 0.1rem 0 0;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     color: var(--lc-muted);
   }
   .lc-required {
@@ -1066,7 +1066,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
+    font-size: 1.06rem;
   }
   .lc-tone-blue { background: #e6efff; color: #2f62d6; }
   .lc-tone-purple { background: #efe8ff; color: #6b46c1; }
@@ -1076,14 +1076,14 @@ export default {
   .lc-tone-gray { background: #f1f4f8; color: #5b6575; }
   .lc-card-title {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     font-weight: 600;
     color: var(--lc-text);
     white-space: nowrap;
   }
   .lc-card-hint {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.808rem;
     color: var(--lc-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1119,7 +1119,7 @@ export default {
   .lc-label {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 0.8rem;
+    font-size: 0.808rem;
     font-weight: 500;
     color: var(--lc-text-2);
     text-transform: none;
@@ -1128,13 +1128,13 @@ export default {
   .lc-help {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.78rem;
+    font-size: 0.788rem;
     color: var(--lc-muted);
   }
   .lc-error {
     display: block;
     margin-top: 0.3rem;
-    font-size: 0.8rem;
+    font-size: 0.808rem;
     color: #c23434;
   }
   .form-control,
@@ -1143,7 +1143,7 @@ export default {
     border: 1px solid var(--lc-border);
     border-radius: 9px;
     background-color: var(--lc-surface);
-    font-size: 0.9rem;
+    font-size: 0.909rem;
     color: var(--lc-text);
     box-shadow: none;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -1177,7 +1177,7 @@ export default {
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.1rem;
+      font-size: 1.111rem;
       color: var(--lc-muted);
       pointer-events: none;
       z-index: 1;
@@ -1191,25 +1191,44 @@ export default {
   /* v-select (source, status, inventory, location search) */
   .v-select {
     .vs__dropdown-toggle {
+      height: 38px;
       min-height: 38px;
       padding: 0 0.35rem;
       border: 1px solid var(--lc-border);
       border-radius: 9px;
       background: var(--lc-surface);
+      flex-wrap: nowrap;
+      align-items: center;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
+    .vs__selected-options {
+      flex-wrap: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      align-items: center;
+    }
+    .vs__actions {
+      flex-shrink: 0;
+    }
     &:hover .vs__dropdown-toggle {
-      border-color: #d6dce5;
+      border-color: #cbd5e1;
     }
     &.vs--open .vs__dropdown-toggle {
-      border-color: var(--lc-primary);
-      box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
     .vs__search,
     .vs__selected {
-      font-size: 0.9rem;
+      font-size: 0.909rem;
       color: var(--lc-text);
-      margin-top: 2px;
+      margin-top: 0;
+    }
+    .vs__selected {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      display: block;
     }
     .vs__search::placeholder {
       color: #a3acbb;
@@ -1261,13 +1280,13 @@ export default {
   }
   .lc-vehicle-title {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.161rem;
     font-weight: 700;
     color: var(--lc-text);
   }
   .lc-vehicle-trim {
     margin: 0.15rem 0 0;
-    font-size: 0.88rem;
+    font-size: 0.889rem;
     color: var(--lc-muted);
   }
   .lc-spec-grid {
@@ -1287,13 +1306,13 @@ export default {
   }
   .lc-spec-label {
     display: block;
-    font-size: 0.74rem;
+    font-size: 0.747rem;
     font-weight: 500;
     color: var(--lc-muted);
   }
   .lc-spec-value {
     display: block;
-    font-size: 0.92rem;
+    font-size: 0.929rem;
     font-weight: 500;
     color: var(--lc-text);
     overflow: hidden;
@@ -1317,7 +1336,7 @@ export default {
     border-radius: 16px;
     background: var(--lc-primary-soft);
     color: var(--lc-primary);
-    font-size: 1.7rem;
+    font-size: 1.717rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1325,13 +1344,13 @@ export default {
   }
   .lc-empty-title {
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.01rem;
     font-weight: 600;
     color: var(--lc-text);
   }
   .lc-empty-text {
     margin: 0.3rem 0 0;
-    font-size: 0.87rem;
+    font-size: 0.879rem;
     color: var(--lc-muted);
   }
 

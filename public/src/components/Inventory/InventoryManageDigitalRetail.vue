@@ -393,12 +393,12 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 18.18px;
     flex-shrink: 0;
   }
   .eq-toggle-label {
     margin: 0;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 500;
     color: #1e293b;
     text-transform: none;
@@ -417,12 +417,12 @@ export default {
     height: 36px;
     padding: 0 14px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     background: #2563eb !important;
     border-color: #2563eb !important;
     box-shadow: none !important;
-    i { position: static; top: 0; font-size: 16px; }
+    i { position: static; top: 0; font-size: 16.16px; }
   }
   .eq-terms {
     display: flex;
@@ -445,7 +445,7 @@ export default {
     height: 38px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.13px;
     color: #0f172a;
     background-color: #ffffff;
     box-shadow: none;
@@ -463,7 +463,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 18.18px;
     background: #ffffff !important;
     border: 1px solid #fecaca !important;
     color: #dc2626 !important;

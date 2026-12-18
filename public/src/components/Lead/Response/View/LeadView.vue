@@ -7,52 +7,6 @@
   >
     <!-- form layout section start -->
     <section id="lead-view-main" class="lv-page">
-      <!-- Hero : START -->
-      <div class="lv-hero">
-        <div class="lv-hero-main">
-          <span class="lv-avatar" :style="avatarStyle">{{ initials }}</span>
-          <div class="lv-hero-text">
-            <h2 class="lv-name">{{ leadName || "Unnamed lead" }}</h2>
-            <div class="lv-hero-meta">
-              <span v-if="form.status" class="lv-pill" :class="statusPillClass">{{
-                form.status
-              }}</span>
-              <span v-if="form.source" class="lv-chip text-capitalize"
-                ><i class="bx bx-purchase-tag-alt"></i>{{ form.source }}</span
-              >
-              <span v-if="form.created_at" class="lv-chip lv-chip--muted"
-                ><i class="bx bx-calendar"></i>Created {{ createdAt }}</span
-              >
-            </div>
-          </div>
-        </div>
-        <div class="lv-hero-side">
-          <div class="lv-assignee" :class="{ 'is-empty': !form.assignee }">
-            <span class="lv-assignee-label">Assigned to</span>
-            <span class="lv-assignee-value">
-              <i class="bx bx-user-circle"></i>{{ assigneeName }}
-            </span>
-          </div>
-          <div class="lv-quick-actions">
-            <a
-              v-if="phoneFormat != ''"
-              class="lv-action-btn"
-              :href="'tel:' + form.phone"
-              title="Call lead"
-              ><i class="bx bx-phone-call"></i><span>Call</span></a
-            >
-            <a
-              v-if="form.email"
-              class="lv-action-btn"
-              :href="'mailto:' + form.email"
-              title="Email lead"
-              ><i class="bx bx-envelope"></i><span>Email</span></a
-            >
-          </div>
-        </div>
-      </div>
-      <!-- Hero : END -->
-
       <div class="row lv-grid">
         <div class="col-12 col-xl-8">
           <!-- Lead Details : START -->
@@ -140,24 +94,6 @@
                     :class="{ 'lv-empty': !form.assignee }"
                     >{{ assigneeName }}</span
                   >
-                </div>
-              </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-gray"
-                  ><i class="bx bx-calendar-plus"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Created</span>
-                  <span class="lv-value">{{ createdAt || "—" }}</span>
-                </div>
-              </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-gray"
-                  ><i class="bx bx-time-five"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Last updated</span>
-                  <span class="lv-value">{{ updatedAt || "—" }}</span>
                 </div>
               </div>
             </div>
@@ -498,6 +434,31 @@ export default {
         this.website.stock_no = data.stock_no;
       });
     },
+    /* resolves with the image CDN base URL, fetching it if the app has not loaded it yet */
+    ensureCdn() {
+      if (window.global && window.global.cdn) return Promise.resolve(window.global.cdn);
+      return axios({ method: "get", url: window.location.origin + "/api/admin/get/cdn" })
+        .then(({ data }) => {
+          window.global = window.global || {};
+          window.global.cdn = data.name;
+          return data.name;
+        })
+        .catch(() => "");
+    },
+    /* "a.jpg; b.jpg", "a.jpg, b.jpg" or relative paths -> clean absolute URLs */
+    parseImageUrls(raw, cdn) {
+      let parts = String(raw || "").split(";");
+      if (parts.length === 1) parts = parts[0].split(/,\s*(?=https?:\/\/)/);
+      const base = String(cdn || "").replace(/\/+$/, "");
+      return parts
+        .map((u) => u.trim())
+        .filter(Boolean)
+        .map((u) => {
+          if (/^https?:\/\//i.test(u)) return u;
+          if (u.startsWith("//")) return window.location.protocol + u;
+          return base + "/" + u.replace(/^\/+/, "");
+        });
+    },
     findByStockNumber(stock_no) {
       axios({
         method: "get",
@@ -518,19 +479,14 @@ export default {
               this.website.km_miles = data["inventory"]["0"].km_miles;
               this.website.stock_no = data["inventory"]["0"].stock_no;
               if (data["inventory"]["0"].image_urls != null) {
-                this.website.images = data["inventory"]["0"].image_urls
-                  .split(";")
-                  .filter((url) => url)
-                  .map((url) =>
-                    this.$helpers.parseAbsoluteOrRelativeUrl(
-                      window.global.cdn,
-                      url
-                    )
-                  );
-                this.active_image = 0;
-
-                this.website.placeholder =
-                  this.website.images[0] || this.website.placeholder;
+                const rawUrls = data["inventory"]["0"].image_urls;
+                // the CDN host is loaded asynchronously: wait for it before building relative URLs
+                this.ensureCdn().then((cdn) => {
+                  this.website.images = this.parseImageUrls(rawUrls, cdn);
+                  this.active_image = 0;
+                  this.website.placeholder =
+                    this.website.images[0] || this.website.placeholder;
+                });
               }
             }
           }
@@ -578,6 +534,21 @@ export default {
           Event.fire("get_lead_phone", vm.form.phone);
           Event.fire("get_lead_converted_flag", data["is_converted"]);
           Event.fire("get_lead_name", vm.leadName);
+          Event.fire("get_lead_header", {
+            name: vm.leadName,
+            initials: vm.initials,
+            avatarStyle: vm.avatarStyle,
+            status: vm.form.status,
+            statusPillClass: vm.statusPillClass,
+            source: vm.form.source,
+            createdAt: vm.createdAt,
+            updatedAt: vm.updatedAt,
+            assigneeName: vm.assigneeName,
+            hasAssignee: !!vm.form.assignee,
+            phone: vm.form.phone,
+            phoneFormat: vm.phoneFormat,
+            email: vm.form.email,
+          });
         })
         .catch(({ response }) => {
           let error = "There were some errors in retrieving the lead";
@@ -599,6 +570,7 @@ export default {
     Event.vue.$off("get_lead_phone", null);
     Event.vue.$off("get_lead_name", null);
     Event.vue.$off("get_lead_converted_flag", null);
+    Event.vue.$off("get_lead_header", null);
   },
 };
 </script>
@@ -608,18 +580,18 @@ export default {
    Email and Attachments tabs reuse the #lead-view-main id, so the class matters).
    ========================================================================== */
 #lead-view-main.lv-page {
-  --lv-border: #e6eaf0;
+  --lv-border: #e2e8f0;
   --lv-surface: #ffffff;
-  --lv-text: #1f2937;
-  --lv-text-2: #4b5563;
-  --lv-muted: #8a94a6;
-  --lv-primary: #5a8dee;
-  --lv-primary-soft: #eef4ff;
-  --lv-radius: 14px;
+  --lv-text: #0f172a;
+  --lv-text-2: #334155;
+  --lv-muted: #64748b;
+  --lv-primary: #2563eb;
+  --lv-primary-soft: #eff6ff;
+  --lv-radius: 12px;
 
   /* bottom padding keeps content clear of the fixed Print / Convert / Edit bar */
-  padding: 1.5rem 1.75rem 6rem;
-  background: #f6f8fb;
+  padding: 1.15rem 1.25rem 5.5rem;
+  background: #f5f7fb;
   min-height: 100%;
   color: var(--lv-text);
 
@@ -628,10 +600,10 @@ export default {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1.15rem;
     flex-wrap: wrap;
-    padding: 1.4rem 1.5rem;
-    margin-bottom: 1.25rem;
+    padding: 1.1rem 1.35rem;
+    margin-bottom: 1rem;
     background: var(--lv-surface);
     border: 1px solid var(--lv-border);
     border-radius: var(--lv-radius);
@@ -651,7 +623,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    font-size: 1.414rem;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -660,7 +632,7 @@ export default {
   }
   .lv-name {
     margin: 0 0 0.45rem;
-    font-size: 1.6rem;
+    font-size: 1.616rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--lv-text);
@@ -680,10 +652,10 @@ export default {
     border-radius: 7px;
     background: #f1f4f8;
     color: var(--lv-text-2);
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     font-weight: 500;
     i {
-      font-size: 1rem;
+      font-size: 1.01rem;
     }
   }
   .lv-chip--muted {
@@ -711,7 +683,7 @@ export default {
     }
   }
   .lv-assignee-label {
-    font-size: 0.72rem;
+    font-size: 0.727rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -722,9 +694,9 @@ export default {
     align-items: center;
     gap: 0.3rem;
     font-weight: 600;
-    color: #2f62d6;
+    color: #1d4ed8;
     i {
-      font-size: 1.15rem;
+      font-size: 1.161rem;
     }
   }
   .lv-quick-actions {
@@ -735,20 +707,21 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    height: 40px;
-    padding: 0 0.95rem;
-    border-radius: 10px;
+    height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 8px;
     border: 1px solid var(--lv-border);
     background: var(--lv-surface);
     color: var(--lv-text-2);
+    font-size: 13.635px;
     font-weight: 500;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     i {
-      font-size: 1.15rem;
+      font-size: 1.111rem;
       color: var(--lv-primary);
     }
     &:hover {
-      border-color: var(--lv-primary);
+      border-color: #bfdbfe;
       background: var(--lv-primary-soft);
       color: var(--lv-text);
     }
@@ -768,7 +741,7 @@ export default {
     border: 1px solid var(--lv-border);
     border-radius: var(--lv-radius);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     overflow: hidden;
   }
   .lv-card-header {
@@ -776,28 +749,29 @@ export default {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.4rem;
-    border-bottom: 1px solid var(--lv-border);
+    padding: 0.75rem 1.25rem;
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
   }
   .lv-card-title {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.959rem;
+    font-weight: 700;
     color: var(--lv-text);
   }
   .lv-card-hint {
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     color: var(--lv-muted);
   }
   .lv-card-link {
     display: inline-flex;
     align-items: center;
     gap: 0.15rem;
-    font-size: 0.9rem;
+    font-size: 0.909rem;
     font-weight: 500;
     color: var(--lv-primary);
     i {
-      font-size: 1.1rem;
+      font-size: 1.111rem;
     }
     &:hover {
       text-decoration: underline;
@@ -806,14 +780,14 @@ export default {
 
   .lv-label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.788rem;
     font-weight: 500;
     color: var(--lv-muted);
     margin-bottom: 0.15rem;
   }
   .lv-value {
     display: block;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     font-weight: 500;
     color: var(--lv-text);
     word-break: break-word;
@@ -866,9 +840,9 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: 1.212rem;
   }
-  .lv-icon-blue { background: #e6efff; color: #2f62d6; }
+  .lv-icon-blue { background: #eff6ff; color: #1d4ed8; }
   .lv-icon-teal { background: #def6f3; color: #11806f; }
   .lv-icon-green { background: #e3f6e8; color: #1e8a43; }
   .lv-icon-amber { background: #fff3d1; color: #a26a00; }
@@ -881,12 +855,12 @@ export default {
     align-items: center;
     padding: 0.28rem 0.7rem;
     border-radius: 7px;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
   }
-  .lv-pill--blue { background: #e6efff; color: #2f62d6; }
+  .lv-pill--blue { background: #eff6ff; color: #1d4ed8; }
   .lv-pill--green { background: #e3f6e8; color: #1e8a43; }
   .lv-pill--amber { background: #fff3d1; color: #a26a00; }
   .lv-pill--red { background: #fde6e6; color: #c23434; }
@@ -912,7 +886,7 @@ export default {
   }
   .lv-subtitle {
     margin: 0 0 0.8rem;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     font-weight: 600;
     color: var(--lv-text);
   }
@@ -928,7 +902,7 @@ export default {
     color: var(--lv-muted);
     text-align: center;
     i {
-      font-size: 2.2rem;
+      font-size: 2.222rem;
       color: #c3cad6;
     }
   }
@@ -963,7 +937,7 @@ export default {
     border-radius: 999px;
     background: rgba(17, 24, 39, 0.65);
     color: #fff;
-    font-size: 0.78rem;
+    font-size: 0.788rem;
     font-weight: 500;
   }
   .lv-thumbs {
@@ -1001,7 +975,7 @@ export default {
   }
   .lv-vehicle-title {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.212rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--lv-text);
@@ -1009,7 +983,7 @@ export default {
   .lv-vehicle-trim {
     margin: 0.15rem 0 0;
     color: var(--lv-muted);
-    font-size: 0.9rem;
+    font-size: 0.909rem;
   }
   .lv-spec-grid {
     display: grid;
@@ -1020,7 +994,7 @@ export default {
   .lv-spec {
     padding: 0.6rem 0.75rem;
     border-radius: 10px;
-    background: #f6f8fb;
+    background: #f5f7fb;
     min-width: 0;
     .lv-value {
       overflow: hidden;
@@ -1038,12 +1012,12 @@ export default {
       padding: 1.1rem;
     }
     .lv-name {
-      font-size: 1.35rem;
+      font-size: 1.364rem;
     }
     .lv-avatar {
       width: 52px;
       height: 52px;
-      font-size: 1.15rem;
+      font-size: 1.161rem;
     }
   }
 }

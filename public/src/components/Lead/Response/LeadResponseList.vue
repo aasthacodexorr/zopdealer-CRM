@@ -6,15 +6,44 @@
     <div class="content-body" id="lead-response-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
-          <!-- Page header : START -->
-          <div class="lr-header">
-            <div class="lr-header-text">
-              <h1 class="lr-title">Leads</h1>
-              <p class="lr-subtitle">
-                {{ totalRecords }} {{ totalRecords == 1 ? "lead" : "leads" }}
-                <span class="lr-subtitle-sep" v-if="getViewTitle">·</span>
-                <span v-if="getViewTitle">{{ getViewTitle }}</span>
-              </p>
+          <!-- KPI strip + actions : START -->
+          <div class="lr-kpi-row">
+            <div class="lr-kpi-strip">
+              <div class="lr-kpi-item">
+                <span class="lr-kpi-icon lr-kpi-icon--blue"><i class="bx bx-group"></i></span>
+                <div class="lr-kpi-text">
+                  <div class="lr-kpi-value">{{ totalRecords }}</div>
+                  <div class="lr-kpi-label">Total Leads</div>
+                </div>
+              </div>
+              <div class="lr-kpi-item">
+                <span class="lr-kpi-icon lr-kpi-icon--purple"><i class="bx bx-user-plus"></i></span>
+                <div class="lr-kpi-text">
+                  <div class="lr-kpi-value">{{ leadKpiCounts.newLeads }}</div>
+                  <div class="lr-kpi-label">New Leads</div>
+                </div>
+              </div>
+              <div class="lr-kpi-item">
+                <span class="lr-kpi-icon lr-kpi-icon--green"><i class="bx bx-phone-call"></i></span>
+                <div class="lr-kpi-text">
+                  <div class="lr-kpi-value">{{ leadKpiCounts.contacted }}</div>
+                  <div class="lr-kpi-label">Contacted</div>
+                </div>
+              </div>
+              <div class="lr-kpi-item">
+                <span class="lr-kpi-icon lr-kpi-icon--orange"><i class="bx bx-calendar-check"></i></span>
+                <div class="lr-kpi-text">
+                  <div class="lr-kpi-value">{{ leadKpiCounts.appointmentBooked }}</div>
+                  <div class="lr-kpi-label">Appointment Booked</div>
+                </div>
+              </div>
+              <div class="lr-kpi-item">
+                <span class="lr-kpi-icon lr-kpi-icon--red"><i class="bx bx-star"></i></span>
+                <div class="lr-kpi-text">
+                  <div class="lr-kpi-value">{{ leadKpiCounts.interested }}</div>
+                  <div class="lr-kpi-label">Interested</div>
+                </div>
+              </div>
             </div>
             <div class="lr-header-actions">
               <button
@@ -650,14 +679,17 @@
                 <thead>
                   <tr>
                     <th class="lr-col-check" id="d-list">
-                      <input
-                        class="select_check lr-checkbox"
-                        type="checkbox"
-                        v-model="bulk_select"
-                        :true-value="'1'"
-                        :false-value="'0'"
-                        aria-label="Select all leads on this page"
-                      />
+                      <label class="lr-custom-chk-container">
+                        <input
+                          class="select_check lr-custom-chk-input"
+                          type="checkbox"
+                          v-model="bulk_select"
+                          :true-value="'1'"
+                          :false-value="'0'"
+                          aria-label="Select all leads on this page"
+                        />
+                        <span class="lr-custom-chk-box"></span>
+                      </label>
                     </th>
                     <th class="lr-col-avatar">Lead</th>
                     <template v-for="element in list">
@@ -996,6 +1028,21 @@ export default {
       return this.getPager && this.getPager.total
         ? parseInt(this.getPager.total)
         : 0;
+    },
+    leadKpiCounts() {
+      const list = Array.isArray(this.getEntities) ? this.getEntities : [];
+      let newLeads = 0;
+      let contacted = 0;
+      let appointmentBooked = 0;
+      let interested = 0;
+      for (let i = 0; i < list.length; i++) {
+        const s = String((list[i] && list[i].status) || "").trim().toLowerCase();
+        if (s === "new" || s === "new lead") newLeads++;
+        else if (s === "contacted") contacted++;
+        else if (s === "appointment booked") appointmentBooked++;
+        else if (s === "interested") interested++;
+      }
+      return { newLeads, contacted, appointmentBooked, interested };
     },
     rangeStart() {
       if (this.totalRecords == 0) return 0;
@@ -1742,51 +1789,124 @@ export default {
    All rules are scoped to #lead-response-section so other modules are untouched.
    ========================================================================== */
 #lead-response-section {
-  --lr-bg: #f6f8fb;
+  --lr-bg: #f5f7fb;
   --lr-surface: #ffffff;
-  --lr-border: #e6eaf0;
-  --lr-border-strong: #d6dce5;
-  --lr-head-bg: #f8fafc;
-  --lr-text: #1f2937;
-  --lr-text-2: #4b5563;
-  --lr-muted: #8a94a6;
-  --lr-primary: #5a8dee;
-  --lr-primary-soft: #eef4ff;
-  --lr-row-hover: #f9fbff;
+  --lr-border: #e2e8f0;
+  --lr-border-strong: #cbd5e1;
+  --lr-head-bg: #eff6ff;
+  --lr-text: #0f172a;
+  --lr-text-2: #334155;
+  --lr-muted: #64748b;
+  --lr-primary: #2563eb;
+  --lr-primary-hover: #1d4ed8;
+  --lr-primary-soft: #eff6ff;
+  --lr-row-hover: #f8fafc;
   --lr-radius: 12px;
+  font-family: var(--zd-font-family);
+  font-size: 14.14px;
+  color: var(--lr-text);
 
   .lr-page {
-    /* top padding clears the fixed theme navbar (~45px) */
-    /* bottom padding leaves room for the theme's fixed footer */
-    padding: calc(45px + 1.5rem) 1.75rem 2.75rem;
+    /* top padding clears the fixed theme navbar (~45px + 1px border + 8px gap), matching Inventory */
+    padding: 54px 12px 0.85rem;
     background: var(--lr-bg);
     /* full-height column: header/toolbar fixed, table area takes the rest and scrolls */
     display: flex;
     flex-direction: column;
     height: 100vh;
     box-sizing: border-box;
+    overflow: hidden;
   }
 
-  /* ---------- Header ---------- */
+  /* ---------- KPI strip + actions (matching Inventory listing) ---------- */
+  .lr-kpi-row {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .lr-kpi-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    background: var(--lr-surface);
+    border: 1px solid var(--lr-border);
+    border-radius: var(--lr-radius);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+  }
+  .lr-kpi-item {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 14px;
+    min-height: 44px;
+    position: relative;
+    & + .lr-kpi-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 1px;
+      background: var(--lr-border);
+    }
+  }
+  .lr-kpi-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 17.17px;
+    &--blue { background: #eaf1ff; color: #2563eb; }
+    &--green { background: #e9f9ef; color: #16a34a; }
+    &--purple { background: #f3edff; color: #7c3aed; }
+    &--orange { background: #fff3e6; color: #ea7a12; }
+    &--red { background: #ffecec; color: #dc2626; }
+  }
+  .lr-kpi-text {
+    min-width: 0;
+  }
+  .lr-kpi-value {
+    font-size: 17.17px;
+    font-weight: 700;
+    color: var(--lr-text);
+    line-height: 1.1;
+  }
+  .lr-kpi-label {
+    font-size: 12.12px;
+    line-height: 1.2;
+    color: var(--lr-text-2);
+    white-space: normal;
+  }
   .lr-header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.75rem;
   }
   .lr-title {
-    font-size: 2rem;
+    font-size: 1.364rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--lr-text);
     margin: 0;
-    line-height: 1.15;
+    line-height: 1.2;
   }
   .lr-subtitle {
-    margin: 0.25rem 0 0;
-    font-size: 1rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.858rem;
+    font-weight: 500;
     color: var(--lr-muted);
   }
   .lr-subtitle-sep {
@@ -1802,50 +1922,61 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     border: 1px solid var(--lr-border);
     background: var(--lr-surface);
     color: var(--lr-text-2);
-    font-size: 1.25rem;
+    font-size: 1.212rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
     &:hover {
       border-color: var(--lr-border-strong);
       color: var(--lr-text);
-      background: #fbfcfe;
+      background: #f8fafc;
     }
     &.is-active {
       color: var(--lr-primary);
-      border-color: var(--lr-primary);
+      border-color: #bfdbfe;
       background: var(--lr-primary-soft);
     }
   }
   .lr-dot {
     position: absolute;
-    top: 7px;
-    right: 7px;
+    top: 8px;
+    right: 8px;
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--lr-primary);
   }
   .lr-primary-btn {
-    height: 40px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0 1.1rem;
+    padding: 0 1.05rem;
     border-radius: 10px;
-    font-weight: 500;
+    background: var(--lr-primary) !important;
+    border-color: var(--lr-primary) !important;
+    color: #ffffff !important;
+    font-size: 13.635px;
+    font-weight: 600;
     white-space: nowrap;
     line-height: 1;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    &:hover {
+      background: var(--lr-primary-hover) !important;
+      border-color: var(--lr-primary-hover) !important;
+    }
     i {
       /* theme sets `.btn i { position: relative; top: 3px }` — reset so the icon centres with the label */
       position: static;
       top: 0;
-      font-size: 1.15rem;
+      font-size: 1.111rem;
       line-height: 1;
       display: inline-flex;
     }
@@ -1861,40 +1992,41 @@ export default {
   .lr-toolbar {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.55rem;
     flex-wrap: wrap;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
   .lr-search {
     position: relative;
-    flex: 1 1 320px;
-    max-width: 520px;
+    flex: 1 1 300px;
+    max-width: 480px;
     i {
       position: absolute;
-      left: 14px;
+      left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 1.2rem;
-      color: var(--lr-muted);
+      font-size: 1.111rem;
+      color: #94a3b8;
       pointer-events: none;
     }
     input {
       width: 100%;
-      height: 44px;
-      padding: 0 1rem 0 2.6rem;
+      height: 36px;
+      padding: 0 0.85rem 0 2.3rem;
       border: 1px solid var(--lr-border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--lr-surface);
       color: var(--lr-text);
-      font-size: 0.95rem;
+      font-size: 13.13px;
       outline: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       transition: border-color 0.15s, box-shadow 0.15s;
       &::placeholder {
-        color: var(--lr-muted);
+        color: #94a3b8;
       }
       &:focus {
         border-color: var(--lr-primary);
-        box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
       }
     }
   }
@@ -1905,26 +2037,29 @@ export default {
   .lr-select {
     appearance: none;
     -webkit-appearance: none;
-    height: 44px;
-    min-width: 170px;
-    max-width: 230px;
-    padding: 0 2.25rem 0 0.95rem;
+    height: 36px;
+    min-width: 155px;
+    max-width: 220px;
+    padding: 0 2rem 0 0.85rem;
     border: 1px solid var(--lr-border);
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--lr-surface);
-    color: var(--lr-text);
-    font-size: 0.95rem;
+    color: var(--lr-text-2);
+    font-size: 13.13px;
+    font-weight: 500;
     cursor: pointer;
     outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
     &:hover {
       border-color: var(--lr-border-strong);
+      background: #f8fafc;
     }
     &:focus {
       border-color: var(--lr-primary);
-      box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
     }
   }
   .lr-select-btn {
@@ -1939,7 +2074,7 @@ export default {
   }
   .lr-select-icon {
     color: var(--lr-muted);
-    font-size: 1.1rem;
+    font-size: 1.111rem;
   }
   .lr-chevron {
     position: absolute;
@@ -1947,7 +2082,7 @@ export default {
     top: 50%;
     transform: translateY(calc(-50% - 1px));
     color: var(--lr-muted);
-    font-size: 1.15rem;
+    font-size: 1.161rem;
     line-height: 1;
     display: flex;
     align-items: center;
@@ -1957,14 +2092,14 @@ export default {
   .lr-select-sm {
     height: 30px;
     min-width: 68px;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     padding: 2px 24px 2px 8px;
   }
   .lr-link-btn {
     border: 0;
     background: transparent;
     color: var(--lr-primary);
-    font-size: 0.9rem;
+    font-size: 0.909rem;
     font-weight: 500;
     padding: 0.25rem 0.4rem;
     cursor: pointer;
@@ -1988,7 +2123,7 @@ export default {
   .lr-menu-heading {
     margin: 0.35rem 0 0.15rem;
     padding: 0.25rem 1rem;
-    font-size: 0.72rem;
+    font-size: 0.727rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1997,7 +2132,7 @@ export default {
   .lr-menu-empty {
     margin: 0;
     padding: 0.4rem 1rem;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     color: var(--lr-muted);
   }
   .lr-views-scroll {
@@ -2037,47 +2172,47 @@ export default {
     justify-content: space-between;
     gap: 0.75rem;
     flex-wrap: wrap;
-    min-height: 60px;
-    padding: 0.55rem 0.75rem;
-    margin-bottom: 1rem;
-    background: var(--lr-surface);
-    border: 1px solid var(--lr-border);
-    border-radius: 12px;
+    min-height: 48px;
+    padding: 0.4rem 0.75rem;
+    margin-bottom: 0.75rem;
+    background: var(--lr-primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   }
   .lr-bulk-actions {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
     flex-wrap: wrap;
   }
   .lr-bulk-count {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 36px;
-    padding: 0 0.9rem;
-    border: 1px solid #cfe0ff;
-    border-radius: 999px;
-    background: var(--lr-primary-soft);
-    color: #2f62d6;
-    font-size: 0.9rem;
+    gap: 0.35rem;
+    height: 32px;
+    padding: 0 0.85rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12.625px;
     font-weight: 600;
     white-space: nowrap;
     i {
-      font-size: 1.15rem;
+      font-size: 1.01rem;
     }
   }
   .lr-bulk-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    height: 36px;
-    padding: 0 0.95rem;
-    border-radius: 8px;
+    gap: 0.35rem;
+    height: 32px;
+    padding: 0 0.85rem;
+    border-radius: 6px;
     border: 1px solid var(--lr-border);
     background: var(--lr-surface);
-    font-size: 0.9rem;
+    font-size: 13.13px;
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -2087,7 +2222,7 @@ export default {
     i {
       position: static;
       top: 0;
-      font-size: 1.1rem;
+      font-size: 1.01rem;
       line-height: 1;
     }
   }
@@ -2101,18 +2236,18 @@ export default {
     }
   }
   .lr-bulk-btn--primary {
-    border-color: #a9c4f7;
-    color: #2f62d6;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
     &:hover {
       background: var(--lr-primary-soft);
       border-color: var(--lr-primary);
-      color: #2f62d6;
+      color: #1d4ed8;
     }
   }
   .lr-bulk-btn--ghost {
     color: var(--lr-text-2);
     &:hover {
-      background: #f6f8fb;
+      background: #f8fafc;
       border-color: var(--lr-border-strong);
       color: var(--lr-text);
     }
@@ -2156,12 +2291,12 @@ export default {
         border-radius: 10px;
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
         color: #374151;
-        font-size: 0.95rem;
+        font-size: 0.959rem;
         font-weight: 600;
 
         i {
-          font-size: 1.45rem;
-          color: #5a8dee;
+          font-size: 1.464rem;
+          color: #2563eb;
         }
       }
     }
@@ -2181,7 +2316,7 @@ export default {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 0.95rem;
+    font-size: 13.13px;
     color: var(--lr-text);
 
     thead th {
@@ -2189,15 +2324,15 @@ export default {
       top: 0;
       z-index: 2;
       background: var(--lr-head-bg);
-      color: var(--lr-text-2);
-      font-weight: 500;
-      font-size: 0.9rem;
+      color: var(--lr-text);
+      font-weight: 700;
+      font-size: 11.11px;
       text-align: left;
-      text-transform: none;
-      letter-spacing: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
       white-space: nowrap;
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--lr-border);
+      padding: 11px 10px;
+      border-bottom: 1px solid #dbeafe;
       min-width: 150px;
       &.lr-col-wide {
         min-width: 230px;
@@ -2237,7 +2372,7 @@ export default {
         gap: 0.25rem;
       }
       i {
-        font-size: 1rem;
+        font-size: 1.01rem;
         color: var(--lr-primary);
       }
       .lr-sort-idle {
@@ -2258,12 +2393,13 @@ export default {
       }
     }
     tbody td {
-      padding: 0.45rem 0.75rem;
-      border-bottom: 1px solid #eef1f5;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
       text-align: left;
-      font-size: 0.9rem;
-      line-height: 1.3;
+      font-size: 13.13px;
+      color: #1e293b;
+      line-height: 1.35;
     }
     tbody tr:last-child td {
       border-bottom: 0;
@@ -2277,6 +2413,62 @@ export default {
     cursor: pointer;
     accent-color: var(--lr-primary);
     vertical-align: middle;
+  }
+
+  .lr-custom-chk-container {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+    vertical-align: middle;
+
+    .lr-custom-chk-input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+
+      &:checked ~ .lr-custom-chk-box {
+        background-color: #2563eb;
+        border-color: #2563eb;
+
+        &:after {
+          display: block;
+        }
+      }
+    }
+
+    .lr-custom-chk-box {
+      position: relative;
+      display: inline-block;
+      height: 16px;
+      width: 16px;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+
+      &:after {
+        content: "";
+        position: absolute;
+        display: none;
+        left: 4.5px;
+        top: 1.5px;
+        width: 4.5px;
+        height: 8.5px;
+        border: solid #ffffff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    &:hover .lr-custom-chk-box {
+      border-color: #94a3b8;
+    }
   }
 
   /* Cells */
@@ -2293,7 +2485,7 @@ export default {
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: 0.78rem;
+    font-size: 0.788rem;
     letter-spacing: 0.02em;
     flex-shrink: 0;
     cursor: pointer;
@@ -2302,14 +2494,14 @@ export default {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    font-size: 0.68rem;
+    font-size: 0.687rem;
     cursor: inherit;
   }
   .lr-snapshot-btn {
     border: 0;
     background: transparent;
     color: var(--lr-muted);
-    font-size: 1.15rem;
+    font-size: 1.161rem;
     padding: 0.2rem;
     border-radius: 6px;
     cursor: pointer;
@@ -2332,7 +2524,7 @@ export default {
     gap: 0.4rem;
     white-space: nowrap;
     i {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
     }
   }
   .lr-icon-phone {
@@ -2348,7 +2540,7 @@ export default {
     white-space: nowrap;
     small {
       color: var(--lr-muted);
-      font-size: 0.8rem;
+      font-size: 0.808rem;
     }
   }
   .lr-mono {
@@ -2373,14 +2565,14 @@ export default {
     align-items: center;
     padding: 0.3rem 0.7rem;
     border-radius: 7px;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     font-weight: 500;
     white-space: nowrap;
     line-height: 1.2;
     background: #eef1f5;
     color: #4b5563;
   }
-  .lr-pill--blue { background: #e6efff; color: #2f62d6; }
+  .lr-pill--blue { background: #eff6ff; color: #1d4ed8; }
   .lr-pill--green { background: #e3f6e8; color: #1e8a43; }
   .lr-pill--amber { background: #fff3d1; color: #a26a00; }
   .lr-pill--red { background: #fde6e6; color: #c23434; }
@@ -2395,7 +2587,7 @@ export default {
     gap: 0.35rem;
     cursor: pointer;
     .lr-edit-hint {
-      font-size: 1rem;
+      font-size: 1.01rem;
       color: var(--lr-muted);
       opacity: 0;
       transition: opacity 0.15s;
@@ -2412,10 +2604,10 @@ export default {
       height: 36px;
       min-width: 160px;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.909rem;
     }
     i {
-      font-size: 1.35rem;
+      font-size: 1.364rem;
       cursor: pointer;
     }
   }
@@ -2428,7 +2620,7 @@ export default {
     height: 32px;
     border-radius: 8px;
     color: var(--lr-text-2);
-    font-size: 1.3rem;
+    font-size: 1.313rem;
     line-height: 1;
     cursor: pointer;
     &:hover {
@@ -2456,12 +2648,12 @@ export default {
     text-align: center;
     color: var(--lr-muted);
     i {
-      font-size: 2.5rem;
+      font-size: 2.525rem;
       color: #c3cad6;
     }
     p {
       margin: 0.5rem 0 0.2rem;
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 500;
       color: var(--lr-text-2);
     }
@@ -2472,7 +2664,7 @@ export default {
 
   /* Compact mode */
   .compact .lr-table {
-    font-size: 0.825rem;
+    font-size: 0.833rem;
     thead th {
       padding-top: 0.35rem;
       padding-bottom: 0.35rem;
@@ -2485,7 +2677,7 @@ export default {
       width: 24px;
       height: 24px;
       border-radius: 6px;
-      font-size: 0.68rem;
+      font-size: 0.687rem;
     }
     .lr-date small {
       display: none;
@@ -2505,7 +2697,7 @@ export default {
   }
   .lr-footer-info {
     color: var(--lr-text-2);
-    font-size: 0.875rem;
+    font-size: 0.884rem;
   }
   .lr-footer-right {
     display: flex;
@@ -2531,13 +2723,13 @@ export default {
     border-radius: 6px;
     background: transparent;
     color: var(--lr-text-2);
-    font-size: 0.875rem;
+    font-size: 0.884rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     i {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
     }
     &:hover:not(:disabled):not(.active) {
       background: #f1f4f8;
@@ -2545,8 +2737,8 @@ export default {
     }
     &.active {
       border-color: var(--lr-primary);
-      color: var(--lr-primary);
-      background: var(--lr-primary-soft);
+      color: #ffffff;
+      background: var(--lr-primary);
       font-weight: 600;
     }
     &:disabled {
@@ -2566,7 +2758,7 @@ export default {
     gap: 0.5rem;
     margin: 0;
     color: var(--lr-text-2);
-    font-size: 0.875rem;
+    font-size: 0.884rem;
     text-transform: none;
   }
 
@@ -2603,19 +2795,20 @@ export default {
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.25rem 1.4rem 1rem;
-    border-bottom: 1px solid var(--lr-border);
+    padding: 1rem 1.35rem;
+    background: var(--lr-head-bg);
+    border-bottom: 1px solid #dbeafe;
   }
   .lr-modal-title {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.313rem;
     font-weight: 600;
     color: var(--lr-text);
     letter-spacing: -0.01em;
   }
   .lr-modal-subtitle {
     margin: 0.2rem 0 0;
-    font-size: 0.875rem;
+    font-size: 0.884rem;
     color: var(--lr-muted);
   }
   .lr-modal-close {
@@ -2626,7 +2819,7 @@ export default {
     border-radius: 8px;
     background: transparent;
     color: var(--lr-muted);
-    font-size: 1.4rem;
+    font-size: 1.414rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2642,7 +2835,7 @@ export default {
   }
   .lr-modal-meta {
     padding: 0.6rem 1.4rem;
-    font-size: 0.8rem;
+    font-size: 0.808rem;
     font-weight: 500;
     color: var(--lr-text-2);
     background: var(--lr-head-bg);
@@ -2683,10 +2876,10 @@ export default {
     i {
       position: static;
       top: 0;
-      font-size: 1.1rem;
+      font-size: 1.111rem;
     }
     &:hover {
-      background: #f6f8fb;
+      background: #f8fafc;
       color: var(--lr-text);
     }
   }
@@ -2718,7 +2911,7 @@ export default {
   .lr-drag-handle {
     cursor: grab;
     color: #b4bccb;
-    font-size: 1.2rem;
+    font-size: 1.212rem;
     padding: 0.2rem;
     border-radius: 6px;
     &:hover {
@@ -2732,7 +2925,7 @@ export default {
   .lr-column-label {
     flex: 1 1 auto;
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     font-weight: 500;
     color: var(--lr-text);
     text-transform: none;
@@ -2798,7 +2991,7 @@ export default {
   .lr-field-label {
     display: block;
     margin-bottom: 0.4rem;
-    font-size: 0.85rem;
+    font-size: 0.858rem;
     font-weight: 500;
     color: var(--lr-text-2);
     text-transform: none;
@@ -2822,7 +3015,7 @@ export default {
     }
     .vs__search,
     .vs__selected {
-      font-size: 0.95rem;
+      font-size: 0.959rem;
       color: var(--lr-text);
     }
     .vs__search::placeholder {
@@ -2859,7 +3052,7 @@ export default {
   .lr-date-caption {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 0.75rem;
+    font-size: 0.758rem;
     color: var(--lr-muted);
   }
   .lr-date-sep {
@@ -2876,7 +3069,7 @@ export default {
     border-radius: 10px;
     box-shadow: none;
     background: var(--lr-surface) !important;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     color: var(--lr-text);
     &:hover {
       border-color: var(--lr-border-strong);
@@ -2897,7 +3090,7 @@ export default {
       max-height: 70vh;
     }
     .lr-title {
-      font-size: 1.6rem;
+      font-size: 1.616rem;
     }
     .lr-search {
       max-width: none;
@@ -2928,7 +3121,7 @@ export default {
     background-clip: padding-box;
     border: 1px solid #dfe3e7;
     border-radius: 0.267rem;
-    font-size: 1.4em;
+    font-size: 1.414em;
   }
   .vdpComponent input {
     background: white;
@@ -2939,7 +3132,7 @@ export default {
     width: 80%;
     background: white !important;
     padding-right: 0em;
-    font-size: 1.4em;
+    font-size: 1.414em;
     border: 0px;
     padding-left: 0px !important;
     margin-left: 3em !important;
@@ -2948,7 +3141,7 @@ export default {
     min-width: 50px;
   }
   .notification-icon-small {
-    font-size: 0.5em;
+    font-size: 0.505em;
     height: 50px;
     width: 50px;
   }

@@ -1119,7 +1119,7 @@ export default {
 }
 
 #add_custom_view .vs__selected {
-  font-size: 1rem;
+  font-size: 1.01rem;
   padding-left: 1em;
   align-items: normal;
 }

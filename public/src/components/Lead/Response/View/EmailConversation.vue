@@ -127,7 +127,7 @@ export default {
     transition-timing-function: linear;
     vertical-align: top;
     &:hover {
-      font-size: 1.8em !important;
+      font-size: 1.818em !important;
       cursor: pointer;
     }
   }

@@ -335,7 +335,7 @@ export default {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   color: #94a3b8;
-  font-size: 18px;
+  font-size: 18.18px;
   padding: 0;
   border: 0;
   cursor: default;
@@ -368,7 +368,7 @@ export default {
       border-radius: 8px;
       background: #2563eb;
       color: #ffffff;
-      font-size: 10px;
+      font-size: 10.1px;
       font-weight: 700;
       line-height: 16px;
       text-align: center;
@@ -396,7 +396,7 @@ export default {
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.78);
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
 }
 
@@ -413,7 +413,7 @@ export default {
   border-radius: 50%;
   background: #2563eb;
   color: #ffffff;
-  font-size: 15px;
+  font-size: 15.15px;
   opacity: 0;
   transition: opacity 0.15s ease;
   cursor: pointer;
@@ -433,7 +433,7 @@ export default {
 }
 
 .card-title {
-  font-size: 15px;
+  font-size: 15.15px;
   font-weight: 700;
   color: #0f172a;
   line-height: 1.3;
@@ -458,7 +458,7 @@ export default {
   border-radius: 6px;
   background: transparent;
   color: #334155;
-  font-size: 20px;
+  font-size: 20.2px;
   cursor: pointer;
 
   &:hover,
@@ -472,7 +472,7 @@ export default {
   align-items: center;
   gap: 4px;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #334155;
 
   .meta-label {
@@ -503,7 +503,7 @@ export default {
   cursor: pointer;
 
   i {
-    font-size: 13px;
+    font-size: 13.13px;
   }
 
   &:hover {
@@ -533,7 +533,7 @@ export default {
   gap: 6px;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
 
   .status-dot {
@@ -566,7 +566,7 @@ export default {
 
 .card-sub-status {
   min-width: 0;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #64748b;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -584,7 +584,7 @@ export default {
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 500;
   color: #1e293b;
 }
@@ -594,7 +594,7 @@ export default {
 }
 
 .card-stat-sub {
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 400;
   color: #475569;
 }
@@ -603,7 +603,7 @@ export default {
   display: inline-block;
   padding: 2px 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   line-height: 1.3;
 
@@ -637,7 +637,7 @@ export default {
 }
 
 .card-price {
-  font-size: 19px;
+  font-size: 19.19px;
   font-weight: 800;
   color: #0f172a;
 }
@@ -651,11 +651,11 @@ export default {
   border-radius: 6px;
   background: #ecfdf3;
   color: #15803d;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 700;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 }
 
@@ -667,7 +667,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
 
   &.is-has {
@@ -719,7 +719,7 @@ export default {
 
   .ring-label {
     position: relative;
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 700;
     color: #94a3b8;
   }
@@ -742,32 +742,32 @@ export default {
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 18.18px;
   line-height: 1;
   text-decoration: none;
 
   &.tile-carfax {
     background: #000000;
     color: #ffffff;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 800;
   }
 
   &.tile-insp {
     color: #16a34a;
-    font-size: 23px;
+    font-size: 23.23px;
   }
 
   &.tile-disc {
     color: #94a3b8;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 700;
     cursor: default;
   }
 
   &.tile-web {
     color: #2563eb;
-    font-size: 22px;
+    font-size: 22.22px;
   }
 
   &.is-off {

@@ -1293,7 +1293,7 @@ export default {
   padding: 0.47rem 0.8rem;
   padding-right: 0.8rem;
   padding-left: 2.2em !important;
-  font-size: 1rem;
+  font-size: 1.01rem;
   font-weight: 400;
   line-height: 1.4;
   color: #475f7b;
@@ -1334,9 +1334,9 @@ export default {
     border-radius: 999px;
     background: #fef2f2;
     color: #b91c1c;
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 500;
-    i { font-size: 15px; }
+    i { font-size: 15.15px; }
   }
   .ex-btn {
     display: inline-flex;
@@ -1345,10 +1345,10 @@ export default {
     height: 38px;
     padding: 0 16px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     box-shadow: none !important;
-    i { position: static; top: 0; font-size: 18px; }
+    i { position: static; top: 0; font-size: 18.18px; }
   }
   .ex-btn-primary {
     background: #2563eb !important;
@@ -1371,7 +1371,7 @@ export default {
       background: #f8fafc;
       border-top: 0;
       border-bottom: 1px solid #e2e8f0;
-      font-size: 12px;
+      font-size: 12.12px;
       font-weight: 600;
       color: #475569;
       text-transform: none;
@@ -1382,7 +1382,7 @@ export default {
       padding: 12px 14px;
       border-top: 1px solid #f1f5f9;
       vertical-align: middle;
-      font-size: 13px;
+      font-size: 13.13px;
       color: #1e293b;
     }
     tbody tr:first-child td { border-top: 0; }
@@ -1392,13 +1392,13 @@ export default {
   .ex-muted { color: #64748b; }
   .ex-name {
     margin: 0;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 600;
     color: #0f172a;
   }
   .ex-desc {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: 12.12px;
     color: #64748b;
   }
   .ex-amount { font-weight: 600; color: #0f172a; white-space: nowrap; }
@@ -1409,7 +1409,7 @@ export default {
     border-radius: 999px;
     background: #eff6ff;
     color: #2563eb;
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 600;
   }
   .ex-actions {
@@ -1428,13 +1428,13 @@ export default {
     gap: 5px;
     margin: 0;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 500;
     text-transform: none;
     letter-spacing: 0;
     box-shadow: none !important;
     cursor: pointer;
-    i { position: static; top: 0; font-size: 16px; }
+    i { position: static; top: 0; font-size: 16.16px; }
   }
   .ex-icon-btn {
     width: 32px;
@@ -1462,7 +1462,7 @@ export default {
     &::before {
       font-family: "boxicons";
       content: "\eb01";
-      font-size: 15px;
+      font-size: 15.15px;
     }
     &:hover { background: #eff6ff !important; }
   }
@@ -1492,7 +1492,7 @@ export default {
     padding: 8px 0;
     h5 {
       margin: 0;
-      font-size: 14px;
+      font-size: 14.14px;
       font-weight: 500;
       color: #475569;
     }
@@ -1512,7 +1512,7 @@ export default {
     border-radius: 10px;
     background: #eff6ff;
     h5 { color: #1e40af; font-weight: 600; }
-    h5:last-child { color: #1d4ed8; font-size: 18px; }
+    h5:last-child { color: #1d4ed8; font-size: 18.18px; }
   }
 
   @media (max-width: 991px) {
@@ -1536,7 +1536,7 @@ export default {
       background: #ffffff;
     }
     .modal-title {
-      font-size: 18px;
+      font-size: 18.18px;
       font-weight: 600;
       color: #0f172a;
     }
@@ -1559,10 +1559,10 @@ export default {
       margin-bottom: 14px !important;
       padding: 8px 12px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 12.12px;
     }
     label {
-      font-size: 12px;
+      font-size: 12.12px;
       font-weight: 500;
       color: #475569;
       text-transform: none;
@@ -1574,7 +1574,7 @@ export default {
       height: 38px;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 13.13px;
       color: #0f172a;
       box-shadow: none;
       &:focus {
@@ -1621,7 +1621,7 @@ export default {
     height: 38px;
     border-color: #e2e8f0;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.13px;
   }
 }
 </style>

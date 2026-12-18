@@ -1,17 +1,101 @@
 <template>
-  <div v-if="tenantApp">
-    <div class="app-content content fixed-height-block">
+  <div v-if="tenantApp" class="zd-lead-detail-root">
+    <div class="app-content content fixed-height-block zd-lead-detail-tabs-shell">
+      <!-- Top Lead Header (above tabs, with back button) -->
+      <div v-if="!createorUpdateView" class="zd-lh">
+        <div class="zd-lh__left">
+          <router-link
+            title="Back To List"
+            tag="a"
+            :to="{ name: 'lead-responses' }"
+            class="zd-lead-back-btn"
+            exact
+          >
+            <i class="bx bx-arrow-back"></i>
+          </router-link>
+          <span
+            class="zd-lh__avatar"
+            :style="leadHeader.avatarStyle"
+          >{{ leadHeader.initials }}</span>
+          <div class="zd-lh__text">
+            <div class="zd-lh__title-row">
+              <h2 class="zd-lh__name">{{ leadHeader.name || name || "Unnamed lead" }}</h2>
+              <div class="zd-lh__actions">
+                <a
+                  v-if="leadHeader.phoneFormat"
+                  class="zd-lh__btn"
+                  :href="'tel:' + leadHeader.phone"
+                  title="Call lead"
+                ><i class="bx bx-phone-call"></i><span>Call</span></a>
+                <a
+                  v-if="leadHeader.email"
+                  class="zd-lh__btn"
+                  :href="'mailto:' + leadHeader.email"
+                  title="Email lead"
+                ><i class="bx bx-envelope"></i><span>Email</span></a>
+              </div>
+            </div>
+            <div class="zd-lh__meta">
+              <span
+                v-if="leadHeader.status"
+                class="zd-lh__pill"
+                :class="leadHeader.statusPillClass"
+              >{{ leadHeader.status }}</span>
+              <span
+                v-if="leadHeader.source"
+                class="zd-lh__chip text-capitalize"
+              ><i class="bx bx-purchase-tag-alt"></i>{{ leadHeader.source }}</span>
+              <span
+                class="zd-lh__assigned"
+                :class="{ 'is-empty': !leadHeader.hasAssignee }"
+                title="Assigned to"
+              ><i class="bx bx-user-circle"></i>Assigned to
+                <strong>{{ leadHeader.assigneeName }}</strong></span>
+            </div>
+            <div v-if="leadHeader.createdAt" class="zd-lh__created"><span><i class="bx bx-calendar"></i>Created {{ leadHeader.createdAt }}</span><span v-if="leadHeader.updatedAt"><i class="bx bx-time-five"></i>Last updated {{ leadHeader.updatedAt }}</span></div>
+          </div>
+        </div>
+        <div class="zd-lh__right">
+          <div class="btn-group" role="group">
+            <button
+              id="customerActionDropDown"
+              type="button"
+              class="zd-lh__action"
+              data-toggle="dropdown"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <i class="bx bx-printer"></i><span>Print</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="customerActionDropDown">
+              <a class="dropdown-item" style="cursor: pointer" @click="downloadPDF('test-drive')">Test Drive</a>
+            </div>
+          </div>
+          <button type="button" class="zd-lh__action zd-lh__action--primary" @click="convertWarning">
+            <i class="bx bx-transfer"></i><span>Convert</span>
+          </button>
+          <router-link
+            tag="button"
+            class="zd-lh__action zd-lh__action--primary"
+            :to="{ name: 'lead-response-update', params: { id: id } }"
+            exact
+          >
+            <i class="bx bxs-edit-alt"></i><span>Edit</span>
+          </router-link>
+        </div>
+      </div>
+
       <div class="">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item pr-0 pl-0">
+        <ul class="right-scroll-list nav nav-tabs zd-lead-top-tabs" role="tablist">
+          <li v-if="createorUpdateView" class="nav-item pr-0 pl-0 zd-lead-back-item">
             <router-link
               title="Back To List"
               tag="a"
               :to="{ name: 'lead-responses' }"
-              class="nav-link pr-0 pl-0 d-flex align-items-center"
+              class="nav-link zd-lead-back-btn"
               exact
             >
-              <i class="bx bx-caret-left" style="font-size: 1.4em"></i>
+              <i class="bx bx-arrow-back"></i>
             </router-link>
           </li>
           <li class="nav-item" v-if="!createorUpdateView">
@@ -135,23 +219,10 @@
             </a>
           </li>
 
-          <li class="nav-item" v-else-if="createorUpdateView">
-            <a
-              class="nav-link d-flex align-items-center active"
-              id="lead-create-nav"
-              data-toggle="tab"
-              href="#lead-create"
-              aria-controls="lead-create"
-              role="tab"
-              aria-selected="true"
-            >
-              <span class="">{{ tabTitle }}</span>
-            </a>
-          </li>
         </ul>
       </div>
     </div>
-    <div class="app-content content">
+    <div class="app-content content zd-lead-detail-body">
       <div class="content-overlay"></div>
       <div class="">
         <div class="content-body mb-3">
@@ -231,48 +302,7 @@
     </div>
     <!-- END: Content-->
     <!-- Action Bar : START -->
-    <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
-      <!-- dropdown menu : START -->
-      <div class="btn-group mr-1" role="group" v-if="!createorUpdateView">
-        <button
-          id="customerActionDropDown"
-          style="line-height: 1.2em"
-          type="button"
-          class="btn btn-secondary"
-          data-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
-          <i class="bx bx-printer mr-50"></i> Print
-        </button>
-        <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-          <a class="dropdown-item" @click="downloadPDF('test-drive')"
-            >Test Drive</a
-          >
-        </div>
-      </div>
-      <!-- dropdown menu : END -->
-
-      <button
-        style="cursor: pointer"
-        v-if="!createorUpdateView"
-        class="btn btn-primary mr-50 ml-50 text-bold-700"
-        @click="convertWarning"
-      >
-        <i class="bx bx-transfer"></i> Convert
-      </button>
-
-      <router-link
-        tag="button"
-        style="cursor: pointer"
-        v-if="!createorUpdateView"
-        :to="{ name: 'lead-response-update', params: { id: id } }"
-        class="btn btn-primary mr-50 ml-50 text-bold-700"
-        exact
-      >
-        <i class="bx bxs-edit-alt" style="padding-right: 1em"></i> Edit
-      </router-link>
-
+    <ul v-if="createorUpdateView" class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
       <button
         class="btn btn-primary ml-1 mr-1"
         :disabled="!submit_button"
@@ -330,6 +360,21 @@ export default {
       email: null,
       phone: null,
       is_converted: 0,
+      leadHeader: {
+        name: "",
+        initials: "?",
+        avatarStyle: { background: "#eff6ff", color: "#1d4ed8" },
+        status: "",
+        statusPillClass: "",
+        source: "",
+        createdAt: "",
+        updatedAt: "",
+        assigneeName: "Unassigned",
+        hasAssignee: false,
+        phone: "",
+        phoneFormat: "",
+        email: "",
+      },
     };
   },
   computed: {
@@ -370,6 +415,24 @@ export default {
     },
   },
   methods: {
+    // Pin the tab content area below the header + tabs so only it scrolls.
+    layoutScroll() {
+      const root = this.$el && this.$el.querySelector ? this.$el : null;
+      if (!root) return;
+      const shell = root.querySelector(".zd-lead-detail-tabs-shell");
+      const body = root.querySelector(".zd-lead-detail-body");
+      if (!shell || !body) return;
+      const r = shell.getBoundingClientRect();
+      const h = Math.max(200, Math.round(window.innerHeight - r.bottom));
+      body.style.setProperty("height", h + "px", "important");
+      body.style.setProperty("max-height", h + "px", "important");
+      body.style.setProperty("overflow-y", "auto", "important");
+      body.style.setProperty("overflow-x", "hidden", "important");
+      if (!this.shellObserver && window.ResizeObserver) {
+        this.shellObserver = new ResizeObserver(() => this.layoutScroll());
+        this.shellObserver.observe(shell);
+      }
+    },
     ...mapActions("users", ["getAllUsers"]),
     ...mapActions("leadResponseView", [
       "commitOnlyEntities",
@@ -458,7 +521,20 @@ export default {
   created() {
     moment.tz.setDefault(this.timeZoneName);
   },
+  beforeUnmount() {
+    document.body.classList.remove("zd-lead-detail-noscroll");
+    window.removeEventListener("resize", this.layoutScroll);
+    clearInterval(this.scrollTimer);
+    if (this.shellObserver) this.shellObserver.disconnect();
+  },
+  updated() {
+    this.layoutScroll();
+  },
   mounted() {
+    document.body.classList.add("zd-lead-detail-noscroll");
+    window.addEventListener("resize", this.layoutScroll);
+    this.scrollTimer = setInterval(this.layoutScroll, 400);
+    this.$nextTick(this.layoutScroll);
     const vm = this;
     Event.listen("save_complete", (data) => {
       vm.$data.submit_button = true;
@@ -513,6 +589,484 @@ export default {
     Event.listen("get_lead_name", (data) => {
       vm.$data.name = data;
     });
+
+    Event.listen("get_lead_header", (data) => {
+      if (data) {
+        vm.$data.leadHeader = data;
+      }
+    });
   },
 };
 </script>
+<style lang="scss">
+body.zd-lead-detail-noscroll {
+  overflow: hidden !important;
+}
+
+.zd-lead-detail-root {
+  background: #f5f7fb;
+  min-height: 100vh;
+  font-family: var(--zd-font-family);
+  font-size: 14.14px;
+  color: #0f172a;
+
+  .zd-lead-detail-tabs-shell,
+  .zd-lead-detail-tabs-shell.fixed-height-block {
+    margin-top: 0 !important;
+    padding-top: 46px !important;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    min-height: 0 !important;
+  }
+
+  .zd-lead-detail-body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0 !important;
+  }
+
+  .zd-lh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .zd-lh__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .zd-lh__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16.16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .zd-lh__text {
+    min-width: 0;
+  }
+
+  .zd-lh__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .zd-lh__name {
+    margin: 0;
+    font-size: 18.18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .zd-lh__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .zd-lh__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 12.12px;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #1d4ed8;
+    &.lv-pill--green { background: #e3f6e8; color: #1e8a43; }
+    &.lv-pill--blue { background: #eff6ff; color: #1d4ed8; }
+    &.lv-pill--amber { background: #fff3d1; color: #a26a00; }
+    &.lv-pill--red { background: #fde6e6; color: #c23434; }
+    &.lv-pill--purple { background: #efe8ff; color: #6b46c1; }
+    &.lv-pill--teal { background: #def6f3; color: #11806f; }
+    &.lv-pill--gray { background: #f1f5f9; color: #475569; }
+  }
+
+  .zd-lh__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12.12px;
+    font-weight: 500;
+    i {
+      font-size: 13.13px;
+    }
+    &--muted {
+      background: transparent;
+      color: #64748b;
+      padding-left: 2px;
+    }
+  }
+
+  .zd-lh__created {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 4px;
+    font-size: 12.12px;
+    color: #64748b;
+    span { display: inline-flex; align-items: center; gap: 4px; }
+    i { font-size: 13.13px; }
+  }
+
+  .zd-lh__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .zd-lh__assignee {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: #eff6ff;
+    &.is-empty {
+      background: #fff3d1;
+      .zd-lh__assignee-value {
+        color: #a26a00;
+      }
+    }
+  }
+
+  .zd-lh__assignee-label {
+    font-size: 10.605px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    line-height: 1.2;
+  }
+
+  .zd-lh__assignee-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13.13px;
+    font-weight: 600;
+    color: #1d4ed8;
+    i {
+      font-size: 15.15px;
+    }
+  }
+
+  .zd-lh__assigned {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: #eff6ff;
+    color: #64748b;
+    font-size: 13.13px;
+    font-weight: 500;
+    i {
+      font-size: 16.16px;
+      color: #1d4ed8;
+    }
+    strong {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    &.is-empty {
+      background: #fff3d1;
+      strong,
+      i {
+        color: #a26a00;
+      }
+    }
+  }
+
+  .zd-lh__action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13.635px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    i {
+      font-size: 17.17px;
+    }
+    &:hover {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+    }
+    &--primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      &:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+      }
+    }
+  }
+
+  .zd-lh__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .zd-lh__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12.625px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    i {
+      font-size: 14.14px;
+      color: #2563eb;
+    }
+    &:hover {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #0f172a;
+      text-decoration: none;
+    }
+  }
+
+  .zd-lead-back-btn {
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 17.17px !important;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+
+    &:hover {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+  }
+
+  .zd-lead-top-tabs.nav-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    margin-bottom: 0 !important;
+    background: #ffffff !important;
+    border-bottom: 0 !important;
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    .nav-item {
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+    }
+
+    .zd-lead-back-item {
+      margin-right: 6px !important;
+    }
+
+    .zd-lead-back-btn {
+      width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      background: #ffffff !important;
+      color: #334155 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 17.17px !important;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+
+      &:hover {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+    }
+
+    .nav-link:not(.zd-lead-back-btn) {
+      width: auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      padding: 10px 14px !important;
+      border: 0 !important;
+      border-bottom: 2px solid transparent !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #334155 !important;
+      font-size: 13.635px !important;
+      font-weight: 500 !important;
+      white-space: nowrap !important;
+      transition: color 0.15s ease, border-color 0.15s ease !important;
+
+      .badge {
+        padding: 2px 7px !important;
+        font-size: 11.615px !important;
+        font-weight: 600 !important;
+        background: #dbeafe !important;
+        color: #1d4ed8 !important;
+      }
+
+      &:hover {
+        color: #0f172a !important;
+        border-bottom-color: #cbd5e1 !important;
+        background: transparent !important;
+      }
+
+      &.active {
+        color: #2563eb !important;
+        font-weight: 600 !important;
+        border-bottom-color: #2563eb !important;
+        background: transparent !important;
+      }
+    }
+  }
+
+  .zd-lead-detail-body {
+    background: #f5f7fb !important;
+    padding-top: 0 !important;
+
+    > div > .content-body {
+      padding-bottom: 4.5rem;
+    }
+
+    .tab-content > .tab-pane:not(#lead-view) {
+      padding: 1.15rem 1.25rem 5.5rem;
+      background: #f5f7fb;
+      min-height: 100%;
+    }
+
+    .tab-content > .tab-pane:not(#lead-view) .card,
+    .tab-content > .tab-pane .nt-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .tab-content > .tab-pane:not(#lead-view) .card-header,
+    .tab-content > .tab-pane .nt-card-head {
+      background: #eff6ff !important;
+      border-bottom: 1px solid #dbeafe !important;
+      padding: 0.75rem 1.25rem !important;
+    }
+
+    .tab-content > .tab-pane:not(#lead-view) .card-title {
+      font-size: 0.959rem !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      margin-bottom: 0.75rem;
+    }
+
+    .tab-content > .tab-pane .table {
+      margin-bottom: 0;
+
+      thead th {
+        background: #eff6ff !important;
+        color: #0f172a !important;
+        font-size: 11.11px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        border-top: 0 !important;
+        border-bottom: 1px solid #dbeafe !important;
+        padding: 11px 12px !important;
+      }
+
+      tbody td {
+        font-size: 13.13px;
+        color: #1e293b;
+        border-top: 0 !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 10px 12px !important;
+        vertical-align: middle;
+      }
+
+      tbody tr:hover {
+        background: #f8fafc;
+      }
+    }
+
+    .tab-content > .tab-pane .btn-primary {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+      border-radius: 6px !important;
+      font-weight: 500 !important;
+
+      &:hover:not(:disabled) {
+        background: #1d4ed8 !important;
+        border-color: #1d4ed8 !important;
+      }
+    }
+
+    .tab-content > .tab-pane .form-control,
+    .tab-content > .tab-pane .custom-select {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13.13px;
+      color: #0f172a;
+
+      &:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+      }
+    }
+  }
+}
+</style>

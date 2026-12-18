@@ -123,9 +123,7 @@
           </div>
           <!-- Row 2: Exterior Colour and Odometer -->
           <div v-if="displayExteriorColor || displayOdometerText" class="vehicle-meta-line vehicle-meta-line--extras">
-            <span v-if="displayExteriorColor" class="zd-list-colour-wrap" :title="'Exterior Colour: ' + displayExteriorColor">
-              <span class="zd-list-colour-chip" :style="exteriorColorChip || null">{{ displayExteriorColor }}</span>
-            </span>
+            <span v-if="displayExteriorColor" :title="'Exterior Colour: ' + displayExteriorColor">{{ displayExteriorColor }}</span>
             <span v-if="displayExteriorColor && displayOdometerText" class="meta-sep">•</span>
             <span v-if="displayOdometerText" title="Odometer">{{ displayOdometerText }}</span>
           </div>
@@ -414,7 +412,7 @@ export default {
   td {
     padding: 7px 8px;
     vertical-align: middle;
-    font-size: 12.5px;
+    font-size: 12.625px;
     line-height: 1.3;
     white-space: nowrap;
     border-bottom: 1px solid #eef2f6;
@@ -498,7 +496,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 19.19px;
   color: #cbd5e1;
   line-height: 1;
   padding: 0;
@@ -525,7 +523,7 @@ export default {
   /* Tags: grey with no tags; black icon + blue count badge when the vehicle has tags */
   &.flag-tags {
     position: relative;
-    font-size: 18px;
+    font-size: 18.18px;
     color: #cbd5e1;
 
     &.is-on {
@@ -542,7 +540,7 @@ export default {
       border-radius: 6px;
       background: #2563eb;
       color: #ffffff;
-      font-size: 8px;
+      font-size: 8.08px;
       font-weight: 700;
       line-height: 12px;
       text-align: center;
@@ -553,7 +551,7 @@ export default {
   /* Window sticker download (as in the old design) */
   &.flag-sticker {
     color: #94a3b8;
-    font-size: 18px;
+    font-size: 18.18px;
     border-radius: 6px;
     transition: color 0.12s ease, transform 0.12s ease;
 
@@ -619,7 +617,7 @@ td.col-vehicle {
   right: 3px;
   background: rgba(15, 23, 42, 0.78);
   color: #ffffff;
-  font-size: 10px;
+  font-size: 10.1px;
   font-weight: 600;
   padding: 1px 5px;
   border-radius: 9px;
@@ -630,7 +628,7 @@ td.col-vehicle {
   z-index: 3;
 
   i {
-    font-size: 9.5px;
+    font-size: 9.595px;
   }
 }
 
@@ -656,7 +654,7 @@ td.col-vehicle {
   z-index: 4;
 
   i {
-    font-size: 13px;
+    font-size: 13.13px;
   }
 }
 
@@ -667,7 +665,7 @@ td.col-vehicle {
 }
 
 .vehicle-primary-title {
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 600;
   color: #0f172a;
   line-height: 1.3;
@@ -686,7 +684,7 @@ td.col-vehicle {
   align-items: center;
   gap: 3px;
   margin-top: 1px;
-  font-size: 12px;
+  font-size: 12.12px;
   line-height: 1.3;
   color: #334155;
 
@@ -740,7 +738,7 @@ td.col-vehicle {
   border-radius: 5px;
   background: #f8fafc;
   color: #1f2937;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -761,7 +759,7 @@ td.col-vehicle {
   cursor: pointer;
 
   i {
-    font-size: 12px;
+    font-size: 12.12px;
   }
 
   &:hover {
@@ -799,7 +797,7 @@ td.col-vehicle {
 
   .ring-label {
     position: relative;
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 700;
     color: #94a3b8;
   }
@@ -818,7 +816,7 @@ td.col-vehicle {
   white-space: nowrap; /* status pill always on one line */
   padding: 1px 6px;
   border-radius: 5px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
 
   .status-dot {
@@ -855,7 +853,7 @@ td.col-vehicle {
   justify-content: space-between;
   gap: 4px;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 12.12px;
   line-height: 1.35;
   color: #64748b;
   white-space: normal;
@@ -880,7 +878,7 @@ td.col-vehicle {
   display: inline-block;
   padding: 2px 12px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   line-height: 1.35;
 
@@ -907,7 +905,7 @@ td.col-vehicle {
 
 .dis-stock-date {
   margin-top: 3px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   color: #475569;
 }
 
@@ -916,7 +914,7 @@ td.col-vehicle {
   width: 92px;
   min-width: 92px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 12.625px;
 }
 
 .col-price {
@@ -926,7 +924,7 @@ td.col-vehicle {
 }
 
 .price-main {
-  font-size: 15px;
+  font-size: 15.15px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -940,11 +938,11 @@ td.col-vehicle {
   border-radius: 6px;
   background: #ecfdf3;
   color: #15803d;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 700;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 }
 
@@ -966,12 +964,12 @@ td.col-vehicle {
   padding: 2px 8px;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 700;
   line-height: 1.3;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 
   &.is-has {
@@ -1009,7 +1007,7 @@ td.col-vehicle {
   border: 0;
   background: transparent;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 18.18px;
   line-height: 1;
   text-decoration: none;
   transition: transform 0.12s ease;
@@ -1021,18 +1019,18 @@ td.col-vehicle {
   &.tile-carfax {
     background: #000000;
     color: #ffffff;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 800;
   }
 
   &.tile-insp {
     color: #16a34a;
-    font-size: 22px;
+    font-size: 22.22px;
   }
 
   &.tile-web {
     color: #2563eb;
-    font-size: 21px;
+    font-size: 21.21px;
   }
 
   &.is-off {
@@ -1065,7 +1063,7 @@ td.col-vehicle {
   border-radius: 6px;
   background: transparent;
   color: #0f172a;
-  font-size: 19px;
+  font-size: 19.19px;
   cursor: pointer;
 
   &:hover,
@@ -1091,16 +1089,16 @@ tr.row-compact {
   }
 
   .thumbnail-count-badge {
-    font-size: 9px;
+    font-size: 9.09px;
     padding: 0 4px;
   }
 
   .vehicle-primary-title {
-    font-size: 12.5px;
+    font-size: 12.625px;
   }
 
   .vehicle-meta-line {
-    font-size: 11px;
+    font-size: 11.11px;
     margin-top: 0;
   }
 
@@ -1115,12 +1113,12 @@ tr.row-compact {
   }
 
   .dis-pill {
-    font-size: 12px;
+    font-size: 12.12px;
     padding: 1px 10px;
   }
 
   .price-main {
-    font-size: 13.5px;
+    font-size: 13.635px;
   }
 }
 
@@ -1150,11 +1148,11 @@ tr.row-compact {
     flex: 0 0 20px;
     width: 22px;
     height: 20px;
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   .flag-icon.flag-eye {
-    font-size: 18px;
+    font-size: 18.18px;
   }
   td.col-vehicle { width: 336px; min-width: 336px; max-width: 336px; }
   .col-progress { width: 56px; min-width: 56px; }
@@ -1200,24 +1198,24 @@ tr.row-compact {
 /* Created / Updated dates */
 .inventory-table-row .col-date {
   text-align: center;
-  font-size: 11.5px;
+  font-size: 11.615px;
   color: #1e293b;
   white-space: nowrap; /* date on one line, e.g. "Dec 11, 2026" */
 
   .date-time {
     margin-top: 2px;
-    font-size: 11px;
+    font-size: 11.11px;
     color: #64748b;
   }
 }
 
 .inventory-table-row .dis-stock-date {
-  font-size: 11px;
+  font-size: 11.11px;
   white-space: nowrap;
 }
 
 .inventory-table-row .price-main {
-  font-size: 14px;
+  font-size: 14.14px;
 }
 
 /* ---------- Cursor: hand only on things that do something when clicked ---------- */

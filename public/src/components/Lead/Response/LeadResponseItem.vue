@@ -4,16 +4,19 @@
     :class="{ 'is-selected': checkValue == '1' }"
   >
     <td class="lr-col-check" id="d-list">
-      <input
-        class="select_check lr-checkbox"
-        @change="getCheckValue"
-        type="checkbox"
-        v-model="checkValue"
-        :true-value="'1'"
-        :false-value="'0'"
-        :data="item.id"
-        :aria-label="'Select lead ' + fullName"
-      />
+      <label class="lr-custom-chk-container" @click.stop>
+        <input
+          class="select_check lr-custom-chk-input"
+          @change="getCheckValue"
+          type="checkbox"
+          v-model="checkValue"
+          :true-value="'1'"
+          :false-value="'0'"
+          :data="item.id"
+          :aria-label="'Select lead ' + fullName"
+        />
+        <span class="lr-custom-chk-box"></span>
+      </label>
     </td>
     <td class="lr-col-avatar">
       <span class="lr-lead-cell">

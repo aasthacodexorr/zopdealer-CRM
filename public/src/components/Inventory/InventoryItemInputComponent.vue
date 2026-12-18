@@ -173,7 +173,7 @@ export default {
 }
 
 .inline-pencil-icon {
-  font-size: 13px;
+  font-size: 13.13px;
   color: #64748b;
   margin-left: 2px;
   transition: color 0.15s ease;
@@ -193,7 +193,7 @@ export default {
 
 .inline-edit-input {
   height: 24px !important;
-  font-size: 0.8rem !important;
+  font-size: 0.808rem !important;
   padding: 1px 5px !important;
   width: 75px !important;
   border-radius: 4px !important;
@@ -214,7 +214,7 @@ export default {
 }
 
 .inline-action-btn {
-  font-size: 16px;
+  font-size: 16.16px;
   cursor: pointer;
   line-height: 1;
   transition: transform 0.1s ease;

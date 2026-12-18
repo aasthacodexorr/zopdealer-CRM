@@ -799,7 +799,7 @@ export default {
   }
   .at-title {
     margin: 0;
-    font-size: 16px;
+    font-size: 16.16px;
     font-weight: 600;
     color: #0f172a;
   }
@@ -826,7 +826,7 @@ export default {
     min-width: 0;
     label {
       margin: 0;
-      font-size: 14px;
+      font-size: 14.14px;
       font-weight: 500;
       color: #1e293b;
       text-transform: none;
@@ -841,7 +841,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 18.18px;
     &--0 { background: #eff6ff; color: #2563eb; }
     &--1 { background: #fff7ed; color: #ea580c; }
     &--2 { background: #ecfdf5; color: #059669; }
@@ -858,7 +858,7 @@ export default {
   .at-check {
     .form-check { padding-left: 0; }
     .checkbox label {
-      font-size: 13px;
+      font-size: 13.13px;
       color: #475569;
       text-transform: none;
       letter-spacing: 0;
@@ -875,7 +875,7 @@ export default {
       height: 36px;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 13.13px;
       color: #0f172a;
       box-shadow: none;
       &:focus {
@@ -895,7 +895,7 @@ export default {
       border-radius: 8px;
       background: #f8fafc;
       color: #475569;
-      font-size: 13px;
+      font-size: 13.13px;
       text-transform: none;
       letter-spacing: 0;
       overflow: hidden;
@@ -931,12 +931,12 @@ export default {
     height: 36px;
     padding: 0 12px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
     box-shadow: none !important;
-    i { font-size: 16px; position: static; top: 0; line-height: 1; }
+    i { font-size: 16.16px; position: static; top: 0; line-height: 1; }
   }
   .at-btn-primary {
     background: #2563eb !important;
@@ -984,14 +984,14 @@ export default {
 
     .card-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 16.16px;
       font-weight: 600;
     }
 
     .alert {
       margin: 10px 18px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 13.13px;
       line-height: 1.4;
     }
 

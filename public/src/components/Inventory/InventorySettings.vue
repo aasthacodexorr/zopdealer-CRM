@@ -123,10 +123,24 @@ export default {
 </script>
 <style lang="scss">
 .zd-inventory-settings-page {
-  background: #f8fafc;
+  background: #f5f7fb;
+  font-family: var(--zd-font-family);
+  font-size: 14.14px;
+  color: #0f172a;
 
   .btn {
-    border-radius: 0.267rem !important;
+    border-radius: 6px !important;
+  }
+
+  .btn-primary {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+
+    &:hover:not(:disabled) {
+      background: #1d4ed8 !important;
+      border-color: #1d4ed8 !important;
+    }
   }
 
   @media (min-width: 992px) {
@@ -134,7 +148,7 @@ export default {
     overflow: hidden !important;
     display: flex;
     flex-direction: column;
-    padding-top: 4rem !important;
+    padding-top: 46px !important;
     padding-bottom: 0 !important;
 
     > .content-body,
@@ -153,9 +167,9 @@ export default {
   .zd-settings-shell {
     display: flex;
     align-items: stretch;
-    gap: 20px;
-    padding: 16px 24px 0;
-    background: #f8fafc;
+    gap: 16px;
+    padding: 14px 16px 0;
+    background: #f5f7fb;
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
@@ -193,14 +207,14 @@ export default {
       padding: 4px 12px 10px;
       margin-bottom: 6px;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 12px;
+      font-size: 12.12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #64748b;
 
       i {
-        font-size: 16px;
+        font-size: 16.16px;
         color: #94a3b8;
       }
     }
@@ -225,13 +239,13 @@ export default {
         gap: 10px;
         padding: 9px 12px;
         border-radius: 8px;
-        font-size: 13.5px;
+        font-size: 13.635px;
         font-weight: 500;
         color: #475569;
         transition: background-color 0.15s ease, color 0.15s ease;
 
         i {
-          font-size: 17px;
+          font-size: 17.17px;
           color: #94a3b8;
           flex-shrink: 0;
         }
@@ -322,7 +336,7 @@ export default {
       }
 
       .title-sizeincrease-font {
-        font-size: 14.5px !important;
+        font-size: 14.645px !important;
         font-weight: 600 !important;
         color: #0f172a !important;
       }
@@ -333,9 +347,9 @@ export default {
 
       .btn {
         height: 32px;
-        padding: 0 14px;
-        border-radius: 8px;
-        font-size: 13px;
+        padding: 0 12px;
+        border-radius: 6px !important;
+        font-size: 13.13px;
         font-weight: 500;
         display: inline-flex;
         align-items: center;
@@ -378,13 +392,13 @@ export default {
         color: #92400e !important;
         border-radius: 8px;
         padding: 0.65rem 1rem;
-        font-size: 0.82rem !important;
+        font-size: 0.828rem !important;
         font-weight: 500;
         margin-bottom: 1.25rem !important;
       }
 
       .col-md-4 > label {
-        font-size: 0.84rem;
+        font-size: 0.848rem;
         font-weight: 600;
         color: #334155;
         min-height: 38px;
@@ -395,15 +409,15 @@ export default {
 
       .form-control,
       .custom-select {
-        height: 38px;
-        border: 1px solid #cbd5e1;
+        height: 36px;
+        border: 1px solid #e2e8f0;
         border-radius: 8px;
-        font-size: 0.875rem;
+        font-size: 13.13px;
         color: #0f172a;
 
         &:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+          border-color: #2563eb;
+          box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
         }
       }
 
@@ -452,7 +466,7 @@ export default {
           border: 1px solid #e2e8f0 !important;
           background: #ffffff !important;
           color: #334155 !important;
-          font-size: 13px !important;
+          font-size: 13.13px !important;
           font-weight: 500 !important;
           display: inline-flex !important;
           align-items: center !important;
@@ -488,21 +502,23 @@ export default {
     .list-image-content {
       table {
         background: #ffffff;
-        border-radius: 10px;
+        border-radius: 12px;
         overflow: hidden;
         border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 
         thead tr {
-          background: #f8fafc !important;
-          border-bottom: 1px solid #e2e8f0;
+          background: #eff6ff !important;
+          border-bottom: 1px solid #dbeafe;
 
           th {
-            font-size: 11.5px;
+            background: #eff6ff !important;
+            font-size: 11.11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            color: #475569;
-            padding: 0.75rem 1rem !important;
+            letter-spacing: 0.02em;
+            color: #0f172a;
+            padding: 11px 14px !important;
           }
         }
 
@@ -515,7 +531,9 @@ export default {
           }
 
           td {
-            padding: 0.75rem 1rem !important;
+            padding: 10px 14px !important;
+            font-size: 13.13px;
+            color: #1e293b;
             vertical-align: middle;
           }
         }

@@ -2085,7 +2085,7 @@ export default {
   z-index: 10;
 
   i {
-    font-size: 22px;
+    font-size: 22.22px;
     color: #ffffff;
   }
 
@@ -2121,7 +2121,7 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 16.16px;
   transition: all 0.15s ease;
 
   &:hover {
@@ -2133,7 +2133,7 @@ export default {
   &--plain {
     border-color: transparent;
     background: transparent;
-    font-size: 20px;
+    font-size: 20.2px;
 
     &:hover {
       background: #f1f5f9;
@@ -2173,7 +2173,7 @@ export default {
 
 .zd-pv-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 17.17px;
   font-weight: 700;
   color: #0f172a;
   line-height: 1.25;
@@ -2186,7 +2186,7 @@ export default {
   align-items: flex-end;
   padding: 4px 10px;
   border-radius: 8px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   line-height: 1.2;
 
@@ -2197,7 +2197,7 @@ export default {
   }
 
   .zd-pv-substatus {
-    font-size: 10px;
+    font-size: 10.1px;
     font-weight: 500;
     opacity: 0.85;
   }
@@ -2241,7 +2241,7 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #475569;
   margin-bottom: 10px;
 }
@@ -2267,7 +2267,7 @@ export default {
   padding: 0 2px;
   color: #64748b;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 13.13px;
   line-height: 1;
 
   &:hover {
@@ -2318,7 +2318,7 @@ export default {
   color: #ffffff;
   padding: 3px 8px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 11.11px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -2353,7 +2353,7 @@ export default {
   inset: 0;
   background: rgba(15, 23, 42, 0.62);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -2371,7 +2371,7 @@ export default {
 .zd-pv-btn {
   height: 36px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -2440,7 +2440,7 @@ export default {
     background: transparent;
     padding: 8px 10px;
     text-align: left;
-    font-size: 12.5px;
+    font-size: 12.625px;
     font-weight: 500;
     color: #1e293b;
     border-radius: 6px;
@@ -2478,7 +2478,7 @@ export default {
   border-bottom: 2px solid transparent;
   background: transparent;
   padding: 8px 6px;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   color: #64748b;
   cursor: pointer;
@@ -2523,11 +2523,11 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   background: #ffffff;
-  font-size: 11px;
+  font-size: 11.11px;
   line-height: 1.25;
 
   i {
-    font-size: 15px;
+    font-size: 15.15px;
     margin-top: 1px;
     flex-shrink: 0;
   }
@@ -2543,7 +2543,7 @@ export default {
     }
     span, a {
       color: #64748b;
-      font-size: 10.5px;
+      font-size: 10.605px;
     }
     a {
       color: #2563eb;
@@ -2585,7 +2585,7 @@ export default {
 
   h6 {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 12.625px;
     font-weight: 700;
     color: #0f172a;
     display: flex;
@@ -2599,7 +2599,7 @@ export default {
   padding: 2px;
   color: #64748b;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 15.15px;
 
   &:hover {
     color: #0f172a;
@@ -2611,7 +2611,7 @@ export default {
   background: transparent;
   padding: 0;
   color: #2563eb;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -2628,7 +2628,7 @@ export default {
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 6px;
@@ -2650,14 +2650,14 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.12px;
 }
 
 .zd-pv-kv-total {
   border-top: 1px solid #e2e8f0;
   padding-top: 8px;
   margin-top: 4px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #0f172a;
 }
 
@@ -2674,7 +2674,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 2px 8px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   background: #ffffff;
   max-width: 138px;
   white-space: nowrap;
@@ -2698,7 +2698,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 12.12px;
   cursor: pointer;
   padding: 0;
 
@@ -2721,7 +2721,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 0 6px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   color: #0f172a;
   background: #ffffff;
@@ -2745,14 +2745,14 @@ export default {
   border: 1px solid #2563eb;
   border-radius: 5px;
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   color: #0f172a;
   outline: none;
 }
 
 .zd-pv-saving {
-  font-size: 11px;
+  font-size: 11.11px;
   color: #2563eb;
   font-weight: 600;
 }
@@ -2763,7 +2763,7 @@ export default {
   gap: 5px;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 11.11px;
   font-weight: 600;
 
   &.badge-active { background: #dcfce7; color: #166534; .zd-pv-status-dot { background: #16a34a; } }
@@ -2784,17 +2784,17 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 12.625px;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
     color: #475569;
   }
 }
 
 .zd-pv-odo-val {
   color: #0f172a;
-  font-size: 13px;
+  font-size: 13.13px;
 }
 
 .zd-pv-specs-grid {
@@ -2806,11 +2806,11 @@ export default {
 .zd-pv-spec {
   display: flex;
   flex-direction: column;
-  font-size: 12px;
+  font-size: 12.12px;
 
   span {
     color: #64748b;
-    font-size: 11px;
+    font-size: 11.11px;
   }
   strong {
     color: #0f172a;
@@ -2828,7 +2828,7 @@ export default {
   background: #f8fafc;
 
   i {
-    font-size: 18px;
+    font-size: 18.18px;
   }
 
   div {
@@ -2837,11 +2837,11 @@ export default {
     line-height: 1.2;
 
     strong {
-      font-size: 13px;
+      font-size: 13.13px;
       color: #0f172a;
     }
     span {
-      font-size: 10.5px;
+      font-size: 10.605px;
       color: #64748b;
     }
   }
@@ -2850,7 +2850,7 @@ export default {
 .zd-pv-disc-list {
   margin: 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #334155;
   display: flex;
   flex-direction: column;
@@ -2870,7 +2870,7 @@ export default {
   padding: 6px 8px;
   border-radius: 6px;
   background: #f8fafc;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #1e293b;
 }
 
@@ -2878,7 +2878,7 @@ export default {
   display: inline-block;
   background: #0f172a;
   color: #ffffff;
-  font-size: 9.5px;
+  font-size: 9.595px;
   font-weight: 800;
   padding: 2px 5px;
   border-radius: 3px;
@@ -2889,13 +2889,13 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 14px;
-  font-size: 11px;
+  font-size: 11.11px;
   color: #94a3b8;
   margin: -4px 0 10px;
 }
 
 .zd-pv-big-price {
-  font-size: 20px;
+  font-size: 20.2px;
   font-weight: 800;
   color: #0f172a;
 }
@@ -2903,7 +2903,7 @@ export default {
 .zd-pv-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 11.615px;
 
   th {
     text-align: left;
@@ -2963,7 +2963,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 700;
     border: 2px solid #ffffff;
     box-shadow: 0 0 0 1.5px #cbd5e1;
@@ -2975,13 +2975,13 @@ export default {
   }
 
   .zd-pv-step-label {
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 600;
     color: #0f172a;
   }
 
   .zd-pv-step-date {
-    font-size: 10px;
+    font-size: 10.1px;
     color: #64748b;
   }
 }
@@ -2992,7 +2992,7 @@ export default {
   gap: 2px;
 
   .zd-pv-stat-big {
-    font-size: 18px;
+    font-size: 18.18px;
     font-weight: 800;
     color: #0f172a;
   }
@@ -3009,7 +3009,7 @@ export default {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.12px;
   padding-bottom: 4px;
 
   &:not(:last-child)::before {
@@ -3026,7 +3026,7 @@ export default {
     width: 110px;
     flex-shrink: 0;
     color: #64748b;
-    font-size: 11px;
+    font-size: 11.11px;
   }
   .zd-pv-tl-dot {
     position: relative;
@@ -3042,7 +3042,7 @@ export default {
     color: #1e293b;
   }
   .zd-pv-tl-actor {
-    font-size: 11px;
+    font-size: 11.11px;
     color: #64748b;
   }
 }
@@ -3053,7 +3053,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 12.12px;
 }
 
 .zd-pv-dvi-stats {
@@ -3074,11 +3074,11 @@ export default {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 11.11px;
     color: #475569;
   }
   strong {
-    font-size: 18px;
+    font-size: 18.18px;
     color: #0f172a;
   }
 }
@@ -3103,7 +3103,7 @@ export default {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   border-bottom: 1px solid #f1f5f9;
   padding-bottom: 4px;
 }
@@ -3121,12 +3121,12 @@ export default {
   border: 1px solid #dbeafe;
   padding: 3px 9px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
 }
 
 .zd-pv-desc-html {
-  font-size: 12px;
+  font-size: 12.12px;
   color: #334155;
   line-height: 1.5;
   max-height: 200px;
@@ -3145,7 +3145,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 0 8px;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #1e293b;
   background: #ffffff;
 }
@@ -3163,14 +3163,14 @@ export default {
 
   i {
     color: #94a3b8;
-    font-size: 14px;
+    font-size: 14.14px;
   }
 
   input {
     border: 0;
     outline: none;
     width: 100%;
-    font-size: 12px;
+    font-size: 12.12px;
     color: #0f172a;
   }
 }
@@ -3181,7 +3181,7 @@ export default {
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid #f1f5f9;
-  font-size: 12px;
+  font-size: 12.12px;
 
   &:last-child {
     border-bottom: 0;
@@ -3191,7 +3191,7 @@ export default {
 .zd-pv-act-time {
   width: 95px;
   flex-shrink: 0;
-  font-size: 10.5px;
+  font-size: 10.605px;
   color: #64748b;
 }
 
@@ -3203,7 +3203,7 @@ export default {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 14.14px;
 
   &.is-lead { background: #eff6ff; color: #2563eb; }
   &.is-deal { background: #fef3c7; color: #d97706; }
@@ -3218,14 +3218,14 @@ export default {
 
   strong {
     color: #0f172a;
-    font-size: 12px;
+    font-size: 12.12px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   span {
     color: #64748b;
-    font-size: 11px;
+    font-size: 11.11px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3238,7 +3238,7 @@ export default {
   border-radius: 50%;
   background: #e2e8f0;
   color: #334155;
-  font-size: 10px;
+  font-size: 10.1px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -3249,7 +3249,7 @@ export default {
 .zd-pv-empty {
   text-align: center;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: 12.12px;
   padding: 16px 8px;
 }
 </style>

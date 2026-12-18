@@ -136,7 +136,7 @@ export default {
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
   padding: 10px 12px 12px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #0f172a;
   cursor: default;
   text-align: left;
@@ -146,7 +146,7 @@ export default {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 700;
     margin-bottom: 6px;
   }
@@ -165,7 +165,7 @@ export default {
     cursor: pointer;
 
     i {
-      font-size: 18px;
+      font-size: 18.18px;
     }
 
     &:hover {
@@ -181,7 +181,7 @@ export default {
   }
 
   &__label {
-    font-size: 11.5px;
+    font-size: 11.615px;
     font-weight: 600;
     color: #64748b;
     margin-bottom: 6px;
@@ -205,7 +205,7 @@ export default {
   max-width: 100%;
   padding: 3px 9px;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 500;
   line-height: 1.35;
   word-break: break-word;

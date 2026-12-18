@@ -878,7 +878,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 20.2px;
   cursor: pointer;
   z-index: 1040;
   box-shadow: -3px 2px 10px rgba(37, 99, 235, 0.22);
@@ -950,12 +950,12 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   color: #0f172a;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
   }
 }
 
@@ -963,7 +963,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 11.615px;
   color: #64748b;
 }
 
@@ -976,7 +976,7 @@ export default {
   border: 0;
   background: transparent;
   padding: 0;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   color: #2563eb;
   display: inline-flex;
@@ -1008,7 +1008,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 18.18px;
   flex-shrink: 0;
 }
 
@@ -1019,11 +1019,11 @@ export default {
   line-height: 1.3;
 
   strong {
-    font-size: 13px;
+    font-size: 13.13px;
     color: #0f172a;
   }
   span {
-    font-size: 11px;
+    font-size: 11.11px;
     color: #64748b;
     white-space: nowrap;
     overflow: hidden;
@@ -1076,7 +1076,7 @@ export default {
   }
 
   .zd-ds-step-lbl {
-    font-size: 10px;
+    font-size: 10.1px;
     color: #475569;
     font-weight: 600;
   }
@@ -1094,7 +1094,7 @@ export default {
   border-radius: 7px;
   background: #ffffff;
   color: #2563eb;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1130,7 +1130,7 @@ export default {
   background: transparent;
   padding: 6px 8px;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #1e293b;
   display: flex;
   align-items: center;
@@ -1162,7 +1162,7 @@ export default {
   display: flex;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11px;
+  font-size: 11.11px;
 
   strong {
     color: #1e293b;
@@ -1198,7 +1198,7 @@ export default {
 }
 
 .zd-ds-progress-pct {
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -1210,7 +1210,7 @@ export default {
 }
 
 .zd-ds-wf-group-title {
-  font-size: 11px;
+  font-size: 11.11px;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
@@ -1222,7 +1222,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 11.615px;
   padding: 3px 0;
 }
 
@@ -1233,12 +1233,12 @@ export default {
   color: #1e293b;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 }
 
 .zd-ds-wf-right {
-  font-size: 11px;
+  font-size: 11.11px;
   color: #64748b;
 
   &.is-done {
@@ -1254,7 +1254,7 @@ export default {
   padding: 2px;
   color: #64748b;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 15.15px;
 
   &:hover {
     color: #0f172a;
@@ -1271,7 +1271,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #334155;
   padding: 3px 6px;
   border-radius: 6px;
@@ -1299,7 +1299,7 @@ export default {
   background: #f8fafc;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
     flex-shrink: 0;
   }
 
@@ -1310,11 +1310,11 @@ export default {
     line-height: 1.2;
 
     strong {
-      font-size: 12.5px;
+      font-size: 12.625px;
       color: #0f172a;
     }
     span {
-      font-size: 10px;
+      font-size: 10.1px;
       color: #64748b;
       white-space: nowrap;
       overflow: hidden;
@@ -1337,7 +1337,7 @@ export default {
   border-radius: 7px;
   background: #ffffff;
   color: #1e293b !important;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -1349,7 +1349,7 @@ export default {
   white-space: nowrap;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
     color: #2563eb;
   }
 
@@ -1372,7 +1372,7 @@ export default {
   border-radius: 8px;
   background: #2563eb;
   color: #ffffff !important;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease;
@@ -1395,7 +1395,7 @@ export default {
   justify-content: center;
   gap: 5px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 11.11px;
   color: #64748b;
 }
 

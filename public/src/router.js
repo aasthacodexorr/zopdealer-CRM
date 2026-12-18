@@ -742,9 +742,11 @@ function loadInventoryFont() {
 }
 
 router.afterEach((to) => {
-  const isInventory = String(to.path || "").startsWith("/inventory");
+  const path = String(to.path || "");
+  const isInventory = path.startsWith("/inventory");
+  const isLeads = path.startsWith("/leads");
   document.body.classList.toggle("zd-inventory-section", isInventory);
-  if (isInventory) loadInventoryFont();
+  if (isInventory || isLeads) loadInventoryFont();
 });
 
 export default router;

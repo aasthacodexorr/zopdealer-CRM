@@ -2090,7 +2090,7 @@ export default {
 }
 
 .inventory-page-title {
-  font-size: 1.65rem;
+  font-size: 1.666rem;
   font-weight: 700;
   color: #0f172a;
   line-height: 1.2;
@@ -2099,7 +2099,7 @@ export default {
 }
 
 .inventory-subtitle {
-  font-size: 13.5px;
+  font-size: 13.635px;
   color: #64748b;
   font-weight: 500;
   margin-top: 2px;
@@ -2123,7 +2123,7 @@ export default {
   .search-icon {
     position: absolute;
     left: 10px;
-    font-size: 16px;
+    font-size: 16.16px;
     color: #94a3b8;
     pointer-events: none;
   }
@@ -2135,7 +2135,7 @@ export default {
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     padding: 0 28px 0 32px;
-    font-size: 12.5px;
+    font-size: 12.625px;
     color: #1e293b;
     outline: none;
     transition: all 0.15s ease;
@@ -2156,7 +2156,7 @@ export default {
     background: none;
     border: none;
     color: #94a3b8;
-    font-size: 16px;
+    font-size: 16.16px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -2178,7 +2178,7 @@ export default {
   padding: 3px 8px;
 
   .bulk-count-badge {
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 600;
     color: #1e40af;
     display: inline-flex;
@@ -2194,7 +2194,7 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 14.14px;
     cursor: pointer;
     transition: all 0.15s ease;
 
@@ -2220,7 +2220,7 @@ export default {
     align-items: center;
     justify-content: center;
     color: #475569;
-    font-size: 16px;
+    font-size: 16.16px;
     cursor: pointer;
     transition: all 0.15s ease;
 
@@ -2248,7 +2248,7 @@ export default {
     align-items: center;
     background: #2563eb;
     color: #ffffff !important;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 600;
     padding: 8px 14px;
     border-top-left-radius: 0.267rem;
@@ -2268,7 +2268,7 @@ export default {
     border: none;
     border-left: 1px solid rgba(255, 255, 255, 0.35);
     padding: 8px 9px;
-    font-size: 14px;
+    font-size: 14.14px;
     border-top-right-radius: 0.267rem;
     border-bottom-right-radius: 0.267rem;
     cursor: pointer;
@@ -2308,7 +2308,7 @@ export default {
 
     .dropdown-item {
       padding: 9px 16px;
-      font-size: 13.5px;
+      font-size: 13.635px;
       color: #374151;
       display: flex;
       align-items: center;
@@ -2340,7 +2340,7 @@ export default {
   padding: 0 14px;
   height: 34px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 500;
   color: #334155;
   cursor: pointer;
@@ -2348,7 +2348,7 @@ export default {
   user-select: none;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
     margin-right: 8px !important;
     display: inline-flex;
     align-items: center;
@@ -2367,7 +2367,7 @@ export default {
     top: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 12px;
+    font-size: 12.12px;
     color: #64748b;
     vertical-align: middle;
   }
@@ -2398,7 +2398,7 @@ export default {
   .dropdown-header {
     padding: 6px 10px 4px;
     margin: 0;
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -2425,7 +2425,7 @@ export default {
     padding: 7px 10px;
     margin-bottom: 1px;
     border-radius: 7px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 500;
     color: #1e293b;
     background: transparent;
@@ -2463,7 +2463,7 @@ export default {
     transition: background-color 0.15s ease, color 0.15s ease;
 
     i {
-      font-size: 15px;
+      font-size: 15.15px;
     }
 
     &:hover {
@@ -2478,13 +2478,13 @@ export default {
     gap: 8px;
     padding: 8px 10px;
     border-radius: 7px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 600;
     color: #2563eb;
     transition: background-color 0.15s ease, color 0.15s ease;
 
     i {
-      font-size: 16px;
+      font-size: 16.16px;
     }
 
     &:hover,
@@ -2522,7 +2522,7 @@ export default {
     align-items: center;
     justify-content: center;
     color: #475569;
-    font-size: 16px;
+    font-size: 16.16px;
     cursor: pointer;
     transition: all 0.15s ease;
     text-decoration: none;
@@ -2549,7 +2549,7 @@ export default {
     transform: translateX(-50%);
     background-color: #1e293b;
     color: #ffffff;
-    font-size: 12px;
+    font-size: 12.12px;
     font-weight: 500;
     white-space: nowrap;
     padding: 5px 9px;
@@ -2606,7 +2606,7 @@ export default {
 
 .bulk-count-pill {
   background: #eff6ff;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 6px;
@@ -2618,7 +2618,7 @@ export default {
 .btn-bulk-item {
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 6px;
@@ -2662,7 +2662,7 @@ export default {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   color: #475569;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 500;
   padding: 4px 10px;
   border-radius: 6px;
@@ -2708,7 +2708,7 @@ export default {
 .search-icon {
   position: absolute;
   left: 9px;
-  font-size: 15px;
+  font-size: 15.15px;
   color: #94a3b8;
   pointer-events: none;
 }
@@ -2720,7 +2720,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 0 26px 0 30px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #1e293b;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -2741,7 +2741,7 @@ export default {
   background: none;
   border: none;
   color: #94a3b8;
-  font-size: 15px;
+  font-size: 15.15px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2774,7 +2774,7 @@ export default {
   padding: 0 22px 0 9px;
   height: 30px;
   line-height: 28px;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 500;
   color: #334155;
   cursor: pointer;
@@ -2796,7 +2796,7 @@ export default {
   right: 7px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 13px;
+  font-size: 13.13px;
   line-height: 1;
   color: #94a3b8;
   pointer-events: none;
@@ -2809,7 +2809,7 @@ export default {
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   color: #475569;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 600;
   height: 30px;
   padding: 4px 9px;
@@ -2836,7 +2836,7 @@ export default {
   gap: 10px;
 
   .inventory-page-title {
-    font-size: 1.65rem;
+    font-size: 1.666rem;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.2;
@@ -2880,7 +2880,7 @@ export default {
     align-items: center;
     justify-content: center;
     color: #475569;
-    font-size: 16px;
+    font-size: 16.16px;
     cursor: pointer;
     transition: all 0.15s ease;
 
@@ -2930,7 +2930,7 @@ export default {
   .search-icon {
     position: absolute;
     left: 10px;
-    font-size: 15px;
+    font-size: 15.15px;
     color: #94a3b8;
     pointer-events: none;
   }
@@ -2942,7 +2942,7 @@ export default {
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     padding: 0 28px 0 32px;
-    font-size: 12.5px;
+    font-size: 12.625px;
     color: #1e293b;
     outline: none;
     transition: all 0.15s ease;
@@ -2963,7 +2963,7 @@ export default {
     background: none;
     border: none;
     color: #94a3b8;
-    font-size: 15px;
+    font-size: 15.15px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -2996,7 +2996,7 @@ export default {
     padding: 0 24px 0 10px;
     height: 32px;
     line-height: 30px;
-    font-size: 12.5px;
+    font-size: 12.625px;
     font-weight: 500;
     color: #334155;
     cursor: pointer;
@@ -3018,7 +3018,7 @@ export default {
     right: 7px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 14px;
+    font-size: 14.14px;
     color: #94a3b8;
     pointer-events: none;
   }
@@ -3039,7 +3039,7 @@ export default {
   align-items: center;
   gap: 10px;
   margin-right: 4px;
-  font-size: 13.5px;
+  font-size: 13.635px;
   color: #1e293b;
 }
 
@@ -3052,7 +3052,7 @@ export default {
   background: transparent;
   border: none;
   padding: 0;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 500;
   color: #334155;
   text-decoration: underline;
@@ -3070,7 +3070,7 @@ export default {
   justify-content: center;
 
   i {
-    font-size: 18px;
+    font-size: 18.18px;
     color: #334155;
   }
 }
@@ -3096,7 +3096,7 @@ export default {
   width: 100%;
   padding: 8px 12px;
   border-radius: 7px;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 500;
   color: #1e293b;
   background: transparent;
@@ -3104,7 +3104,7 @@ export default {
   cursor: pointer;
 
   i {
-    font-size: 15px;
+    font-size: 15.15px;
     color: #64748b;
   }
 
@@ -3143,7 +3143,7 @@ export default {
   gap: 5px;
   padding: 5px 12px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 500;
   cursor: pointer;
   background: #ffffff;
@@ -3152,7 +3152,7 @@ export default {
   transition: all 0.15s ease;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
     color: #64748b;
   }
 
@@ -3244,11 +3244,11 @@ export default {
     border-radius: 10px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     color: #374151;
-    font-size: 0.95rem;
+    font-size: 0.959rem;
     font-weight: 600;
 
     i {
-      font-size: 1.45rem;
+      font-size: 1.464rem;
       color: #5a8dee;
     }
   }
@@ -3264,11 +3264,11 @@ export default {
   &.compact {
     .inventory-table-head-row th {
       padding: 0.35rem 0.65rem !important;
-      font-size: 0.825rem !important;
+      font-size: 0.833rem !important;
     }
     .inventory-table-row td {
       padding: 0.15rem 0.65rem !important;
-      font-size: 0.825rem !important;
+      font-size: 0.833rem !important;
     }
   }
 
@@ -3292,7 +3292,7 @@ export default {
   border-collapse: separate;
   border-spacing: 0;
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.821rem;
   color: #1e293b;
   background: #ffffff;
 }
@@ -3308,7 +3308,7 @@ export default {
     top: 0;
     z-index: 20;
     padding: 0.6rem 0.55rem;
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: #475569;
@@ -3416,7 +3416,7 @@ export default {
     gap: 0.25rem;
     user-select: none;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 11.11px;
     letter-spacing: 0.04em;
     color: #475569;
 
@@ -3430,13 +3430,13 @@ export default {
       gap: 12px;
     }
     .sort-active {
-      font-size: 14px;
+      font-size: 14.14px;
       color: #2563eb;
       font-weight: 800;
     }
     .sort-idle {
       color: #94a3b8;
-      font-size: 12px;
+      font-size: 12.12px;
       margin-left: 2px;
     }
     &:hover .sort-idle {
@@ -3514,7 +3514,7 @@ export default {
 }
 
 .pagination-info {
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #475569;
   font-weight: 500;
 }
@@ -3541,7 +3541,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -3568,7 +3568,7 @@ export default {
   background: #ffffff;
   border: 1px solid #60a5fa;
   color: #2563eb;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -3581,7 +3581,7 @@ export default {
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   padding: 0 22px 0 9px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 500;
   height: 28px;
   color: #334155;
@@ -3698,7 +3698,7 @@ export default {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-size: 21px;
+  font-size: 21.21px;
 
   &.kpi-blue { background: #eaf1ff; color: #2563eb; }
   &.kpi-green { background: #e9f9ef; color: #16a34a; }
@@ -3723,14 +3723,14 @@ export default {
 }
 
 .kpi-value {
-  font-size: 20px;
+  font-size: 20.2px;
   font-weight: 700;
   color: #0f172a;
   line-height: 1.15;
 }
 
 .kpi-percent {
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -3741,7 +3741,7 @@ export default {
 }
 
 .kpi-label {
-  font-size: 13px;
+  font-size: 13.13px;
   line-height: 1.25;
   color: #334155;
 }
@@ -3796,7 +3796,7 @@ export default {
 }
 
 .active-filters-label {
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 600;
   color: #0f172a;
 }
@@ -3809,7 +3809,7 @@ export default {
   border-radius: 18px;
   background: #e8eefb;
   color: #1e293b;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 500;
 }
 
@@ -3824,7 +3824,7 @@ export default {
   border-radius: 50%;
   background: transparent;
   color: #1d4ed8;
-  font-size: 17px;
+  font-size: 17.17px;
   cursor: pointer;
 
   &:hover {
@@ -3837,7 +3837,7 @@ export default {
   background: transparent;
   padding: 0 4px;
   color: #2563eb;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 600;
   cursor: pointer;
 
@@ -3864,13 +3864,13 @@ export default {
   border-radius: 8px;
   background: #ffffff;
   color: #1d4ed8;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   &:hover {
@@ -3890,7 +3890,7 @@ export default {
   border-radius: 8px;
   background: transparent;
   color: #0f172a;
-  font-size: 21px;
+  font-size: 21.21px;
   cursor: pointer;
   text-decoration: none;
 
@@ -3928,12 +3928,12 @@ export default {
     border-radius: 6px;
     background: transparent;
     color: #334155;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     cursor: pointer;
 
     i {
-      font-size: 16px;
+      font-size: 16.16px;
       color: #64748b;
     }
 
@@ -3973,7 +3973,7 @@ export default {
   border-radius: 7px;
   background: transparent;
   color: #0f172a;
-  font-size: 19px;
+  font-size: 19.19px;
   cursor: pointer;
 
   &:hover:not(.active) {
@@ -3998,7 +3998,7 @@ export default {
   th {
     background: #eff6ff;
     color: #0f172a;
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 700;
     letter-spacing: 0.01em;
     padding: 11px 6px;
@@ -4013,7 +4013,7 @@ export default {
 
   .lr-sort {
     color: #0f172a;
-    font-size: 11px;
+    font-size: 11.11px;
     letter-spacing: 0.01em;
 
     .sort-idle.is-disabled {
@@ -4042,7 +4042,7 @@ export default {
     align-items: center;
     flex-wrap: nowrap;
     gap: 4px;
-    font-size: 10.5px;
+    font-size: 10.605px;
     letter-spacing: 0;
     white-space: nowrap;
 
@@ -4143,14 +4143,14 @@ export default {
   gap: 8px;
 
   .card-select-all-label {
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     color: #334155;
   }
 }
 
 .card-view-count {
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: #0f172a;
@@ -4164,21 +4164,21 @@ export default {
   gap: 8px;
 
   .card-sort-label {
-    font-size: 13px;
+    font-size: 13.13px;
     color: #475569;
   }
 
   .card-sort-select {
     height: 32px;
     min-width: 140px;
-    font-size: 13px;
+    font-size: 13.13px;
     text-transform: capitalize;
   }
 
   .card-sort-dir {
     width: 32px;
     height: 32px;
-    font-size: 18px;
+    font-size: 18.18px;
     border: 1px solid #e2e8f0;
     background: #ffffff;
   }
@@ -4232,10 +4232,10 @@ export default {
   gap: 8px;
   padding: 48px 0;
   color: #64748b;
-  font-size: 14px;
+  font-size: 14.14px;
 
   i {
-    font-size: 30px;
+    font-size: 30.3px;
   }
 }
 
@@ -4256,13 +4256,13 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 13.635px;
   color: #334155;
 
   .page-size-select {
     height: 32px;
     min-width: 64px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 600;
   }
 }
@@ -4294,7 +4294,7 @@ export default {
   border-radius: 8px;
   background: #ffffff;
   color: #0f172a;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 600;
   cursor: pointer;
 
@@ -4307,7 +4307,7 @@ export default {
 .pagination-arrow {
   border-color: transparent;
   background: transparent;
-  font-size: 21px;
+  font-size: 21.21px;
 
   &:disabled {
     color: #cbd5e1;
@@ -4423,15 +4423,15 @@ export default {
   .kpi-icon {
     width: 32px;
     height: 32px;
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   .kpi-value {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   .kpi-label {
-    font-size: 12px;
+    font-size: 12.12px;
   }
 
   .kpi-action-card {
@@ -4441,7 +4441,7 @@ export default {
   .btn-save-view {
     height: 34px;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 13.13px;
   }
 }
 
@@ -4525,7 +4525,7 @@ export default {
 
     .tier3-search-input {
       height: 38px;
-      font-size: 14px;
+      font-size: 14.14px;
     }
 
   }
@@ -4620,7 +4620,7 @@ export default {
     display: inline-flex !important;
     align-items: center;
     padding: 0 10px;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 600;
     color: #0f172a;
   }
@@ -4684,7 +4684,7 @@ export default {
     background: #ffffff;
     /* Same text style as Save View */
     color: #1d4ed8;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     white-space: nowrap;
@@ -4692,7 +4692,7 @@ export default {
     transition: background 0.15s ease, border-color 0.15s ease;
 
     i {
-      font-size: 17px;
+      font-size: 17.17px;
       color: inherit;
     }
 
@@ -4714,7 +4714,7 @@ export default {
       border-radius: 999px;
       background: #2563eb;
       color: #ffffff;
-      font-size: 11px;
+      font-size: 11.11px;
       font-weight: 600;
     }
   }
@@ -4797,11 +4797,11 @@ export default {
     width: auto !important;
     max-width: none !important;
     padding: 0.3rem 0.35rem !important;
-    font-size: 0.75rem !important;
+    font-size: 0.758rem !important;
     line-height: 1.25 !important;
   }
   .inventory-table-head-row th {
-    font-size: 10px !important;
+    font-size: 10.1px !important;
     letter-spacing: 0 !important;
     white-space: normal !important;
   }
@@ -4819,11 +4819,11 @@ export default {
   }
   .vehicle-primary-title {
     white-space: normal !important;
-    font-size: 0.78rem !important;
+    font-size: 0.788rem !important;
   }
   .vehicle-sub-meta {
     white-space: normal !important;
-    font-size: 0.68rem !important;
+    font-size: 0.687rem !important;
   }
 }
 
@@ -4839,7 +4839,7 @@ export default {
     align-items: center;
     padding: 14px 18px !important;
     border-bottom: 1px solid #e2e8f0;
-    .modal-title { font-size: 17px; color: #0f172a; }
+    .modal-title { font-size: 17.17px; color: #0f172a; }
     .close {
       margin: 0;
       padding: 0;
@@ -4870,14 +4870,14 @@ export default {
     &.is-off .col-list-name { color: #94a3b8; }
   }
   .col-list-handle {
-    font-size: 18px;
+    font-size: 18.18px;
     color: #94a3b8;
     cursor: grab !important;
   }
   .col-list-name {
     flex: 1 1 auto;
     margin: 0;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 500;
     color: #1e293b;
     text-transform: none;

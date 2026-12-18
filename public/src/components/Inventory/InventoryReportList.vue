@@ -1473,7 +1473,7 @@ export default {
     background-clip: padding-box;
     border: 1px solid #dfe3e7;
     border-radius: 0.267rem;
-    font-size: 1.4em;
+    font-size: 1.414em;
   }
 
   .vdpComponent input {
@@ -1485,7 +1485,7 @@ export default {
     width: 80%;
     background: white !important;
     padding-right: 0em;
-    font-size: 1.4em;
+    font-size: 1.414em;
     border: 0px;
     padding-left: 0px !important;
     margin-left: 3em !important;
@@ -1496,7 +1496,7 @@ export default {
   }
 
   .notification-icon-small {
-    font-size: 0.5em;
+    font-size: 0.505em;
     height: 50px;
     width: 50px;
   }

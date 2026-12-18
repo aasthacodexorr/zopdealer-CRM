@@ -3396,7 +3396,7 @@ export default {
   padding: 0.47rem 0.8rem;
   padding-right: 0.8rem;
   padding-left: 0.8rem;
-  font-size: 1rem;
+  font-size: 1.01rem;
   font-weight: 400;
   line-height: 1.4;
   color: #475f7b;
@@ -3431,7 +3431,7 @@ input:read-only {
   padding: 0.47rem 0.8rem;
   padding-right: 0.8rem;
   padding-left: 0.8rem;
-  font-size: 1rem;
+  font-size: 1.01rem;
   font-weight: 400;
   line-height: 1.4;
   color: #475f7b;

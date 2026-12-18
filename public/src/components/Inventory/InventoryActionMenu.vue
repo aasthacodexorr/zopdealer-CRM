@@ -55,13 +55,13 @@ export default {
     border-radius: 6px;
     background: transparent;
     color: #334155;
-    font-size: 13px;
+    font-size: 13.13px;
     font-weight: 500;
     text-align: left;
     cursor: pointer;
 
     i {
-      font-size: 16px;
+      font-size: 16.16px;
       color: #64748b;
     }
 

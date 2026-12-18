@@ -1791,7 +1791,7 @@ ul.nav.nav-tabs {
       height: 36px;
       padding: 0 14px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 13.13px;
       font-weight: 500;
       display: inline-flex;
       align-items: center;
@@ -1815,11 +1815,19 @@ ul.nav.nav-tabs {
   100% { background-position: -200% 0; }
 }
 
+.inventory-manage-root.is-manage-mode,
+.inventory-manage-root.is-manage-mode .app-content.content.inventory-manage-shell,
+.inventory-manage-root.is-manage-mode .inventory-manage-scroll,
+.inventory-manage-root.is-manage-mode .inventory-manage-content-body {
+  background-color: #f5f7fb !important;
+}
+
 .inventory-manage-workspace {
   display: flex;
   align-items: flex-start;
   gap: 20px;
   padding: 18px 24px 32px;
+  background-color: #f5f7fb;
 
   &.is-create-mode {
     display: block;
@@ -1844,14 +1852,14 @@ ul.nav.nav-tabs {
       padding: 4px 12px 10px;
       margin-bottom: 6px;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 12px;
+      font-size: 12.12px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #64748b;
 
       i {
-        font-size: 16px;
+        font-size: 16.16px;
         color: #94a3b8;
       }
     }
@@ -1869,7 +1877,7 @@ ul.nav.nav-tabs {
         gap: 10px;
         padding: 9px 12px;
         border-radius: 8px;
-        font-size: 13.5px;
+        font-size: 13.635px;
         font-weight: 500;
         color: #475569;
         transition: background-color 0.15s ease, color 0.15s ease;
@@ -1877,7 +1885,7 @@ ul.nav.nav-tabs {
         background: transparent;
 
         i {
-          font-size: 17px;
+          font-size: 17.17px;
           color: #94a3b8;
           flex-shrink: 0;
           transition: color 0.15s ease;
@@ -1924,7 +1932,7 @@ ul.nav.nav-tabs {
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 
     &__title {
-      font-size: 14.5px;
+      font-size: 14.645px;
       font-weight: 600;
       color: #0f172a;
     }
@@ -1938,7 +1946,7 @@ ul.nav.nav-tabs {
         height: 32px;
         padding: 0 14px;
         border-radius: 8px;
-        font-size: 13px;
+        font-size: 13.13px;
         font-weight: 500;
         display: inline-flex;
         align-items: center;
@@ -1991,7 +1999,7 @@ ul.nav.nav-tabs {
       align-items: stretch;
       gap: 0;
       padding: 0;
-      background: #ffffff;
+      background: #f5f7fb;
 
       &.is-create-mode {
         display: flex;
@@ -2129,19 +2137,19 @@ ul.nav.nav-tabs {
     align-items: center;
     gap: 6px;
     padding: 6px 8px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 500;
     color: #334155;
     text-decoration: none;
     white-space: nowrap;
 
     > i.bx-globe {
-      font-size: 17px;
+      font-size: 17.17px;
       color: #2563eb;
     }
 
     .inventory-top-tabs__ext {
-      font-size: 14px;
+      font-size: 14.14px;
       color: #64748b;
     }
 
@@ -2179,13 +2187,13 @@ ul.nav.nav-tabs {
     background: transparent;
     /* Dark enough to read easily; the active tab stays blue */
     color: #334155 !important;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 500;
     white-space: nowrap;
     transition: color 0.15s ease, border-color 0.15s ease;
 
     i {
-      font-size: 17px;
+      font-size: 17.17px;
       color: #475569;
       transition: color 0.15s ease;
     }
@@ -2194,7 +2202,7 @@ ul.nav.nav-tabs {
     .badge {
       margin-left: 2px;
       padding: 2px 7px;
-      font-size: 12px;
+      font-size: 12.12px;
       font-weight: 600;
       background: #dbeafe !important;
       color: #1d4ed8 !important;
@@ -2237,7 +2245,7 @@ ul.nav.nav-tabs {
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #ffffff;
+      background: #f5f7fb;
 
       /* Vehicle header and the tabs below it: fixed, do not scroll */
       > .inventory-manage-page-header,
@@ -2392,7 +2400,7 @@ ul.nav.nav-tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  font-size: 12.5px;
+  font-size: 12.625px;
   line-height: 1.4;
   color: #64748b;
   text-align: left;
@@ -2442,7 +2450,7 @@ ul.nav.nav-tabs {
 
   .ring-label {
     position: relative;
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 700;
     color: #0f172a;
   }
@@ -2530,14 +2538,14 @@ ul.nav.nav-tabs {
   height: 24px;
   padding: 0 4px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   color: #0f172a;
   text-decoration: none;
   cursor: default;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
     color: #64748b;
   }
 
@@ -2569,7 +2577,7 @@ ul.nav.nav-tabs {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 700;
   color: #0f172a;
   white-space: nowrap;
@@ -2586,7 +2594,7 @@ ul.nav.nav-tabs {
 
 .zd-vh__title {
   margin: 0;
-  font-size: 21px;
+  font-size: 21.21px;
   font-weight: 700;
   line-height: 1.25;
   color: #0f172a;
@@ -2601,7 +2609,7 @@ ul.nav.nav-tabs {
 
 /* Stock #: bold dark text in a grey box (as before) */
 .zd-vh__stock {
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 700 !important;
   letter-spacing: 0.2px;
   padding: 5px 12px;
@@ -2611,7 +2619,7 @@ ul.nav.nav-tabs {
 }
 
 .zd-vh__vin {
-  font-size: 13px;
+  font-size: 13.13px;
   color: #64748b;
   word-break: break-all;
 }
@@ -2630,7 +2638,7 @@ ul.nav.nav-tabs {
   cursor: pointer;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 
   &:hover {
@@ -2644,7 +2652,7 @@ ul.nav.nav-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  font-size: 13px;
+  font-size: 13.13px;
   line-height: 1.4;
   color: #64748b;
 
@@ -2672,7 +2680,7 @@ ul.nav.nav-tabs {
   border: 1px solid #e2e8f0;
   border-radius: 999px;
   background: #ffffff;
-  font-size: 12px;
+  font-size: 12.12px;
   line-height: 1;
   color: #475569;
   white-space: nowrap;
@@ -2680,7 +2688,7 @@ ul.nav.nav-tabs {
   cursor: default;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
     color: #64748b;
   }
 
@@ -2736,7 +2744,7 @@ ul.nav.nav-tabs {
   border-radius: 4px;
   background: #0f766e;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 10.1px;
   font-weight: 800;
 }
 
@@ -2779,7 +2787,7 @@ ul.nav.nav-tabs {
   text-decoration: none;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   &:hover {
@@ -2796,14 +2804,14 @@ ul.nav.nav-tabs {
   padding: 0 12px;
   border-radius: 6px;
   border: 1px solid transparent;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
   }
 
   /* Secondary (Print): light grey-lavender, thin border, like Zoho's Convert / Edit */
@@ -2839,7 +2847,7 @@ ul.nav.nav-tabs {
 }
 
 .zd-vh__nav-count {
-  font-size: 12px;
+  font-size: 12.12px;
   color: #64748b;
   white-space: nowrap;
 }
@@ -2859,7 +2867,7 @@ ul.nav.nav-tabs {
   cursor: pointer;
 
   i {
-    font-size: 22px;
+    font-size: 22.22px;
   }
 
   &:hover:not(:disabled) {
@@ -2923,7 +2931,7 @@ ul.nav.nav-tabs {
   box-shadow: none;
 
   .inventory-tab-toolbar__title {
-    font-size: 14.5px;
+    font-size: 14.645px;
     font-weight: 600;
     color: #0f172a;
   }
@@ -2948,7 +2956,7 @@ ul.nav.nav-tabs {
 
   &__hint {
     margin-right: auto;
-    font-size: 13px;
+    font-size: 13.13px;
     color: #64748b;
   }
 
@@ -2963,7 +2971,7 @@ ul.nav.nav-tabs {
     height: 32px;
     padding: 0 12px;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 500;
   }
 }
@@ -3006,7 +3014,7 @@ ul.nav.nav-tabs {
       color: #475569;
 
       i {
-        font-size: 18px;
+        font-size: 18.18px;
       }
 
       &:hover {
@@ -3020,7 +3028,7 @@ ul.nav.nav-tabs {
     margin: 0;
     padding: 0;
     border: 0;
-    font-size: 18px;
+    font-size: 18.18px;
     font-weight: 600;
     color: #0f172a;
   }
@@ -3066,7 +3074,7 @@ ul.nav.nav-tabs {
       display: block;
       margin: 0 !important;
       padding: 11px 14px 11px 40px !important;
-      font-size: 14px;
+      font-size: 14.14px;
       line-height: 1.45;
       color: #334155;
       cursor: pointer;
@@ -3123,12 +3131,12 @@ ul.nav.nav-tabs {
     border-radius: 6px;
     background: #2563eb;
     color: #ffffff;
-    font-size: 14px;
+    font-size: 14.14px;
     font-weight: 500;
     cursor: pointer;
 
     i {
-      font-size: 16px;
+      font-size: 16.16px;
     }
 
     &:hover:not(:disabled) {
@@ -3267,7 +3275,7 @@ ul.nav.nav-tabs {
   padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 5px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -3297,7 +3305,7 @@ ul.nav.nav-tabs {
 
   /* Form labels like General: 14px, semibold, dark */
   .row > [class*="col-"] > label {
-    font-size: 14px !important;
+    font-size: 14.14px !important;
     font-weight: 600 !important;
     color: #1f2937 !important;
     text-transform: none;
@@ -3399,7 +3407,7 @@ ul.nav.nav-tabs {
 
 .zd-zh__trim {
   flex: 0 0 100%;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 600;
   line-height: 1.3;
   color: #475569;
@@ -3408,7 +3416,7 @@ ul.nav.nav-tabs {
 
 .zd-zh__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 18.18px;
   font-weight: 700;
   line-height: 1.25;
   color: #0f172a;
@@ -3425,7 +3433,7 @@ ul.nav.nav-tabs {
   background: #eff6ff;
   border: 1px solid #dbeafe;
   color: #2563eb !important;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   line-height: 1;
   text-decoration: none !important;
@@ -3433,12 +3441,12 @@ ul.nav.nav-tabs {
   flex-shrink: 0;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
     line-height: 1;
   }
 
   .inventory-top-tabs__ext {
-    font-size: 12px;
+    font-size: 12.12px;
   }
 
   &:hover {
@@ -3464,12 +3472,12 @@ ul.nav.nav-tabs {
   border-radius: 12px;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 13px;
+  font-size: 13.13px;
   font-weight: 600;
   cursor: pointer;
 
   i {
-    font-size: 15px;
+    font-size: 15.15px;
   }
 
   &:hover {
@@ -3482,7 +3490,7 @@ ul.nav.nav-tabs {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 14px;
+  font-size: 14.14px;
   color: #334155;
   word-break: break-all;
 }
@@ -3501,7 +3509,7 @@ ul.nav.nav-tabs {
   cursor: pointer;
 
   i {
-    font-size: 14px;
+    font-size: 14.14px;
   }
 
   &:hover {
@@ -3558,7 +3566,7 @@ ul.nav.nav-tabs {
   min-width: 0;
 
   .zd-zh__id {
-    font-size: 12.5px;
+    font-size: 12.625px;
     color: #64748b;
   }
 
@@ -3570,7 +3578,7 @@ ul.nav.nav-tabs {
     font-weight: 500;
 
     i {
-      font-size: 15px;
+      font-size: 15.15px;
       color: #64748b;
     }
   }
@@ -3586,7 +3594,7 @@ ul.nav.nav-tabs {
 .zd-zh__sep {
   margin: 0 10px;
   color: #cbd5e1;
-  font-size: 13px;
+  font-size: 13.13px;
   line-height: 1;
   user-select: none;
 }
@@ -3616,7 +3624,7 @@ ul.nav.nav-tabs {
 }
 
 .zd-zh__updated {
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #64748b;
   white-space: nowrap;
 }
@@ -3628,7 +3636,7 @@ ul.nav.nav-tabs {
   height: 24px;
   padding: 0 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 12.12px;
   font-weight: 600;
   white-space: nowrap;
 
@@ -3670,7 +3678,7 @@ ul.nav.nav-tabs {
   border: 0;
   border-left: 1px solid #e2e8f0;
   background: transparent;
-  font-size: 12px;
+  font-size: 12.12px;
   line-height: 1.2;
   color: #334155;
   white-space: nowrap;
@@ -3681,20 +3689,20 @@ ul.nav.nav-tabs {
   }
 
   > i {
-    font-size: 18px;
+    font-size: 18.18px;
     color: #475569;
     margin-bottom: 1px;
   }
 
   .zd-zh__stat-val {
-    font-size: 12.5px;
+    font-size: 12.625px;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.15;
   }
 
   .zd-zh__stat-lbl {
-    font-size: 11px;
+    font-size: 11.11px;
     font-weight: 500;
     color: #64748b;
     line-height: 1.15;
@@ -3707,12 +3715,12 @@ ul.nav.nav-tabs {
     margin-bottom: 2px;
 
     i {
-      font-size: 17px;
+      font-size: 17.17px;
     }
   }
 
   .zd-zh__cfx {
-    font-size: 13px;
+    font-size: 13.13px;
   }
 
   &--btn {
@@ -3743,7 +3751,7 @@ ul.nav.nav-tabs {
   align-items: center;
   flex-wrap: wrap;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 12.625px;
   line-height: 1.4;
 }
 
@@ -3772,7 +3780,7 @@ ul.nav.nav-tabs {
   border-radius: 5px;
   background: #f8fafc;
   color: #1f2937;
-  font-size: 12.5px;
+  font-size: 12.625px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -3802,7 +3810,7 @@ ul.nav.nav-tabs {
   text-decoration: none;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   &:hover {
@@ -3861,7 +3869,7 @@ ul.nav.nav-tabs {
     color: #16a34a;
 
     i {
-      font-size: 22px;
+      font-size: 22.22px;
     }
 
     &:hover {
@@ -3879,7 +3887,7 @@ ul.nav.nav-tabs {
 }
 
 .zd-zh__cfx {
-  font-size: 15px;
+  font-size: 15.15px;
   font-weight: 800;
   line-height: 1;
 }
@@ -3893,7 +3901,7 @@ ul.nav.nav-tabs {
   border-radius: 6px;
   background: #2563eb;
   color: #ffffff !important;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -3925,7 +3933,7 @@ ul.nav.nav-tabs {
   cursor: pointer;
 
   i {
-    font-size: 22px;
+    font-size: 22.22px;
   }
 
   &:hover:not(:disabled) {
@@ -4008,7 +4016,7 @@ ul.nav.nav-tabs {
   cursor: pointer;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 
   &:hover {

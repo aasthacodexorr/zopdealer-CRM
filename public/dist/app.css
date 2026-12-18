@@ -769,6 +769,13 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
   transform: translateX(1.3rem) !important;
 }
 
+/* Inventory + Leads: green "on" state for toggle switches */
+:is(#inventory-response-section, .inventory-manage-root, .zd-inventory-settings-page, #lead-response-section, .zd-lead-detail-root, .lead-create-root, #general-block-list) .custom-switch .custom-control-input:checked ~ .custom-control-label::before,
+:is(#inventory-response-section, .inventory-manage-root, .zd-inventory-settings-page, #lead-response-section, .zd-lead-detail-root, .lead-create-root, #general-block-list) .custom-switch .custom-control-input:checked ~ .custom-control-label::before {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+}
+
 /* Strictly hide ON and OFF beside/inside toggle button */
 .custom-switch .switch-icon-left,
 .custom-switch .switch-icon-right,
@@ -1341,12 +1348,12 @@ body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inve
 /* ---------- Inventory listing + detail page font (Zoho-like clean sans-serif) ----------
    DM Sans is loaded by the router on inventory pages. Icons (boxicons) and the VIN input keep their own font.
    Base size 14px like Zoho CRM (elements with their own size keep it). */
-:is(#inventory-response-section, .inventory-manage-root) {
-  font-size: 14px;
+:is(#inventory-response-section, .inventory-manage-root, #lead-response-section, .zd-inventory-settings-page, .zd-lead-detail-root) {
+  font-size: 14.14px;
 }
 
-:is(#inventory-response-section, .inventory-manage-root),
-:is(#inventory-response-section, .inventory-manage-root) :not(.bx):not([class^=bx]):not([class*=" bx"]):not(#Vin-Number) {
+:is(#inventory-response-section, .inventory-manage-root, #lead-response-section, .zd-inventory-settings-page, .zd-lead-detail-root),
+:is(#inventory-response-section, .inventory-manage-root, #lead-response-section, .zd-inventory-settings-page, .zd-lead-detail-root) :not(.bx):not([class^=bx]):not([class*=" bx"]):not(#Vin-Number) {
   font-family: var(--zd-font-family) !important;
 }
 

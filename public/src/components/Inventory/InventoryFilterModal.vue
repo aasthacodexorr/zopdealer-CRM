@@ -1453,12 +1453,12 @@ export default {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 20px;
+  font-size: 20.2px;
   font-weight: 700;
   color: #0f172a;
 
   i {
-    font-size: 24px;
+    font-size: 24.24px;
     color: #1d4ed8;
   }
 }
@@ -1466,7 +1466,7 @@ export default {
 .zd-filter-close {
   border: 0;
   background: transparent;
-  font-size: 24px;
+  font-size: 24.24px;
   line-height: 1;
   color: #334155;
   cursor: pointer;
@@ -1499,14 +1499,14 @@ export default {
   border-radius: 8px;
   background: #ffffff;
   color: #1d4ed8;
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 
   > .bx {
     flex: 0 0 auto;
-    font-size: 16px;
+    font-size: 16.16px;
   }
 
   &:hover,
@@ -1545,7 +1545,7 @@ export default {
   border-radius: 10px;
   background: #dbeafe;
   color: #1d4ed8;
-  font-size: 11.5px;
+  font-size: 11.615px;
   font-weight: 700;
   line-height: 20px;
   text-align: center;
@@ -1576,7 +1576,7 @@ export default {
     margin-top: 2px;
     transform: translateY(-50%);
     color: #64748b;
-    font-size: 16px;
+    font-size: 16.16px;
   }
 
   input {
@@ -1585,7 +1585,7 @@ export default {
     padding: 0 10px 0 32px;
     border: 1px solid #d5dbe5;
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     color: #1e293b;
 
     &:focus {
@@ -1605,10 +1605,10 @@ export default {
   padding: 22px 16px;
   text-align: center;
   color: #64748b;
-  font-size: 13px;
+  font-size: 13.13px;
 
   > i {
-    font-size: 28px;
+    font-size: 28.28px;
     color: #94a3b8;
   }
 
@@ -1619,7 +1619,7 @@ export default {
 
 .zd-saved-empty-title {
   margin: 6px 0 4px;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 700;
   color: #0f172a;
 }
@@ -1655,7 +1655,7 @@ export default {
 .zd-saved-row-icon {
   flex: 0 0 auto;
   margin-top: 2px;
-  font-size: 16px;
+  font-size: 16.16px;
   color: #94a3b8;
 
   &.bx-check {
@@ -1670,7 +1670,7 @@ export default {
 }
 
 .zd-saved-name {
-  font-size: 13.5px;
+  font-size: 13.635px;
   font-weight: 700;
   color: #0f172a;
   white-space: normal;
@@ -1680,7 +1680,7 @@ export default {
 
 .zd-saved-meta {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 12.12px;
   color: #64748b;
 }
 
@@ -1709,7 +1709,7 @@ export default {
   border-radius: 6px;
   background: transparent;
   color: #475569;
-  font-size: 16px;
+  font-size: 16.16px;
   cursor: pointer;
 
   &:hover:not(:disabled) {
@@ -1760,7 +1760,7 @@ export default {
   border-radius: 9px;
   background: #dbeafe;
   color: #1d4ed8;
-  font-size: 11px;
+  font-size: 11.11px;
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -1785,12 +1785,12 @@ export default {
   border-radius: 10px 10px 0 0;
   background: transparent;
   color: #1e293b;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 600;
   cursor: pointer;
 
   i {
-    font-size: 20px;
+    font-size: 20.2px;
   }
 
   &:not(:last-child)::after {
@@ -1861,7 +1861,7 @@ export default {
   flex: 0 0 auto;
   height: 36px;
   margin: 0;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 700;
   color: #1d4ed8;
   text-transform: none;
@@ -1869,7 +1869,7 @@ export default {
   white-space: nowrap;
 
   i {
-    font-size: 17px;
+    font-size: 17.17px;
   }
 }
 
@@ -1884,7 +1884,7 @@ export default {
 
 .zd-field-error {
   margin-top: 5px;
-  font-size: 12.5px;
+  font-size: 12.625px;
   color: #dc2626;
 }
 
@@ -1979,7 +1979,7 @@ export default {
     left: 11px;
     z-index: 1;
     transform: translateY(-50%);
-    font-size: 17px;
+    font-size: 17.17px;
     color: #475569;
     pointer-events: none;
   }
@@ -2010,7 +2010,7 @@ export default {
   > label {
     display: block;
     margin-bottom: 6px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 600;
     color: #0f172a;
     text-transform: none;
@@ -2049,7 +2049,7 @@ export default {
   .vs__search::placeholder,
   .vs__selected {
     padding: 0;
-    font-size: 13px;
+    font-size: 13.13px;
   }
 
   .vs__actions {
@@ -2065,7 +2065,7 @@ export default {
   border: 1px solid #d5dbe5;
   border-radius: 8px;
   background: #ffffff;
-  font-size: 14px;
+  font-size: 14.14px;
   color: #1e293b;
 
   &::placeholder {
@@ -2091,7 +2091,7 @@ export default {
   .vs__search,
   .vs__search::placeholder {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13.635px;
     color: #1e293b;
   }
 
@@ -2148,7 +2148,7 @@ export default {
       border-radius: 999px;
       background: #eff6ff;
       color: #1d4ed8;
-      font-size: 12.5px;
+      font-size: 12.625px;
       font-weight: 500;
       line-height: 1;
     }
@@ -2333,7 +2333,7 @@ export default {
     border-radius: 0;
     background: transparent;
     color: #1e293b;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 500;
     cursor: pointer;
 
@@ -2364,7 +2364,7 @@ export default {
     border-radius: 6px;
     background: #ffffff;
     color: #334155;
-    font-size: 13px;
+    font-size: 13.13px;
     cursor: pointer;
 
     &.active {
@@ -2387,7 +2387,7 @@ export default {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14.645px;
   font-weight: 400;
   color: #1e293b;
   text-transform: none;
@@ -2406,7 +2406,7 @@ export default {
 /* Date boxes in a half-width pair: smaller text so dd-mm-yyyy fits */
 .zd-range input[type="date"] {
   padding: 0 6px;
-  font-size: 13px;
+  font-size: 13.13px;
 }
 
 /* Checkboxes one under the other (narrow columns) */
@@ -2462,7 +2462,7 @@ export default {
 
   > label {
     margin-bottom: 8px;
-    font-size: 15px;
+    font-size: 15.15px;
     font-weight: 700;
   }
 
@@ -2490,7 +2490,7 @@ export default {
     left: 12px;
     transform: translateY(-50%);
     color: #334155;
-    font-size: 14px;
+    font-size: 14.14px;
     pointer-events: none;
   }
 
@@ -2509,7 +2509,7 @@ export default {
     height: 34px;
     padding: 0 12px;
     border-radius: 8px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     font-weight: 500;
     color: #1e293b;
     white-space: nowrap;
@@ -2534,7 +2534,7 @@ export default {
 }
 
 .zd-empty {
-  font-size: 13px;
+  font-size: 13.13px;
   color: #64748b;
 }
 
@@ -2549,7 +2549,7 @@ export default {
     top: 50%;
     left: 12px;
     transform: translateY(-50%);
-    font-size: 18px;
+    font-size: 18.18px;
     color: #475569;
     pointer-events: none;
   }
@@ -2566,7 +2566,7 @@ export default {
 /* (i) note next to a heading */
 .zd-info {
   margin-left: 4px;
-  font-size: 16px;
+  font-size: 16.16px;
   color: #64748b;
   vertical-align: -2px;
   cursor: help;
@@ -2584,7 +2584,7 @@ export default {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 14.5px;
+  font-size: 14.645px;
   font-weight: 400;
   color: #1e293b;
   text-transform: none;
@@ -2619,14 +2619,14 @@ export default {
   border-radius: 8px;
   background: #ffffff;
   color: #1e293b;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
 
   i {
     flex: 0 0 auto;
-    font-size: 18px;
+    font-size: 18.18px;
     color: #475569;
   }
 
@@ -2652,7 +2652,7 @@ export default {
   border-radius: 3px;
   background: #475569;
   color: #ffffff;
-  font-size: 9px;
+  font-size: 9.09px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -2697,7 +2697,7 @@ export default {
     top: 50%;
     left: 11px;
     transform: translateY(-50%);
-    font-size: 17px;
+    font-size: 17.17px;
     color: #475569;
     pointer-events: none;
     /* Above the input (its white background was hiding the icon and leaving an empty gap) */
@@ -2707,7 +2707,7 @@ export default {
   .zd-input {
     position: relative;
     padding: 0 8px 0 34px;
-    font-size: 13.5px;
+    font-size: 13.635px;
     cursor: pointer;
   }
 
@@ -2730,7 +2730,7 @@ export default {
     top: 50%;
     left: 34px;
     transform: translateY(-50%);
-    font-size: 13.5px;
+    font-size: 13.635px;
     color: #475569;
     pointer-events: none;
     z-index: 2;
@@ -2764,7 +2764,7 @@ export default {
 }
 
 .zd-selected-count {
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 600;
   color: #1d4ed8;
 }
@@ -2780,7 +2780,7 @@ export default {
   border: 0;
   background: transparent;
   color: #1d4ed8;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 600;
   cursor: pointer;
 
@@ -2797,12 +2797,12 @@ export default {
   height: 38px;
   padding: 0 16px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 14.14px;
   font-weight: 600;
   cursor: pointer;
 
   i {
-    font-size: 16px;
+    font-size: 16.16px;
   }
 }
 
@@ -2873,7 +2873,7 @@ export default {
   }
 
   .zd-filter-title {
-    font-size: 20px;
+    font-size: 20.2px;
   }
 
   /* Save / Edit mode: body keeps the phone layout; name label sits above the field */

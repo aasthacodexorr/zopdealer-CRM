@@ -1597,6 +1597,15 @@ export default {
       if (this.$route && this.$route.name === "inventory-settings") {
         return "Inventory Settings";
       }
+      if (
+        this.$route &&
+        (this.$route.name === "lead-responses" ||
+          this.$route.name === "lead-response-show" ||
+          this.$route.name === "lead-response-create" ||
+          this.$route.name === "lead-response-update")
+      ) {
+        return "Leads";
+      }
       return "";
     },
     userInitials() {
