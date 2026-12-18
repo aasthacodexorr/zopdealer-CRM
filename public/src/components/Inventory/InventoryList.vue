@@ -3993,10 +3993,10 @@ export default {
 }
 
 .inventory-table-head-row {
-  background: #eff6ff;
+  background: #ffffff;
 
   th {
-    background: #eff6ff;
+    background: #ffffff;
     color: #0f172a;
     font-size: 11.11px;
     font-weight: 700;
@@ -4008,7 +4008,7 @@ export default {
     overflow-wrap: break-word;
     line-height: 1.25;
     vertical-align: middle;
-    border-bottom: 1px solid #dbeafe;
+    border-bottom: 1px solid #e2e8f0;
   }
 
   .lr-sort {

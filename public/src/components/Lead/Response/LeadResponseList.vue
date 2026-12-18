@@ -691,8 +691,7 @@
                         <span class="lr-custom-chk-box"></span>
                       </label>
                     </th>
-                    <th class="lr-col-avatar">Lead</th>
-                    <template v-for="element in list">
+                    <template v-for="element in displayColumns">
                       <th
                         :class="{
                           'lr-col-wide':
@@ -700,7 +699,7 @@
                             element.header == 'STATUS' ||
                             element.header == 'ASSIGNEE',
                           'is-sorted': getSortColumn.hasOwnProperty(
-                            element.column
+                            element.sortKey || element.column
                           ),
                         }"
                         :key="element.header"
@@ -708,18 +707,18 @@
                       >
                         <span
                           class="lr-sort"
-                          v-if="getSortColumn.hasOwnProperty(element.column)"
+                          v-if="getSortColumn.hasOwnProperty(element.sortKey || element.column)"
                         >
                           <span
-                            @click="updateSortColumn(element.column, 'ASC')"
-                            v-if="getSortColumn[element.column] == 'DESC'"
+                            @click="updateSortColumn(element.sortKey || element.column, 'ASC')"
+                            v-if="getSortColumn[element.sortKey || element.column] == 'DESC'"
                             title="Sorted descending — click to sort ascending"
                             >{{ formatHeader(element.header) }}
                             <i class="bx bx-down-arrow-alt"></i>
                           </span>
                           <span
-                            @click="updateSortColumn(element.column, 'DESC')"
-                            v-else-if="getSortColumn[element.column] == 'ASC'"
+                            @click="updateSortColumn(element.sortKey || element.column, 'DESC')"
+                            v-else-if="getSortColumn[element.sortKey || element.column] == 'ASC'"
                             title="Sorted ascending — click to sort descending"
                             >{{ formatHeader(element.header) }}
                             <i class="bx bx-up-arrow-alt"></i>
@@ -727,7 +726,7 @@
                         </span>
                         <span
                           class="lr-sort"
-                          @click="updateSortColumn(element.column, 'ASC')"
+                          @click="updateSortColumn(element.sortKey || element.column, 'ASC')"
                           v-else
                           title="Sort"
                           >{{ formatHeader(element.header) }}
@@ -866,6 +865,7 @@ import vSelect from "vue-select";
 import DatePicker from "../../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
 
+import { buildDisplayColumns } from "./leadDisplayColumns.js";
 import LeadResponseSnapShot from "./LeadResponseSnapShot.vue";
 
 export default {
@@ -1056,6 +1056,9 @@ export default {
         this.rangeStart + this.getEntities.length - 1,
         this.totalRecords
       );
+    },
+    displayColumns() {
+      return buildDisplayColumns(this.list);
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
@@ -1793,7 +1796,7 @@ export default {
   --lr-surface: #ffffff;
   --lr-border: #e2e8f0;
   --lr-border-strong: #cbd5e1;
-  --lr-head-bg: #eff6ff;
+  --lr-head-bg: #ffffff;
   --lr-text: #0f172a;
   --lr-text-2: #334155;
   --lr-muted: #64748b;
@@ -2332,7 +2335,7 @@ export default {
       letter-spacing: 0.02em;
       white-space: nowrap;
       padding: 11px 10px;
-      border-bottom: 1px solid #dbeafe;
+      border-bottom: 1px solid #e2e8f0;
       min-width: 150px;
       &.lr-col-wide {
         min-width: 230px;
@@ -2476,6 +2479,15 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+  }
+  .lr-vehicle-cell {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.3;
+    small {
+      color: var(--lr-muted);
+      font-size: 0.75rem;
+    }
   }
   .lr-avatar {
     width: 30px;

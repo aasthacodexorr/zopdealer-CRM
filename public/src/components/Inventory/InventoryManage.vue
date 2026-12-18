@@ -495,7 +495,26 @@
               :key="viewKey"
               :app_metadata="app_metadata"
               :time_zone="timeZoneName"
-            ></inventory-manage-general>
+            >
+              <template #side>
+                <inventory-detail-sidebar
+                  v-if="updateView"
+                  inline
+                  :inventory="inventory"
+                  :inventory-id="$route.params.id"
+                  :days-in-stock="daysInStockNumber"
+                  :lead-count="getLeadCount"
+                  :can-show-website="canShowWebsite"
+                  :updated-at="updated_at"
+                  :active-tab-has-save="activeTabHasSave"
+                  :active-tab-dirty="activeTabDirty"
+                  :progress-info="progressInfo"
+                  @download-sticker="downloadWindowSticker"
+                  @print-recap="printInventoryRecap"
+                  @save-changes="saveChanges"
+                ></inventory-detail-sidebar>
+              </template>
+            </inventory-manage-general>
             <inventory-manage-disclosure></inventory-manage-disclosure>
             <inventory-manage-gallery></inventory-manage-gallery>
             <inventory-manage-attachment
@@ -627,7 +646,7 @@
         </div>
       </div>
       <inventory-detail-sidebar
-        v-if="updateView"
+        v-if="updateView && active_top_tab !== 'general-tab'"
         :inventory="inventory"
         :inventory-id="$route.params.id"
         :days-in-stock="daysInStockNumber"
@@ -939,6 +958,7 @@ export default {
   watch: {
     "$route.params.id": function(newVal) {
       if (newVal && this.$route.name == "inventory-update") {
+        this.rememberViewedVehicle(newVal);
         this.prefillHeaderFromStore();
         this.getHeaderImage();
       } else {
@@ -1159,6 +1179,12 @@ export default {
     },
   },
   methods: {
+    // The list highlights this vehicle's row when the user comes back to it
+    rememberViewedVehicle(id) {
+      try {
+        sessionStorage.setItem("zd_inventory_last_viewed", String(id));
+      } catch (e) {}
+    },
     // TEMPORARY: the sample Carfax / Inspection link (INVENTORY_SAMPLE_DATA) opens nothing
     onSampleReportLink(event) {
       if (event.currentTarget.getAttribute("href") === SAMPLE_REPORT_LINK) event.preventDefault();
@@ -1641,6 +1667,9 @@ export default {
   },
   mounted() {
     const vm = this;
+    if (vm.$route.params.id && vm.$route.name == "inventory-update") {
+      vm.rememberViewedVehicle(vm.$route.params.id);
+    }
     // Which section tab is open
     jQuery(vm.$el)
       .find('.inventory-top-tabs a[data-toggle="tab"]')
@@ -3233,8 +3262,8 @@ ul.nav.nav-tabs {
 
   .card > .card-header,
   .zd-vi-box > .card-header {
-    background: #eff6ff !important;
-    border-bottom: 1px solid #dbeafe !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
     border-radius: 11px 11px 0 0;
   }
 }

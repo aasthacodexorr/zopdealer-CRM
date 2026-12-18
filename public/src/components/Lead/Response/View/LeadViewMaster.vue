@@ -2,7 +2,7 @@
   <div v-if="tenantApp" class="zd-lead-detail-root">
     <div class="app-content content fixed-height-block zd-lead-detail-tabs-shell">
       <!-- Top Lead Header (above tabs, with back button) -->
-      <div v-if="!createorUpdateView" class="zd-lh">
+      <div v-if="!createorUpdateView" class="zd-lh" :class="{ 'is-loading': !leadHeader.loaded }">
         <div class="zd-lh__left">
           <router-link
             title="Back To List"
@@ -35,7 +35,12 @@
                 ><i class="bx bx-envelope"></i><span>Email</span></a>
               </div>
             </div>
-            <div class="zd-lh__meta">
+            <div class="zd-lh__meta zd-lh__skel-row" v-if="!leadHeader.loaded">
+              <span class="zd-lh__skel" style="width: 56px"></span>
+              <span class="zd-lh__skel" style="width: 150px"></span>
+              <span class="zd-lh__skel" style="width: 140px"></span>
+            </div>
+            <div class="zd-lh__meta" v-else>
               <span
                 v-if="leadHeader.status"
                 class="zd-lh__pill"
@@ -60,33 +65,39 @@
             <button
               id="customerActionDropDown"
               type="button"
-              class="zd-lh__action"
+              class="zd-lh__action zd-lh__action--icon"
+              title="Print"
+              aria-label="Print"
               data-toggle="dropdown"
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="bx bx-printer"></i><span>Print</span>
+              <i class="bx bx-printer"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="customerActionDropDown">
               <a class="dropdown-item" style="cursor: pointer" @click="downloadPDF('test-drive')">Test Drive</a>
             </div>
           </div>
-          <button type="button" class="zd-lh__action zd-lh__action--primary" @click="convertWarning">
-            <i class="bx bx-transfer"></i><span>Convert</span>
-          </button>
           <router-link
             tag="button"
-            class="zd-lh__action zd-lh__action--primary"
+            class="zd-lh__action zd-lh__action--icon"
+            title="Edit"
+            aria-label="Edit"
             :to="{ name: 'lead-response-update', params: { id: id } }"
             exact
           >
-            <i class="bx bxs-edit-alt"></i><span>Edit</span>
+            <i class="bx bxs-edit-alt"></i>
           </router-link>
+          <button type="button" class="zd-lh__action zd-lh__action--primary" @click="convertWarning">
+            <i class="bx bx-transfer"></i><span>Convert</span>
+          </button>
         </div>
       </div>
 
-      <div class="">
-        <ul class="right-scroll-list nav nav-tabs zd-lead-top-tabs" role="tablist">
+    </div>
+    <div class="app-content content zd-lead-layout" :class="{ 'zd-lead-layout--side': !createorUpdateView }">
+      <aside class="zd-lead-side">
+        <ul class="nav nav-tabs zd-lead-top-tabs" :class="{ 'right-scroll-list': createorUpdateView }" role="tablist">
           <li v-if="createorUpdateView" class="nav-item pr-0 pl-0 zd-lead-back-item">
             <router-link
               title="Back To List"
@@ -108,7 +119,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">View</span>
+              <i class="bx bx-home-alt"></i><span class="">Overview</span>
             </a>
           </li>
 
@@ -122,7 +133,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Activities</span>
+              <i class="bx bx-pulse"></i><span class="">Activities</span>
               <span
                 v-show="activity_count != '0'"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -141,7 +152,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Notes</span>
+              <i class="bx bx-note"></i><span class="">Notes</span>
             </a>
           </li>
 
@@ -158,7 +169,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Attachments</span>
+              <i class="bx bx-paperclip"></i><span class="">Attachments</span>
               <span
                 v-show="attachment_count != '0'"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -177,7 +188,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Email Conversation</span>
+              <i class="bx bx-envelope"></i><span class="">Email Conversation</span>
               <span
                 v-show="email_count != '0'"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -196,7 +207,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Payment Log</span>
+              <i class="bx bx-credit-card"></i><span class="">Payment Log</span>
             </a>
           </li>
 
@@ -210,7 +221,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Test Drive</span>
+              <i class="bx bx-car"></i><span class="">Test Drive</span>
               <span
                 v-show="testdrive_count != 0"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -220,12 +231,11 @@
           </li>
 
         </ul>
-      </div>
-    </div>
-    <div class="app-content content zd-lead-detail-body">
+      </aside>
+    <div class="zd-lead-detail-body" :class="{ 'has-footer-bar': createorUpdateView }">
       <div class="content-overlay"></div>
       <div class="">
-        <div class="content-body mb-3">
+        <div class="content-body mb-0">
           <!-- form layout section start -->
           <div class="tab-content">
             <lead-view
@@ -300,6 +310,7 @@
         </div>
       </div>
     </div>
+    </div>
     <!-- END: Content-->
     <!-- Action Bar : START -->
     <ul v-if="createorUpdateView" class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
@@ -369,6 +380,7 @@ export default {
         source: "",
         createdAt: "",
         updatedAt: "",
+        loaded: false,
         assigneeName: "Unassigned",
         hasAssignee: false,
         phone: "",
@@ -592,7 +604,7 @@ export default {
 
     Event.listen("get_lead_header", (data) => {
       if (data) {
-        vm.$data.leadHeader = data;
+        vm.$data.leadHeader = Object.assign({}, vm.$data.leadHeader, data);
       }
     });
   },
@@ -722,6 +734,32 @@ body.zd-lead-detail-noscroll {
     }
   }
 
+  .zd-lh.is-loading {
+    .zd-lh__name,
+    .zd-lh__avatar,
+    .zd-lh__actions {
+      color: transparent !important;
+      border-color: transparent !important;
+      background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;
+      background-size: 400% 100%;
+      animation: zd-lh-shimmer 1.3s ease infinite;
+      border-radius: 8px;
+      min-width: 140px;
+      pointer-events: none;
+    }
+    .zd-lh__avatar { min-width: 0; }
+    .zd-lh__actions * { visibility: hidden; }
+  }
+
+  .zd-lh__skel {
+    display: inline-block;
+    height: 22px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: zd-lh-shimmer 1.3s ease infinite;
+  }
+
   .zd-lh__created {
     display: flex;
     align-items: center;
@@ -824,6 +862,11 @@ body.zd-lead-detail-noscroll {
     &:hover {
       border-color: #bfdbfe;
       background: #eff6ff;
+    }
+    &--icon {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
     }
     &--primary {
       background: #2563eb;
@@ -975,18 +1018,139 @@ body.zd-lead-detail-noscroll {
     }
   }
 
+  /* Left side navigation (view mode) */
+  /* Carries the theme's side-menu offset (margin-left) like the header shell does */
+  .zd-lead-layout {
+    margin-top: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .zd-lead-layout--side {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    align-items: stretch;
+    background: #f5f7fb;
+    > .zd-lead-detail-body {
+      grid-column: 2;
+      min-width: 0;
+      width: auto !important;
+      margin: 0 !important;
+      padding-left: 0 !important;
+    }
+  }
+
+  /* Side-menu mode: Lead Details, Vehicle of Interest and More Details stack in one column */
+  .zd-lead-layout--side #lead-view-main.lv-page .lv-grid {
+    max-width: 1100px;
+    > .col-xl-8,
+    > .col-xl-4 {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+  }
+
+  .zd-lead-layout--side .zd-lead-side {
+    grid-column: 1;
+    width: 236px;
+    min-width: 0;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    padding: 12px 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .zd-lead-layout--side .zd-lead-top-tabs.nav-tabs {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+
+    .nav-item { width: 100%; flex: 0 0 auto !important; margin: 0 !important; }
+
+    .nav-link:not(.zd-lead-back-btn) {
+      width: 100% !important;
+      min-width: 0;
+      justify-content: flex-start !important;
+      gap: 10px !important;
+      padding: 10px 12px !important;
+      border-bottom: 0 !important;
+      border-radius: 8px !important;
+      font-size: 14.14px !important;
+
+      i {
+        font-size: 19px;
+        color: #64748b;
+      }
+      .badge { margin-left: auto !important; }
+
+      &:hover {
+        background: #f1f5f9 !important;
+        border-bottom-color: transparent !important;
+      }
+      &.active {
+        background: #e8edff !important;
+        color: #2563eb !important;
+        border-bottom-color: transparent !important;
+        i { color: #2563eb; }
+      }
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .zd-lead-layout--side {
+      grid-template-columns: minmax(0, 1fr);
+      > .zd-lead-detail-body { grid-column: 1; }
+      .zd-lead-side {
+        grid-column: 1;
+        width: auto;
+        border-right: 0;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 6px 10px;
+      }
+      .zd-lead-top-tabs.nav-tabs {
+        flex-direction: row !important;
+        overflow-x: auto;
+        .nav-item { width: auto; }
+        .nav-link:not(.zd-lead-back-btn) { width: auto !important; white-space: nowrap; }
+      }
+    }
+  }
+
   .zd-lead-detail-body {
     background: #f5f7fb !important;
     padding-top: 0 !important;
 
     > div > .content-body {
+      padding-bottom: 0.5rem;
+    }
+    &.has-footer-bar > div > .content-body {
       padding-bottom: 4.5rem;
     }
 
     .tab-content > .tab-pane:not(#lead-view) {
-      padding: 1.15rem 1.25rem 5.5rem;
+      padding: 1.15rem 1.25rem 1.25rem;
       background: #f5f7fb;
       min-height: 100%;
+    }
+
+    /* Same outer spacing on every tab: the pane supplies it, inner pages add none */
+    .tab-content > .tab-pane:not(#lead-view) .ac-page,
+    .tab-content > .tab-pane:not(#lead-view) .pl-page,
+    .tab-content > .tab-pane:not(#lead-view) .nt-page {
+      padding: 0 !important;
+      min-height: 0 !important;
+    }
+    .tab-content > .tab-pane:not(#lead-view) .row.match-height.m-1 {
+      margin: 0 -0.6rem !important;
     }
 
     .tab-content > .tab-pane:not(#lead-view) .card,
@@ -1001,8 +1165,8 @@ body.zd-lead-detail-noscroll {
 
     .tab-content > .tab-pane:not(#lead-view) .card-header,
     .tab-content > .tab-pane .nt-card-head {
-      background: #eff6ff !important;
-      border-bottom: 1px solid #dbeafe !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #e2e8f0 !important;
       padding: 0.75rem 1.25rem !important;
     }
 
@@ -1017,14 +1181,14 @@ body.zd-lead-detail-noscroll {
       margin-bottom: 0;
 
       thead th {
-        background: #eff6ff !important;
+        background: #ffffff !important;
         color: #0f172a !important;
         font-size: 11.11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 0.02em;
         border-top: 0 !important;
-        border-bottom: 1px solid #dbeafe !important;
+        border-bottom: 1px solid #e2e8f0 !important;
         padding: 11px 12px !important;
       }
 
@@ -1068,5 +1232,9 @@ body.zd-lead-detail-noscroll {
       }
     }
   }
+}
+@keyframes zd-lh-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
 }
 </style>

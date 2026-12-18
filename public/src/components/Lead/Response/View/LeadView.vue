@@ -6,9 +6,9 @@
     role="tabpanel"
   >
     <!-- form layout section start -->
-    <section id="lead-view-main" class="lv-page">
+    <section id="lead-view-main" class="lv-page" :class="{ 'is-loading': loading }">
       <div class="row lv-grid">
-        <div class="col-12 col-xl-8">
+        <div class="col-12">
           <!-- Lead Details : START -->
           <div class="lv-card">
             <div class="lv-card-header">
@@ -99,48 +99,6 @@
             </div>
           </div>
           <!-- Lead Details : END -->
-
-          <!-- More Details : START -->
-          <div class="lv-card">
-            <div class="lv-card-header">
-              <h4 class="lv-card-title">More Details</h4>
-              <span class="lv-card-hint" v-if="otherDataEntries.length"
-                >{{ otherDataEntries.length }}
-                {{ otherDataEntries.length == 1 ? "field" : "fields" }}</span
-              >
-            </div>
-            <div class="lv-kv-grid" v-if="otherDataEntries.length">
-              <div
-                class="lv-kv"
-                v-for="entry in otherDataEntries"
-                :key="'other_data_' + entry.key"
-              >
-                <span class="lv-label text-capitalize">{{
-                  formatHeader(entry.key)
-                }}</span>
-                <span class="lv-value lv-prewrap">{{ entry.value }}</span>
-              </div>
-            </div>
-            <div class="lv-empty-state" v-else>
-              <i class="bx bx-detail"></i>
-              <span>No additional details were submitted with this lead.</span>
-            </div>
-
-            <div
-              class="lv-advisory"
-              v-if="priceAdvisory"
-              :key="'price_advisory'"
-            >
-              <h5 class="lv-subtitle text-capitalize">
-                {{ formatHeader("price_advisory") }}
-              </h5>
-              <div class="lv-advisory-body" v-html="priceAdvisory"></div>
-            </div>
-          </div>
-          <!-- More Details : END -->
-        </div>
-
-        <div class="col-12 col-xl-4">
           <!-- Vehicle : START -->
           <div class="lv-card lv-vehicle" v-if="hasVehicle">
             <div class="lv-card-header">
@@ -232,13 +190,69 @@
             <div class="lv-card-header">
               <h4 class="lv-card-title">Vehicle of Interest</h4>
             </div>
-            <div class="lv-empty-state">
+            <div class="lv-skel-vehicle" v-if="loading">
+              <span class="lv-skel lv-skel-photo"></span>
+              <span class="lv-skel"></span>
+              <span class="lv-skel"></span>
+            </div>
+            <div class="lv-empty-state" v-else>
               <i class="bx bx-car"></i>
               <span>No vehicle is linked to this lead.</span>
             </div>
           </div>
           <!-- Vehicle : END -->
+
+          <!-- More Details : START -->
+          <div class="lv-card">
+            <div class="lv-card-header">
+              <h4 class="lv-card-title">More Details</h4>
+              <span class="lv-card-hint" v-if="otherDataEntries.length"
+                >{{ otherDataEntries.length }}
+                {{ otherDataEntries.length == 1 ? "field" : "fields" }}</span
+              >
+            </div>
+            <div class="lv-skel-block" v-if="loading">
+              <span class="lv-skel" v-for="n in 6" :key="'sk' + n"></span>
+            </div>
+            <div class="lv-kv-grid" v-else-if="otherDataEntries.length">
+              <div
+                class="lv-kv"
+                v-for="entry in otherDataEntries"
+                :key="'other_data_' + entry.key"
+              >
+                <span class="lv-label text-capitalize">{{
+                  formatHeader(entry.key)
+                }}</span>
+                <a
+                  v-if="entry.isUrl"
+                  class="lv-value lv-prewrap lv-ext-link"
+                  :href="entry.value"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ entry.value }}</a
+                >
+                <span v-else class="lv-value lv-prewrap">{{ entry.value }}</span>
+              </div>
+            </div>
+            <div class="lv-empty-state" v-else>
+              <i class="bx bx-detail"></i>
+              <span>No additional details were submitted with this lead.</span>
+            </div>
+
+            <div
+              class="lv-advisory"
+              v-if="priceAdvisory"
+              :key="'price_advisory'"
+            >
+              <h5 class="lv-subtitle text-capitalize">
+                {{ formatHeader("price_advisory") }}
+              </h5>
+              <div class="lv-advisory-body" v-html="priceAdvisory"></div>
+            </div>
+          </div>
+          <!-- More Details : END -->
         </div>
+
       </div>
     </section>
   </div>
@@ -256,6 +270,7 @@ export default {
   name: "LeadView",
   data() {
     return {
+      loading: true,
       active_image: 0,
       website: {
         placeholder: "",
@@ -363,13 +378,10 @@ export default {
           (key) =>
             key !== "price_advisory" && data[key] != null && data[key] !== ""
         )
-        .map((key) => ({
-          key,
-          value:
-            typeof data[key] === "object"
-              ? JSON.stringify(data[key])
-              : data[key],
-        }));
+        .map((key) => {
+          const value = this.formatOtherValue(data[key]);
+          return { key, value, isUrl: /^https?:\/\/\S+$/i.test(value) };
+        });
     },
     priceAdvisory() {
       const data = this.form.other_data;
@@ -513,6 +525,24 @@ export default {
         }
       });
     },
+    // Plain text for the "More Details" values: lists lose their [ ] and quotes
+    formatOtherValue(raw) {
+      let value = raw;
+      if (typeof value === "string" && /^\s*[\[{]/.test(value)) {
+        try {
+          value = JSON.parse(value);
+        } catch (e) {
+          return value;
+        }
+      }
+      if (Array.isArray(value)) {
+        return value
+          .map((v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v)))
+          .join(", ");
+      }
+      if (value !== null && typeof value === "object") return JSON.stringify(value);
+      return String(value);
+    },
     getLeadResponse(id) {
       const vm = this;
       axios({
@@ -523,6 +553,7 @@ export default {
         },
       })
         .then(({ data }) => {
+          this.loading = false;
           this.form = data;
           this.form.other_data = JSON.parse(data["other_data"]);
           if (data["stock_no"] != "" && data["stock_no"] != null) {
@@ -548,9 +579,12 @@ export default {
             phone: vm.form.phone,
             phoneFormat: vm.phoneFormat,
             email: vm.form.email,
+            loaded: true,
           });
         })
         .catch(({ response }) => {
+          this.loading = false;
+          Event.fire("get_lead_header", { loaded: true });
           let error = "There were some errors in retrieving the lead";
           const toast = new Toast(error);
           toast.fire();
@@ -590,7 +624,7 @@ export default {
   --lv-radius: 12px;
 
   /* bottom padding keeps content clear of the fixed Print / Convert / Edit bar */
-  padding: 1.15rem 1.25rem 5.5rem;
+  padding: 1.15rem 1.25rem 1.25rem;
   background: #f5f7fb;
   min-height: 100%;
   color: var(--lv-text);
@@ -750,8 +784,8 @@ export default {
     justify-content: space-between;
     gap: 1rem;
     padding: 0.75rem 1.25rem;
-    background: #eff6ff;
-    border-bottom: 1px solid #dbeafe;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
   }
   .lv-card-title {
     margin: 0;
@@ -784,6 +818,49 @@ export default {
     font-weight: 500;
     color: var(--lv-muted);
     margin-bottom: 0.15rem;
+  }
+  .lv-ext-link {
+    color: var(--lv-primary);
+    text-decoration: none;
+    word-break: break-all;
+    &:hover { text-decoration: underline; }
+  }
+  .lv-skel {
+    display: block;
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: lv-shimmer 1.3s ease infinite;
+  }
+  .lv-skel-block {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px 16px;
+    padding: 18px 20px;
+    .lv-skel { height: 34px; }
+  }
+  .lv-skel-vehicle {
+    display: grid;
+    gap: 12px;
+    padding: 18px 20px;
+    .lv-skel-photo { height: 130px; border-radius: 10px; }
+  }
+  &.is-loading {
+    .lv-value,
+    .lv-label {
+      color: transparent !important;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+      background-size: 400% 100%;
+      animation: lv-shimmer 1.3s ease infinite;
+      width: fit-content;
+      min-width: 90px;
+      user-select: none;
+    }
+    .lv-value { min-height: 18px; margin-top: 4px; }
+    .lv-label { min-height: 12px; min-width: 60px; }
+    .lv-pill { color: transparent !important; background: transparent !important; }
   }
   .lv-value {
     display: block;
@@ -1020,5 +1097,9 @@ export default {
       font-size: 1.161rem;
     }
   }
+}
+@keyframes lv-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
 }
 </style>

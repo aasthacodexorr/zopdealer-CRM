@@ -2,7 +2,7 @@
   <tr
     :id="'inventory_' + item.inventory_id"
     class="inventory-table-row"
-    :class="{ 'row-selected': isSelected || checkValue === '1', 'row-compact': isCompact }"
+    :class="{ 'row-selected': isSelected || checkValue === '1', 'row-compact': isCompact, 'row-last-viewed': isLastViewed }"
   >
     <!-- Checkbox -->
     <td class="col-checkbox" @click.stop>
@@ -343,7 +343,29 @@ export default {
     InventoryItemOdometerComponent,
     InventoryActionMenu,
   },
+  data() {
+    let lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_inventory_last_viewed") || "";
+    } catch (e) {}
+    return { lastViewedId: lastViewed };
+  },
+  mounted() {
+    if (this.isLastViewed) {
+      this.$nextTick(() => {
+        if (this.$el && this.$el.scrollIntoView) {
+          this.$el.scrollIntoView({ block: "center", behavior: "auto" });
+        }
+      });
+    }
+  },
   computed: {
+    isLastViewed() {
+      return (
+        this.lastViewedId !== "" &&
+        String(this.item.inventory_id) === String(this.lastViewedId)
+      );
+    },
     displayExteriorColor() {
       const c = String((this.item && this.item.exterior_color) || "").trim();
       if (!c || c.toLowerCase() === "null" || c === "—" || c === "-") return "";
@@ -407,6 +429,15 @@ export default {
 
   &.row-selected {
     background-color: #eff6ff !important;
+  }
+
+  /* Row of the vehicle the user just came back from */
+  &.row-last-viewed {
+    background-color: #fff8e1 !important;
+    animation: zd-row-flash 1.6s ease-out 1;
+    td:first-child {
+      box-shadow: inset 3px 0 0 #f59e0b;
+    }
   }
 
   td {
@@ -1254,5 +1285,9 @@ tr.row-compact {
   .icon-tile.is-off {
     cursor: default !important;
   }
+}
+@keyframes zd-row-flash {
+  0% { background-color: #fde68a; }
+  100% { background-color: #fff8e1; }
 }
 </style>

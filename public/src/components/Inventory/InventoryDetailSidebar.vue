@@ -1,7 +1,8 @@
 <template>
-  <div class="zd-ds-wrap">
+  <div class="zd-ds-wrap" :class="{ 'zd-ds-wrap--inline': inline }">
     <!-- Floating Arrow Toggle Button on Right Edge -->
     <button
+      v-if="!inline"
       type="button"
       class="zd-ds-toggle"
       :class="{ 'is-open': isOpen }"
@@ -17,6 +18,7 @@
     <aside
       v-if="isOpen"
       class="zd-ds-panel"
+      :class="{ 'zd-ds-panel--inline': inline }"
       :style="{ '--zd-ds-top': headerOffset + 'px' }"
       @mouseenter="cancelClose"
       @mouseleave="scheduleClose"
@@ -26,7 +28,6 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head">
             <span class="zd-ds-head-title">
-              <i class="bx bx-git-commit text-primary"></i>
               <span>Current Stage</span>
             </span>
             <button type="button" class="zd-ds-link" @click="toggleHistory">
@@ -99,7 +100,6 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head zd-ds-clickable" @click="workflowExpanded = !workflowExpanded">
             <span class="zd-ds-head-title">
-              <i class="bx bx-check-square text-primary"></i>
               <span>Workflow</span>
             </span>
             <span class="zd-ds-head-right">
@@ -153,7 +153,6 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head">
             <span class="zd-ds-head-title">
-              <i class="bx bx-dollar-circle text-primary"></i>
               <span>Profitability <small class="zd-ds-muted">(Estimated)</small></span>
             </span>
             <button
@@ -194,7 +193,6 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head">
             <span class="zd-ds-head-title">
-              <i class="bx bx-bar-chart-alt-2 text-primary"></i>
               <span>Performance <small class="zd-ds-muted">(Last 30 Days)</small></span>
             </span>
           </div>
@@ -249,7 +247,6 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head">
             <span class="zd-ds-head-title">
-              <i class="bx bx-bolt-circle text-primary"></i>
               <span>Quick Actions</span>
             </span>
           </div>
@@ -350,6 +347,11 @@ import { mapGetters } from "vuex";
 export default {
   name: "InventoryDetailSidebar",
   props: {
+    // Embedded in the page (General tab) instead of the floating drawer
+    inline: {
+      type: Boolean,
+      default: false,
+    },
     inventory: {
       type: Object,
       required: true,
@@ -569,6 +571,10 @@ export default {
     },
   },
   mounted() {
+    if (this.inline) {
+      this.isOpen = true;
+      if (this.inventoryId) this.loadSidebarData(this.inventoryId);
+    }
     this.measureHeader();
     window.addEventListener("resize", this.measureHeader);
     window.addEventListener("click", this.closeStageMenu);
@@ -712,7 +718,7 @@ export default {
       clearTimeout(this.closeTimer);
     },
     scheduleClose() {
-      if (!this.isOpen) return;
+      if (!this.isOpen || this.inline) return;
       clearTimeout(this.closeTimer);
       // short delay so the cursor can travel between the edge tab and the panel
       this.closeTimer = setTimeout(this.closeIfIdle, 300);
@@ -861,6 +867,11 @@ export default {
   width: 0;
   height: 0;
   overflow: visible;
+}
+
+.zd-ds-wrap.zd-ds-wrap--inline {
+  width: 100%;
+  height: auto;
 }
 
 .zd-ds-toggle {
@@ -1400,7 +1411,7 @@ export default {
 }
 
 @media (max-width: 1199.98px) {
-  .zd-ds-panel {
+  .zd-ds-panel:not(.zd-ds-panel--inline) {
     position: fixed;
     top: 64px;
     right: 0;
@@ -1408,6 +1419,53 @@ export default {
     height: calc(100vh - 64px);
     z-index: 1039;
     box-shadow: -6px 0 24px rgba(15, 23, 42, 0.12);
+  }
+}
+
+/* Embedded (General tab): a normal card in the page flow instead of the fixed drawer */
+.zd-ds-panel.zd-ds-panel--inline {
+  position: static;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  z-index: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+  .zd-ds-scroll {
+    overflow: visible;
+    padding: 0;
+    gap: 0;
+  }
+  /* one section: the cards become parts of it, separated by thin dividers */
+  .zd-ds-card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 0 16px;
+    &:last-child {
+      border-bottom: 0;
+    }
+    /* section title bar with a divider underneath, like the Vehicle Information header */
+    > .zd-ds-card-head {
+      margin: 0 0 14px;
+      padding: 0.6rem 16px;
+      min-height: 40px;
+      box-sizing: border-box;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .zd-ds-head-title {
+      font-size: 1.01rem;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    > :not(.zd-ds-card-head) {
+      margin-left: 16px;
+      margin-right: 16px;
+    }
   }
 }
 </style>

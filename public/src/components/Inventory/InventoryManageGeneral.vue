@@ -600,7 +600,14 @@
           </form>
         </div>
 
-        <!-- ===== Right card: Pricing & Financing (label above the input) ===== -->
+        <!-- ===== Right column: vehicle insights (stage, workflow, profitability...) ===== -->
+        <div class="zd-vi-side">
+          <slot name="side"></slot>
+        </div>
+      </div>
+
+      <!-- ===== Pricing & Financing, full width below (label above the input) ===== -->
+      <div class="zd-vi-row zd-vi-row--pricing">
         <div class="zd-vi-box zd-vi-right">
           <div class="card-header border-line-bottom-title">
             <h4 class="card-title">Pricing &amp; Financing</h4>
@@ -2853,8 +2860,14 @@ export default {
   }
 
   > .zd-vi-right {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  > .zd-vi-side {
     flex: 1 1 400px;
     min-width: 0;
+    align-self: flex-start;
   }
 }
 
@@ -2864,6 +2877,7 @@ export default {
     align-items: stretch;
 
     > .zd-vi-left,
+    > .zd-vi-side,
     > .zd-vi-right {
       flex: none;
       width: 100%;
@@ -3550,6 +3564,10 @@ export default {
   .card-header.border-line-bottom-title {
     padding: 0.6rem 16px !important;
     margin-bottom: 0 !important;
+    min-height: 40px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
   }
 
   .card-body {

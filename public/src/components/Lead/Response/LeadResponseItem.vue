@@ -18,26 +18,7 @@
         <span class="lr-custom-chk-box"></span>
       </label>
     </td>
-    <td class="lr-col-avatar">
-      <span class="lr-lead-cell">
-        <span
-          class="lr-avatar"
-          :style="avatarStyle(fullName)"
-          :title="fullName"
-          @click.prevent="openLeadResponse('avatar')"
-          >{{ initials(item.first_name, item.last_name) }}</span
-        >
-        <button
-          type="button"
-          class="lr-snapshot-btn"
-          title="View snapshot of details"
-          @click.prevent="showSnapshot()"
-        >
-          <i class="bx bx-search-alt"></i>
-        </button>
-      </span>
-    </td>
-    <template v-for="element in list">
+    <template v-for="element in displayColumns">
       <td
         style="cursor: pointer"
         exact
@@ -45,8 +26,25 @@
         @click.prevent="openLeadResponse(element.column)"
         v-if="element.visibility == '1'"
       >
+        <span v-if="element.component == 'name'" class="lr-lead-cell">
+          <span v-if="fullName" class="lr-cell-strong">{{ fullName }}</span>
+          <span v-else class="lr-cell-muted">—</span>
+          <button
+            type="button"
+            class="lr-snapshot-btn"
+            title="View snapshot of details"
+            @click.prevent.stop="showSnapshot()"
+          >
+            <i class="bx bx-search-alt"></i>
+          </button>
+        </span>
+        <span v-else-if="element.component == 'vehicle'" class="lr-vehicle-cell">
+          <span v-if="vehicleName" class="lr-cell-strong">{{ vehicleName }}</span>
+          <span v-else class="lr-cell-muted">—</span>
+          <small v-if="item.stock_no" class="lr-mono">Stock # {{ item.stock_no }}</small>
+        </span>
         <component
-          v-if="element.component == 'date'"
+          v-else-if="element.component == 'date'"
           v-bind="{ date: item[element.column] }"
           v-bind:is="components[element.component].component"
         ></component>
@@ -100,6 +98,7 @@
 <script>
 const moment = require("moment");
 import { mapGetters, mapActions } from "vuex";
+import { buildDisplayColumns } from "./leadDisplayColumns.js";
 import LeadResponseItemSelectComponent from "./LeadResponseItemSelectComponent.vue";
 
 const AVATAR_COLORS = [
@@ -287,6 +286,14 @@ export default {
         .join(" ");
     },
     ...mapGetters("leadResponseView", ["list"]),
+    displayColumns() {
+      return buildDisplayColumns(this.list);
+    },
+    vehicleName() {
+      return [this.item.year, this.item.make, this.item.model]
+        .filter((part) => part)
+        .join(" ");
+    },
     assigneeName() {
       return this.$helpers.assigneeName(this.allUsers, this.item.assignee, "");
     },
