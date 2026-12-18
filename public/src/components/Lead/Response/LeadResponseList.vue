@@ -2319,7 +2319,7 @@ export default {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 13.13px;
+    font-size: 14.625px;
     color: var(--lr-text);
 
     thead th {
@@ -2408,7 +2408,7 @@ export default {
       border-bottom: 1px solid #f1f5f9;
       vertical-align: middle;
       text-align: left;
-      font-size: 13.13px;
+      font-size: 14.625px;
       color: #1e293b;
       line-height: 1.35;
     }
@@ -2585,7 +2585,7 @@ export default {
     align-items: center;
     padding: 0.3rem 0.7rem;
     border-radius: 7px;
-    font-size: 13.13px;
+    font-size: 14.625px;
     font-weight: 500;
     white-space: nowrap;
     line-height: 1.2;

@@ -22,6 +22,12 @@
             <div class="zd-lh__title-row">
               <h2 class="zd-lh__name">{{ leadHeader.name || name || "Unnamed lead" }}</h2>
               <span
+                v-if="!leadHeader.loaded"
+                class="zd-lh__skel"
+                style="width: 190px; height: 28px"
+              ></span>
+              <span
+                v-else
                 class="zd-lh__assigned"
                 :class="{ 'is-empty': !leadHeader.hasAssignee }"
                 title="Assigned to"

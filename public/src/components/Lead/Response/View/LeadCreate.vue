@@ -1064,14 +1064,14 @@ export default {
   .lc-tone-gray { background: #f1f4f8; color: #5b6575; }
   .lc-card-title {
     margin: 0;
-    font-size: 1.0215rem;
+    font-size: 15.635px;
     font-weight: 600;
     color: var(--lc-text);
     white-space: nowrap;
   }
   .lc-card-hint {
     margin: 0;
-    font-size: 0.8705rem;
+    font-size: 13.615px;
     color: var(--lc-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1111,7 +1111,7 @@ export default {
   .lc-label {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 0.8705rem;
+    font-size: 14.12px;
     font-weight: 500;
     color: var(--lc-text-2);
     text-transform: none;
@@ -1135,7 +1135,7 @@ export default {
     border: 1px solid var(--lc-border);
     border-radius: 9px;
     background-color: var(--lc-surface);
-    font-size: 0.9715rem;
+    font-size: 14.625px;
     color: var(--lc-text);
     box-shadow: none;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -1211,7 +1211,7 @@ export default {
     }
     .vs__search,
     .vs__selected {
-      font-size: 0.9715rem;
+      font-size: 14.625px;
       color: var(--lc-text);
       margin-top: 0;
     }
