@@ -6,7 +6,12 @@
     data-toggle="modal"
     data-target="#carfaxValuationModal"
   >
+    <span v-if="pill" class="zd-cfx-pill">
+      <span class="zd-cfx-logo">CARFAX</span>
+      <span class="zd-cfx-text">Vehicle Valuation</span>
+    </span>
     <img
+      v-else
       src="https://zopsoftware-asset.b-cdn.net/media/carfax-marketvaluation.png"
       alt="Carfax Valuation"
       style="width: 150px;"
@@ -15,7 +20,7 @@
 </template>
 <script>
 export default {
-  props: ["app_metadata"],
+  props: ["app_metadata", "pill"],
   name: "CarfaxValuationCTA",
   data() {
     return {
@@ -75,5 +80,28 @@ export default {
 
 .btn-primary-glowing-button {
   animation: glowing 1.5s infinite alternate; /* Apply the animation */
+}
+
+.zd-cfx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.zd-cfx-logo {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 9.9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+}
+.zd-cfx-text {
+  color: #1d4ed8;
+  font-size: 12.6px;
+  font-weight: 600;
 }
 </style>

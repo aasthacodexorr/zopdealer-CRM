@@ -496,24 +496,6 @@
               :app_metadata="app_metadata"
               :time_zone="timeZoneName"
             >
-              <template #side>
-                <inventory-detail-sidebar
-                  v-if="updateView"
-                  inline
-                  :inventory="inventory"
-                  :inventory-id="$route.params.id"
-                  :days-in-stock="daysInStockNumber"
-                  :lead-count="getLeadCount"
-                  :can-show-website="canShowWebsite"
-                  :updated-at="updated_at"
-                  :active-tab-has-save="activeTabHasSave"
-                  :active-tab-dirty="activeTabDirty"
-                  :progress-info="progressInfo"
-                  @download-sticker="downloadWindowSticker"
-                  @print-recap="printInventoryRecap"
-                  @save-changes="saveChanges"
-                ></inventory-detail-sidebar>
-              </template>
             </inventory-manage-general>
             <inventory-manage-disclosure></inventory-manage-disclosure>
             <inventory-manage-gallery></inventory-manage-gallery>
@@ -646,7 +628,7 @@
         </div>
       </div>
       <inventory-detail-sidebar
-        v-if="updateView && active_top_tab !== 'general-tab'"
+        v-if="updateView"
         :inventory="inventory"
         :inventory-id="$route.params.id"
         :days-in-stock="daysInStockNumber"

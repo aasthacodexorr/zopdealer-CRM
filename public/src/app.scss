@@ -679,7 +679,10 @@ body.menu-collapsed .custom-footer-fixed-action-bar,
 /* VIN Input & Decode Button */
 #general-block-list #Vin-Number {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-  letter-spacing: 0.08em !important;
+  letter-spacing: 0.02em !important;
+  font-size: 13.5px !important;
+  padding-left: 8px !important;
+  padding-right: 6px !important;
   font-weight: 600 !important;
   text-transform: uppercase !important;
   color: #0f172a !important;

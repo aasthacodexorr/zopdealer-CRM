@@ -2,27 +2,62 @@
   <div class="zd-ds-wrap" :class="{ 'zd-ds-wrap--inline': inline }">
     <!-- Floating Arrow Toggle Button on Right Edge -->
     <button
-      v-if="!inline"
+      v-if="!inline && !isOpen"
       type="button"
       class="zd-ds-toggle"
-      :class="{ 'is-open': isOpen }"
-      :title="isOpen ? 'Close Vehicle Insights' : 'Open Vehicle Insights'"
+      :style="areaStyle"
+      title="Open Vehicle Insights"
       @mouseenter="openSidebar"
       @mouseleave="scheduleClose"
       @click="toggleSidebar"
     >
-      <i :class="isOpen ? 'bx bx-chevron-right' : 'bx bx-chevron-left'"></i>
+      <i class="bx bx-chevron-right"></i>
     </button>
+
+    <!-- Dim the page behind the open panel -->
+    <div
+      v-if="!inline && isOpen"
+      class="zd-ds-backdrop"
+      :style="areaStyle"
+      @click="toggleSidebar"
+    ></div>
 
     <!-- Collapsible Right Side Panel -->
     <aside
       v-if="isOpen"
       class="zd-ds-panel"
       :class="{ 'zd-ds-panel--inline': inline }"
-      :style="{ '--zd-ds-top': headerOffset + 'px' }"
+      :style="areaStyle"
       @mouseenter="cancelClose"
       @mouseleave="scheduleClose"
     >
+      <button
+        v-if="!inline"
+        type="button"
+        class="zd-ds-edgebtn"
+        title="Close"
+        @click="toggleSidebar"
+      >
+        <i class="bx bx-chevron-left"></i>
+      </button>
+      <div v-if="!inline" class="zd-ds-panelhead">
+        <span class="zd-ds-panelhead-title">
+          <i class="bx bx-check-circle"></i>Workflow
+        </span>
+        <span class="zd-ds-panelhead-count">{{ workflowDoneCount }} of {{ workflowTotalCount }}</span>
+        <button type="button" class="zd-ds-panelhead-x" title="Close" @click="toggleSidebar">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+      <div v-if="!inline" class="zd-ds-topprogress">
+        <div class="zd-ds-progress-track">
+          <div
+            class="zd-ds-progress-fill"
+            :style="{ width: workflowPercent + '%', backgroundColor: workflowBarColor }"
+          ></div>
+        </div>
+        <span class="zd-ds-progress-pct">{{ workflowPercent }}%</span>
+      </div>
       <div class="zd-ds-scroll">
         <!-- 1. Current Stage -->
         <div class="zd-ds-card">
@@ -100,7 +135,7 @@
         <div class="zd-ds-card">
           <div class="zd-ds-card-head zd-ds-clickable" @click="workflowExpanded = !workflowExpanded">
             <span class="zd-ds-head-title">
-              <span>Workflow</span>
+              <span>Workflow Checklist</span>
             </span>
             <span class="zd-ds-head-right">
               <span class="zd-ds-muted">{{ workflowDoneCount }} of {{ workflowTotalCount }} Complete</span>
@@ -120,12 +155,12 @@
 
           <div v-show="workflowExpanded" class="zd-ds-wf-body">
             <div class="zd-ds-wf-group">
-              <div class="zd-ds-wf-group-title">Acquisition</div>
+              <div class="zd-ds-wf-group-title">Acquisition <span class="zd-ds-wf-count">({{ acquisitionItems.filter((r) => r.done).length }}/{{ acquisitionItems.length }})</span><i class="bx bx-chevron-down"></i></div>
               <div v-for="row in acquisitionItems" :key="row.label" class="zd-ds-wf-row">
                 <span class="zd-ds-wf-left">
                   <i
                     class="bx"
-                    :class="row.done ? 'bxs-check-circle text-success' : 'bx-circle text-muted'"
+                    :class="row.done ? 'bxs-check-square text-success' : 'bx-square text-muted'"
                   ></i>
                   <span>{{ row.label }}</span>
                 </span>
@@ -134,12 +169,12 @@
             </div>
 
             <div class="zd-ds-wf-group">
-              <div class="zd-ds-wf-group-title">Retail Readiness</div>
+              <div class="zd-ds-wf-group-title">Retail Readiness <span class="zd-ds-wf-count">({{ readinessItems.filter((r) => r.done).length }}/{{ readinessItems.length }})</span><i class="bx bx-chevron-down"></i></div>
               <div v-for="row in readinessItems" :key="row.label" class="zd-ds-wf-row">
                 <span class="zd-ds-wf-left">
                   <i
                     class="bx"
-                    :class="row.done ? 'bxs-check-circle text-success' : 'bx-circle text-muted'"
+                    :class="row.done ? 'bxs-check-square text-success' : 'bx-square text-muted'"
                   ></i>
                   <span>{{ row.label }}</span>
                 </span>
@@ -393,6 +428,13 @@ export default {
     return {
       isOpen: false,
       headerOffset: 64,
+      areaTop: 150,
+      areaBottom: 72,
+      areaLeft: 0,
+      areaWidth: 0,
+      areaRight: 14,
+      panelWidth: 0,
+      areaHeight: 0,
       loadedForId: null,
       workflowExpanded: true,
       showProfit: false,
@@ -416,6 +458,20 @@ export default {
     };
   },
   computed: {
+    areaStyle() {
+      return {
+        "--zd-ds-top": this.headerOffset + "px",
+        "--zd-area-top": this.areaTop + "px",
+        "--zd-area-bottom": this.areaBottom + "px",
+        "--zd-area-left": this.areaLeft + "px",
+        "--zd-panel-right": this.areaRight + "px",
+        "--zd-panel-w": this.panelWidth ? this.panelWidth + "px" : "clamp(321px, 34vw, 375px)",
+        "--zd-bd-w": this.areaWidth ? this.areaWidth + "px" : "auto",
+        "--zd-bd-h": this.areaHeight ? this.areaHeight + "px" : "auto",
+        "--zd-bd-r": this.areaWidth ? "auto" : "0px",
+        "--zd-bd-b": this.areaWidth ? "auto" : this.areaBottom + "px",
+      };
+    },
     ...mapGetters("inventoryView", ["getSubStatues"]),
     subStatusOptions() {
       const list = Array.isArray(this.getSubStatues) && this.getSubStatues.length
@@ -708,6 +764,35 @@ export default {
       const header = document.querySelector(".main-header-navbar");
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
       this.headerOffset = bottom > 0 ? bottom : 64;
+      // The drawer covers only the content area: below the tabs, above the save bar
+      const content = document.querySelector(".inventory-manage-root .tab-content") ||
+        document.querySelector(".tab-content");
+      const bar = document.querySelector(".inventory-save-bar");
+      const c = content ? content.getBoundingClientRect() : null;
+      this.areaTop = c && c.top > this.headerOffset ? Math.round(c.top) : this.headerOffset + 110;
+      this.areaLeft = c ? Math.max(0, Math.round(c.left)) : 0;
+      this.areaBottom = bar
+        ? Math.max(0, Math.round(window.innerHeight - bar.getBoundingClientRect().top))
+        : 72;
+      // General tab: dim only the Pricing & Financing card the panel opens over
+      const card = document.querySelector("#general-block-list .zd-vi-right");
+      const r = card && card.offsetParent !== null ? card.getBoundingClientRect() : null;
+      if (r && r.width > 0) {
+        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight - 72;
+        const visBottom = Math.min(r.bottom, barTop - 6);
+        this.areaTop = Math.max(this.headerOffset, Math.round(r.top));
+        this.areaLeft = Math.round(r.left);
+        this.areaWidth = Math.round(r.width);
+        this.areaHeight = Math.max(120, Math.round(visBottom - this.areaTop));
+        this.areaBottom = Math.max(0, Math.round(window.innerHeight - visBottom));
+        this.areaRight = Math.max(0, Math.round(window.innerWidth - r.right));
+        this.panelWidth = Math.round(Math.min(556, Math.max(343, r.width * 0.664)));
+      } else {
+        this.areaRight = 14;
+        this.panelWidth = 0;
+        this.areaWidth = 0;
+        this.areaHeight = 0;
+      }
     },
     /* Hovering the edge tab opens the panel automatically; moving the cursor away closes it */
     openSidebar() {
@@ -737,6 +822,7 @@ export default {
       this.toggleSidebar();
     },
     toggleSidebar() {
+      this.measureHeader();
       this.isOpen = !this.isOpen;
       document.body.classList.toggle("zd-detail-sidebar-open", this.isOpen);
       if (this.isOpen && this.inventoryId && this.loadedForId !== this.inventoryId) {
@@ -876,55 +962,119 @@ export default {
 
 .zd-ds-toggle {
   position: fixed;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
+  right: 10px;
+  top: calc(var(--zd-area-top, 150px) + 40px);
+  width: 30px;
   height: 52px;
-  border: 1px solid #dbeafe;
-  border-right: 0;
-  border-radius: 10px 0 0 10px;
-  background: #2563eb;
-  color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 21.2px;
   cursor: pointer;
   z-index: 1040;
-  box-shadow: -3px 2px 10px rgba(37, 99, 235, 0.22);
-  transition: right 0.2s ease, background-color 0.15s ease;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
-    background: #1d4ed8;
+    background: #f1f5f9;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
   }
+}
 
-  &.is-open {
-    right: 340px;
-  }
+.zd-ds-backdrop {
+  position: fixed;
+  top: var(--zd-area-top, 150px);
+  left: var(--zd-area-left, 0);
+  right: var(--zd-bd-r, 0);
+  width: var(--zd-bd-w, auto);
+  height: var(--zd-bd-h, auto);
+  bottom: var(--zd-bd-b, var(--zd-area-bottom, 72px));
+  border-radius: 12px;
+  z-index: 1038;
+  background: rgba(15, 23, 42, 0.42);
 }
 
 .zd-ds-panel {
   position: fixed;
-  top: var(--zd-ds-top, 64px);
-  right: 0;
-  bottom: 0;
-  width: 340px;
-  max-width: 92vw;
-  height: calc(100vh - var(--zd-ds-top, 64px));
+  top: var(--zd-area-top, 150px);
+  right: var(--zd-panel-right, 14px);
+  bottom: var(--zd-area-bottom, 72px);
+  width: var(--zd-panel-w, 364px);
+  max-width: calc(100vw - 40px);
+  height: auto;
   z-index: 1039;
-  background: #f8fafc;
-  border-left: 1px solid #e2e8f0;
-  box-shadow: -6px 0 24px rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: -10px 0 32px rgba(15, 23, 42, 0.2);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
+}
+
+/* Round white button on the left edge of the open panel */
+.zd-ds-edgebtn {
+  position: absolute;
+  left: -18px;
+  top: 14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21.2px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+  z-index: 2;
+}
+
+.zd-ds-panelhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 10px 16px;
+  border-radius: 16px 16px 0 0;
+}
+.zd-ds-panelhead-title {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18.18px;
+  font-weight: 700;
+  color: #0f172a;
+  i {
+    font-size: 26px;
+    color: #2563eb;
+  }
+}
+.zd-ds-panelhead-count {
+  font-size: 14.13px;
+  font-weight: 600;
+  color: #2563eb;
+}
+.zd-ds-panelhead-x {
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  font-size: 24px;
+  line-height: 1;
+  padding: 2px;
+  cursor: pointer;
 }
 
 .zd-ds-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
+  border-radius: 0 0 16px 16px;
+  padding: 4px 16px 16px 24px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1466,6 +1616,76 @@ export default {
       margin-left: 16px;
       margin-right: 16px;
     }
+  }
+}
+
+/* ===== Drawer content, flat like the client design (not used by the inline variant) ===== */
+.zd-ds-topprogress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 6px 16px;
+  .zd-ds-progress-track {
+    flex: 1 1 auto;
+  }
+}
+.zd-ds-panel:not(.zd-ds-panel--inline) {
+  .zd-ds-scroll {
+    padding: 4px 16px 16px 16px;
+    gap: 4px;
+  }
+  .zd-ds-card {
+    border: 0;
+    border-radius: 0;
+    padding: 6px 0 8px;
+    background: transparent;
+  }
+  .zd-ds-card .zd-ds-progress-row {
+    display: none;
+  }
+  .zd-ds-card-head .zd-ds-head-right .zd-ds-muted {
+    display: none;
+  }
+  .zd-ds-head-title {
+    font-size: 16.15px;
+    font-weight: 700;
+  }
+  .zd-ds-wf-group {
+    margin-top: 8px;
+  }
+  .zd-ds-wf-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 14.13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #0f172a;
+    .zd-ds-wf-count {
+      font-weight: 600;
+    }
+    i {
+      margin-left: auto;
+      font-size: 20px;
+    }
+  }
+  .zd-ds-wf-right:not(.is-done) {
+    visibility: hidden;
+  }
+  .zd-ds-wf-right.is-done {
+    color: #2563eb;
+    font-weight: 700;
+  }
+  .zd-ds-wf-row {
+    padding: 3px 8px;
+  }
+  .zd-ds-wf-left i {
+    font-size: 22px;
   }
 }
 </style>
