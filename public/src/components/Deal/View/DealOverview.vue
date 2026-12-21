@@ -1,0 +1,1024 @@
+<template>
+  <div class="tab-pane active zd-do" :class="{ 'zd-loading': !loaded }" id="deal-general-panel" role="tabpanel" aria-labelledby="General">
+    <div class="zd-do-wrap">
+      <!-- ============ Row 1 : vehicle / trade-in / deal info ============ -->
+      <div class="zd-card zd-top">
+        <div class="zd-top-vehicle">
+          <div class="zd-top-img">
+            <img v-if="vehicleImage" :src="vehicleImage" alt="Vehicle" @error="vehicleImage = ''" />
+            <i v-else class="bx bx-car"></i>
+          </div>
+          <div class="zd-top-text">
+            <div v-if="!loaded" class="zd-skel" style="width: 190px; height: 20px"></div>
+            <h3 v-else class="zd-top-title">{{ vehicleTitle }}</h3>
+            <div class="zd-top-sub">
+              <span>{{ vehicle.exterior_color || "—" }}</span>
+              <span class="zd-bar"></span>
+              <span>{{ vehicle.interior_color || "—" }}</span>
+            </div>
+            <div class="zd-top-line">Stock: <b>{{ vehicle.stock_no || "—" }}</b></div>
+            <div class="zd-top-line">VIN: <b>{{ vehicle.vin || "—" }}</b></div>
+          </div>
+        </div>
+
+        <div class="zd-top-trade">
+          <i class="bx bx-transfer zd-swap"></i>
+          <div class="zd-top-img zd-top-img--sm">
+            <i class="bx bx-car"></i>
+          </div>
+          <div class="zd-top-text">
+            <h3 class="zd-top-title">{{ tradeTitle }}</h3>
+            <div class="zd-top-sub">
+              <span>{{ trade.exterior_color || "—" }}</span>
+            </div>
+            <div class="zd-top-line">Odometer: <b>{{ tradeOdometer }}</b></div>
+            <div class="zd-top-line">Trade Value: <b class="zd-strong">{{ money(trade.trade_value) }}</b></div>
+          </div>
+        </div>
+
+        <div class="zd-top-info">
+          <i class="bx bx-calendar zd-top-cal"></i>
+          <div class="zd-top-grid">
+            <div class="zd-field">
+              <label>Deal Date</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.date }">
+                <input class="zd-date" type="date" :value="dateInput" :disabled="locked || saving.date" @change="saveDeal({ date: $event.target.value })" />
+              </span>
+            </div>
+            <div class="zd-field">
+              <label>Sales Rep</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesperson, 'is-open': openDd === 'salesperson' }" @click.stop="toggleDd('salesperson')">
+                <span class="zd-v">{{ userName(deal.salesperson) }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'salesperson'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('salesperson')" :key="'sp' + o.value" :class="{ sel: String(deal.salesperson) === String(o.value) }" @click="pick('salesperson', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+            <div class="zd-field">
+              <label>Sales Type</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesType, 'is-open': openDd === 'salesType' }" @click.stop="toggleDd('salesType')">
+                <span class="zd-v">{{ salesType }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'salesType'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('salesType')" :key="'st' + o.value" :class="{ sel: o.label === salesType }" @click="pick('salesType', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+            <div class="zd-field">
+              <label>Sales Manager</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.approved_by, 'is-open': openDd === 'approved_by' }" @click.stop="toggleDd('approved_by')">
+                <span class="zd-v">{{ userName(deal.approved_by) }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'approved_by'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('approved_by')" :key="'ab' + o.value" :class="{ sel: String(deal.approved_by) === String(o.value) }" @click="pick('approved_by', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Row 2 : 3 columns ============ -->
+      <div class="zd-cols">
+        <!-- LEFT -->
+        <div class="zd-col zd-col--left">
+          <div class="zd-card">
+            <div class="zd-card-head">
+              <h4><i class="bx bx-user"></i>Customer Information</h4>
+              <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
+            </div>
+            <div class="zd-card-body">
+              <div class="zd-frow"><span class="zd-fl">Primary Customer</span><span class="zd-box zd-box--wrap"><span class="zd-v">{{ fullName(primary) }}</span></span></div>
+              <div class="zd-frow has-btn">
+                <span class="zd-fl">Phone</span>
+                <span class="zd-box"><span class="zd-v">{{ phoneFmt(bestPhone(primary)) }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="bestPhone(primary) ? 'tel:' + bestPhone(primary) : null"><i class="bx bx-phone-call"></i></a>
+              </div>
+              <div class="zd-frow has-btn" v-if="otherPhone(primary)">
+                <span class="zd-fl">Mobile</span>
+                <span class="zd-box"><span class="zd-v">{{ phoneFmt(otherPhone(primary)) }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="'tel:' + otherPhone(primary)"><i class="bx bx-phone-call"></i></a>
+              </div>
+              <div class="zd-frow has-btn">
+                <span class="zd-fl">Email</span>
+                <span class="zd-box zd-box--wrap"><span class="zd-v">{{ primary.email || "—" }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="primary.email ? 'mailto:' + primary.email : null"><i class="bx bx-envelope"></i></a>
+              </div>
+              <div class="zd-frow"><span class="zd-fl">Relationship</span><span class="zd-box" title="The primary customer is always the buyer"><span class="zd-v">Buyer</span><i class="bx bx-chevron-down"></i></span></div>
+            </div>
+          </div>
+
+          <div class="zd-card">
+            <div class="zd-card-head">
+              <h4><i class="bx bx-group"></i>Co-Applicant Information</h4>
+              <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
+            </div>
+            <div class="zd-card-body">
+              <div class="zd-frow"><span class="zd-fl">Co-Applicant</span><span class="zd-box zd-box--wrap"><span class="zd-v">{{ hasCo ? fullName(secondary) : "No co-applicant" }}</span></span></div>
+              <div class="zd-frow has-btn">
+                <span class="zd-fl">Phone</span>
+                <span class="zd-box"><span class="zd-v">{{ phoneFmt(bestPhone(secondary)) }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="bestPhone(secondary) ? 'tel:' + bestPhone(secondary) : null"><i class="bx bx-phone-call"></i></a>
+              </div>
+              <div class="zd-frow has-btn" v-if="otherPhone(secondary)">
+                <span class="zd-fl">Mobile</span>
+                <span class="zd-box"><span class="zd-v">{{ phoneFmt(otherPhone(secondary)) }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="'tel:' + otherPhone(secondary)"><i class="bx bx-phone-call"></i></a>
+              </div>
+              <div class="zd-frow has-btn">
+                <span class="zd-fl">Email</span>
+                <span class="zd-box zd-box--wrap"><span class="zd-v">{{ secondary.email || "—" }}</span></span>
+                <a class="zd-sq zd-sq--green" :href="secondary.email ? 'mailto:' + secondary.email : null"><i class="bx bx-envelope"></i></a>
+              </div>
+              <div class="zd-frow"><span class="zd-fl">Relationship</span><span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.coType, 'is-open': openDd === 'coType' }" @click.stop="hasCo && toggleDd('coType')">
+                  <span class="zd-v">{{ coLabel }}</span><i class="bx bx-chevron-down"></i>
+                  <ul v-if="openDd === 'coType'" class="zd-dd" @click.stop>
+                    <li v-for="o in ddOptions('coType')" :key="'ct' + o.value" :class="{ sel: o.value === secondaryType }" @click="pick('coType', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                  </ul>
+                </span></div>
+            </div>
+          </div>
+
+          <div class="zd-card">
+            <div class="zd-card-head">
+              <h4><i class="bx bx-file"></i>Disclosures</h4>
+            </div>
+            <div class="zd-card-body">
+              <div class="zd-disc" :class="{ 'is-open': discOpen }" @click="discOpen = !discOpen">
+                <span class="zd-disc-text">{{ deal.disclosure || "No disclosures added." }}</span>
+                <i class="bx" :class="discOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE : worksheet -->
+        <div class="zd-col zd-col--mid">
+          <div class="zd-card">
+            <div class="zd-card-head">
+              <h4><i class="bx bx-calculator"></i>Worksheet / Deal Structure</h4>
+              <div class="zd-head-right">
+                <span class="zd-seg">
+                  <span :class="{ on: showFinance }" @click="wsView = 'finance'">Finance</span>
+                  <span :class="{ on: !showFinance }" @click="wsView = 'cash'">Cash</span>
+                </span>
+                <a class="zd-soft-btn" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-refresh"></i> Roll A Deal</a>
+              </div>
+            </div>
+            <div class="zd-card-body zd-ws" :class="{ 'zd-ws--cash': !showFinance }">
+              <div class="zd-ws-col">
+                <h5>Deal Structure</h5>
+                <div class="zd-wrow" :class="{ 'has-act': r.add }" v-for="r in structureRows" :key="r.label">
+                  <span class="zd-fl">{{ r.label }}</span>
+                  <span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(r.value) }}</span></span>
+                  <a v-if="r.add" class="zd-plus" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i></a>
+                  <a v-if="r.add" class="zd-list" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-list-ul"></i></a>
+                </div>
+                <div class="zd-wrow">
+                  <span class="zd-fl">Tax Type</span>
+                  <span class="zd-box zd-box--link" title="Recalculates the deal: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ taxType }}</span><i class="bx bx-chevron-down"></i></span>
+                </div>
+              </div>
+              <div class="zd-ws-col zd-ws-col--fin" v-if="showFinance">
+                <h5>Finance
+                  <label class="zd-override"><input type="checkbox" disabled :checked="finance.override_finance_calculation == '1'" /> Override Finance Calculation</label>
+                </h5>
+                <div class="zd-wrow"><span class="zd-fl">Total Amount</span><span class="zd-box zd-box--money zd-box--grey"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.total_amount) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Total Amortization</span><span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(totalAmortization) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Finance Commission</span><span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.finance_commission) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Rate</span><span class="zd-box"><span class="zd-v">{{ num(finance.interest_rate) }} %</span></span></div>
+                <div class="zd-wrow">
+                  <span class="zd-fl">Interest Type</span>
+                  <span class="zd-radios">
+                    <label><i class="bx" :class="finance.interest_rate_type == 'Variable' ? 'bx-radio-circle' : 'bx-radio-circle-marked'"></i> Fixed</label>
+                    <label><i class="bx" :class="finance.interest_rate_type == 'Variable' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Variable</label>
+                  </span>
+                </div>
+                <div class="zd-wrow"><span class="zd-fl">Term (Months)</span><span class="zd-box zd-box--link" title="Recalculates the payment: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ finance.term || 0 }}</span><i class="bx bx-chevron-down"></i></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment Frequency</span><span class="zd-box zd-box--link" title="Recalculates the payment: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ finance.payment_frequency || "Monthly" }}</span><i class="bx bx-chevron-down"></i></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Amount</span><span class="zd-box zd-box--plain"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.interest_amount) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment</span><span class="zd-box zd-box--money zd-box--grey zd-box--bold"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.emi_amount) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Lien Holder</span><span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.lien }"><input class="zd-text" type="text" placeholder="—" :value="finance.lien_holder_name" :disabled="locked || saving.lien" @change="saveLien($event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">First Payment Date</span><span class="zd-box"><i class="bx bx-calendar zd-pre"></i><span class="zd-v">{{ firstPayment }}</span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT : summary -->
+        <div class="zd-col zd-col--right">
+          <div class="zd-card">
+            <div class="zd-card-head">
+              <h4><i class="bx bx-calculator"></i>Deal Summary</h4>
+            </div>
+            <div class="zd-card-body zd-sum">
+              <div class="zd-srow" v-for="r in summaryRows" :key="r.label" :class="{ 'is-total': r.total }">
+                <span class="zd-sico" :class="'zd-sico--' + r.icon"><i class="bx" :class="r.icon == 'plus' ? 'bx-plus' : r.icon == 'minus' ? 'bx-minus' : 'bx-calculator'"></i></span>
+                <span class="zd-sl">{{ r.label }}</span>
+                <span class="zd-sv" :class="{ 'is-neg': r.neg }">{{ r.neg ? "(" + money(r.value) + ")" : money(r.value) }}</span>
+              </div>
+              <div class="zd-fin-pay" v-if="showFinance">
+                <i class="bx bx-car"></i>
+                <div>
+                  <small>Finance Payment</small>
+                  <div class="zd-fin-big">{{ money(finance.emi_amount) }} / {{ finance.payment_frequency || "Monthly" }}</div>
+                  <span>{{ finance.term || 0 }} Months @ {{ num(finance.interest_rate) }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Row 3 : fees / accessories / warranties / guarantees / insurances ============ -->
+      <div class="zd-card zd-sec" v-for="sec in sections" :key="sec.key">
+        <div class="zd-sec-head" @click="toggle(sec.key)">
+          <span class="zd-sec-ico"><i class="bx" :class="sec.icon"></i></span>
+          <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
+          <a class="zd-add" @click.stop.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i> {{ sec.add }}</a>
+          <i class="bx zd-chev" :class="open[sec.key] ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
+        </div>
+        <div class="zd-sec-body" v-show="open[sec.key]">
+          <table class="zd-table">
+            <thead>
+              <tr>
+                <th v-for="c in sec.cols" :key="c" :class="{ 'is-num': c == 'Amount' || c == 'Taxes' }">{{ c }}</th>
+                <th class="is-act">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!loaded" v-for="n in 2" :key="'sk' + n" class="zd-skel-row">
+                <td :colspan="sec.cols.length + 1"><div class="zd-skel" style="height: 18px"></div></td>
+              </tr>
+              <tr v-for="it in sec.items" :key="sec.key + it.id">
+                <td v-for="(c, i) in sec.cols" :key="c" :class="{ 'is-num': c == 'Amount' || c == 'Taxes' }">
+                  <span v-if="c == 'Amount' || c == 'Taxes'" class="zd-chip">$ {{ num(sec.cell(it, c)) }}</span>
+                  <span v-else>{{ sec.cell(it, c) || "—" }}</span>
+                </td>
+                <td class="is-act"><a class="zd-kebab" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-dots-vertical-rounded"></i></a></td>
+              </tr>
+              <tr v-if="loaded && sec.items.length == 0" class="zd-empty-row">
+                <td :colspan="sec.cols.length + 1">
+                  <div class="zd-empty">
+                    <i class="bx" :class="sec.emptyIcon"></i>
+                    <span>No {{ sec.title.toLowerCase() }} added yet.</span>
+                    <a @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i> {{ sec.add }}</a>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import moment from "moment";
+import Toast from "../../../library/Toast";
+
+export default {
+  name: "DealOverview",
+  props: {
+    id: { required: true },
+    allUsers: { type: Array, default: () => [] },
+    deal_type: { type: String, default: "Cash" },
+    retail_or_wholesale_flag: { default: 0 },
+  },
+  data() {
+    return {
+      loaded: false,
+      deal: {},
+      vehicle: {},
+      vehicleImage: "",
+      trade: {},
+      primary: {},
+      secondary: {},
+      hasCo: false,
+      breakdown: {},
+      finance: {},
+      lists: { fees: [], accessories: [], warranties: [], guarantee: [], insurances: [] },
+      discOpen: false,
+      openDd: null,
+      wsView: '',
+      saving: { coType: false, date: false, salesperson: false, approved_by: false, salesType: false, lien: false },
+      primaryId: null,
+      secondaryId: null,
+      secondaryType: 'co-buyer',
+      open: { fees: true, accessories: true, warranties: true, guarantee: true, insurances: true },
+    };
+  },
+  computed: {
+    coLabel() {
+      return this.secondaryType === "co-signer" ? "Co-Signer" : "Co-Buyer";
+    },
+    locked() {
+      return String(this.deal.lock) === "1";
+    },
+    dateInput() {
+      const d = moment(this.deal.date);
+      return d.isValid() ? d.format("YYYY-MM-DD") : "";
+    },
+    /* view switch only (does not change the deal): defaults to the deal's own type */
+    showFinance() {
+      return this.wsView ? this.wsView === "finance" : this.isFinanced;
+    },
+    isFinanced() {
+      return (this.deal.type || this.deal_type) === "Financed";
+    },
+    dealDate() {
+      const d = moment(this.deal.date);
+      return d.isValid() ? d.format("MM/DD/YYYY") : "—";
+    },
+    salesType() {
+      const kind = String(this.deal.retail_or_wholesale_flag ?? this.retail_or_wholesale_flag) === "1" ? "Wholesale" : "Retail";
+      return `${kind} · ${this.deal.type || this.deal_type}`;
+    },
+    vehicleTitle() {
+      const v = this.vehicle;
+      const t = [v.year, v.make, v.model].filter(Boolean).join(" ");
+      return t || "No vehicle selected";
+    },
+    tradeTitle() {
+      const v = this.trade;
+      const t = [v.year, v.make, v.model].filter(Boolean).join(" ");
+      return t || "No trade-in";
+    },
+    tradeOdometer() {
+      return this.trade.odometer ? `${Number(this.trade.odometer).toLocaleString()} ${this.trade.km_miles || ""}`.trim() : "—";
+    },
+    taxType() {
+      return this.breakdown.purchase_tax_type || "—";
+    },
+    firstPayment() {
+      const d = moment(this.finance.first_payment_date, ["MM/DD/YYYY", moment.ISO_8601]);
+      return d.isValid() ? d.format("MM/DD/YYYY") : "—";
+    },
+    totalAmortization() {
+      return (Number(this.finance.emi_amount) || 0) * (Number(this.finance.term) || 0);
+    },
+    structureRows() {
+      const b = this.breakdown;
+      return [
+        { label: "Selling Price", value: b.purchase_price },
+        { label: "Dealer Guarantee", value: this.sum(this.lists.guarantee) },
+        { label: "Extended Warranty", value: this.sum(this.lists.warranties), add: true },
+        { label: "Fees", value: this.sum(this.lists.fees), add: true },
+        { label: "Accessories", value: this.sum(this.lists.accessories), add: true },
+        { label: "Total Insurance", value: this.sum(this.lists.insurances) },
+      ];
+    },
+    summaryRows() {
+      const b = this.breakdown;
+      return [
+        { label: "Selling Price", value: b.purchase_price, icon: "plus" },
+        { label: "Extended Warranty", value: this.sum(this.lists.warranties), icon: "plus" },
+        { label: "Fees", value: this.sum(this.lists.fees), icon: "plus" },
+        { label: "Accessories", value: this.sum(this.lists.accessories), icon: "plus" },
+        { label: "Subtotal", value: b.subtotal, icon: "calc" },
+        { label: "Trade Value", value: b.trade_value, icon: "minus", neg: true },
+        { label: "Net Difference", value: b.net_difference, icon: "calc" },
+        { label: "Taxes", value: b.total_tax_amount, icon: "plus" },
+        { label: "Licence Fee", value: b.licence_fee, icon: "plus" },
+        { label: "Lien Registration Fee", value: b.lien_registration_fee, icon: "plus" },
+        { label: "Total Balance Due", value: b.total_balance_due, icon: "calc", total: true },
+      ];
+    },
+    sections() {
+      const L = this.lists;
+      const tax = (it) => it.tax_amount_total || it.tax_amount || 0;
+      return [
+        {
+          key: "fees", title: "Fees", icon: "bx-dollar-circle", emptyIcon: "bx-package", add: "Add Fee",
+          items: L.fees, cols: ["Name", "Description", "Amount", "Tax Type", "Taxes"],
+          cell: (it, c) => ({ Name: it.name, Description: it.description, Amount: it.amount, "Tax Type": it.tax_type, Taxes: tax(it) }[c]),
+        },
+        {
+          key: "accessories", title: "Accessories", icon: "bx-customize", emptyIcon: "bx-package", add: "Add Accessory",
+          items: L.accessories, cols: ["Name", "Description", "Amount", "Tax Type", "Taxes"],
+          cell: (it, c) => ({ Name: it.name, Description: it.description, Amount: it.amount, "Tax Type": it.tax_type, Taxes: tax(it) }[c]),
+        },
+        {
+          key: "warranties", title: "Warranties", icon: "bxs-shield", emptyIcon: "bx-shield", add: "Add Warranty",
+          items: L.warranties, cols: ["Company Name", "Description", "Amount", "Tax Type", "Taxes"],
+          cell: (it, c) => ({ "Company Name": it.company_name, Description: it.description, Amount: it.amount, "Tax Type": it.tax_type, Taxes: tax(it) }[c]),
+        },
+        {
+          key: "guarantee", title: "Guarantees", icon: "bxs-shield-alt-2", emptyIcon: "bx-shield", add: "Add Guarantee",
+          items: L.guarantee, cols: ["Company Name", "Description", "Amount", "Tax Type", "Taxes"],
+          cell: (it, c) => ({ "Company Name": it.company_name, Description: it.description, Amount: it.amount, "Tax Type": it.tax_type, Taxes: tax(it) }[c]),
+        },
+        {
+          key: "insurances", title: "Insurances", icon: "bxs-first-aid", emptyIcon: "bx-shield", add: "Add Insurance",
+          items: L.insurances, cols: ["Type", "Description", "Amount", "Tax Type", "Taxes"],
+          cell: (it, c) => ({ Type: it.type, Description: it.description, Amount: it.amount, "Tax Type": it.tax_type, Taxes: tax(it) }[c]),
+        },
+      ];
+    },
+  },
+  methods: {
+    toggleDd(key) {
+      if (this.locked || this.saving[key]) return;
+      this.openDd = this.openDd === key ? null : key;
+    },
+    closeDd() {
+      this.openDd = null;
+    },
+    ddOptions(key) {
+      const users = this.allUsers || [];
+      if (key === "salesperson")
+        return users.filter((u) => ["Staff", "Owner", "Manager"].includes(u.role)).map((u) => ({ value: u.user_id, label: u.name }));
+      if (key === "approved_by")
+        return users.filter((u) => ["Owner", "Manager"].includes(u.role)).map((u) => ({ value: u.user_id, label: u.name }));
+      if (key === "coType") return [{ value: "co-buyer", label: "Co-Buyer" }, { value: "co-signer", label: "Co-Signer" }];
+      return [
+        { value: "0|Cash", label: "Retail · Cash" },
+        { value: "0|Financed", label: "Retail · Financed" },
+        { value: "1|Cash", label: "Wholesale · Cash" },
+        { value: "1|Financed", label: "Wholesale · Financed" },
+      ];
+    },
+    setType(type) {
+      if (this.locked || this.saving.salesType) return;
+      this.pick("salesType", String(this.deal.retail_or_wholesale_flag ?? this.retail_or_wholesale_flag ?? 0) + "|" + type);
+    },
+    pick(key, value) {
+      this.openDd = null;
+      if (key === "salesType") {
+        const [flag, type] = String(value).split("|");
+        const sameFlag = String(this.deal.retail_or_wholesale_flag ?? 0) === flag;
+        const sameType = (this.deal.type || this.deal_type) === type;
+        if (sameFlag && sameType) return;
+        const warn = [];
+        if (flag === "1" && !sameFlag) warn.push("a wholesale deal removes its accessories, warranties, insurances, guarantees, finance and trade-in");
+        if (type !== "Financed" && !sameType) warn.push("a cash deal removes its finance details");
+        const save = () => this.saveDeal({ retail_or_wholesale_flag: flag, type: type }, "salesType");
+        if (!warn.length) return save();
+        this.$swal({
+          showConfirmButton: true,
+          showCancelButton: true,
+          cancelButtonText: "Back",
+          confirmButtonText: "Change it",
+          toast: false,
+          position: "center",
+          text: "Making this " + warn.join(" and ") + ". Continue?",
+        }).then((result) => {
+          if (result.isConfirmed) save();
+        });
+      } else if (key === "coType") {
+        if (value === this.secondaryType) return;
+        const prev = this.secondaryType;
+        this.secondaryType = value;
+        this.saveDeal({}, "coType", () => (this.secondaryType = prev));
+      } else {
+        this.saveDeal({ [key]: value }, key);
+      }
+    },
+    /* Same payload the Deal Details form sends (the update endpoint rebuilds customers / vehicle from it). */
+    saveDeal(patch, flag, onFail) {
+      if (this.locked) return;
+      const key = flag || Object.keys(patch)[0];
+      const d = Object.assign({}, this.deal, patch);
+      const fmt = (v) => {
+        const m = moment(v);
+        return m.isValid() ? m.format("MM/DD/YYYY") : "";
+      };
+      const fd = new FormData();
+      const add = (k, v) => {
+        if (v !== null && v !== undefined) fd.append(k, v);
+      };
+      add("type", d.type || "Cash");
+      add("import_inventory", false);
+      add("inventory_sub_status", (this.vehicle && this.vehicle.sub_status) || "Available For Sale");
+      add("mark_inventory_as_sold", false);
+      add("date", /^\d{4}-\d{2}-\d{2}/.test(String(d.date)) ? fmt(d.date) : d.date);
+      add("retail_or_wholesale_flag", d.retail_or_wholesale_flag ?? 0);
+      add("status", d.status || "Open");
+      const dt = moment(d.delivery_date_time);
+      add("delivery_date", dt.isValid() ? dt.format("MM/DD/YYYY") : null);
+      add("delivery_time", dt.isValid() ? dt.format("HH:mm") : null);
+      add("note", d.note || "");
+      add("disclosure", d.disclosure || "");
+      add("condition", d.condition || "");
+      add("approved_by", d.approved_by || "");
+      add("salesperson", d.salesperson || "");
+      add("cancellation_date", fmt(d.cancellation_date));
+      add("close_date", fmt(d.close_date));
+      add("brand", d.brand || "");
+      add("certified", d.certified || "");
+      if (this.primaryId) {
+        fd.append("primary_customer", this.primaryId);
+        fd.append("primary_customer_type", "primary_customer");
+      }
+      if (this.secondaryId) {
+        fd.append("secondary_customer", this.secondaryId);
+        fd.append("secondary_customer_type", this.secondaryType);
+      }
+      const inv = this.deal.inventory && this.deal.inventory[0];
+      if (inv && inv.stock_no) {
+        fd.append("inventory", inv.stock_no);
+        if (inv.odometer) fd.append("odometer", inv.odometer);
+      }
+      fd.append("delivery_date_time", dt.isValid() ? dt : null);
+
+      const previous = Object.assign({}, this.deal);
+      this.deal = d;
+      this.saving[key] = true;
+      const toast = new Toast("Updating deal ...");
+      toast.fire();
+      axios({
+        method: "post",
+        url: window.location.origin + "/api/business/deals/update/" + this.id,
+        data: fd,
+        headers: Object.assign({ "Content-Type": "multipart/form-data" }, this.headers()),
+      })
+        .then(({ data }) => {
+          toast.success((data && data.success) || "Deal updated successfully.");
+          toast.close();
+          if (patch.retail_or_wholesale_flag !== undefined) Event.fire("change_retail_or_wholesale", patch.retail_or_wholesale_flag);
+          if (patch.type !== undefined) Event.fire("change_deal_type", patch.type);
+          this.load();
+        })
+        .catch(() => {
+          this.deal = previous; // roll back
+          if (onFail) onFail();
+          toast.fail("There were some errors while updating the deal.");
+          toast.close();
+        })
+        .finally(() => {
+          this.saving[key] = false;
+        });
+    },
+    saveLien(value) {
+      if (this.locked || !this.finance || !this.finance.id) return;
+      const f = Object.assign({}, this.finance, { lien_holder_name: value });
+      const keys = ["total_amount", "finance_commission", "override_finance_calculation", "interest_rate", "interest_rate_type", "term", "payment_frequency", "interest_amount", "emi_amount", "first_payment_date", "lien_holder_name"];
+      const fd = new FormData();
+      keys.forEach((k) => {
+        let v = f[k];
+        if (k === "first_payment_date") {
+          const m = moment(v, ["MM/DD/YYYY", moment.ISO_8601]);
+          v = m.isValid() ? m.format("MM/DD/YYYY") : null;
+        }
+        if (v !== null && v !== undefined) fd.append(k, v);
+      });
+      const previous = this.finance;
+      this.finance = f;
+      this.saving.lien = true;
+      const toast = new Toast("Updating lien holder ...");
+      toast.fire();
+      axios({
+        method: "post",
+        url: window.location.origin + "/api/business/deals/" + this.id + "/common/finance/update/" + this.finance.id,
+        data: fd,
+        headers: Object.assign({ "Content-Type": "multipart/form-data" }, this.headers()),
+      })
+        .then(({ data }) => {
+          toast.success((data && data.success) || "Deal finance updated.");
+          toast.close();
+        })
+        .catch(() => {
+          this.finance = previous;
+          toast.fail("There were errors while updating the deal finance.");
+          toast.close();
+        })
+        .finally(() => {
+          this.saving.lien = false;
+        });
+    },
+    headers() {
+      return { Authorization: "Bearer " + window.$cookies.get("_token") };
+    },
+    api(path) {
+      return axios({ method: "get", url: window.location.origin + "/api/business/deals/" + this.id + path, headers: this.headers() })
+        .then(({ data }) => data)
+        .catch(() => null);
+    },
+    goTab(navId) {
+      const el = document.getElementById(navId);
+      if (el) el.click();
+    },
+    toggle(key) {
+      this.open[key] = !this.open[key];
+    },
+    sum(list) {
+      return (list || []).reduce((t, it) => t + (parseFloat(it.amount) || 0), 0);
+    },
+    num(v) {
+      const n = parseFloat(v);
+      return (isNaN(n) ? 0 : n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+    money(v) {
+      const n = parseFloat(v);
+      return "$" + (isNaN(n) ? 0 : n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+    fullName(c) {
+      const n = [c.first_name, c.last_name].filter(Boolean).join(" ");
+      return n || c.company_name || "—";
+    },
+    phoneFmt(p) {
+      let d = String(p || "").replace(/\D/g, "");
+      if (!d) return "—";
+      if (d.length === 11 && d[0] === "1") d = d.substring(1); // +1 country code
+      if (d.length !== 10) return String(p).trim(); // unknown format: show as entered
+      return "(" + d.substring(0, 3) + ") " + d.substring(3, 6) + "-" + d.substring(6);
+    },
+    bestPhone(c) {
+      return (c && (c.phone || c.mobile || c.home_phone || c.work_phone)) || "";
+    },
+    otherPhone(c) {
+      const first = this.bestPhone(c);
+      const other = [c && c.mobile, c && c.phone, c && c.home_phone, c && c.work_phone].find(
+        (v) => v && String(v).replace(/\D/g, "") !== String(first).replace(/\D/g, "")
+      );
+      return other || "";
+    },
+    userName(userId) {
+      if (!userId) return "—";
+      const u = (this.allUsers || []).find((x) => String(x.user_id) === String(userId));
+      return u ? u.name : "—";
+    },
+    ensureCdn() {
+      if (window.global && window.global.cdn) return Promise.resolve(window.global.cdn);
+      return axios({ method: "get", url: window.location.origin + "/api/admin/get/cdn" })
+        .then(({ data }) => {
+          window.global = window.global || {};
+          window.global.cdn = data.name;
+          return data.name;
+        })
+        .catch(() => "");
+    },
+    firstImage(raw, cdn) {
+      let parts = String(raw || "").split(";");
+      if (parts.length === 1) parts = parts[0].split(/,\s*(?=https?:\/\/)/);
+      const base = String(cdn || "").replace(/\/+$/, "");
+      const first = parts.map((u) => u.trim()).filter(Boolean)[0];
+      if (!first) return "";
+      if (/^https?:\/\//i.test(first)) return first;
+      if (first.startsWith("//")) return window.location.protocol + first;
+      return base + "/" + first.replace(/^\/+/, "");
+    },
+    async loadVehicle(stockNo) {
+      try {
+        const { data } = await axios({
+          method: "get",
+          headers: this.headers(),
+          url: window.location.origin + "/api/business/inventory?all=true&zm_stock_no[]=" + stockNo,
+        });
+        const item = data && data.inventory && data.inventory[0];
+        if (item) {
+          this.vehicle = item;
+          if (item.image_urls) {
+            const cdn = await this.ensureCdn();
+            this.vehicleImage = this.firstImage(item.image_urls, cdn);
+          }
+        }
+      } catch (e) {}
+    },
+    async loadCustomer(type, cid) {
+      try {
+        const { data } = await axios({
+          method: "get",
+          headers: this.headers(),
+          url: window.location.origin + "/api/business/deals/" + this.id + "/customers/show/" + cid,
+        });
+        if (type == "primary_customer") {
+          this.primary = data;
+          this.primaryId = cid;
+        } else {
+          this.secondary = data;
+          this.hasCo = true;
+          this.secondaryId = cid;
+          this.secondaryType = type;
+        }
+      } catch (e) {}
+    },
+    first(data) {
+      return Array.isArray(data) ? data[0] || {} : data || {};
+    },
+    async load() {
+      const show = await axios({
+        method: "get",
+        headers: this.headers(),
+        url: window.location.origin + "/api/business/deals/show/" + this.id,
+      })
+        .then(({ data }) => data)
+        .catch(() => ({}));
+      this.deal = show || {};
+      const jobs = [];
+      if (this.deal.inventory && this.deal.inventory.length) jobs.push(this.loadVehicle(this.deal.inventory[0].stock_no));
+      (this.deal.customers || []).forEach((c) => jobs.push(this.loadCustomer(c.customer_type, c.customer_id)));
+      jobs.push(
+        this.api("/tradein").then((d) => {
+          this.trade = this.first(d);
+        }),
+        this.api("/common/dealbreakdown").then((d) => {
+          this.breakdown = this.first(d);
+        }),
+        this.api("/common/finance").then((d) => {
+          this.finance = this.first(d);
+        })
+      );
+      ["fees", "accessories", "warranties", "guarantee", "insurances"].forEach((k) =>
+        jobs.push(
+          this.api("/common/" + k).then((d) => {
+            this.lists[k] = Array.isArray(d) ? d : [];
+          })
+        )
+      );
+      await Promise.all(jobs);
+      this.wsView = ""; // follow the deal's own type again
+      this.loaded = true;
+    },
+  },
+  mounted() {
+    this.load();
+    document.addEventListener("click", this.closeDd);
+    // refresh when the worksheet / deal form is saved
+    this._refresh = () => this.load();
+    Event.listen("save_deal_complete", this._refresh);
+    Event.listen("update_worksheet_data", this._refresh);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.closeDd);
+    Event.off("save_deal_complete", this._refresh);
+    Event.off("update_worksheet_data", this._refresh);
+  },
+};
+</script>
+
+<style lang="scss">
+#deal-general-panel.zd-do {
+  --zd-text: #0f172a;
+  --zd-muted: #64748b;
+  --zd-border: #e2e8f0;
+  --zd-primary: #2563eb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: var(--zd-text);
+
+  .zd-do-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 16px 80px;
+  }
+  .zd-card {
+    background: #fff;
+    border: 1px solid var(--zd-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+  }
+  .zd-skel {
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: zd-shimmer 1.3s ease infinite;
+  }
+  @keyframes zd-shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+
+  /* ---------- shimmer while the deal is loading ---------- */
+  &.zd-loading {
+    .zd-box, .zd-sv, .zd-top-title, .zd-top-line b, .zd-top-sub, .zd-disc, .zd-frow .zd-v, .zd-sq, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-soft-btn, .zd-edit {
+      position: relative;
+      color: transparent !important;
+      border-color: transparent !important;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
+      background-size: 400% 100% !important;
+      animation: zd-shimmer 1.3s ease infinite;
+      pointer-events: none;
+      > * { visibility: hidden; }
+      img { visibility: hidden; }
+    }
+    .zd-top-title, .zd-top-line b, .zd-top-sub { display: inline-block; min-width: 120px; min-height: 16px; }
+    .zd-sico, .zd-plus, .zd-list { opacity: .35; }
+    .zd-chip { color: transparent; background: #e2e8f0; }
+    .zd-add { pointer-events: none; opacity: .5; }
+  }
+
+  /* ---------- row 1 ---------- */
+  .zd-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.3fr);
+    align-items: center;
+    padding: 14px 16px;
+    > div + div {
+      border-left: 1px solid #eef2f6;
+      padding-left: 18px;
+    }
+  }
+  .zd-top-vehicle,
+  .zd-top-trade {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .zd-top-img {
+    flex: 0 0 120px;
+    width: 120px;
+    height: 78px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    img { width: 100%; height: 100%; object-fit: cover; }
+    i { font-size: 34px; color: #94a3b8; }
+    &.zd-top-img--sm { flex-basis: 96px; width: 96px; height: 64px; }
+  }
+  .zd-swap { font-size: 24px; color: var(--zd-primary); }
+  .zd-top-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .zd-top-title { margin: 0; font-size: 16.15px; font-weight: 700; color: var(--zd-text); }
+  .zd-top-sub {
+    display: flex; align-items: center; gap: 10px; color: var(--zd-muted); font-size: 13.12px;
+  }
+  .zd-bar { width: 1px; height: 12px; background: #cbd5e1; }
+  .zd-top-line { font-size: 13.12px; color: var(--zd-muted); b { color: var(--zd-text); font-weight: 600; } }
+  .zd-strong { font-size: 15.15px; }
+  .zd-top-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .zd-top-cal { font-size: 24px; color: #475569; }
+  .zd-top-grid {
+    flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; min-width: 0;
+  }
+
+  /* ---------- shared field bits ---------- */
+  .zd-field {
+    display: flex; flex-direction: column; gap: 3px; min-width: 0;
+    label { margin: 0; font-size: 12.12px; color: var(--zd-muted); }
+  }
+  .zd-box {
+    flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 10px; display: flex; align-items: center;
+    justify-content: space-between; gap: 6px; border: 1px solid var(--zd-border); border-radius: 8px;
+    background: #fff; font-size: 14.13px; color: var(--zd-text);
+    i { color: #475569; font-size: 18px; flex: 0 0 auto; }
+    .zd-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    &.zd-box--grey { background: #f1f5f9; border-color: #e2e8f0; }
+    &.zd-box--bold .zd-v { font-weight: 700; }
+    &.zd-box--plain { border-color: transparent; background: #f8fafc; }
+    &.zd-box--money { justify-content: flex-start; .zd-cur { color: #475569; } .zd-v { flex: 1; text-align: left; } }
+    .zd-pre { margin-right: 6px; }
+    &.zd-box--wrap { height: auto; min-height: 36px; padding: 6px 10px; .zd-v { white-space: normal; overflow-wrap: anywhere; } }
+    &.zd-box--edit, &.zd-box--link { position: relative; cursor: pointer; &:hover { border-color: #cbd5e1; } &.is-open { border-color: var(--zd-primary); } &.is-saving { opacity: .6; cursor: progress; } }
+    .zd-date, .zd-text { flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; color: inherit; padding: 0; }
+    .zd-dd {
+      position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 260px; overflow-y: auto;
+      margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--zd-border); border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16); z-index: 60;
+      li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; font-size: 14.13px;
+        i { font-size: 18px; color: transparent; }
+        &:hover { background: #f1f5f9; }
+        &.sel { background: #eaf1ff; color: #1d4ed8; i { color: #1d4ed8; } } }
+    }
+  }
+
+  /* ---------- cards / columns ---------- */
+  .zd-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.9fr) minmax(0, 0.95fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  .zd-col--mid > .zd-card, .zd-col--right > .zd-card { flex: 1 1 auto; }
+  .zd-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .zd-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 14px;
+    h4 {
+      margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16.15px; font-weight: 700; color: var(--zd-text);
+      i { font-size: 22px; color: var(--zd-primary); }
+    }
+  }
+  .zd-card-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .zd-edit, .zd-soft-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; background: #eaf1ff;
+    color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none; white-space: nowrap;
+    &:hover { background: #dbe8ff; color: #1d4ed8; }
+  }
+  .zd-head-right { display: flex; align-items: center; gap: 10px; }
+  .zd-seg {
+    display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px;
+    &.is-saving { opacity: .6; pointer-events: none; }
+    span { cursor: pointer; padding: 5px 16px; border-radius: 999px; font-size: 13.12px; font-weight: 600; color: #334155; }
+    span.on { background: var(--zd-primary); color: #fff; }
+  }
+  .zd-frow {
+    display: grid; grid-template-columns: 112px minmax(0, 1fr) 36px; align-items: center; gap: 8px;
+    .zd-box { grid-column: 2 / -1; }
+    &.has-btn .zd-box { grid-column: 2; }
+  }
+  .zd-fl { font-size: 13.12px; color: #334155; }
+  .zd-sq {
+    width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+    &.zd-sq--green { background: #e3f6e8; color: #1e8a43; }
+  }
+  .zd-disc {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--zd-border);
+    border-radius: 8px; cursor: pointer; font-size: 13.12px; color: #334155;
+    .zd-disc-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    &.is-open .zd-disc-text { -webkit-line-clamp: unset; }
+    i { font-size: 20px; color: #475569; }
+  }
+
+  /* ---------- worksheet ---------- */
+  .zd-ws { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding-top: 0;
+    &.zd-ws--cash { grid-template-columns: minmax(0, 1fr); }
+    &.zd-ws--cash .zd-ws-col--fin { border-left: 0; padding-left: 0; padding-top: 12px; border-top: 1px solid #eef2f6; margin-top: 12px; }
+    &.zd-ws--cash .zd-ws-col:first-child { max-width: none; }
+  }
+  .zd-ws-col {
+    display: flex; flex-direction: column; gap: 8px; padding: 0 12px;
+    h5 { margin: 0 0 4px; font-size: 14.63px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    &.zd-ws-col--fin { border-left: 1px solid #eef2f6; }
+    &.zd-ws-empty p { color: var(--zd-muted); margin: 0; }
+    &:first-child { padding-left: 0; }
+  }
+  .zd-override { margin: 0; font-size: 11.11px; font-weight: 500; color: var(--zd-muted); display: inline-flex; gap: 5px; align-items: center; }
+  .zd-wrow {
+    display: grid; grid-template-columns: minmax(90px, 128px) minmax(96px, 1fr) 26px 26px; align-items: center; gap: 6px;
+    .zd-box { grid-column: 2 / -1; }
+    &.has-act .zd-box { grid-column: 2; }
+  }
+  .zd-plus, .zd-list {
+    width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px;
+  }
+  .zd-plus { background: #22a05a; color: #fff; }
+  .zd-list { background: transparent; color: #2563eb; }
+  .zd-radios { display: flex; flex-wrap: wrap; gap: 6px 14px; grid-column: 2 / span 3; label { margin: 0; display: inline-flex; gap: 4px; align-items: center; font-size: 13.12px; }
+    i { font-size: 18px; color: var(--zd-primary); } }
+
+  /* ---------- summary ---------- */
+  .zd-sum { gap: 0; padding-top: 0; }
+  .zd-srow {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0;
+    .zd-sl { font-size: 14.13px; color: #1e293b; }
+    .zd-sv { font-size: 14.13px; font-weight: 600; &.is-neg { color: #dc2626; } }
+    &.is-total { margin-top: 4px; border-top: 1px solid #eef2f6; .zd-sl, .zd-sv { font-weight: 700; font-size: 15.15px; } }
+  }
+  .zd-sico {
+    width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px;
+    &.zd-sico--plus { background: #22a05a; }
+    &.zd-sico--minus { background: #ef4444; }
+    &.zd-sico--calc { background: transparent; color: #2563eb; font-size: 20px; }
+  }
+  .zd-fin-pay {
+    margin-top: 12px; display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 12px; background: #eaf1ff;
+    > i { font-size: 30px; color: #2563eb; }
+    small { color: #334155; font-weight: 600; }
+    .zd-fin-big { font-size: 20px; font-weight: 800; color: #0f172a; }
+    span { color: #334155; }
+  }
+
+  /* ---------- sections ---------- */
+  .zd-sec { overflow: hidden; }
+  .zd-sec-head {
+    display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; min-height: 52px;
+    background: #eef3fb; border-radius: 12px; margin: 8px 10px 0;
+    h4 { margin: 0; flex: 1 1 auto; font-size: 16.15px; font-weight: 700; small { color: var(--zd-muted); font-weight: 500; font-size: 14.13px; } }
+  }
+  .zd-sec-ico { color: #1e3a8a; font-size: 22px; display: inline-flex; }
+  .zd-add {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 14px; border-radius: 999px; border: 1px solid #2563eb; background: #fff;
+    color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .zd-chev { font-size: 24px; color: #1e3a8a; }
+  .zd-sec-body { padding: 4px 14px 12px; overflow-x: auto; }
+  .zd-table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    th:nth-child(1), td:nth-child(1) { width: 20%; }
+    th:nth-child(2), td:nth-child(2) { width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    th:nth-child(3), td:nth-child(3) { width: 15%; }
+    th:nth-child(4), td:nth-child(4) { width: 15%; }
+    th:nth-child(5), td:nth-child(5) { width: 12%; }
+    th { padding: 10px 8px; font-size: 12.12px; font-weight: 600; text-transform: uppercase; color: #1e293b; text-align: left; border-bottom: 1px solid var(--zd-border); white-space: nowrap; }
+    td { padding: 10px 8px; font-size: 14.13px; color: #334155; border-bottom: 1px solid #f1f5f9; }
+    tr:last-child td { border-bottom: 0; }
+    .is-num { text-align: left; }
+    .is-act { text-align: center; width: 90px; }
+  }
+  .zd-chip { display: inline-block; padding: 3px 12px; border-radius: 8px; background: #dff5e6; color: #166534; font-weight: 600; }
+  .zd-kebab { color: #334155; cursor: pointer; font-size: 18px; }
+  .zd-empty {
+    display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--zd-muted); padding: 6px 0;
+    i { font-size: 22px; }
+    a { color: #1d4ed8; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+  }
+
+  @media (max-width: 1199.98px) {
+    .zd-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "left right" "mid mid"; }
+    .zd-col--left { grid-area: left; }
+    .zd-col--right { grid-area: right; }
+    .zd-col--mid { grid-area: mid; }
+    .zd-top { grid-template-columns: 1fr; row-gap: 14px; > div + div { border-left: 0; padding-left: 0; } }
+  }
+  @media (max-width: 899.98px) {
+    .zd-cols { grid-template-columns: 1fr; }
+    .zd-cols { grid-template-areas: "left" "right" "mid"; }
+    .zd-ws { grid-template-columns: 1fr; .zd-ws-col--fin { border-left: 0; padding-left: 0; padding-top: 12px; border-top: 1px solid #eef2f6; margin-top: 12px; } }
+  }
+}
+</style>

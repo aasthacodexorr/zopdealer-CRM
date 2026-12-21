@@ -1,6 +1,7 @@
 <template>
   <div
-    class="tab-pane active"
+    class="tab-pane"
+    :class="{ active: startActive }"
     id="deal-create-panel"
     aria-labelledby="Deal Create or Update"
     role="tabpanel"
@@ -1104,6 +1105,7 @@ import InventoryDisclosureTemplateCTA from "../../Inventory/InventoryDisclosureT
 export default {
   name: "DealCreate",
   props: {
+    startActive: { type: Boolean, default: true },
     id: { required: false },
     has_trade_in: { required: false },
     allUsers: { required: true },

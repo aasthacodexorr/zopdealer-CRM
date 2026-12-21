@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{ 'zd-deal-root': updateView }">
     <div
       class="app-content content fixed-height-block"
       style="overflow: visible"
@@ -21,7 +21,84 @@
         :deal_type="deal_type"
       ></deal-attachment-zip>
 
-      <div class="">
+      <!-- ===== Redesigned header + tabs (update view) ===== -->
+      <div class="zd-dh" v-if="updateView">
+        <div class="zd-dh-top">
+          <router-link title="Back To List" :to="{ name: 'deals' }" class="zd-dh-back" exact>
+            <i class="bx bx-arrow-back"></i>
+          </router-link>
+          <span v-if="stockNo" class="zd-dh-stock">{{ stockNo }}</span>
+          <h2 class="zd-dh-name">{{ primary_customer_name && primary_customer_name != "Customer" ? primary_customer_name : "Deal #" + id }}</h2>
+          <span class="zd-dh-pill" :class="statusPillClass">{{ deal_status }}</span>
+          <span class="zd-dh-pill zd-dh-pill--gray">{{ parseInt(retail_or_wholesale_flag) == 1 ? "Wholesale Deal" : "Retail Deal" }}</span>
+          <div class="zd-dh-journey">
+            <span class="zd-dh-journey-label">Deal Journey:</span>
+            <div class="zd-dh-steps">
+              <div class="zd-dh-step" v-for="(step, i) in journeySteps" :key="step.label" :class="{ done: step.done }">
+                <span class="zd-dh-dot"><i v-if="step.done" class="bx bx-check"></i></span>
+                <span class="zd-dh-step-label">{{ step.label }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="right-scroll-list nav nav-tabs zd-dh-tabs" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active d-flex align-items-center" id="deal-general-tab" data-toggle="tab" href="#deal-general-panel" aria-controls="General" role="tab" aria-selected="true"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-home-alt"></i><span>General</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" id="deal-note-tab" data-toggle="tab" href="#deal-note-panel" aria-controls="Deal Note" role="tab" aria-selected="false"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-edit"></i><span>Notes</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" id="deal-delivery-checklist-tab" data-toggle="tab" href="#deal-delivery-checklist-panel" aria-controls="Deal Delivery Checklist" role="tab" aria-selected="false"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-task"></i><span>Delivery Checklist</span>
+              <span v-show="delivery_checklist_count != null && delivery_checklist_count != '0'" class="badge badge-light-danger badge-pill badge-round ml-50">{{ delivery_checklist_count }}</span>
+            </a>
+          </li>
+          <li class="nav-item" v-show="isAuthorized">
+            <a class="nav-link d-flex align-items-center" id="deal-sale-commission-tab" data-toggle="tab" href="#deal-sale-commission-panel" aria-controls="Deal Sales Commission" role="tab" aria-selected="false"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-dollar-circle"></i><span>Commission</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" id="generic-view-payment-tab" data-toggle="tab" href="#generic-view-payment-panel" aria-controls="Payment Log" role="tab" aria-selected="false"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-credit-card"></i><span>Payment Log</span>
+            </a>
+          </li>
+          <li class="nav-item" v-show="isDealerTrackEnabled">
+            <a class="nav-link d-flex align-items-center" id="deal-dealertrack-tab" data-toggle="tab" href="#deal-dealertrack-panel" aria-controls="DealerTrack Log" role="tab" aria-selected="false"
+              @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
+              <i class="bx bx-layer"></i><span>DealerTrack Log</span>
+              <span v-show="getDealertrackCount != null && getDealertrackCount != 0" class="badge badge-light-primary badge-pill badge-round ml-50">{{ getDealertrackCount }}</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" id="deal-create-tab" data-toggle="tab" href="#deal-create-panel" role="tab" @click="show_deal_submit_button = true; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-edit"></i><span>Deal Details</span></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center" id="deal-worksheet-tab" data-toggle="tab" href="#deal-worksheet-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-calculator"></i><span>Worksheet</span></a>
+          </li>
+          <li class="nav-item" v-show="parseInt(retail_or_wholesale_flag) == 0">
+            <a class="nav-link d-flex align-items-center" id="deal-tradein-tab" data-toggle="tab" href="#deal-tradein-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = true; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-transfer"></i><span>Trade In</span></a>
+          </li>
+          <li class="nav-item" v-show="has_trade_in && parseInt(retail_or_wholesale_flag) == 0">
+            <a class="nav-link d-flex align-items-center" id="deal-tradein-disclosure-tab" data-toggle="tab" href="#deal-tradein-disclosure-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = true;"><i class="bx bx-file"></i><span>Trade In Disclosures</span></a>
+          </li>
+          <li class="nav-item" v-show="isAuthorized">
+            <a class="nav-link d-flex align-items-center" id="deal-jacket-tab" data-toggle="tab" href="#deal-jacket-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-folder"></i><span>Deal Jacket</span></a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="" v-if="!updateView">
         <ul class="right-scroll-list nav nav-tabs" role="tablist">
           <li class="nav-item pr-0 pl-0">
             <router-link
@@ -258,7 +335,16 @@
         <div class="content-body mb-3" :class="dealIsLocked ? 'freeze' : ''">
           <!-- form layout section start -->
           <div class="tab-content">
+            <deal-overview
+              v-if="updateView"
+              :id="id"
+              :allUsers="allUsers"
+              :deal_type="deal_type"
+              :retail_or_wholesale_flag="retail_or_wholesale_flag"
+              :key="'overview-' + viewKey"
+            ></deal-overview>
             <deal-create
+              :start-active="!updateView"
               :id="id"
               :app_metadata="app_metadata"
               :has_trade_in="has_trade_in"
@@ -1072,6 +1158,7 @@
 <script>
 import { mapGetters, mapActions } from "vuex";
 import DealCreate from "./DealCreate";
+import DealOverview from "./DealOverview";
 import DealWorksheet from "./DealWorksheet";
 import DealTradeIn from "./DealTradeIn";
 import DealTradeInDisclosure from "./DealTradeInDisclosure";
@@ -1100,6 +1187,7 @@ export default {
   name: "DealManage",
   components: {
     DealCreate,
+    DealOverview,
     DealWorksheet,
     DealTradeIn,
     DealNote,
@@ -1122,7 +1210,7 @@ export default {
   data() {
     return {
       prev_name: null,
-      show_deal_submit_button: true,
+      show_deal_submit_button: !(this.$route.params.id && this.$route.name == "deal-update"),
       show_deal_trade_in_submit_button: false,
       show_deal_trade_in_disclosures_submit_button: false,
       submit_button: true,
@@ -1202,6 +1290,31 @@ export default {
         this.dealertrack_dealer_confirm_id.length > 1 &&
         this.dealertrack_dealer_id.length > 1
       );
+    },
+    stockNo() {
+      const d = String(this.inventory_details || "");
+      const i = d.lastIndexOf("#");
+      return i >= 0 ? d.substring(i + 1).trim() : "";
+    },
+    statusPillClass() {
+      switch (this.deal_status) {
+        case "Open": return "zd-dh-pill--green";
+        case "Delivered": return "zd-dh-pill--blue";
+        case "Lost":
+        case "Cancelled": return "zd-dh-pill--red";
+        default: return "zd-dh-pill--gray";
+      }
+    },
+    journeySteps() {
+      const delivered = this.deal_status === "Delivered";
+      // only "Deal Signed" and "Delivered" are tracked today; Booked / Insurance / MTO are preview steps
+      return [
+        { label: "Deal Signed", done: true },
+        { label: "Booked", done: delivered },
+        { label: "Insurance", done: delivered },
+        { label: "MTO", done: delivered },
+        { label: "Delivered", done: delivered },
+      ];
     },
     getDealertrackCount() {
       return this.dealertrack_logs.length;
@@ -1603,6 +1716,12 @@ export default {
   },
   async mounted() {
     const vm = this;
+    // the deals list highlights this deal's row when the user comes back to it
+    if (this.$route.params.id) {
+      try {
+        sessionStorage.setItem("zd_deal_last_viewed", String(this.$route.params.id));
+      } catch (e) {}
+    }
     this.getAllUsers();
 
     if (this.updateView) {
@@ -1764,6 +1883,164 @@ export default {
 #generic-view-payment-panel {
   button {
     pointer-events: initial !important;
+  }
+}
+
+/* ===== Deal detail (update view): header, journey and tab bar ===== */
+.zd-deal-root {
+  background: #f5f7fb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
+
+  > .app-content.fixed-height-block {
+    margin-top: 0 !important;
+    padding-top: 46px !important;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    min-height: 0 !important;
+  }
+
+  .zd-dh-page { font-size: 1.364rem; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; margin: 0 0 10px; line-height: 1.2; }
+  .zd-dh-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 6px;
+    flex-wrap: wrap;
+  }
+  .zd-dh-back {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    &:hover { background: #f8fafc; color: #0f172a; }
+  }
+  .zd-dh-stock {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #eaf1ff;
+    color: #1d4ed8;
+    font-weight: 700;
+    font-size: 14.13px;
+  }
+  .zd-dh-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .zd-dh-pill {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13.12px;
+    font-weight: 600;
+    &.zd-dh-pill--green { background: #e3f6e8; color: #1e8a43; }
+    &.zd-dh-pill--blue { background: #eaf1ff; color: #1d4ed8; }
+    &.zd-dh-pill--red { background: #fde6e6; color: #c23434; }
+    &.zd-dh-pill--gray { background: #eef1f5; color: #475569; }
+  }
+  .zd-dh-journey {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .zd-dh-journey-label {
+    font-size: 13.12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .zd-dh-steps {
+    display: flex;
+    align-items: flex-start;
+  }
+  .zd-dh-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 78px;
+    font-size: 12.12px;
+    color: #64748b;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: -50%;
+      width: 100%;
+      height: 2px;
+      background: #cbd5e1;
+    }
+    &:first-child::before { display: none; }
+    &.done { color: #2563eb; font-weight: 600; }
+    &.done::before { background: #2563eb; }
+  }
+  .zd-dh-dot {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #fff;
+  }
+  .zd-dh-step.done .zd-dh-dot { background: #2563eb; border-color: #2563eb; }
+
+  .zd-dh-tabs.nav-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 0 16px !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border-bottom: 0 !important;
+    overflow: visible !important;
+
+    .nav-item {
+      flex: 0 0 auto !important;
+      margin: 0 !important;
+    }
+    .nav-link {
+      width: auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      gap: 6px !important;
+      padding: 10px 14px !important;
+      border: 0 !important;
+      border-bottom: 2px solid transparent !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #334155 !important;
+      font-size: 14.13px !important;
+      font-weight: 500 !important;
+      white-space: nowrap !important;
+      i { font-size: 20px; color: #64748b; }
+      &:hover { color: #0f172a !important; border-bottom-color: #cbd5e1 !important; }
+      &.active {
+        color: #2563eb !important;
+        font-weight: 600 !important;
+        border-bottom-color: #2563eb !important;
+        i { color: #2563eb; }
+      }
+    }
+    .dropdown-menu { margin-top: 0; }
   }
 }
 </style>

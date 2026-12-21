@@ -1606,6 +1606,14 @@ export default {
       ) {
         return "Leads";
       }
+      if (
+        this.$route &&
+        (this.$route.name === "deals" ||
+          this.$route.name === "deal-update" ||
+          this.$route.name === "deal-create")
+      ) {
+        return "Deals";
+      }
       return "";
     },
     userInitials() {
