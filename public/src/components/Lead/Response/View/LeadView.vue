@@ -5,254 +5,266 @@
     aria-labelledby="lead-view"
     role="tabpanel"
   >
-    <!-- form layout section start -->
     <section id="lead-view-main" class="lv-page" :class="{ 'is-loading': loading }">
-      <div class="row lv-grid">
-        <div class="col-12">
-          <!-- Lead Details : START -->
+      <div class="lv-layout">
+        <!-- ================= LEFT COLUMN ================= -->
+        <div class="lv-col lv-col--left">
+          <!-- Lead Details -->
           <div class="lv-card">
             <div class="lv-card-header">
-              <h4 class="lv-card-title">Lead Details</h4>
+              <h4 class="lv-card-title"><i class="bx bx-user"></i>Lead Details</h4>
+              <router-link
+                class="lv-edit-btn"
+                :to="{ name: 'lead-response-update', params: { id: id } }"
+                exact
+                ><i class="bx bxs-pencil"></i>Edit</router-link
+              >
             </div>
-            <div class="lv-detail-grid">
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-blue"
-                  ><i class="bx bx-user"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Full name</span>
-                  <span class="lv-value">{{ leadName || "—" }}</span>
+            <div class="lv-form">
+              <div class="lv-frow">
+                <span class="lv-flabel">Full Name <b class="lv-req">*</b></span>
+                <div class="lv-fcell">
+                  <span class="lv-fbox"><span class="lv-fv">{{ leadName || "—" }}</span></span>
                 </div>
               </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-teal"
-                  ><i class="bx bx-phone-call"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Phone</span>
+              <div class="lv-frow">
+                <span class="lv-flabel">Phone</span>
+                <div class="lv-fcell">
+                  <span class="lv-fbox"><span class="lv-fv">{{ phoneFormat || "—" }}</span></span>
                   <a
                     v-if="phoneFormat != ''"
-                    class="lv-value lv-link"
+                    class="lv-fbtn lv-fbtn--green"
                     :href="'tel:' + form.phone"
-                    >{{ phoneFormat }}</a
-                  >
-                  <span v-else class="lv-value lv-empty">—</span>
+                    title="Call"
+                    ><i class="bx bx-phone-call"></i
+                  ></a>
                 </div>
               </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-green"
-                  ><i class="bx bx-envelope"></i
-                ></span>
-                <div class="lv-min-0">
-                  <span class="lv-label">Email</span>
+              <div class="lv-frow">
+                <span class="lv-flabel">Email</span>
+                <div class="lv-fcell">
+                  <span class="lv-fbox"><span class="lv-fv lv-truncate" :title="form.email">{{ form.email || "—" }}</span></span>
                   <a
                     v-if="form.email"
-                    class="lv-value lv-link lv-truncate"
+                    class="lv-fbtn lv-fbtn--green"
                     :href="'mailto:' + form.email"
-                    :title="form.email"
-                    >{{ form.email }}</a
-                  >
-                  <span v-else class="lv-value lv-empty">—</span>
+                    title="Email"
+                    ><i class="bx bx-envelope"></i
+                  ></a>
                 </div>
               </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-amber"
-                  ><i class="bx bx-purchase-tag-alt"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Source</span>
-                  <span class="lv-value text-capitalize">{{
-                    form.source || "—"
-                  }}</span>
+              <!-- Preview values (not stored on the lead yet) -->
+              <div class="lv-frow">
+                <span class="lv-flabel">Preferred Contact</span>
+                <div class="lv-fcell">
+                  <div class="lv-seg">
+                    <span class="lv-seg-item is-active"><i class="bx bx-phone-call"></i>Phone</span>
+                    <span class="lv-seg-item"><i class="bx bx-envelope"></i>Email</span>
+                    <span class="lv-seg-item"><i class="bx bx-message-rounded"></i>Text</span>
+                  </div>
                 </div>
               </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-purple"
-                  ><i class="bx bx-bookmarks"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Status</span>
-                  <span class="lv-value">
-                    <span
-                      v-if="form.status"
-                      class="lv-pill"
-                      :class="statusPillClass"
-                      >{{ form.status }}</span
-                    >
-                    <span v-else class="lv-empty">—</span>
-                  </span>
+              <div class="lv-frow">
+                <span class="lv-flabel">Best Time To Contact</span>
+                <div class="lv-fcell">
+                  <span class="lv-fbox lv-fbox--select"><span class="lv-fv">Anytime</span><i class="bx bx-chevron-down"></i></span>
                 </div>
               </div>
-              <div class="lv-detail">
-                <span class="lv-detail-icon lv-icon-blue"
-                  ><i class="bx bx-user-check"></i
-                ></span>
-                <div>
-                  <span class="lv-label">Assignee</span>
-                  <span
-                    class="lv-value"
-                    :class="{ 'lv-empty': !form.assignee }"
-                    >{{ assigneeName }}</span
-                  >
+              <div class="lv-frow">
+                <span class="lv-flabel">Gender</span>
+                <div class="lv-fcell">
+                  <span class="lv-fbox lv-fbox--select"><span class="lv-fv">Prefer Not To Say / Other</span><i class="bx bx-chevron-down"></i></span>
                 </div>
               </div>
             </div>
-          </div>
-          <!-- Lead Details : END -->
-          <!-- Vehicle : START -->
-          <div class="lv-card lv-vehicle" v-if="hasVehicle">
-            <div class="lv-card-header">
-              <h4 class="lv-card-title">Vehicle of Interest</h4>
-              <router-link
-                class="lv-card-link"
-                :to="{
-                  name: 'inventory-update',
-                  params: { id: form.inventory_id },
-                }"
-                exact
-                >Open <i class="bx bx-right-arrow-alt"></i
-              ></router-link>
-            </div>
-            <router-link
-              class="lv-photo"
-              :to="{
-                name: 'inventory-update',
-                params: { id: form.inventory_id },
-              }"
-              exact
-              title="Open vehicle in inventory"
-            >
-              <img
-                :src="activeImage"
-                :alt="vehicleTitle"
-                @error="onImageError"
-              />
-              <span class="lv-photo-count" v-if="website.images.length > 1"
-                ><i class="bx bx-image"></i> {{ active_image + 1 }} /
-                {{ website.images.length }}</span
-              >
-            </router-link>
-            <div class="lv-thumbs" v-if="website.images.length > 1">
-              <button
-                type="button"
-                class="lv-thumb"
-                v-for="(image, index) in website.images"
-                :key="'vehicle_image_' + index"
-                :class="{ active: index === active_image }"
-                @click="active_image = index"
-                :aria-label="'Show photo ' + (index + 1)"
-              >
-                <img :src="image" alt="" loading="lazy" />
+
+            <!-- More Details (collapsible) -->
+            <div class="lv-more">
+              <button type="button" class="lv-more-head" @click="moreOpen = !moreOpen">
+                <span>More Details</span>
+                <i class="bx" :class="moreOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
               </button>
-            </div>
-            <div class="lv-vehicle-body">
-              <h3 class="lv-vehicle-title">{{ vehicleTitle }}</h3>
-              <p class="lv-vehicle-trim" v-if="website.trim">
-                {{ website.trim }}
-              </p>
-              <div class="lv-spec-grid">
-                <div class="lv-spec lv-spec--wide">
-                  <span class="lv-label">VIN</span>
-                  <span class="lv-value lv-mono">{{ website.vin || "—" }}</span>
+              <div class="lv-form lv-form--compact" v-show="moreOpen">
+                <div class="lv-frow" v-for="row in demo.more" :key="row.label">
+                  <span class="lv-flabel">{{ row.label }}</span>
+                  <div class="lv-fcell">
+                    <span class="lv-fbox lv-fbox--select"><span class="lv-fv">{{ row.value }}</span><i class="bx bx-chevron-down"></i></span>
+                  </div>
                 </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Stock #</span>
-                  <span class="lv-value lv-mono">{{
-                    website.stock_no || "—"
-                  }}</span>
+                <div class="lv-frow" v-for="entry in otherDataEntries" :key="'other_data_' + entry.key">
+                  <span class="lv-flabel text-capitalize">{{ formatHeader(entry.key) }}</span>
+                  <div class="lv-fcell">
+                    <span class="lv-fbox">
+                      <a
+                        v-if="entry.isUrl"
+                        class="lv-fv lv-ext-link lv-truncate"
+                        :href="entry.value"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ entry.value }}</a
+                      >
+                      <span v-else class="lv-fv lv-truncate" :title="entry.value">{{ entry.value }}</span>
+                    </span>
+                  </div>
                 </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Year</span>
-                  <span class="lv-value">{{ website.year || "—" }}</span>
-                </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Make</span>
-                  <span class="lv-value">{{ website.make || "—" }}</span>
-                </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Model</span>
-                  <span class="lv-value">{{ website.model || "—" }}</span>
-                </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Trim</span>
-                  <span class="lv-value">{{ website.trim || "—" }}</span>
-                </div>
-                <div class="lv-spec">
-                  <span class="lv-label">Odometer</span>
-                  <span class="lv-value"
-                    >{{ formattedOdometer }} {{ website.km_miles }}</span
-                  >
+                <div class="lv-advisory" v-if="priceAdvisory">
+                  <h5 class="lv-subtitle text-capitalize">{{ formatHeader("price_advisory") }}</h5>
+                  <div class="lv-advisory-body" v-html="priceAdvisory"></div>
                 </div>
               </div>
             </div>
           </div>
-          <div class="lv-card lv-vehicle-empty" v-else>
-            <div class="lv-card-header">
-              <h4 class="lv-card-title">Vehicle of Interest</h4>
-            </div>
-            <div class="lv-skel-vehicle" v-if="loading">
-              <span class="lv-skel lv-skel-photo"></span>
-              <span class="lv-skel"></span>
-              <span class="lv-skel"></span>
-            </div>
-            <div class="lv-empty-state" v-else>
-              <i class="bx bx-car"></i>
-              <span>No vehicle is linked to this lead.</span>
-            </div>
-          </div>
-          <!-- Vehicle : END -->
-
-          <!-- More Details : START -->
-          <div class="lv-card">
-            <div class="lv-card-header">
-              <h4 class="lv-card-title">More Details</h4>
-              <span class="lv-card-hint" v-if="otherDataEntries.length"
-                >{{ otherDataEntries.length }}
-                {{ otherDataEntries.length == 1 ? "field" : "fields" }}</span
-              >
-            </div>
-            <div class="lv-skel-block" v-if="loading">
-              <span class="lv-skel" v-for="n in 6" :key="'sk' + n"></span>
-            </div>
-            <div class="lv-kv-grid" v-else-if="otherDataEntries.length">
-              <div
-                class="lv-kv"
-                v-for="entry in otherDataEntries"
-                :key="'other_data_' + entry.key"
-              >
-                <span class="lv-label text-capitalize">{{
-                  formatHeader(entry.key)
-                }}</span>
-                <a
-                  v-if="entry.isUrl"
-                  class="lv-value lv-prewrap lv-ext-link"
-                  :href="entry.value"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >{{ entry.value }}</a
-                >
-                <span v-else class="lv-value lv-prewrap">{{ entry.value }}</span>
-              </div>
-            </div>
-            <div class="lv-empty-state" v-else>
-              <i class="bx bx-detail"></i>
-              <span>No additional details were submitted with this lead.</span>
-            </div>
-
-            <div
-              class="lv-advisory"
-              v-if="priceAdvisory"
-              :key="'price_advisory'"
-            >
-              <h5 class="lv-subtitle text-capitalize">
-                {{ formatHeader("price_advisory") }}
-              </h5>
-              <div class="lv-advisory-body" v-html="priceAdvisory"></div>
-            </div>
-          </div>
-          <!-- More Details : END -->
         </div>
 
+        <!-- ================= RIGHT COLUMN ================= -->
+        <div class="lv-col lv-col--right">
+          <!-- Assigned / Status / Type / Source -->
+          <div class="lv-card lv-strip">
+            <div class="lv-strip-item">
+              <span class="lv-strip-icon"><i class="bx bx-user"></i></span>
+              <div class="lv-strip-body">
+                <span class="lv-strip-label">Assigned To</span>
+                <span class="lv-fbox lv-fbox--select lv-fbox--edit" :class="{ 'lv-saving': saving.assignee, 'lv-open': openDd === 'assignee' }" @click.stop="toggleDd('assignee')">
+                  <span class="lv-fv">{{ assigneeName }}</span><i class="bx bx-chevron-down"></i>
+                  <ul v-if="openDd === 'assignee'" class="lv-dd-menu" @click.stop>
+                    <li v-for="opt in ddOptions('assignee')" :key="'assignee_' + opt.value" :class="{ 'is-selected': isSelected('assignee', opt.value) }" @click="pickDd('assignee', opt.value)">
+                      <i class="bx bx-check"></i><span>{{ opt.label }}</span>
+                    </li>
+                  </ul>
+                </span>
+              </div>
+            </div>
+            <div class="lv-strip-item">
+              <span class="lv-strip-icon"><i class="bx bx-purchase-tag-alt"></i></span>
+              <div class="lv-strip-body">
+                <span class="lv-strip-label">Lead Status</span>
+                <span class="lv-fbox lv-fbox--select lv-fbox--status lv-fbox--edit" :class="[statusPillClass, { 'lv-saving': saving.status, 'lv-open': openDd === 'status' }]" @click.stop="toggleDd('status')">
+                  <span class="lv-fv">{{ form.status || "—" }}</span><i class="bx bx-chevron-down"></i>
+                  <ul v-if="openDd === 'status'" class="lv-dd-menu" @click.stop>
+                    <li v-for="opt in ddOptions('status')" :key="'status_' + opt.value" :class="{ 'is-selected': isSelected('status', opt.value) }" @click="pickDd('status', opt.value)">
+                      <i class="bx bx-check"></i><span>{{ opt.label }}</span>
+                    </li>
+                  </ul>
+                </span>
+              </div>
+            </div>
+            <div class="lv-strip-item">
+              <span class="lv-strip-icon"><i class="bx bx-car"></i></span>
+              <div class="lv-strip-body">
+                <span class="lv-strip-label">Lead Type</span>
+                <span class="lv-fbox lv-fbox--select lv-fbox--edit" :class="{ 'lv-open': openDd === 'type' }" title="Preview only: Lead Type is not saved yet" @click.stop="toggleDd('type')">
+                  <span class="lv-fv">{{ demo.leadType }}</span><i class="bx bx-chevron-down"></i>
+                  <ul v-if="openDd === 'type'" class="lv-dd-menu" @click.stop>
+                    <li v-for="opt in ddOptions('type')" :key="'type_' + opt.value" :class="{ 'is-selected': isSelected('type', opt.value) }" @click="pickDd('type', opt.value)">
+                      <i class="bx bx-check"></i><span>{{ opt.label }}</span>
+                    </li>
+                  </ul>
+                </span>
+              </div>
+            </div>
+            <div class="lv-strip-item">
+              <span class="lv-strip-icon"><i class="bx bx-layer"></i></span>
+              <div class="lv-strip-body">
+                <span class="lv-strip-label">Lead Source</span>
+                <span class="lv-fbox lv-fbox--select lv-fbox--edit" :class="{ 'lv-saving': saving.source, 'lv-open': openDd === 'source' }" @click.stop="toggleDd('source')">
+                  <span class="lv-fv text-capitalize">{{ form.source || "—" }}</span><i class="bx bx-chevron-down"></i>
+                  <ul v-if="openDd === 'source'" class="lv-dd-menu" @click.stop>
+                    <li v-for="opt in ddOptions('source')" :key="'source_' + opt.value" :class="{ 'is-selected': isSelected('source', opt.value) }" @click="pickDd('source', opt.value)">
+                      <i class="bx bx-check"></i><span>{{ opt.label }}</span>
+                    </li>
+                  </ul>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lv-pair">
+            <!-- Trade In (preview) -->
+            <div class="lv-card lv-trade">
+              <div class="lv-card-header">
+                <h4 class="lv-card-title"><i class="bx bx-transfer"></i>Trade In</h4>
+                <span class="lv-soft-btn">Add Trade</span>
+              </div>
+              <div class="lv-trade-empty">
+                <i class="bx bx-car"></i>
+                <span>No trade-in added</span>
+              </div>
+            </div>
+
+            <!-- Vehicle of Interest -->
+            <div class="lv-card lv-vehicle">
+              <div class="lv-card-header">
+                <h4 class="lv-card-title"><i class="bx bx-car"></i>Vehicle of Interest</h4>
+                <router-link
+                  class="lv-soft-btn"
+                  :to="{ name: 'lead-response-update', params: { id: id } }"
+                  exact
+                  ><i class="bx bx-transfer-alt"></i>Change Vehicle</router-link
+                >
+              </div>
+              <div class="lv-vehicle-main" v-if="hasVehicle">
+                <router-link
+                  class="lv-photo"
+                  :to="{ name: 'inventory-update', params: { id: form.inventory_id } }"
+                  exact
+                  title="Open vehicle in inventory"
+                >
+                  <i class="bx bx-car lv-photo-fallback"></i>
+                  <img :src="activeImage" :alt="vehicleTitle" @error="onImageError" />
+                </router-link>
+                <div class="lv-vehicle-info">
+                  <h3 class="lv-vehicle-title">{{ vehicleTitle }}</h3>
+                  <p class="lv-vehicle-trim" v-if="website.trim">{{ website.trim }}</p>
+                  <p class="lv-vehicle-ids">
+                    <span>Stock: <b>{{ website.stock_no || "—" }}</b></span>
+                    <span class="lv-sep"></span>
+                    <span>VIN: <b class="lv-mono">{{ website.vin || "—" }}</b></span>
+                  </p>
+                </div>
+              </div>
+              <div class="lv-skel-vehicle" v-else-if="loading || vehicleLoading">
+                <span class="lv-skel lv-skel-photo"></span>
+                <span class="lv-skel"></span>
+              </div>
+              <div class="lv-empty-state" v-else>
+                <i class="bx bx-car"></i>
+                <span>No vehicle is linked to this lead.</span>
+              </div>
+              <div class="lv-specs" v-if="hasVehicle">
+                <div class="lv-spec"><span>Year</span><b>{{ website.year || "—" }}</b></div>
+                <div class="lv-spec"><span>Make</span><b>{{ website.make || "—" }}</b></div>
+                <div class="lv-spec"><span>Model</span><b>{{ website.model || "—" }}</b></div>
+                <div class="lv-spec"><span>Trim</span><b>{{ website.trim || "—" }}</b></div>
+                <div class="lv-spec"><span>Odometer</span><b>{{ website.odometer ? formattedOdometer + " " + (website.km_miles || "") : "—" }}</b></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lead Activity & Actions (preview rows) -->
+          <div class="lv-card lv-activity">
+            <div class="lv-card-header lv-card-header--wrap">
+              <h4 class="lv-card-title"><i class="bx bx-bolt-circle"></i>Lead Activity &amp; Actions</h4>
+              <div class="lv-act-btns">
+                <button type="button" class="lv-soft-btn" @click="goTab('generic-view-activities-nav')"><i class="bx bx-plus-circle"></i>Add Activity</button>
+                <button type="button" class="lv-soft-btn" @click="goTab('lead-view-notes-nav')"><i class="bx bx-note"></i>Add Note</button>
+                <button type="button" class="lv-soft-btn" @click="goTab('lead-view-testdrive-nav')"><i class="bx bx-car"></i>Book Test Drive</button>
+                <button type="button" class="lv-soft-btn" @click="goTab('lead-view-testdrive-nav')"><i class="bx bx-calendar"></i>Schedule Appt</button>
+              </div>
+            </div>
+            <div class="lv-act-list">
+              <div class="lv-act-row" v-for="row in demo.activity" :key="row.group" @click="goTab(row.tab)">
+                <span class="lv-act-group"><i class="bx" :class="row.icon"></i>{{ row.group }}</span>
+                <span class="lv-act-ico" :class="row.tone"><i class="bx" :class="row.itemIcon"></i></span>
+                <div class="lv-act-text">
+                  <b>{{ row.title }}</b>
+                  <span>{{ row.text }}</span>
+                </div>
+                <span class="lv-act-when">{{ row.when }}<br /><span>{{ row.by }}</span></span>
+                <i class="bx bx-chevron-right lv-act-go"></i>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -271,6 +283,28 @@ export default {
   data() {
     return {
       loading: true,
+      vehicleLoading: false,
+      openDd: null,
+      saving: { assignee: false, status: false, source: false },
+      leadTypes: ["Sales", "Service", "Finance", "Trade-In"],
+      moreOpen: true,
+      // PREVIEW values: not stored on the lead yet, shown only to match the design
+      demo: {
+        leadType: "Sales",
+        more: [
+          { label: "Vehicle Type", value: "SUV" },
+          { label: "Credit Rating", value: "Over 650" },
+          { label: "Birth Date", value: "15" },
+          { label: "Birth Month", value: "12" },
+          { label: "Birth Year", value: "1997" },
+        ],
+        activity: [
+          { group: "Activities (4)", icon: "bx-pulse", tab: "generic-view-activities-nav", tone: "is-green", itemIcon: "bx-phone-call", title: "Outbound Call", text: "Spoke with the customer. Interested in the vehicle. Scheduled a test drive.", when: "Dec 19, 2026 11:43 AM", by: "DEMO01" },
+          { group: "Appointments (1)", icon: "bx-calendar", tab: "lead-view-testdrive-nav", tone: "is-blue", itemIcon: "bx-calendar", title: "Appointment Scheduled", text: "Test drive scheduled for Dec 22, 2026 at 10:00 AM.", when: "Dec 19, 2026 11:50 AM", by: "DEMO01" },
+          { group: "Test Drives (1)", icon: "bx-car", tab: "lead-view-testdrive-nav", tone: "is-purple", itemIcon: "bx-envelope", title: "Test Drive - Scheduled", text: "Dec 22, 2026 at 10:00 AM", when: "", by: "" },
+          { group: "Notes (2)", icon: "bx-note", tab: "lead-view-notes-nav", tone: "is-grey", itemIcon: "bx-note", title: "", text: "Customer is considering financing. Follow up after the test drive.", when: "Dec 19, 2026 12:20 PM", by: "DEMO01" },
+        ],
+      },
       active_image: 0,
       website: {
         placeholder: "",
@@ -301,6 +335,17 @@ export default {
     };
   },
   computed: {
+    ...mapGetters("leadResponse", ["getLeadStatuses", "getLeadSources"]),
+    sourceOptions() {
+      const list = Array.isArray(this.getLeadSources) ? [...this.getLeadSources] : [];
+      if (this.form.source && !list.includes(this.form.source)) list.unshift(this.form.source);
+      return list;
+    },
+    statusOptions() {
+      const list = Array.isArray(this.getLeadStatuses) ? [...this.getLeadStatuses] : [];
+      if (this.form.status && !list.includes(this.form.status)) list.unshift(this.form.status);
+      return list;
+    },
     leadName() {
       return this.form.last_name
         ? this.form.first_name + " " + this.form.last_name
@@ -408,12 +453,105 @@ export default {
     },
   },
   methods: {
+    ...mapActions("leadResponse", ["getLeadConfigurations"]),
+    ...mapActions("leadResponseView", ["commitOnlyEntities"]),
+    fireHeader() {
+      Event.fire("get_lead_header", {
+        name: this.leadName,
+        initials: this.initials,
+        avatarStyle: this.avatarStyle,
+        status: this.form.status,
+        statusPillClass: this.statusPillClass,
+        source: this.form.source,
+        createdAt: this.createdAt,
+        updatedAt: this.updatedAt,
+        assigneeName: this.assigneeName,
+        hasAssignee: !!this.form.assignee,
+        phone: this.form.phone,
+        phoneFormat: this.phoneFormat,
+        email: this.form.email,
+        loaded: true,
+      });
+    },
+    updateField(column, value) {
+      const previous = this.form[column];
+      if (value === "" || String(value) === String(previous)) return;
+      this.form[column] = value;
+      this.saving[column] = true;
+      const formData = new FormData();
+      formData.append("lead_id", this.id);
+      formData.append("column", column);
+      formData.append("value", value);
+      const toast = new Toast("Updating lead ...");
+      toast.fire();
+      axios({
+        method: "post",
+        url: window.location.origin + "/api/business/leads/responses/partial/update",
+        data: formData,
+        headers: {
+          Authorization: "Bearer " + window.$cookies.get("_token"),
+          "Content-Type": "multipart/form-data",
+        },
+      })
+        .then(({ data }) => {
+          toast.success((data && data.success) || "Lead updated successfully.");
+          toast.close();
+          this.fireHeader();
+          this.commitOnlyEntities();
+        })
+        .catch(() => {
+          this.form[column] = previous; // roll back
+          toast.fail("There was some error updating the lead");
+          toast.close();
+        })
+        .finally(() => {
+          this.saving[column] = false;
+        });
+    },
+    toggleDd(key) {
+      if (this.saving[key]) return;
+      this.openDd = this.openDd === key ? null : key;
+    },
+    closeDd() {
+      this.openDd = null;
+    },
+    ddOptions(key) {
+      if (key === "assignee")
+        return (this.allUsers || []).map((u) => ({ value: String(u.user_id), label: u.name }));
+      const list = key === "status" ? this.statusOptions : key === "source" ? this.sourceOptions : this.leadTypes;
+      return list.map((v) => ({ value: v, label: v }));
+    },
+    isSelected(key, value) {
+      const cur =
+        key === "assignee" ? this.form.assignee : key === "status" ? this.form.status : key === "source" ? this.form.source : this.demo.leadType;
+      return String(cur || "") === String(value);
+    },
+    pickDd(key, value) {
+      this.openDd = null;
+      if (key === "type") {
+        this.demo.leadType = value;
+        return;
+      }
+      this.updateField(key, value);
+    },
+    goTab(navId) {
+      const el = document.getElementById(navId);
+      if (el) el.click();
+    },
     formatHeader(text) {
       return text.replace(/_/g, " ");
     },
     onImageError(event) {
-      if (this.website.placeholder && event.target.src !== this.website.placeholder) {
+      // try the placeholder once; if that fails too, hide the broken image (the car icon shows instead)
+      if (
+        this.website.placeholder &&
+        event.target.src !== this.website.placeholder &&
+        !event.target.dataset.fallback
+      ) {
+        event.target.dataset.fallback = "1";
         event.target.src = this.website.placeholder;
+      } else {
+        event.target.style.display = "none";
       }
     },
     getPlaceholder() {
@@ -472,6 +610,7 @@ export default {
         });
     },
     findByStockNumber(stock_no) {
+      this.vehicleLoading = true;
       axios({
         method: "get",
         url:
@@ -503,7 +642,10 @@ export default {
             }
           }
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          this.vehicleLoading = false;
+        });
     },
     getImage(inventory_id) {
       axios({
@@ -593,7 +735,12 @@ export default {
         });
     },
   },
+  beforeUnmount() {
+    document.removeEventListener("click", this.closeDd);
+  },
   mounted() {
+    document.addEventListener("click", this.closeDd);
+    this.getLeadConfigurations();
     this.getPlaceholder();
     this.getLeadResponse(this.id);
   },
@@ -610,7 +757,7 @@ export default {
 </script>
 <style lang="scss">
 /* ==========================================================================
-   Lead detail — View tab. Scoped to #lead-view-main.lv-page (the Notes,
+   Lead detail - Overview tab. Scoped to #lead-view-main.lv-page (the Notes,
    Email and Attachments tabs reuse the #lead-view-main id, so the class matters).
    ========================================================================== */
 #lead-view-main.lv-page {
@@ -619,487 +766,628 @@ export default {
   --lv-text: #0f172a;
   --lv-text-2: #334155;
   --lv-muted: #64748b;
+  --lv-bg: #f8fafc;
   --lv-primary: #2563eb;
-  --lv-primary-soft: #eff6ff;
-  --lv-radius: 12px;
-
-  /* bottom padding keeps content clear of the fixed Print / Convert / Edit bar */
-  padding: 1.15rem 1.25rem 1.25rem;
-  background: #f5f7fb;
-  min-height: 100%;
+  --lv-primary-soft: #eaf1ff;
+  padding: 16px 20px 24px;
   color: var(--lv-text);
 
-  /* ---------- Hero ---------- */
-  .lv-hero {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.15rem;
-    flex-wrap: wrap;
-    padding: 1.1rem 1.35rem;
-    margin-bottom: 1rem;
-    background: var(--lv-surface);
-    border: 1px solid var(--lv-border);
-    border-radius: var(--lv-radius);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  .lv-layout {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.95fr) minmax(0, 1.3fr);
+    gap: 16px;
+    align-items: start;
   }
-  .lv-hero-main {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    min-width: 0;
-  }
-  .lv-avatar {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4765rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .lv-hero-text {
-    min-width: 0;
-  }
-  .lv-name {
-    margin: 0 0 0.45rem;
-    font-size: 1.6785rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--lv-text);
-    line-height: 1.2;
-  }
-  .lv-hero-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .lv-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.28rem 0.65rem;
-    border-radius: 7px;
-    background: #f1f4f8;
-    color: var(--lv-text-2);
-    font-size: 0.9205rem;
-    font-weight: 500;
-    i {
-      font-size: 1.0725rem;
-    }
-  }
-  .lv-chip--muted {
-    background: transparent;
-    color: var(--lv-muted);
-    padding-left: 0.2rem;
-  }
-  .lv-hero-side {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-  .lv-assignee {
+  .lv-col {
     display: flex;
     flex-direction: column;
-    padding: 0.45rem 0.9rem;
-    border-radius: 10px;
-    background: var(--lv-primary-soft);
-    &.is-empty {
-      background: #fff3d1;
-      .lv-assignee-value {
-        color: #a26a00;
-      }
-    }
-  }
-  .lv-assignee-label {
-    font-size: 0.7895rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--lv-muted);
-  }
-  .lv-assignee-value {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-weight: 600;
-    color: #1d4ed8;
-    i {
-      font-size: 1.2235rem;
-    }
-  }
-  .lv-quick-actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .lv-action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    height: 36px;
-    padding: 0 0.9rem;
-    border-radius: 8px;
-    border: 1px solid var(--lv-border);
-    background: var(--lv-surface);
-    color: var(--lv-text-2);
-    font-size: 14.635px;
-    font-weight: 500;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-    i {
-      font-size: 1.1735rem;
-      color: var(--lv-primary);
-    }
-    &:hover {
-      border-color: #bfdbfe;
-      background: var(--lv-primary-soft);
-      color: var(--lv-text);
-    }
+    gap: 16px;
+    min-width: 0;
   }
 
-  /* ---------- Cards ---------- */
-  .lv-grid {
-    margin-left: -0.6rem;
-    margin-right: -0.6rem;
-    > [class*="col-"] {
-      padding-left: 0.6rem;
-      padding-right: 0.6rem;
-    }
-  }
+  /* ---------- cards ---------- */
   .lv-card {
     background: var(--lv-surface);
     border: 1px solid var(--lv-border);
-    border-radius: var(--lv-radius);
+    border-radius: 14px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    margin-bottom: 1rem;
-    overflow: hidden;
+    min-width: 0;
   }
   .lv-card-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 1.25rem;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 16px;
+    border-bottom: 1px solid #eef2f6;
+    &.lv-card-header--wrap {
+      flex-wrap: wrap;
+    }
   }
   .lv-card-title {
     margin: 0;
-    font-size: 1.0215rem;
-    font-weight: 700;
-    color: var(--lv-text);
-  }
-  .lv-card-hint {
-    font-size: 0.9205rem;
-    color: var(--lv-muted);
-  }
-  .lv-card-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.15rem;
-    font-size: 0.9715rem;
-    font-weight: 500;
-    color: var(--lv-primary);
+    gap: 10px;
+    font-size: 16.15px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--lv-text);
     i {
-      font-size: 1.1735rem;
+      font-size: 22px;
+      color: var(--lv-primary);
+    }
+  }
+  .lv-soft-btn,
+  .lv-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #d6e3fb;
+    border-radius: 9px;
+    background: var(--lv-primary-soft);
+    color: var(--lv-primary);
+    font-size: 13.12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    i {
+      font-size: 16px;
     }
     &:hover {
-      text-decoration: underline;
+      background: #dbe8ff;
+      color: var(--lv-primary);
     }
+  }
+  .lv-edit-btn {
+    font-size: 14.13px;
+    border-color: transparent;
   }
 
-  .lv-label {
-    display: block;
-    font-size: 0.8505rem;
-    font-weight: 500;
-    color: var(--lv-muted);
-    margin-bottom: 0.15rem;
-  }
-  .lv-ext-link {
-    color: var(--lv-primary);
-    text-decoration: none;
-    word-break: break-all;
-    &:hover { text-decoration: underline; }
-  }
-  .lv-skel {
-    display: block;
-    height: 14px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
-    background-size: 400% 100%;
-    animation: lv-shimmer 1.3s ease infinite;
-  }
-  .lv-skel-block {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px 16px;
-    padding: 18px 20px;
-    .lv-skel { height: 34px; }
-  }
-  .lv-skel-vehicle {
-    display: grid;
-    gap: 12px;
-    padding: 18px 20px;
-    .lv-skel-photo { height: 130px; border-radius: 10px; }
-  }
-  &.is-loading {
-    .lv-value,
-    .lv-label {
-      color: transparent !important;
-      border-radius: 6px;
-      background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
-      background-size: 400% 100%;
-      animation: lv-shimmer 1.3s ease infinite;
-      width: fit-content;
-      min-width: 90px;
-      user-select: none;
-    }
-    .lv-value { min-height: 18px; margin-top: 4px; }
-    .lv-label { min-height: 12px; min-width: 60px; }
-    .lv-pill { color: transparent !important; background: transparent !important; }
-  }
-  .lv-value {
-    display: block;
-    font-size: 1.0215rem;
-    font-weight: 500;
-    color: var(--lv-text);
-    word-break: break-word;
-  }
-  .lv-link {
-    color: var(--lv-text);
-    &:hover {
-      color: var(--lv-primary);
-      text-decoration: underline;
+  /* ---------- label-left form rows ---------- */
+  .lv-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    &.lv-form--compact {
+      padding-top: 10px;
     }
   }
-  .lv-empty {
-    color: var(--lv-muted);
-    font-weight: 400;
+  .lv-frow {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
   }
-  .lv-min-0 {
+  .lv-flabel {
+    font-size: 14.13px;
+    font-weight: 500;
+    color: var(--lv-text);
+    line-height: 1.25;
+  }
+  .lv-req {
+    color: #ef4444;
+  }
+  .lv-fcell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
+  }
+  .lv-fbox {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--lv-border);
+    border-radius: 9px;
+    background: #ffffff;
+    font-size: 14.6px;
+    color: var(--lv-text);
+    i {
+      color: #475569;
+      font-size: 20px;
+    }
+  }
+  .lv-fv {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .lv-truncate {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    display: block;
   }
-  .lv-mono {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
+  .lv-ext-link {
+    color: var(--lv-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
-  .lv-prewrap {
-    white-space: pre-wrap;
-  }
-
-  /* Lead details grid */
-  .lv-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.25rem 1.5rem;
-    padding: 1.3rem 1.4rem 1.4rem;
-  }
-  .lv-detail {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-  .lv-detail-icon {
+  .lv-fbtn {
+    flex: 0 0 38px;
     width: 38px;
     height: 38px;
-    flex-shrink: 0;
-    border-radius: 10px;
+    border-radius: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2745rem;
+    font-size: 20px;
+    &.lv-fbtn--green {
+      background: #e3f6e8;
+      color: #1e8a43;
+    }
   }
-  .lv-icon-blue { background: #eff6ff; color: #1d4ed8; }
-  .lv-icon-teal { background: #def6f3; color: #11806f; }
-  .lv-icon-green { background: #e3f6e8; color: #1e8a43; }
-  .lv-icon-amber { background: #fff3d1; color: #a26a00; }
-  .lv-icon-purple { background: #efe8ff; color: #6b46c1; }
-  .lv-icon-gray { background: #f1f4f8; color: #5b6575; }
-
-  /* Status pill */
-  .lv-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.28rem 0.7rem;
-    border-radius: 7px;
-    font-size: 0.9205rem;
-    font-weight: 500;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .lv-pill--blue { background: #eff6ff; color: #1d4ed8; }
-  .lv-pill--green { background: #e3f6e8; color: #1e8a43; }
-  .lv-pill--amber { background: #fff3d1; color: #a26a00; }
-  .lv-pill--red { background: #fde6e6; color: #c23434; }
-  .lv-pill--purple { background: #efe8ff; color: #6b46c1; }
-  .lv-pill--teal { background: #def6f3; color: #11806f; }
-  .lv-pill--gray { background: #eef1f5; color: #5b6575; }
-
-  /* More details */
-  .lv-kv-grid {
+  .lv-seg {
+    flex: 1 1 auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0;
-    padding: 0.4rem 1.4rem 1.2rem;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--lv-border);
+    border-radius: 9px;
+    overflow: hidden;
+    .lv-seg-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      font-size: 14.13px;
+      color: var(--lv-text);
+      border-left: 1px solid var(--lv-border);
+      &:first-child {
+        border-left: 0;
+      }
+      &.is-active {
+        background: var(--lv-primary);
+        color: #ffffff;
+      }
+    }
   }
-  .lv-kv {
-    padding: 0.85rem 0;
-    border-bottom: 1px dashed #e6eaf0;
-    padding-right: 1rem;
+
+  /* ---------- More details ---------- */
+  .lv-more {
+    padding: 0 16px 16px;
+  }
+  .lv-more-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #f1f5f9;
+    font-size: 16.15px;
+    font-weight: 700;
+    color: var(--lv-text);
+    cursor: pointer;
+    i {
+      font-size: 22px;
+    }
+  }
+  .lv-more .lv-form {
+    padding: 12px 0 0;
+  }
+  .lv-more .lv-frow {
+    grid-template-columns: 124px minmax(0, 1fr);
   }
   .lv-advisory {
-    border-top: 1px solid var(--lv-border);
-    padding: 1.1rem 1.4rem 1.4rem;
+    padding-top: 6px;
+    .lv-subtitle {
+      margin: 0 0 6px;
+      font-size: 14.13px;
+      font-weight: 700;
+    }
+    .lv-advisory-body {
+      font-size: 14.13px;
+      color: var(--lv-text-2);
+    }
   }
-  .lv-subtitle {
-    margin: 0 0 0.8rem;
-    font-size: 1.0215rem;
+
+  /* ---------- top strip ---------- */
+  .lv-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 10px 6px;
+  }
+  .lv-strip-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    min-width: 0;
+    border-left: 1px solid #eef2f6;
+    &:first-child {
+      border-left: 0;
+    }
+  }
+  .lv-strip-icon {
+    flex: 0 0 auto;
+    color: #475569;
+    font-size: 22px;
+    display: inline-flex;
+  }
+  .lv-strip-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    .lv-fbox {
+      height: 34px;
+      padding: 0 8px;
+      border-color: transparent;
+      background: #f8fafc;
+      font-size: 14.13px;
+    }
+  }
+  .lv-fbox--edit {
+    position: relative;
+    cursor: pointer;
+    &:hover {
+      box-shadow: inset 0 0 0 1px #cbd5e1;
+    }
+    &.lv-saving {
+      opacity: 0.6;
+      cursor: progress;
+    }
+    &.lv-open {
+      box-shadow: inset 0 0 0 1px var(--lv-primary);
+    }
+    .lv-dd-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: 280px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: #ffffff;
+      border: 1px solid var(--lv-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      z-index: 60;
+      color: var(--lv-text);
+      font-weight: 500;
+      li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 7px;
+        font-size: 14.13px;
+        cursor: pointer;
+        white-space: nowrap;
+        i {
+          font-size: 18px;
+          color: transparent;
+        }
+        &:hover {
+          background: #f1f5f9;
+        }
+        &.is-selected {
+          background: #eaf1ff;
+          color: #1d4ed8;
+          i {
+            color: #1d4ed8;
+          }
+        }
+      }
+    }
+  }
+  .lv-strip-label {
+    font-size: 13.12px;
+    color: var(--lv-muted);
+  }
+  .lv-fbox--status {
     font-weight: 600;
+    &.lv-pill--blue {
+      background: #eaf1ff;
+      color: #1d4ed8;
+      i { color: #1d4ed8; }
+    }
+    &.lv-pill--green {
+      background: #e3f6e8;
+      color: #1e8a43;
+    }
+    &.lv-pill--purple {
+      background: #efe8ff;
+      color: #6b46c1;
+    }
+    &.lv-pill--red {
+      background: #fde6e6;
+      color: #c23434;
+    }
+    &.lv-pill--amber {
+      background: #fff3d1;
+      color: #a26a00;
+    }
+    &.lv-pill--teal {
+      background: #def6f3;
+      color: #11806f;
+    }
+  }
+
+  /* ---------- trade in + vehicle ---------- */
+  .lv-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .lv-trade-empty {
+    margin: 14px 16px 16px;
+    min-height: 130px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--lv-muted);
+    font-size: 14.13px;
+    i {
+      font-size: 34px;
+      color: #94a3b8;
+    }
+  }
+  .lv-vehicle-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px 6px;
+  }
+  .lv-photo {
+    position: relative;
+    flex: 0 0 120px;
+    height: 80px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #eef2f7;
+    display: block;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .lv-photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      color: #cbd5e1;
+    }
+  }
+  .lv-vehicle-info {
+    min-width: 0;
+  }
+  .lv-vehicle-title {
+    margin: 0;
+    font-size: 16.15px;
+    font-weight: 700;
     color: var(--lv-text);
   }
-  .lv-advisory-body {
-    overflow-x: auto;
+  .lv-vehicle-trim {
+    margin: 2px 0 0;
+    font-size: 14.13px;
+    color: var(--lv-text-2);
+  }
+  .lv-vehicle-ids {
+    margin: 6px 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 13.12px;
+    color: var(--lv-muted);
+    b {
+      color: var(--lv-text-2);
+      font-weight: 600;
+    }
+    .lv-sep {
+      width: 1px;
+      height: 12px;
+      background: #cbd5e1;
+    }
+  }
+  .lv-specs {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 8px 16px 14px;
+    padding-top: 10px;
+    border-top: 1px solid #eef2f6;
+  }
+  .lv-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 8px;
+    flex: 0 1 auto;
+    border-left: 1px solid #eef2f6;
+    &:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    span {
+      font-size: 12.11px;
+      color: var(--lv-muted);
+    }
+    b {
+      font-size: 14.13px;
+      font-weight: 600;
+      color: var(--lv-text);
+      overflow-wrap: break-word;
+      line-height: 1.25;
+    }
   }
   .lv-empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
-    padding: 2.2rem 1rem;
+    gap: 8px;
+    padding: 28px 16px;
     color: var(--lv-muted);
-    text-align: center;
+    font-size: 14.13px;
     i {
-      font-size: 2.2845rem;
-      color: #c3cad6;
+      font-size: 34px;
+      color: #94a3b8;
     }
   }
 
-  /* ---------- Vehicle ---------- */
-  .lv-photo {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-    background: #f1f4f8;
-    overflow: hidden;
+  /* ---------- activity ---------- */
+  .lv-act-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lv-act-list {
+    padding: 4px 16px 10px;
+  }
+  .lv-act-row {
+    display: grid;
+    grid-template-columns: 180px 44px minmax(0, 1fr) auto 18px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #eef2f6;
     cursor: pointer;
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s ease;
-    }
-    &:hover img {
-      transform: scale(1.03);
+    &:first-child {
+      border-top: 0;
     }
   }
-  .lv-photo-count {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
+  .lv-act-group {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: rgba(17, 24, 39, 0.65);
-    color: #fff;
-    font-size: 0.8505rem;
-    font-weight: 500;
-  }
-  .lv-thumbs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-    padding: 0.75rem 1.1rem 0;
-  }
-  .lv-thumb {
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #f1f4f8;
-    aspect-ratio: 16 / 10;
-    cursor: pointer;
-    opacity: 0.75;
-    transition: opacity 0.15s, border-color 0.15s;
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    &:hover {
-      opacity: 1;
-    }
-    &.active {
-      border-color: var(--lv-primary);
-      opacity: 1;
-    }
-  }
-  .lv-vehicle-body {
-    padding: 1rem 1.25rem 1.3rem;
-  }
-  .lv-vehicle-title {
-    margin: 0;
-    font-size: 1.2745rem;
+    gap: 8px;
+    font-size: 14.13px;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    color: var(--lv-text);
+    i {
+      font-size: 20px;
+      color: var(--lv-primary);
+    }
+  }
+  .lv-act-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    &.is-green { background: #e3f6e8; color: #1e8a43; }
+    &.is-blue { background: #eaf1ff; color: #2563eb; }
+    &.is-purple { background: #efe8ff; color: #6b46c1; }
+    &.is-grey { background: #f1f5f9; color: #475569; }
+  }
+  .lv-act-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    b {
+      font-size: 14.13px;
+      color: var(--lv-text);
+    }
+    span {
+      font-size: 13.12px;
+      color: var(--lv-text-2);
+    }
+  }
+  .lv-act-when {
+    text-align: right;
+    font-size: 13.12px;
+    color: var(--lv-text-2);
+    white-space: nowrap;
+    span {
+      color: var(--lv-text);
+    }
+  }
+  .lv-act-go {
+    font-size: 22px;
     color: var(--lv-text);
   }
-  .lv-vehicle-trim {
-    margin: 0.15rem 0 0;
-    color: var(--lv-muted);
-    font-size: 0.9715rem;
+
+  /* ---------- loading shimmer ---------- */
+  .lv-skel {
+    display: block;
+    height: 18px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: lv-shimmer 1.3s ease infinite;
   }
-  .lv-spec-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.6rem;
-    margin-top: 1rem;
-  }
-  .lv-spec {
-    padding: 0.6rem 0.75rem;
-    border-radius: 10px;
-    background: #f5f7fb;
-    min-width: 0;
-    .lv-value {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+  .lv-skel-vehicle {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    .lv-skel-photo {
+      height: 90px;
+      border-radius: 10px;
     }
   }
-  .lv-spec--wide {
-    grid-column: 1 / -1;
+  &.is-loading .lv-fv,
+  &.is-loading .lv-strip-body .lv-fv {
+    color: transparent;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: lv-shimmer 1.3s ease infinite;
   }
 
-  @media (max-width: 767.98px) {
-    padding: 0.75rem 1rem 6rem;
-    .lv-hero {
-      padding: 1.1rem;
+  @media (max-width: 1099.98px) {
+    .lv-layout {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .lv-name {
-      font-size: 1.4265rem;
+  }
+  @media (max-width: 1499.98px) {
+    .lv-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 10px;
     }
-    .lv-avatar {
-      width: 52px;
-      height: 52px;
-      font-size: 1.2235rem;
+    .lv-strip-item:nth-child(3) {
+      border-left: 0;
+    }
+  }
+  @media (max-width: 1299.98px) {
+    .lv-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lv-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 10px;
+    }
+    .lv-act-row {
+      grid-template-columns: 120px 40px minmax(0, 1fr) 18px;
+      .lv-act-when {
+        display: none;
+      }
     }
   }
 }
 @keyframes lv-shimmer {
-  0% { background-position: 100% 50%; }
-  100% { background-position: 0 50%; }
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
 }
 </style>

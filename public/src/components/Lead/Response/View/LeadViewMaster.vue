@@ -21,36 +21,31 @@
           <div class="zd-lh__text">
             <div class="zd-lh__title-row">
               <h2 class="zd-lh__name">{{ leadHeader.name || name || "Unnamed lead" }}</h2>
-              <span
-                v-if="!leadHeader.loaded"
-                class="zd-lh__skel"
-                style="width: 190px; height: 28px"
-              ></span>
-              <span
-                v-else
-                class="zd-lh__assigned"
-                :class="{ 'is-empty': !leadHeader.hasAssignee }"
-                title="Assigned to"
-              ><i class="bx bx-user-circle"></i>Assigned to
-                <strong>{{ leadHeader.assigneeName }}</strong></span>
+              <template v-if="leadHeader.loaded">
+                <span
+                  v-if="leadHeader.status"
+                  class="zd-lh__pill"
+                  :class="leadHeader.statusPillClass"
+                >{{ leadHeader.status }}</span>
+                <span v-if="leadHeader.status && leadHeader.source" class="zd-lh__bar"></span>
+                <span
+                  v-if="leadHeader.source"
+                  class="zd-lh__chip text-capitalize"
+                ><i class="bx bx-purchase-tag-alt"></i>{{ leadHeader.source }}</span>
+              </template>
+              <span v-else class="zd-lh__skel" style="width: 180px; height: 24px"></span>
             </div>
             <div class="zd-lh__meta zd-lh__skel-row" v-if="!leadHeader.loaded">
-              <span class="zd-lh__skel" style="width: 56px"></span>
-              <span class="zd-lh__skel" style="width: 150px"></span>
-              <span class="zd-lh__skel" style="width: 140px"></span>
+              <span class="zd-lh__skel" style="width: 130px"></span>
+              <span class="zd-lh__skel" style="width: 190px"></span>
+              <span class="zd-lh__skel" style="width: 220px"></span>
             </div>
-            <div class="zd-lh__meta" v-else>
-              <span
-                v-if="leadHeader.status"
-                class="zd-lh__pill"
-                :class="leadHeader.statusPillClass"
-              >{{ leadHeader.status }}</span>
-              <span
-                v-if="leadHeader.source"
-                class="zd-lh__chip text-capitalize"
-              ><i class="bx bx-purchase-tag-alt"></i>{{ leadHeader.source }}</span>
+            <div class="zd-lh__info" v-else>
+              <span v-if="leadHeader.phoneFormat"><i class="bx bx-phone-call"></i>{{ leadHeader.phoneFormat }}</span>
+              <span v-if="leadHeader.email"><i class="bx bx-envelope"></i>{{ leadHeader.email }}</span>
+              <span v-if="leadHeader.createdAt"><i class="bx bx-calendar"></i>Created: {{ leadHeader.createdAt }}</span>
+              <span v-if="leadHeader.updatedAt"><i class="bx bx-time-five"></i>Last updated: {{ leadHeader.updatedAt }}</span>
             </div>
-            <div v-if="leadHeader.createdAt" class="zd-lh__created"><span><i class="bx bx-calendar"></i>Created {{ leadHeader.createdAt }}</span><span v-if="leadHeader.updatedAt"><i class="bx bx-time-five"></i>Last updated {{ leadHeader.updatedAt }}</span></div>
           </div>
         </div>
         <div class="zd-lh__right">
@@ -68,33 +63,34 @@
               title="Email lead"
             ><i class="bx bx-envelope"></i><span>Email</span></a>
           </div>
+          <a
+            class="zd-lh__action"
+            title="Schedule an appointment / test drive"
+            @click.prevent="goTab('lead-view-testdrive-nav')"
+            href="#"
+          ><i class="bx bx-calendar"></i><span>Appt</span></a>
           <div class="btn-group" role="group">
             <button
               id="customerActionDropDown"
               type="button"
               class="zd-lh__action zd-lh__action--icon"
-              title="Print"
-              aria-label="Print"
+              title="More"
+              aria-label="More actions"
               data-toggle="dropdown"
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="bx bx-printer"></i>
+              <i class="bx bx-dots-vertical-rounded"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="customerActionDropDown">
-              <a class="dropdown-item" style="cursor: pointer" @click="downloadPDF('test-drive')">Test Drive</a>
+              <router-link
+                class="dropdown-item"
+                :to="{ name: 'lead-response-update', params: { id: id } }"
+                exact
+              ><i class="bx bxs-edit-alt mr-50"></i>Edit lead</router-link>
+              <a class="dropdown-item" style="cursor: pointer" @click="downloadPDF('test-drive')"><i class="bx bx-printer mr-50"></i>Print test drive</a>
             </div>
           </div>
-          <router-link
-            tag="button"
-            class="zd-lh__action zd-lh__action--icon"
-            title="Edit"
-            aria-label="Edit"
-            :to="{ name: 'lead-response-update', params: { id: id } }"
-            exact
-          >
-            <i class="bx bxs-edit-alt"></i>
-          </router-link>
           <button type="button" class="zd-lh__action zd-lh__action--primary" @click="convertWarning">
             <i class="bx bx-transfer"></i><span>Convert</span>
           </button>
@@ -195,6 +191,25 @@
           <li class="nav-item" v-if="!createorUpdateView">
             <a
               class="nav-link d-flex align-items-center"
+              id="lead-view-testdrive-nav"
+              data-toggle="tab"
+              href="#lead-view-testdrive"
+              aria-controls="lead-view-testdrive"
+              role="tab"
+              aria-selected="true"
+            >
+              <i class="bx bx-car"></i><span class="">Test Drives</span>
+              <span
+                v-show="testdrive_count != 0"
+                class="badge badge-light-primary badge-pill badge-round ml-50"
+                >{{ testdrive_count }}</span
+              >
+            </a>
+          </li>
+
+          <li class="nav-item" v-if="!createorUpdateView">
+            <a
+              class="nav-link d-flex align-items-center"
               id="lead-view-conversation-nav"
               data-toggle="tab"
               href="#lead-view-conversation"
@@ -225,24 +240,6 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
-            <a
-              class="nav-link d-flex align-items-center"
-              id="lead-view-testdrive-nav"
-              data-toggle="tab"
-              href="#lead-view-testdrive"
-              aria-controls="lead-view-testdrive"
-              role="tab"
-              aria-selected="true"
-            >
-              <i class="bx bx-car"></i><span class="">Test Drive</span>
-              <span
-                v-show="testdrive_count != 0"
-                class="badge badge-light-primary badge-pill badge-round ml-50"
-                >{{ testdrive_count }}</span
-              >
-            </a>
-          </li>
 
         </ul>
       </aside>
@@ -451,6 +448,10 @@ export default {
     },
   },
   methods: {
+    goTab(navId) {
+      const el = document.getElementById(navId);
+      if (el) el.click();
+    },
     // Pin the tab content area below the header + tabs so only it scrolls.
     layoutScroll() {
       const root = this.$el && this.$el.querySelector ? this.$el : null;
@@ -674,7 +675,7 @@ body.zd-lead-detail-noscroll {
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding: 14px 16px;
     background: #ffffff;
     border-bottom: 1px solid #f1f5f9;
@@ -684,6 +685,10 @@ body.zd-lead-detail-noscroll {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .zd-lh__text {
     min-width: 0;
   }
 
@@ -792,6 +797,35 @@ body.zd-lead-detail-noscroll {
     animation: zd-lh-shimmer 1.3s ease infinite;
   }
 
+  .zd-lh__bar {
+    width: 1px;
+    height: 16px;
+    background: #cbd5e1;
+  }
+  .zd-lh__info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 6px;
+    margin: 6px 0 0 -14px;
+    /* hides the divider of whichever item starts a line (incl. wrapped ones) */
+    clip-path: inset(0 0 0 14px);
+    font-size: 13.12px;
+    color: #475569;
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 14px;
+      border-left: 1px solid #cbd5e1;
+      line-height: 1.2;
+      white-space: nowrap;
+      i {
+        font-size: 16px;
+        color: #64748b;
+      }
+    }
+  }
   .zd-lh__created {
     display: flex;
     align-items: center;
@@ -808,7 +842,8 @@ body.zd-lead-detail-noscroll {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
   }
 
   .zd-lh__assignee {
