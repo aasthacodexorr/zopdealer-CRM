@@ -1,6 +1,7 @@
 <template>
   <div
     class="tab-pane active"
+    :class="{ 'zd-gen-loading': dataLoading }"
     id="general-block-list"
     aria-labelledby="information-tab"
     role="tabpanel"
@@ -505,98 +506,6 @@
               </div>
             </div>
 
-            <div class="zd-hr"></div>
-
-            <!-- Colours -->
-            <div class="zd-vd-colours">
-              <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
-              <label class="zd-l" for="exterior_color">Exterior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Exterior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.exterior_color || null"
-                  @update:modelValue="(v) => (form.exterior_color = v || '')"
-                  :options="exterior_colour_options"
-                  :inputId="'exterior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Exterior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
-              </div>
-              <label class="zd-l" for="interior_color">Interior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Interior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.interior_color || null"
-                  @update:modelValue="(v) => (form.interior_color = v || '')"
-                  :options="interior_colour_options"
-                  :inputId="'interior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Interior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
-              </div>
-
-            </div>
-
-            <div class="zd-hr"></div>
-
-            <!-- Group 3: Title -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l zd-l-top">Title</label>
-              <text-editor
-                name="description"
-                :elementId="'text-editor-settings-1'"
-                v-model="form.title"
-              >
-              </text-editor>
-            </div>
-
-
-            <!-- Location -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l" for="location">Location</label>
-              <div class="zd-location">
-                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
-                <select
-                  class="custom-select form-control"
-                  v-model="form.location"
-                  id="location"
-                  name="location"
-                >
-                  <option value="" selected disabled>Select location</option>
-                  <option
-                    :value="location"
-                    v-for="location in locations"
-                    :key="location.index"
-                  >
-                    {{ location }}
-                  </option>
-                </select>
-              </div>
-            </div>
           </form>
         </div>
 
@@ -864,6 +773,105 @@
             </template>
           </form>
         </div>
+      </div>
+
+      <!-- Colours, title and location: full width under both cards -->
+      <div class="zd-vi-box zd-vi-wide">
+        <div class="card-header border-line-bottom-title">
+          <h4 class="card-title"><i class="bx bx-palette zd-vi-title-icon"></i>Colours, Title &amp; Location</h4>
+        </div>
+        <form class="form webapp-form zd-vi zd-vi-body" @submit.prevent>
+            <!-- Colours -->
+            <div class="zd-vd-colours">
+              <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
+              <label class="zd-l" for="exterior_color">Exterior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Exterior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.exterior_color || null"
+                  @update:modelValue="(v) => (form.exterior_color = v || '')"
+                  :options="exterior_colour_options"
+                  :inputId="'exterior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Exterior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
+              </div>
+              <label class="zd-l" for="interior_color">Interior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Interior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.interior_color || null"
+                  @update:modelValue="(v) => (form.interior_color = v || '')"
+                  :options="interior_colour_options"
+                  :inputId="'interior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Interior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
+              </div>
+
+            </div>
+
+            <div class="zd-hr"></div>
+
+            <!-- Group 3: Title -->
+            <div class="zd-g zd-g3">
+              <label class="zd-l zd-l-top">Title</label>
+              <text-editor
+                name="description"
+                :elementId="'text-editor-settings-1'"
+                v-model="form.title"
+              >
+              </text-editor>
+            </div>
+
+
+            <!-- Location -->
+            <div class="zd-g zd-g3">
+              <label class="zd-l" for="location">Location</label>
+              <div class="zd-location">
+                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
+                <select
+                  class="custom-select form-control"
+                  v-model="form.location"
+                  id="location"
+                  name="location"
+                >
+                  <option value="" selected disabled>Select location</option>
+                  <option
+                    :value="location"
+                    v-for="location in locations"
+                    :key="location.index"
+                  >
+                    {{ location }}
+                  </option>
+                </select>
+              </div>
+            </div>
+        </form>
       </div>
     </section>
     <!-- // form layout section end -->
@@ -1681,6 +1689,8 @@ export default {
   },
   data() {
     return {
+      // shimmer until the vehicle has been fetched (update view only)
+      dataLoading: !!(this.$route.params.id && this.$route.name == "inventory-update"),
       global: window.global,
       moneyFocus: { price: false, special_price: false },
       // PREVIEW values for the cost rows (no backend fields yet, never saved)
@@ -2463,6 +2473,10 @@ export default {
         // Values just loaded = saved state. Short wait so dropdown lists / the Title editor
         // finish filling their values first (they would otherwise count as a change).
         setTimeout(() => vm.markGeneralSaved(), 800);
+        // let dropdown values settle before revealing the form
+        setTimeout(() => (vm.dataLoading = false), 350);
+      }).catch(() => {
+        vm.dataLoading = false;
       });
     }
   },
@@ -2821,6 +2835,76 @@ export default {
 /* ---------- Vehicle Information: two cards side by side ----------
    Left "Vehicle Information" (label left of the input), right "Pricing & Financing" (label above).
    "#general-block-list.tab-pane" so these win over the app-wide !important form rules in app.scss. */
+/* ---- shimmer while the vehicle is loading ---- */
+#general-block-list.zd-gen-loading {
+  pointer-events: none;
+  input, select, textarea, .vs__dropdown-toggle, .form-control, .custom-select, .btn {
+    color: transparent !important;
+    border-color: transparent !important;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
+    background-size: 400% 100% !important;
+    animation: zd-gen-shimmer 1.3s ease infinite;
+    border-radius: 8px;
+    text-shadow: none !important;
+    &::placeholder { color: transparent !important; }
+  }
+  .vs__selected, .vs__actions, .vs__search, .input-group-text { visibility: hidden; }
+  select { appearance: none; -webkit-appearance: none; }
+  /* checkboxes, toggles, labels, "$" / "%" / "L" adornments become grey bars too */
+  .custom-control-label::before, .custom-control-label::after, .custom-control-input ~ .custom-control-label::before {
+    background: #e2e8f0 !important; border-color: transparent !important; box-shadow: none !important; background-image: none !important;
+  }
+  .custom-control-label::after { opacity: 0; }
+  .zd-switch-text, .form-check label {
+    color: transparent !important; border-radius: 6px; width: fit-content;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%); background-size: 400% 100%;
+    animation: zd-gen-shimmer 1.3s ease infinite;
+  }
+  [class*="input-group"] span, [class*="suffix"], [class*="prefix"], .zd-cur, .zd-unit { color: transparent !important; }
+  svg, .bx { opacity: .25; }
+  /* field labels, card titles, checkbox, adornments */
+  label, .card-title, .zd-check, .zd-affix-text, .zd-pf-cur, .zd-vi-label {
+    color: transparent !important;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);
+    background-size: 400% 100%;
+    animation: zd-gen-shimmer 1.3s ease infinite;
+  }
+  label, .card-title, .zd-check label { width: fit-content; max-width: 100%; }
+  .card-title { background: none; animation: none; > i { opacity: .25; } }
+  .zd-check { background: none; animation: none; }
+  .zd-check input { opacity: 0; }
+  .zd-check label::before, .zd-check label::after { background: #e2e8f0 !important; border-color: transparent !important; box-shadow: none !important; }
+  .zd-check label::after { opacity: 0 !important; }
+  .zd-affix-text, .zd-pf-cur { background: transparent; animation: none; }
+}
+/* hide every piece of text while loading (text fill beats any colour rule elsewhere) */
+#general-block-list.zd-gen-loading,
+#general-block-list.zd-gen-loading * {
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
+#general-block-list.zd-gen-loading label,
+#general-block-list.zd-gen-loading label *,
+#general-block-list.zd-gen-loading .card-title,
+#general-block-list.zd-gen-loading .zd-switch-text,
+#general-block-list.zd-gen-loading .text-danger,
+#general-block-list.zd-gen-loading .required {
+  color: transparent !important;
+}
+#general-block-list.zd-gen-loading .card-title,
+#general-block-list.zd-gen-loading .zd-switch-text,
+#general-block-list.zd-gen-loading label:not(.custom-control-label) {
+  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
+  background-size: 400% 100% !important;
+  animation: zd-gen-shimmer 1.3s ease infinite;
+  border-radius: 6px;
+}
+@keyframes zd-gen-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
 #general-block-list.tab-pane .zd-vi-row {
   display: flex;
   gap: 16px;
@@ -2873,6 +2957,7 @@ export default {
   }
 }
 
+#general-block-list.tab-pane .zd-vi-wide { margin-bottom: 0.85rem; }
 #general-block-list.tab-pane .zd-vi-box > .card-header {
   display: flex;
   align-items: center;

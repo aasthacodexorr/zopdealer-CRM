@@ -67,13 +67,13 @@
               <div class="lv-frow">
                 <span class="lv-flabel">Best Time To Contact</span>
                 <div class="lv-fcell">
-                  <span class="lv-fbox lv-fbox--select"><span class="lv-fv">Anytime</span><i class="bx bx-chevron-down"></i></span>
+                  <span class="lv-fbox"><span class="lv-fv">Anytime</span></span>
                 </div>
               </div>
               <div class="lv-frow">
                 <span class="lv-flabel">Gender</span>
                 <div class="lv-fcell">
-                  <span class="lv-fbox lv-fbox--select"><span class="lv-fv">Prefer Not To Say / Other</span><i class="bx bx-chevron-down"></i></span>
+                  <span class="lv-fbox"><span class="lv-fv">Prefer Not To Say / Other</span></span>
                 </div>
               </div>
             </div>
@@ -85,10 +85,17 @@
                 <i class="bx" :class="moreOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
               </button>
               <div class="lv-form lv-form--compact" v-show="moreOpen">
-                <div class="lv-frow" v-for="row in demo.more" :key="row.label">
+                <div class="lv-frow" v-for="row in moreRows" :key="row.label">
                   <span class="lv-flabel">{{ row.label }}</span>
                   <div class="lv-fcell">
-                    <span class="lv-fbox lv-fbox--select"><span class="lv-fv">{{ row.value }}</span><i class="bx bx-chevron-down"></i></span>
+                    <span class="lv-fbox"><span class="lv-fv">{{ row.value }}</span></span>
+                  </div>
+                </div>
+                <!-- Birth date, month and year on one line -->
+                <div class="lv-birth" v-if="birthRows.length">
+                  <div class="lv-birth-item" v-for="row in birthRows" :key="row.label">
+                    <span class="lv-flabel">{{ row.label }}</span>
+                    <span class="lv-fbox"><span class="lv-fv">{{ row.value }}</span></span>
                   </div>
                 </div>
                 <div class="lv-frow" v-for="entry in otherDataEntries" :key="'other_data_' + entry.key">
@@ -252,8 +259,8 @@
               </div>
             </div>
             <div class="lv-act-list">
-              <div class="lv-act-row" v-for="row in demo.activity" :key="row.group" @click="goTab(row.tab)">
-                <span class="lv-act-group"><i class="bx" :class="row.icon"></i>{{ row.group }}</span>
+              <div class="lv-act-row" v-for="(row, ri) in demo.activity" :key="'act' + ri" :class="{ 'is-sub': !row.group }" @click="goTab(row.tab)">
+                <span class="lv-act-group"><template v-if="row.group"><i class="bx" :class="row.icon"></i>{{ row.group }}</template></span>
                 <span class="lv-act-ico" :class="row.tone"><i class="bx" :class="row.itemIcon"></i></span>
                 <div class="lv-act-text">
                   <b>{{ row.title }}</b>
@@ -299,8 +306,8 @@ export default {
           { label: "Birth Year", value: "1997" },
         ],
         activity: [
-          { group: "Activities (4)", icon: "bx-pulse", tab: "generic-view-activities-nav", tone: "is-green", itemIcon: "bx-phone-call", title: "Outbound Call", text: "Spoke with the customer. Interested in the vehicle. Scheduled a test drive.", when: "Dec 19, 2026 11:43 AM", by: "DEMO01" },
-          { group: "Appointments (1)", icon: "bx-calendar", tab: "lead-view-testdrive-nav", tone: "is-blue", itemIcon: "bx-calendar", title: "Appointment Scheduled", text: "Test drive scheduled for Dec 22, 2026 at 10:00 AM.", when: "Dec 19, 2026 11:50 AM", by: "DEMO01" },
+          { group: "Activities (5)", icon: "bx-pulse", tab: "generic-view-activities-nav", tone: "is-green", itemIcon: "bx-phone-call", title: "Outbound Call", text: "Spoke with the customer. Interested in the vehicle. Scheduled a test drive.", when: "Dec 19, 2026 11:43 AM", by: "DEMO01" },
+          { group: "", icon: "bx-calendar", tab: "lead-view-testdrive-nav", tone: "is-blue", itemIcon: "bx-calendar", title: "Appointment Scheduled", text: "Test drive scheduled for Dec 22, 2026 at 10:00 AM.", when: "Dec 19, 2026 11:50 AM", by: "DEMO01" },
           { group: "Test Drives (1)", icon: "bx-car", tab: "lead-view-testdrive-nav", tone: "is-purple", itemIcon: "bx-envelope", title: "Test Drive - Scheduled", text: "Dec 22, 2026 at 10:00 AM", when: "", by: "" },
           { group: "Notes (2)", icon: "bx-note", tab: "lead-view-notes-nav", tone: "is-grey", itemIcon: "bx-note", title: "", text: "Customer is considering financing. Follow up after the test drive.", when: "Dec 19, 2026 12:20 PM", by: "DEMO01" },
         ],
@@ -335,6 +342,12 @@ export default {
     };
   },
   computed: {
+    moreRows() {
+      return this.demo.more.filter((r) => !/^Birth /.test(r.label));
+    },
+    birthRows() {
+      return this.demo.more.filter((r) => /^Birth /.test(r.label));
+    },
     ...mapGetters("leadResponse", ["getLeadStatuses", "getLeadSources"]),
     sourceOptions() {
       const list = Array.isArray(this.getLeadSources) ? [...this.getLeadSources] : [];
@@ -982,6 +995,18 @@ export default {
   .lv-more .lv-frow {
     grid-template-columns: 124px minmax(0, 1fr);
   }
+  .lv-birth {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0;
+    .lv-birth-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+  }
   .lv-advisory {
     padding-top: 6px;
     .lv-subtitle {
@@ -1272,7 +1297,8 @@ export default {
     padding: 12px 0;
     border-top: 1px solid #eef2f6;
     cursor: pointer;
-    &:first-child {
+    &:first-child,
+    &.is-sub {
       border-top: 0;
     }
   }

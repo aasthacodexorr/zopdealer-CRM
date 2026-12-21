@@ -65,9 +65,6 @@
             <span class="zd-ds-head-title">
               <span>Current Stage</span>
             </span>
-            <button type="button" class="zd-ds-link" @click="toggleHistory">
-              View History <i :class="historyOpen ? 'bx bx-chevron-up' : 'bx bx-chevron-down'"></i>
-            </button>
           </div>
 
           <div class="zd-ds-stage-box">
@@ -77,7 +74,6 @@
             <div class="zd-ds-stage-info">
               <strong>{{ displayStage }}</strong>
               <span>In stock for {{ daysInStock }} {{ Number(daysInStock) === 1 ? 'day' : 'days' }}</span>
-              <span v-if="mergedInv.location">{{ mergedInv.location }}</span>
             </div>
           </div>
 
@@ -86,7 +82,7 @@
               v-for="step in stageSteps"
               :key="step.label"
               class="zd-ds-step"
-              :class="{ 'is-done': step.done }"
+              :class="{ 'is-current': step.current, 'is-passed': step.passed }"
             >
               <span class="zd-ds-step-dot"></span>
               <span class="zd-ds-step-lbl">{{ step.label }}</span>
@@ -429,6 +425,8 @@ export default {
       isOpen: false,
       headerOffset: 64,
       areaTop: 150,
+      toggleTop: 190,
+      toggleRight: 10,
       areaBottom: 72,
       areaLeft: 0,
       areaWidth: 0,
@@ -462,6 +460,8 @@ export default {
       return {
         "--zd-ds-top": this.headerOffset + "px",
         "--zd-area-top": this.areaTop + "px",
+        "--zd-toggle-top": this.toggleTop + "px",
+        "--zd-toggle-right": this.toggleRight + "px",
         "--zd-area-bottom": this.areaBottom + "px",
         "--zd-area-left": this.areaLeft + "px",
         "--zd-panel-right": this.areaRight + "px",
@@ -489,6 +489,15 @@ export default {
       return this.mergedInv.sub_status || this.mergedInv.status || "In Stock";
     },
     stageSteps() {
+      const steps = this.stageStepsRaw;
+      // current stage = the furthest step reached; everything before it is "passed"
+      let cur = -1;
+      steps.forEach((st, i) => {
+        if (st.done) cur = i;
+      });
+      return steps.map((st, i) => ({ label: st.label, current: i === cur, passed: i < cur }));
+    },
+    stageStepsRaw() {
       return [
         { label: "Purchased", done: this.hasPurchase },
         { label: "DVI", done: this.dviList.length > 0 },
@@ -632,12 +641,17 @@ export default {
       if (this.inventoryId) this.loadSidebarData(this.inventoryId);
     }
     this.measureHeader();
+    this.measureToggle();
     window.addEventListener("resize", this.measureHeader);
+    window.addEventListener("scroll", this.measureToggle, true);
+    this._toggleTimer = setInterval(this.measureToggle, 600);
     window.addEventListener("click", this.closeStageMenu);
   },
   beforeUnmount() {
     document.body.classList.remove("zd-detail-sidebar-open");
     window.removeEventListener("resize", this.measureHeader);
+    window.removeEventListener("scroll", this.measureToggle, true);
+    clearInterval(this._toggleTimer);
     window.removeEventListener("click", this.closeStageMenu);
     clearTimeout(this.closeTimer);
   },
@@ -760,6 +774,19 @@ export default {
         this.savingStage = false;
       }
     },
+    /* The edge button sits on the right edge of the Pricing & Financing card, just under its title bar */
+    measureToggle() {
+      const card = document.querySelector("#general-block-list .zd-vi-right");
+      const r = card && card.offsetParent !== null ? card.getBoundingClientRect() : null;
+      if (r && r.width > 0) {
+        const top = Math.round(r.top + 58);
+        this.toggleTop = Math.min(Math.max(top, this.headerOffset + 10), window.innerHeight - 80);
+        this.toggleRight = Math.max(2, Math.round(window.innerWidth - r.right - 15));
+      } else {
+        this.toggleTop = this.headerOffset + 90;
+        this.toggleRight = 10;
+      }
+    },
     measureHeader() {
       const header = document.querySelector(".main-header-navbar");
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
@@ -771,28 +798,17 @@ export default {
       const c = content ? content.getBoundingClientRect() : null;
       this.areaTop = c && c.top > this.headerOffset ? Math.round(c.top) : this.headerOffset + 110;
       this.areaLeft = c ? Math.max(0, Math.round(c.left)) : 0;
-      this.areaBottom = bar
-        ? Math.max(0, Math.round(window.innerHeight - bar.getBoundingClientRect().top))
-        : 72;
-      // General tab: dim only the Pricing & Financing card the panel opens over
-      const card = document.querySelector("#general-block-list .zd-vi-right");
-      const r = card && card.offsetParent !== null ? card.getBoundingClientRect() : null;
-      if (r && r.width > 0) {
-        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight - 72;
-        const visBottom = Math.min(r.bottom, barTop - 6);
-        this.areaTop = Math.max(this.headerOffset, Math.round(r.top));
-        this.areaLeft = Math.round(r.left);
-        this.areaWidth = Math.round(r.width);
-        this.areaHeight = Math.max(120, Math.round(visBottom - this.areaTop));
-        this.areaBottom = Math.max(0, Math.round(window.innerHeight - visBottom));
-        this.areaRight = Math.max(0, Math.round(window.innerWidth - r.right));
-        this.panelWidth = Math.round(Math.min(556, Math.max(343, r.width * 0.664)));
-      } else {
-        this.areaRight = 14;
-        this.panelWidth = 0;
-        this.areaWidth = 0;
-        this.areaHeight = 0;
-      }
+      // the drawer runs down to the bottom of the screen (over the save bar)
+      this.areaBottom = 14;
+      // Workflow drawer: a full-height sidebar on the right, opening right under the top nav bar
+      this.areaTop = this.headerOffset;
+      this.areaBottom = 0;
+      this.areaLeft = 0;
+      this.areaRight = 0;
+      this.areaWidth = 0;
+      this.areaHeight = 0;
+      // 30% narrower than before (was min 343 / 34vw / max 480)
+      this.panelWidth = Math.round(Math.min(353, Math.max(273, window.innerWidth * 0.25)));
     },
     /* Hovering the edge tab opens the panel automatically; moving the cursor away closes it */
     openSidebar() {
@@ -962,8 +978,8 @@ export default {
 
 .zd-ds-toggle {
   position: fixed;
-  right: 10px;
-  top: calc(var(--zd-area-top, 150px) + 40px);
+  right: var(--zd-toggle-right, 10px);
+  top: var(--zd-toggle-top, 190px);
   width: 30px;
   height: 52px;
   border: 1px solid #cbd5e1;
@@ -993,7 +1009,7 @@ export default {
   width: var(--zd-bd-w, auto);
   height: var(--zd-bd-h, auto);
   bottom: var(--zd-bd-b, var(--zd-area-bottom, 72px));
-  border-radius: 12px;
+  border-radius: 0;
   z-index: 1038;
   background: rgba(15, 23, 42, 0.42);
 }
@@ -1008,7 +1024,7 @@ export default {
   height: auto;
   z-index: 1039;
   background: #ffffff;
-  border-radius: 16px;
+  border-radius: 16px 0 0 16px;
   box-shadow: -10px 0 32px rgba(15, 23, 42, 0.2);
   display: flex;
   flex-direction: column;
@@ -1216,8 +1232,12 @@ export default {
     background: #e2e8f0;
   }
 
-  &.is-done:not(:last-child)::after {
-    background: #93c5fd;
+  &.is-passed:not(:last-child)::after,
+  &.is-current:not(:last-child)::after {
+    background: #e2e8f0;
+  }
+  &.is-passed:not(:last-child)::after {
+    background: #93c5fd; /* progress line filled up to the current stage */
   }
 
   .zd-ds-step-dot {
@@ -1231,9 +1251,18 @@ export default {
     box-shadow: 0 0 0 1.5px #cbd5e1;
   }
 
-  &.is-done .zd-ds-step-dot {
-    background: #2563eb;
+  /* passed stages: hollow ring in blue */
+  &.is-passed .zd-ds-step-dot {
+    background: #ffffff;
     box-shadow: 0 0 0 1.5px #93c5fd;
+  }
+  /* current stage: filled */
+  &.is-current .zd-ds-step-dot {
+    background: #2563eb;
+    box-shadow: 0 0 0 2px #bfdbfe;
+  }
+  &.is-current .zd-ds-step-lbl {
+    color: #1d4ed8;
   }
 
   .zd-ds-step-lbl {
@@ -1459,16 +1488,18 @@ export default {
   border-radius: 8px;
   background: #f8fafc;
 
+  padding: 8px 10px;
+
+  /* icons removed so the full titles fit */
   i {
-    font-size: 17.16px;
-    flex-shrink: 0;
+    display: none;
   }
 
   div {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    line-height: 1.2;
+    line-height: 1.25;
 
     strong {
       font-size: 13.625px;
@@ -1477,9 +1508,8 @@ export default {
     span {
       font-size: 11.1px;
       color: #64748b;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal;
+      overflow: visible;
     }
   }
 }
@@ -1494,24 +1524,28 @@ export default {
 
 .zd-ds-action-btn {
   height: 32px;
+  min-width: 0;
+  line-height: 1.15;
+  text-align: left;
   border: 1px solid #e2e8f0;
   border-radius: 7px;
   background: #ffffff;
   color: #1e293b !important;
-  font-size: 12.615px;
+  font-size: 12px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
+  justify-content: flex-start; /* icon and text line up on the left in every button */
+  gap: 6px;
   cursor: pointer;
   text-decoration: none !important;
-  padding: 0 6px;
-  white-space: nowrap;
+  padding: 0 8px;
+  white-space: nowrap; /* every label stays on one line */
 
   i {
     font-size: 15.14px;
     color: #2563eb;
+    flex-shrink: 0;
   }
 
   &:hover:not(.is-disabled) {

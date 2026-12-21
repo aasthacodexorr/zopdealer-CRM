@@ -218,6 +218,7 @@
                 params: { preselected_stock_no: inventory.stock_no },
               }"
               class="zd-zh__btn"
+              :class="{ 'zd-zh__btn--loading': !inventory.stock_no }"
               exact
             >
               Create Deal
@@ -535,6 +536,18 @@
             <inventory-manage-digital-retail
               :app_metadata="app_metadata"
             ></inventory-manage-digital-retail>
+            <!-- Skeleton for every tab until the vehicle has loaded (General has its own shimmer) -->
+            <div v-if="updateView && !inventory.stock_no" class="zd-tab-skel" aria-hidden="true">
+              <div class="zd-tab-skel__card" v-for="c in 2" :key="'sk' + c">
+                <span class="zd-skeleton" style="width: 180px; height: 20px"></span>
+                <div class="zd-tab-skel__row" v-for="r in 4" :key="'skr' + r">
+                  <span class="zd-skeleton" style="width: 140px; height: 14px"></span>
+                  <span class="zd-skeleton" style="flex: 1; height: 38px"></span>
+                  <span class="zd-skeleton" style="width: 120px; height: 14px"></span>
+                  <span class="zd-skeleton" style="flex: 1; height: 38px"></span>
+                </div>
+              </div>
+            </div>
               </div>
               <!-- Save at the bottom (stays visible while scrolling) -->
               <div
@@ -1789,6 +1802,11 @@ ul.nav.nav-tabs {
     background-size: 200% 100%;
     animation: zd-shimmer 1.4s ease-in-out infinite;
   }
+  .zd-zh__btn--loading {
+    color: transparent !important; pointer-events: none;
+    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
+    background-size: 400% 100% !important; animation: zd-shimmer 1.4s ease-in-out infinite;
+  }
   .zd-skeleton--title { width: 200px; height: 22px; }
   .zd-skeleton--badge { width: 72px; height: 22px; }
   .zd-skeleton--vin { width: 130px; height: 16px; }
@@ -1820,6 +1838,16 @@ ul.nav.nav-tabs {
 .inventory-manage-root .btn-back-nav.btn-back-nav--icon {
   border-radius: 0.267rem !important;
 }
+
+/* skeleton shown on every tab until the vehicle loads */
+.zd-tab-skel {
+  position: absolute; inset: 0; z-index: 20; background: #f5f7fb; padding: 16px; display: flex; flex-direction: column; gap: 16px; overflow: hidden;
+}
+.zd-tab-skel__card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.zd-tab-skel__row { display: flex; align-items: center; gap: 16px; }
+.zd-tab-skel .zd-skeleton { display: inline-block; border-radius: 6px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: zd-shimmer 1.4s ease-in-out infinite; }
+.inventory-manage-root .tab-content > .tab-pane#general-block-list.active ~ .zd-tab-skel { display: none; }
+.inventory-manage-root .inventory-manage-main > .tab-content { position: relative; }
 
 @keyframes zd-shimmer {
   0% { background-position: 200% 0; }
