@@ -335,7 +335,8 @@
         <div class="content-body mb-3" :class="dealIsLocked ? 'freeze' : ''">
           <!-- form layout section start -->
           <div class="tab-content">
-            <deal-overview
+  <deal-workflow-sidebar v-if="updateView" :title="workflowTitle" :status="deal_status" :deal-type="deal_type" :wholesale="parseInt(retail_or_wholesale_flag) == 1"></deal-workflow-sidebar>
+          <deal-overview
               v-if="updateView"
               :id="id"
               :allUsers="allUsers"
@@ -1159,6 +1160,7 @@
 import { mapGetters, mapActions } from "vuex";
 import DealCreate from "./DealCreate";
 import DealOverview from "./DealOverview";
+import DealWorkflowSidebar from "./DealWorkflowSidebar";
 import DealWorksheet from "./DealWorksheet";
 import DealTradeIn from "./DealTradeIn";
 import DealTradeInDisclosure from "./DealTradeInDisclosure";
@@ -1188,6 +1190,7 @@ export default {
   components: {
     DealCreate,
     DealOverview,
+    DealWorkflowSidebar,
     DealWorksheet,
     DealTradeIn,
     DealNote,
@@ -1290,6 +1293,11 @@ export default {
         this.dealertrack_dealer_confirm_id.length > 1 &&
         this.dealertrack_dealer_id.length > 1
       );
+    },
+    workflowTitle() {
+      const d = String(this.inventory_details || "");
+      const veh = d.split(" - ")[0].replace(/\s*#.*$/, "").trim();
+      return [this.stockNo, veh].filter((x) => x).join(" – ") || "Deal #" + this.id;
     },
     stockNo() {
       const d = String(this.inventory_details || "");
@@ -1902,6 +1910,9 @@ export default {
   color: #0f172a;
 
   > .app-content.fixed-height-block {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     margin-top: 0 !important;
     padding-top: 46px !important;
     background: #ffffff;

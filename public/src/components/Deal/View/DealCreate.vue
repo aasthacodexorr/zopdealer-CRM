@@ -76,15 +76,11 @@
                     >
                       <div class="form-group">
                         <label for="type">Deal Type</label>
-                        <select
+                        <zd-select
                           id="type"
-                          class="custom-select"
                           v-model="form.type"
-                          name="type"
-                        >
-                          <option value="Cash">Cash</option>
-                          <option value="Financed">Financed</option>
-                        </select>
+                          :options="['Cash', 'Financed']"
+                        ></zd-select>
                         <small
                           id="type-error"
                           class="form-text invalid-feedback"
@@ -98,20 +94,11 @@
                     <div class="col-xs-12 col-md-4">
                       <div class="form-group">
                         <label for="status">Deal Status</label>
-                        <select
+                        <zd-select
                           id="status"
-                          class="custom-select"
                           v-model="form.status"
-                          name="status"
-                        >
-                          <option
-                            :value="current_status"
-                            v-for="current_status in getDealStatuses"
-                            :key="`status_${current_status}`"
-                          >
-                            {{ current_status }}
-                          </option>
-                        </select>
+                          :options="getDealStatuses"
+                        ></zd-select>
                         <small
                           id="status-error"
                           class="form-text invalid-feedback"
@@ -123,10 +110,10 @@
                     <div class="w-100"></div>
 
                     <!-- retail_or_whole_sale_deal : START -->
-                    <div class="col-md-4 col-xs-12">
+                    <div class="col-md-4 col-xs-12 zd-rw-label">
                       <label>Retail or Wholesale</label>
                     </div>
-                    <div class="col-md-4 col-xs-12 form-group">
+                    <div class="col-md-4 col-xs-12 form-group zd-rw-toggle">
                       <div class="custom-control custom-switch">
                         <input
                           type="checkbox"
@@ -773,23 +760,11 @@
                             Select Sub Status
                           </label>
                           <div class="col-md-12">
-                            <select
-                              name="inventory_sub_status"
-                              class="form-control"
+                            <zd-select
                               v-model="form.inventory_sub_status"
-                              id=""
-                            >
-                              <option value="" selected disabled>
-                                -- Select Sub Status --
-                              </option>
-                              <option
-                                :value="sub_status"
-                                v-for="sub_status in getSubStatues"
-                                :key="sub_status"
-                              >
-                                {{ sub_status }}
-                              </option>
-                            </select>
+                              placeholder="-- Select Sub Status --"
+                              :options="getSubStatues"
+                            ></zd-select>
                           </div>
                         </div>
                         <!-- sub status : END -->
@@ -865,16 +840,10 @@
                   <div class="row col-md-12 pb-1">
                     <div class="col-md-4">Certified</div>
                     <div class="col-md-4">
-                      <select
-                        name="certified"
-                        class="form-control"
+                      <zd-select
                         v-model="form.certified"
-                        id=""
-                      >
-                        <option value="">-- Select --</option>
-                        <option value="No">No</option>
-                        <option value="Yes">Yes</option>
-                      </select>
+                        :options="[{ value: '', label: '-- Select --' }, 'No', 'Yes']"
+                      ></zd-select>
                     </div>
                   </div>
                   <!-- certified : END -->
@@ -1007,20 +976,12 @@
                     <!-- approved : start -->
                     <div class="col-md-4 col-xs-12 form-group">
                       <label for="approved_by">Approved By </label>
-                      <select
+                      <zd-select
                         id="approved_by"
-                        class="custom-select"
-                        name="approved_by"
                         v-model="form.approved_by"
-                      >
-                        <option disabled value="">-- Select Approver --</option>
-                        <option
-                          :value="user.user_id"
-                          v-for="user in managersAndOwners"
-                          :key="user.user_id + '_approved_by'"
-                          v-text="user.name"
-                        ></option>
-                      </select>
+                        placeholder="-- Select Approver --"
+                        :options="managersAndOwners.map((u) => ({ value: u.user_id, label: u.name }))"
+                      ></zd-select>
 
                       <small
                         id="approved_by-error"
@@ -1033,22 +994,12 @@
                     <!-- salesperson : start -->
                     <div class="col-md-4 col-xs-12 form-group">
                       <label for="salesperson">Salesperson </label>
-                      <select
+                      <zd-select
                         id="salesperson"
-                        class="custom-select"
-                        name="salesperson"
                         v-model="form.salesperson"
-                      >
-                        <option disabled value="">
-                          -- Select Salesperson --
-                        </option>
-                        <option
-                          :value="user.user_id"
-                          v-for="user in salesPersons"
-                          :key="user.user_id + '_salesperson'"
-                          v-text="user.name"
-                        ></option>
-                      </select>
+                        placeholder="-- Select Salesperson --"
+                        :options="salesPersons.map((u) => ({ value: u.user_id, label: u.name }))"
+                      ></zd-select>
 
                       <small
                         id="salesperson-error"
@@ -1097,6 +1048,7 @@ import Toast from "../../../library/Toast";
 import DatePicker from "../../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
 import vSelect from "vue-select";
+import ZdSelect from "../../Common/ZdSelect.vue";
 
 import { mapGetters, mapActions } from "vuex";
 import InventoryDisclosureTemplate from "../../Inventory/InventoryDisclosureTemplate.vue";
@@ -1325,6 +1277,7 @@ export default {
   },
   components: {
     "v-select": vSelect,
+    "zd-select": ZdSelect,
     DatePicker,
     InventoryDisclosureTemplate,
     InventoryDisclosureTemplateCTA,
@@ -1908,6 +1861,133 @@ export default {
     border: 0px;
     padding-left: 0px !important;
   }
+}
+/* ---- redesigned look: separate section cards, tidy labels and inputs (markup unchanged) ---- */
+#deal-create-section,
+#deal-trade-in-section {
+  --dc-border: #e2e8f0;
+  --dc-text: #0f172a;
+  --dc-muted: #64748b;
+  --dc-primary: #2563eb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: var(--dc-text);
+
+  /* the page card becomes a plain canvas; each section is its own card */
+  .row > div > .card { background: transparent; box-shadow: none; border: 0; margin-bottom: 0; }
+  .card-body { padding-left: 0; padding-right: 0; margin-left: 0 !important; margin-right: 0 !important; }
+  .card-body > h4.card-title {
+    padding: 4px 16px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dc-text);
+  }
+
+  .m-width-s {
+    background: #fff;
+    border: 1px solid var(--dc-border);
+    border-radius: 12px;
+    margin: 0 16px 16px;
+    padding: 0 0 12px;
+    overflow: visible;
+
+    > .card-header {
+      background: #f1f5fb;
+      border: 0;
+      border-radius: 12px 12px 0 0;
+      padding: 12px 18px;
+      margin: 0 0 16px;
+      .card-title { margin: 0; font-size: 15.6px; font-weight: 700; color: var(--dc-text); }
+    }
+    > .row { margin: 0; padding: 0 12px; }
+  }
+
+  .card-header.border-line-bottom-title { border-bottom: 0; }
+  .card-header h6.card-title { font-size: 14.13px; font-weight: 700; color: var(--dc-text); }
+
+  label:not(.custom-control-label):not(.form-check-label) {
+    font-size: 12.12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--dc-muted);
+    margin-bottom: 6px;
+  }
+
+  .form-control, .custom-select, .mx-input {
+    min-height: 40px;
+    height: 40px;
+    border: 1px solid var(--dc-border);
+    border-radius: 8px;
+    background-color: #fff;
+    color: var(--dc-text);
+    font-size: 14.13px;
+    box-shadow: none;
+    transition: border-color .12s, box-shadow .12s;
+    &:focus { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); outline: 0; }
+    &:disabled, &[readonly] { background: #f8fafc; color: var(--dc-muted); }
+  }
+  textarea.form-control { height: auto; min-height: 90px; padding-top: 10px; }
+  .custom-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  }
+  .mx-datepicker { width: 100%; }
+  .mx-input { padding-left: 12px; }
+
+  .vs__dropdown-toggle { min-height: 40px; border: 1px solid var(--dc-border); border-radius: 8px; padding: 0 4px; }
+  .vs--open .vs__dropdown-toggle { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+  .form-group { margin-bottom: 16px; }
+  hr { border-top: 1px solid #eef2f6; margin: 6px 12px 14px; }
+
+  /* customer preview cards */
+  .list-group-item { border-color: #eef2f6; font-size: 14.13px; }
+  .list-group-item.active { background: #eff6ff; border-color: #dbeafe; color: var(--dc-primary); font-weight: 600; }
+  .card .card-body > h4.card-title.text-left { padding: 0; }
+
+  .invalid-feedback { font-size: 12.12px; }
+
+  /* Retail or Wholesale: label and switch on one centred line */
+  .zd-rw-label, .zd-rw-toggle { display: flex; align-items: center; min-height: 36px; }
+  .zd-rw-label { padding-right: 8px; label { margin: 0 0 16px; } }
+  .zd-rw-toggle { margin-bottom: 16px; .custom-control { margin: 0; } }
+
+  /* searchable dropdowns (v-select): same height, text and chevron position as the plain selects */
+  .v-select {
+    .vs__dropdown-toggle { height: 40px; align-items: center; padding: 0 8px 0 4px; background: #fff; }
+    .vs__selected-options { padding: 0 4px; flex-wrap: nowrap; overflow: hidden; align-items: center; }
+    .vs__selected { margin: 0 4px; padding: 0; line-height: 1.4; color: var(--dc-text); font-size: 14.13px; }
+    .vs__search, .vs__search:focus { margin: 0; padding: 0 4px; font-size: 14.13px; line-height: 1.4; color: var(--dc-text); }
+    .vs__search::placeholder { color: #94a3b8; }
+    .vs__actions { padding: 0 2px; align-items: center; }
+    .vs__open-indicator { fill: #64748b; transform: scale(0.8); }
+    &.vs--open .vs__open-indicator { transform: rotate(180deg) scale(0.8); }
+    .vs__clear { fill: #64748b; margin-right: 4px; }
+    .vs__dropdown-menu {
+      margin-top: 4px;
+      border: 1px solid var(--dc-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      padding: 4px;
+      font-size: 14.13px;
+      max-height: 260px;
+    }
+    .vs__dropdown-option { padding: 8px 12px; border-radius: 6px; color: var(--dc-text); }
+    .vs__dropdown-option--highlight { background: #eaf1ff; color: #1d4ed8; }
+    .vs__no-options { padding: 10px 12px; color: var(--dc-muted); }
+  }
+
+  /* date pickers: calendar icon at the right, same box as the other inputs */
+  .mx-datepicker .mx-input { padding: 0 38px 0 12px; display: flex; align-items: center; }
+  .mx-datepicker .mx-icon-calendar, .mx-datepicker .mx-icon-clear { right: 12px; color: #64748b; }
+
+  /* customer links under the search boxes: left aligned, like a button */
+  .text-center:has(> .btn-link, > span > .btn-link) { text-align: left !important; }
+  .btn-link { padding: 4px 0; font-weight: 600; color: var(--dc-primary); }
+  .btn-link:hover { text-decoration: underline; }
 }
 #deal-create-panel {
   .swal2-radio {

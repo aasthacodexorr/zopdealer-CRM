@@ -24,10 +24,10 @@
                     </h6>
                     <div class="w-100"></div>
                     <!-- vin : START -->
-                    <div class="col-md-2 col-xs-12">
+                    <div class="col-md-12 col-xs-12 zd-vin-label">
                       <label class="text-danger">VIN *</label>
                     </div>
-                    <div class="col-md-6 col-xs-12">
+                    <div class="col-md-8 col-xs-12 form-group">
                       <input
                         id="trade-in-vin"
                         type="text"
@@ -41,9 +41,9 @@
                         :title="errors.vin"
                       />
                     </div>
-                    <div class="col-md-4 col-xs-12">
+                    <div class="col-md-4 col-xs-12 form-group">
                       <button
-                        class="btn btn-primary"
+                        class="btn btn-primary zd-decode"
                         @click="getAvailableTrimsForVIN()"
                         type="button"
                       >
@@ -223,21 +223,12 @@
                     <div class="col-xs-12 col-md-4">
                       <div class="form-group">
                         <label for="trade-in-km_miles">Distance Type</label>
-                        <select
+                        <zd-select
                           id="trade-in-km_miles"
-                          class="custom-select"
                           v-model="form.km_miles"
-                          name="km_miles"
-                          :class="{
-                            'is-invalid': errors.hasOwnProperty('km_miles'),
-                          }"
-                          @keyup="delete errors.km_miles"
-                          :title="errors.km_miles"
-                        >
-                          <option value="" selected disabled>Select</option>
-                          <option value="KM">KM</option>
-                          <option value="Miles">Miles</option>
-                        </select>
+                          placeholder="Select"
+                          :options="['KM', 'Miles']"
+                        ></zd-select>
                         <small
                           id="trade-in-km_miles-error"
                           class="form-text invalid-feedback"
@@ -251,25 +242,12 @@
                     <div class="col-xs-12 col-md-4">
                       <div class="form-group">
                         <label for="trade-in-body_type">Body Type</label>
-                        <select
+                        <zd-select
                           id="trade-in-body_type"
-                          class="custom-select"
                           v-model="form.body_type"
-                          name="body_type"
-                          :class="{
-                            'is-invalid': errors.hasOwnProperty('body_type'),
-                          }"
-                          @keyup="delete errors.body_type"
-                          :title="errors.body_type"
-                        >
-                          <option value="" selected disabled>Select</option>
-                          <option
-                            :value="body_type"
-                            v-for="body_type in body_types"
-                            :key="body_type"
-                            v-text="body_type"
-                          ></option>
-                        </select>
+                          placeholder="Select"
+                          :options="body_types"
+                        ></zd-select>
                         <small
                           id="trade-in-body_type-error"
                           class="form-text invalid-feedback"
@@ -524,6 +502,7 @@
 <script>
 import Toast from "../../../library/Toast";
 import VINDecoder from "../../WebComponents/VINDecoder";
+import ZdSelect from "../../Common/ZdSelect.vue";
 
 export default {
   name: "DealTradeIn",
@@ -542,6 +521,7 @@ export default {
   },
   components: {
     VINDecoder,
+    "zd-select": ZdSelect,
   },
   data() {
     return {
@@ -1216,3 +1196,15 @@ export default {
   },
 };
 </script>
+<style lang="scss">
+#deal-trade-in-section {
+  h6.text-danger { margin: 0 0 14px; padding: 10px 14px; width: 100%; background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; font-size: 13px !important; color: #b91c1c !important; }
+  .zd-vin-label { margin-bottom: 0; }
+  .zd-vin-label label { margin-bottom: 6px; }
+  .btn.btn-primary { height: 40px; padding: 0 22px; border-radius: 8px; font-weight: 600; background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
+  .btn.btn-primary:hover { background: #1d4ed8 !important; }
+  fieldset.has-icon-left .form-control { padding-left: 42px; }
+  fieldset.has-icon-left .form-control-position { width: 42px; height: 40px; display: flex; align-items: center; justify-content: center; top: 0; left: 0; color: #94a3b8; }
+  .form-control[readonly], .form-control:disabled { background: #f8fafc; color: #64748b; }
+}
+</style>

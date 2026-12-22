@@ -1008,16 +1008,24 @@ export default {
     a { color: #1d4ed8; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
   }
 
-  @media (max-width: 1199.98px) {
-    .zd-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "left right" "mid mid"; }
-    .zd-col--left { grid-area: left; }
+  /* narrower screens: Customer, Co-Applicant and Disclosures go across the top, Worksheet + Summary below */
+  @media (max-width: 1499.98px) {
+    .zd-cols {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-areas: "left left" "mid right";
+    }
+    .zd-col--left { grid-area: left; flex-direction: row; align-items: stretch; }
+    .zd-col--left > .zd-card { flex: 1 1 0; min-width: 0; }
     .zd-col--right { grid-area: right; }
     .zd-col--mid { grid-area: mid; }
+  }
+  @media (max-width: 1199.98px) {
     .zd-top { grid-template-columns: 1fr; row-gap: 14px; > div + div { border-left: 0; padding-left: 0; } }
   }
   @media (max-width: 899.98px) {
     .zd-cols { grid-template-columns: 1fr; }
-    .zd-cols { grid-template-areas: "left" "right" "mid"; }
+    .zd-cols { grid-template-areas: "left" "mid" "right"; }
+    .zd-col--left { flex-direction: column; }
     .zd-ws { grid-template-columns: 1fr; .zd-ws-col--fin { border-left: 0; padding-left: 0; padding-top: 12px; border-top: 1px solid #eef2f6; margin-top: 12px; } }
   }
 }

@@ -734,3 +734,49 @@ export default {
   background: white;
 }
 </style>
+<style lang="scss">
+/* ---- redesigned Deal Jacket look (CSS only) ---- */
+#deal-jacket-section-main {
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
+  padding: 4px 16px 16px;
+
+  .card { background: transparent; box-shadow: none; border: 0; }
+  .card-body { padding: 0; }
+
+  /* notices */
+  .alert { display: flex !important; align-items: center; border-radius: 10px; padding: 12px 16px; font-size: 13.12px; margin-bottom: 10px !important; border-width: 1px; border-style: solid; }
+  .alert-light-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .alert-light-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+  /* each document group is a card */
+  .table-responsive { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
+  .deal-jacket-table { margin: 0 !important; border: 0; width: 100%; border-collapse: separate; border-spacing: 0; }
+  .deal-jacket-table th, .deal-jacket-table td { border: 0; border-top: 1px solid #eef2f6; padding: 12px 16px; vertical-align: middle; }
+
+  /* group title bar */
+  .deal-jacket-table thead tr:first-child th.section-header {
+    background: #f1f5fb !important; border-top: 0; padding: 10px 16px;
+    .section-title { font-size: 14.13px; font-weight: 700; letter-spacing: .04em; color: #1e293b; }
+  }
+  /* column header row */
+  .deal-jacket-table thead tr:nth-child(2) th {
+    background: #fff; font-size: 12.12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; padding: 10px 16px; border-top: 0; border-bottom: 1px solid #e2e8f0;
+  }
+  .deal-jacket-table tbody tr:hover { background: #fafcff; }
+  .deal-jacket-table tbody td { color: #0f172a; }
+
+  /* buttons */
+  .btn { border-radius: 8px; font-weight: 600; font-size: 13.12px; height: 34px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; i { font-size: 18px; } }
+  .btn-primary, .btn-dark { background: #2563eb !important; border: 1px solid #2563eb !important; color: #fff !important; i { color: #fff !important; }
+    &:hover { background: #1d4ed8 !important; } &:disabled { opacity: .55; } }
+  .btn-outline-primary { background: #fff; border: 1px solid #bfd3fb; color: #1d4ed8; &:hover { background: #eaf1ff; color: #1d4ed8; } }
+  .btn-outline-danger { background: #fff; border: 1px solid #fecaca; color: #c23434; &:hover { background: #fef2f2; color: #c23434; } }
+  .deal-jacket-table td.text-center { white-space: nowrap; }
+  .deal-jacket-table td[style*="min-width:400px"] { min-width: 0 !important; text-align: right !important; }
+
+  /* requirement label */
+  .text-uppercase { font-size: 12.12px; font-weight: 700; letter-spacing: .04em; }
+}
+</style>

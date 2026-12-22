@@ -22,21 +22,7 @@
           <div class="col-md-4 form-group">
             <fieldset>
               <div class="input-group">
-                <select
-                  type="text"
-                  v-model="selected_deal_template"
-                  class="custom-select form-control mr-1"
-                  placeholder="Select Deal Template"
-                >
-                  <option value="" disabled>-- Select Deal Template --</option>
-                  <option
-                    :value="deal_template.id"
-                    v-for="deal_template in getdealTemplates"
-                    :key="deal_template.id"
-                  >
-                    {{ deal_template.title }}
-                  </option>
-                </select>
+                <zd-select placeholder="-- Select Deal Template --" v-model="selected_deal_template" :options="[...((getdealTemplates) || []).map((deal_template) => ({ value: deal_template.id, label: `${deal_template.title}` }))]"></zd-select>
               </div>
             </fieldset>
           </div>
@@ -480,32 +466,7 @@
                     <!-- deal_dealbreakdown_form_tax_type : START -->
                     <div class="form-group col-md-12 col-xs-12">
                       <label for="deal_fee_purchase_tax_type">Tax Type</label>
-                      <select
-                        class="custom-select form-control mr-1"
-                        :class="{
-                          'is-invalid':
-                            deal_dealbreakdown_errors.hasOwnProperty(
-                              'purchase_tax_type'
-                            ),
-                        }"
-                        @keyup="
-                          delete deal_dealbreakdown_errors.purchase_tax_type
-                        "
-                        :title="deal_dealbreakdown_errors.purchase_tax_type"
-                        v-model="deal_dealbreakdown_form.purchase_tax_type"
-                        placeholder="Tax Type"
-                        id="deal_fee_purchase_tax_type"
-                      >
-                        <option value="" selected disabled>Tax Type</option>
-                        <option
-                          :value="tax.name"
-                          v-for="tax in businessTaxSettings"
-                          :key="tax.id"
-                        >
-                          {{ tax.name }}
-                        </option>
-                        <!-- <option value="Other">Other</option> -->
-                      </select>
+                      <zd-select id="deal_fee_purchase_tax_type" placeholder="Tax Type" v-model="deal_dealbreakdown_form.purchase_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                     </div>
                     <!--  deal_dealbreakdown_purchase_tax_type : END -->
 
@@ -514,36 +475,7 @@
                       <label for="deal_breakdown_purchase_tax_type_secondary"
                         >Tax Type</label
                       >
-                      <select
-                        class="custom-select form-control mr-1"
-                        :class="{
-                          'is-invalid':
-                            deal_dealbreakdown_errors.hasOwnProperty(
-                              'purchase_tax_type_secondary'
-                            ),
-                        }"
-                        @keyup="
-                          delete deal_dealbreakdown_errors.purchase_tax_type_secondary
-                        "
-                        :title="
-                          deal_dealbreakdown_errors.purchase_tax_type_secondary
-                        "
-                        v-model="
-                          deal_dealbreakdown_form.purchase_tax_type_secondary
-                        "
-                        placeholder="Tax Type"
-                        id="deal_breakdown_purchase_tax_type_secondary"
-                      >
-                        <option value="" selected>Tax Type</option>
-                        <option
-                          :value="tax.name"
-                          v-for="tax in businessTaxSettings"
-                          :key="tax.id"
-                        >
-                          {{ tax.name }}
-                        </option>
-                        <!-- <option value="Other">Other</option> -->
-                      </select>
+                      <zd-select id="deal_breakdown_purchase_tax_type_secondary" placeholder="Tax Type" v-model="deal_dealbreakdown_form.purchase_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                     </div>
                     <!-- deal_dealbreakdown_purchase_tax_type_secondary : END -->
 
@@ -1334,27 +1266,7 @@
                       <label for="deal_finance_payment_frequency"
                         >Payment Frequency</label
                       >
-                      <select
-                        class="custom-select form-control mr-1"
-                        :class="{
-                          'is-invalid':
-                            deal_finance_errors.hasOwnProperty(
-                              'payment_frequency'
-                            ),
-                        }"
-                        @keyup="delete deal_finance_errors.payment_frequency"
-                        :title="deal_finance_errors.payment_frequency"
-                        v-model="deal_finance_form.payment_frequency"
-                        placeholder="Payment Frequency"
-                        id="deal_finance_payment_frequency"
-                      >
-                        <option value="" selected disabled>
-                          Select Payment Frequency
-                        </option>
-                        <option value="Weekly">Weekly</option>
-                        <option value="Bi-Weekly">Bi-Weekly</option>
-                        <option value="Monthly">Monthly</option>
-                      </select>
+                      <zd-select id="deal_finance_payment_frequency" placeholder="Select Payment Frequency" v-model="deal_finance_form.payment_frequency" :options="[{ value: 'Weekly', label: 'Weekly' }, { value: 'Bi-Weekly', label: 'Bi-Weekly' }, { value: 'Monthly', label: 'Monthly' }]"></zd-select>
                     </div>
                     <!-- deal_finance_form_payment_frequency : END -->
 
@@ -1954,27 +1866,7 @@
                           <!-- adjust column : START -->
                           <div class="col-xs-12 col-md-12">
                             <label for="adjust_column">Adjust Column</label>
-                            <select
-                              class="custom-select form-control mr-1"
-                              title="Adjust Column"
-                              v-model="roll_a_deal.adjust_column"
-                              placeholder="Adjust Column"
-                              id="adjust_column"
-                            >
-                              <option value="" selected disabled>
-                                Select Column
-                              </option>
-                              <option
-                                v-for="{
-                                  label,
-                                  value,
-                                } in availableAdjustableColumns"
-                                :key="label"
-                                :value="value"
-                              >
-                                {{ label }}
-                              </option>
-                            </select>
+                            <zd-select id="adjust_column" placeholder="Select Column" v-model="roll_a_deal.adjust_column" :options="[...((availableAdjustableColumns) || []).map(({ label, value,  }) => ({ value: value, label: `${label}` }))]"></zd-select>
                           </div>
                           <!-- adjust column : END -->
                           <!-- roll a deal : START -->
@@ -2024,6 +1916,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Fees</span
                   >
+                  <span class="zd-ws-count">({{ (deal_fees || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right" v-show="feeCount < 5">
                   <button
@@ -2031,12 +1924,13 @@
                     data-toggle="modal"
                     data-target="#dealFeeModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Fee
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('fees')"><i class="bx" :class="wsCollapsed.fees ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.fees">
                   <!-- deal fees : START -->
                   <div
                     id="deal-fees-table"
@@ -2127,6 +2021,12 @@
                             </div>
                           </td>
                         </tr>
+                      <tr v-if="!(deal_fees || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No fees added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealFeeModal" @click.prevent><i class="bx bx-plus"></i> Add Fee</a>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -2147,6 +2047,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Accessories</span
                   >
+                  <span class="zd-ws-count">({{ (deal_accessories || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right">
                   <button
@@ -2154,12 +2055,13 @@
                     data-toggle="modal"
                     data-target="#dealAccessoryModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Accessory
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('accessories')"><i class="bx" :class="wsCollapsed.accessories ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.accessories">
                   <!-- deal fees : START -->
                   <div
                     id="deal-accessories-table"
@@ -2258,6 +2160,12 @@
                             </div>
                           </td>
                         </tr>
+                      <tr v-if="!(deal_accessories || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No accessories added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealAccessoryModal" @click.prevent><i class="bx bx-plus"></i> Add Accessory</a>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -2281,6 +2189,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Warranties</span
                   >
+                  <span class="zd-ws-count">({{ (deal_warranties || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right" v-show="warrantyCount == 0">
                   <button
@@ -2288,12 +2197,13 @@
                     data-toggle="modal"
                     data-target="#dealWarrantyModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Warranty
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('warranties')"><i class="bx" :class="wsCollapsed.warranties ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.warranties">
                   <!-- deal fees : START -->
                   <div
                     id="deal-warranties-table"
@@ -2402,6 +2312,12 @@
                             </div>
                           </td>
                         </tr>
+                      <tr v-if="!(deal_warranties || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No warranties added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealWarrantyModal" @click.prevent><i class="bx bx-plus"></i> Add Warranty</a>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -2425,6 +2341,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Guarantees</span
                   >
+                  <span class="zd-ws-count">({{ (deal_guarantees || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right" v-show="guaranteeCount == 0">
                   <button
@@ -2432,12 +2349,13 @@
                     data-toggle="modal"
                     data-target="#dealGuaranteeModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Guarantee
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('guarantees')"><i class="bx" :class="wsCollapsed.guarantees ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.guarantees">
                   <!-- deal fees : START -->
                   <div
                     id="deal-guarantees-table"
@@ -2546,6 +2464,12 @@
                             </div>
                           </td>
                         </tr>
+                      <tr v-if="!(deal_guarantees || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No guarantees added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealGuaranteeModal" @click.prevent><i class="bx bx-plus"></i> Add Guarantee</a>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -2569,6 +2493,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Insurances</span
                   >
+                  <span class="zd-ws-count">({{ (deal_insurances || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right">
                   <button
@@ -2576,12 +2501,13 @@
                     data-toggle="modal"
                     data-target="#dealInsuranceModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Insurance
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('insurances')"><i class="bx" :class="wsCollapsed.insurances ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.insurances">
                   <!-- deal fees : START -->
                   <div
                     id="deal-insurances-table"
@@ -2684,6 +2610,12 @@
                             </div>
                           </td>
                         </tr>
+                      <tr v-if="!(deal_insurances || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No insurances added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealInsuranceModal" @click.prevent><i class="bx bx-plus"></i> Add Insurance</a>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -2713,6 +2645,7 @@
                   <span style="display: inline-block; vertical-align: top"
                     >Payments</span
                   >
+                  <span class="zd-ws-count">({{ (deal_payments || []).length }})</span>
                 </h4>
                 <div class="col-4 text-right">
                   <button
@@ -2720,12 +2653,13 @@
                     data-toggle="modal"
                     data-target="#dealPaymentModal"
                   >
-                    <i class="bx bx-list-plus" style="padding-right: 1em"></i>
+                    <i class="bx bx-plus"></i>
                     Add Payment
                   </button>
                 </div>
+                <button type="button" class="zd-ws-chev" title="Collapse / expand" @click="toggleWs('payments')"><i class="bx" :class="wsCollapsed.payments ? 'bx-chevron-down' : 'bx-chevron-up'"></i></button>
                 <!-- row : START -->
-                <div class="row col-12">
+                <div class="row col-12" v-show="!wsCollapsed.payments">
                   <!-- deal fees : START -->
                   <div
                     id="deal-payments-table"
@@ -2798,6 +2732,12 @@
                                 >
                               </div>
                             </div>
+                          </td>
+                        </tr>
+                      <tr v-if="!(deal_payments || []).length" class="zd-ws-empty-row">
+                          <td colspan="6" class="text-center">
+                            <i class="bx bx-package"></i> No payments added yet.
+                            <a href="#" class="zd-ws-empty-add" data-toggle="modal" data-target="#dealPaymentModal" @click.prevent><i class="bx bx-plus"></i> Add Payment</a>
                           </td>
                         </tr>
                       </tbody>
@@ -2929,55 +2869,14 @@
                 <!-- tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_fee_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_fees_errors.hasOwnProperty('tax_type'),
-                    }"
-                    @keyup="delete deal_fees_errors.tax_type"
-                    :title="deal_fees_errors.tax_type"
-                    v-model="deal_fees_form.tax_type"
-                    placeholder="Tax Type"
-                    id="deal_fee_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_fee_tax_type" placeholder="Tax Type" v-model="deal_fees_form.tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- tax_type : END -->
 
                 <!-- secondary_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_fee_tax_type_secondary">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_fees_errors.hasOwnProperty('tax_type_secondary'),
-                    }"
-                    @keyup="delete deal_fees_errors.tax_type_secondary"
-                    :title="deal_fees_errors.tax_type_secondary"
-                    v-model="deal_fees_form.tax_type_secondary"
-                    :disabled="!enableDealFeeTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_fee_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_fee_tax_type_secondary" :disabled="!enableDealFeeTaxEditing" placeholder="Tax Type" v-model="deal_fees_form.tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- secondary_tax_type : END -->
 
@@ -3035,57 +2934,14 @@
                 <!-- cost_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="fee_cost_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_fees_errors.hasOwnProperty('cost_tax_type'),
-                    }"
-                    @keyup="delete deal_fees_errors.cost_tax_type"
-                    :title="deal_fees_errors.cost_tax_type"
-                    v-model="deal_fees_form.cost_tax_type"
-                    placeholder="Tax Type"
-                    id="fee_cost_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="fee_cost_tax_type" placeholder="Tax Type" v-model="deal_fees_form.cost_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- cost_tax_type : END -->
 
                 <!-- cost_tax_type_secondary : START -->
                 <div class="form-group col-md-4">
                   <label for="fee_cost_tax_type_secondary">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_fees_errors.hasOwnProperty(
-                        'cost_tax_type_secondary'
-                      ),
-                    }"
-                    @keyup="delete deal_fees_errors.cost_tax_type_secondary"
-                    :title="deal_fees_errors.cost_tax_type_secondary"
-                    v-model="deal_fees_form.cost_tax_type_secondary"
-                    :disabled="!enableDealFeeCostTaxEditing"
-                    placeholder="Tax Type"
-                    id="fee_cost_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="fee_cost_tax_type_secondary" :disabled="!enableDealFeeCostTaxEditing" placeholder="Tax Type" v-model="deal_fees_form.cost_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- cost_tax_type_secondary : END -->
 
@@ -3245,28 +3101,7 @@
                 <!-- tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_accessories_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_accessories_errors.hasOwnProperty('tax_type'),
-                    }"
-                    @keyup="delete deal_accessories_errors.tax_type"
-                    :title="deal_accessories_errors.tax_type"
-                    v-model="deal_accessories_form.tax_type"
-                    placeholder="Tax Type"
-                    id="deal_accessories_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_accessories_tax_type" placeholder="Tax Type" v-model="deal_accessories_form.tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- tax_type : END -->
                 <!-- secondary_tax_type : START -->
@@ -3274,30 +3109,7 @@
                   <label for="deal_accessories_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_accessories_errors.hasOwnProperty(
-                          'tax_type_secondary'
-                        ),
-                    }"
-                    @keyup="delete deal_accessories_errors.tax_type_secondary"
-                    :title="deal_accessories_errors.tax_type_secondary"
-                    v-model="deal_accessories_form.tax_type_secondary"
-                    :disabled="!enableDealAccessoryTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_accessories_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_accessories_tax_type_secondary" :disabled="!enableDealAccessoryTaxEditing" placeholder="Tax Type" v-model="deal_accessories_form.tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- secondary_tax_type : END -->
                 <!-- tax_amount : START -->
@@ -3357,28 +3169,7 @@
                 <!-- cost_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_accessories_cost_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_accessories_errors.hasOwnProperty('cost_tax_type'),
-                    }"
-                    @keyup="delete deal_accessories_errors.cost_tax_type"
-                    :title="deal_accessories_errors.cost_tax_type"
-                    v-model="deal_accessories_form.cost_tax_type"
-                    placeholder="Tax Type"
-                    id="deal_accessories_cost_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_accessories_cost_tax_type" placeholder="Tax Type" v-model="deal_accessories_form.cost_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- cost_tax_type : END -->
 
@@ -3387,31 +3178,7 @@
                   <label for="deal_accessories_cost_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_accessories_errors.hasOwnProperty(
-                        'cost_tax_type_secondary'
-                      ),
-                    }"
-                    @keyup="
-                      delete deal_accessories_errors.cost_tax_type_secondary
-                    "
-                    :title="deal_accessories_errors.cost_tax_type_secondary"
-                    v-model="deal_accessories_form.cost_tax_type_secondary"
-                    :disabled="!enableDealAccessoryCostTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_accessories_cost_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_accessories_cost_tax_type_secondary" :disabled="!enableDealAccessoryCostTaxEditing" placeholder="Tax Type" v-model="deal_accessories_form.cost_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- cost_tax_type_secondary : END -->
 
@@ -3619,57 +3386,13 @@
                 <!-- tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_warranty_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_warranties_errors.hasOwnProperty('tax_type'),
-                    }"
-                    @keyup="delete deal_warranties_errors.tax_type"
-                    :title="deal_warranties_errors.tax_type"
-                    v-model="deal_warranties_form.tax_type"
-                    placeholder="Tax Type"
-                    id="deal_warranty_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_warranty_tax_type" placeholder="Tax Type" v-model="deal_warranties_form.tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- tax_type : END -->
                 <!-- secondary_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_warranty_type_secondary">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_warranties_errors.hasOwnProperty(
-                          'tax_type_secondary'
-                        ),
-                    }"
-                    @keyup="delete deal_warranties_errors.tax_type_secondary"
-                    :title="deal_warranties_errors.tax_type_secondary"
-                    v-model="deal_warranties_form.tax_type_secondary"
-                    :disabled="!enableDealWarrantyTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_warranty_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_warranty_type_secondary" :disabled="!enableDealWarrantyTaxEditing" placeholder="Tax Type" v-model="deal_warranties_form.tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- secondary_tax_type : END -->
                 <!-- tax_amount : START -->
@@ -3729,59 +3452,14 @@
                 <!-- cost_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="warranty_cost_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_warranties_errors.hasOwnProperty('cost_tax_type'),
-                    }"
-                    @keyup="delete deal_warranties_errors.cost_tax_type"
-                    :title="deal_warranties_errors.cost_tax_type"
-                    v-model="deal_warranties_form.cost_tax_type"
-                    placeholder="Tax Type"
-                    id="warranty_cost_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="warranty_cost_tax_type" placeholder="Tax Type" v-model="deal_warranties_form.cost_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- cost_tax_type : END -->
 
                 <!-- cost_tax_type_secondary : START -->
                 <div class="form-group col-md-4">
                   <label for="warranty_cost_tax_type_secondary">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_warranties_errors.hasOwnProperty(
-                        'cost_tax_type_secondary'
-                      ),
-                    }"
-                    @keyup="
-                      delete deal_warranties_errors.cost_tax_type_secondary
-                    "
-                    :title="deal_warranties_errors.cost_tax_type_secondary"
-                    v-model="deal_warranties_form.cost_tax_type_secondary"
-                    :disabled="!enableDealWarrantyCostTaxEditing"
-                    placeholder="Tax Type"
-                    id="warranty_cost_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="warranty_cost_tax_type_secondary" :disabled="!enableDealWarrantyCostTaxEditing" placeholder="Tax Type" v-model="deal_warranties_form.cost_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- cost_tax_type_secondary : END -->
 
@@ -3986,29 +3664,7 @@
                 <!-- tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_guaranty_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_guarantees_errors.hasOwnProperty('tax_type'),
-                    }"
-                    @keyup="delete deal_guarantees_errors.tax_type"
-                    :title="deal_guarantees_errors.tax_type"
-                    v-model="deal_guarantees_form.tax_type"
-                    readonly
-                    placeholder="Tax Type"
-                    id="deal_guaranty_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_guaranty_tax_type" placeholder="Tax Type" v-model="deal_guarantees_form.tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- tax_type : END -->
                 <!-- secondary_tax_type : START -->
@@ -4016,30 +3672,7 @@
                   <label for="deal_guarantee_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_guarantees_errors.hasOwnProperty(
-                          'tax_type_secondary'
-                        ),
-                    }"
-                    @keyup="delete deal_guarantees_errors.tax_type_secondary"
-                    :title="deal_guarantees_errors.tax_type_secondary"
-                    v-model="deal_guarantees_form.tax_type_secondary"
-                    readonly
-                    placeholder="Tax Type"
-                    id="deal_guarantee_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_guarantee_tax_type_secondary" placeholder="Tax Type" v-model="deal_guarantees_form.tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- secondary_tax_type : END -->
                 <!-- tax_amount : START -->
@@ -4099,28 +3732,7 @@
                 <!-- cost_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_guarantees_cost_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_guarantees_errors.hasOwnProperty('cost_tax_type'),
-                    }"
-                    @keyup="delete deal_guarantees_errors.cost_tax_type"
-                    :title="deal_guarantees_errors.cost_tax_type"
-                    v-model="deal_guarantees_form.cost_tax_type"
-                    placeholder="Tax Type"
-                    id="deal_guarantees_cost_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_guarantees_cost_tax_type" placeholder="Tax Type" v-model="deal_guarantees_form.cost_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- cost_tax_type : END -->
 
@@ -4129,31 +3741,7 @@
                   <label for="deal_guarantees_cost_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_guarantees_errors.hasOwnProperty(
-                        'cost_tax_type_secondary'
-                      ),
-                    }"
-                    @keyup="
-                      delete deal_guarantees_errors.cost_tax_type_secondary
-                    "
-                    :title="deal_guarantees_errors.cost_tax_type_secondary"
-                    v-model="deal_guarantees_form.cost_tax_type_secondary"
-                    :disabled="!enableDealGuaranteeCostTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_guarantees_cost_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_guarantees_cost_tax_type_secondary" :disabled="!enableDealGuaranteeCostTaxEditing" placeholder="Tax Type" v-model="deal_guarantees_form.cost_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- cost_tax_type_secondary : END -->
 
@@ -4239,24 +3827,7 @@
               <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="deal_payments_type">Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_payments_errors.hasOwnProperty('type'),
-                    }"
-                    @keyup="delete deal_payments_errors.type"
-                    :title="deal_payments_errors.type"
-                    v-model="deal_payments_form.type"
-                    placeholder="Type"
-                    id="deal_payments_type"
-                  >
-                    <option value="" selected disabled>Type</option>
-                    <option value="Cash">Cash</option>
-                    <option value="Debit">Debit</option>
-                    <option value="Credit">Credit</option>
-                    <option value="Cheque">Cheque</option>
-                    <option value="EFT">EFT</option>
-                  </select>
+                  <zd-select id="deal_payments_type" placeholder="Type" v-model="deal_payments_form.type" :options="[{ value: 'Cash', label: 'Cash' }, { value: 'Debit', label: 'Debit' }, { value: 'Credit', label: 'Credit' }, { value: 'Cheque', label: 'Cheque' }, { value: 'EFT', label: 'EFT' }]"></zd-select>
                 </div>
               </div>
               <!-- type : END -->
@@ -4413,28 +3984,7 @@
               <div class="form-row">
                 <div class="form-group col-md-12">
                   <label for="deal_insurances_type">Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_insurances_errors.hasOwnProperty('type'),
-                    }"
-                    @keyup="delete deal_insurances_errors.type"
-                    :title="deal_insurances_errors.type"
-                    v-model="deal_insurances_form.type"
-                    placeholder="Type"
-                    id="deal_insurances_type"
-                  >
-                    <option value="" selected disabled>Type</option>
-                    <option value="Life">Life</option>
-                    <option value="Disability">Disability</option>
-                    <option value="GAP">GAP</option>
-                    <option value="Income">Income</option>
-                    <option value="Walkaway">Walkaway</option>
-                    <option value="Sickness">Sickness</option>
-                    <option value="Injury">Injury</option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_insurances_type" placeholder="Type" v-model="deal_insurances_form.type" :options="[{ value: 'Life', label: 'Life' }, { value: 'Disability', label: 'Disability' }, { value: 'GAP', label: 'GAP' }, { value: 'Income', label: 'Income' }, { value: 'Walkaway', label: 'Walkaway' }, { value: 'Sickness', label: 'Sickness' }, { value: 'Injury', label: 'Injury' }, { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
               </div>
               <!-- type : END -->
@@ -4525,28 +4075,7 @@
                 <!-- tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_fee_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_insurances_errors.hasOwnProperty('tax_type'),
-                    }"
-                    @keyup="delete deal_insurances_errors.tax_type"
-                    :title="deal_insurances_errors.tax_type"
-                    v-model="deal_insurances_form.tax_type"
-                    placeholder="Tax Type"
-                    id="deal_fee_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_fee_tax_type" placeholder="Tax Type" v-model="deal_insurances_form.tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- tax_type : END -->
                 <!-- secondary_tax_type : START -->
@@ -4554,30 +4083,7 @@
                   <label for="deal_insurance_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_insurances_errors.hasOwnProperty(
-                          'tax_type_secondary'
-                        ),
-                    }"
-                    @keyup="delete deal_insurances_errors.tax_type_secondary"
-                    :title="deal_insurances_errors.tax_type_secondary"
-                    v-model="deal_insurances_form.tax_type_secondary"
-                    :disabled="!enableDealInsuranceTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_insurance_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_insurance_tax_type_secondary" :disabled="!enableDealInsuranceTaxEditing" placeholder="Tax Type" v-model="deal_insurances_form.tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- secondary_tax_type : END -->
                 <!-- tax_amount : START -->
@@ -4637,28 +4143,7 @@
                 <!-- cost_tax_type : START -->
                 <div class="form-group col-md-4">
                   <label for="deal_insurance_cost_tax_type">Tax Type</label>
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid':
-                        deal_insurances_errors.hasOwnProperty('cost_tax_type'),
-                    }"
-                    @keyup="delete deal_insurances_errors.cost_tax_type"
-                    :title="deal_insurances_errors.cost_tax_type"
-                    v-model="deal_insurances_form.cost_tax_type"
-                    placeholder="Tax Type"
-                    id="deal_insurance_cost_tax_type"
-                  >
-                    <option value="" selected disabled>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.id"
-                    >
-                      {{ tax.name }}
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <zd-select id="deal_insurance_cost_tax_type" placeholder="Tax Type" v-model="deal_insurances_form.cost_tax_type" :options="[...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` })), { value: 'Other', label: 'Other' }]"></zd-select>
                 </div>
                 <!-- cost_tax_type : END -->
 
@@ -4667,31 +4152,7 @@
                   <label for="deal_insurance_cost_tax_type_secondary"
                     >Tax Type</label
                   >
-                  <select
-                    class="custom-select form-control mr-1"
-                    :class="{
-                      'is-invalid': deal_insurances_errors.hasOwnProperty(
-                        'cost_tax_type_secondary'
-                      ),
-                    }"
-                    @keyup="
-                      delete deal_insurances_errors.cost_tax_type_secondary
-                    "
-                    :title="deal_insurances_errors.cost_tax_type_secondary"
-                    v-model="deal_insurances_form.cost_tax_type_secondary"
-                    :disabled="!enableDealInsuranceCostTaxEditing"
-                    placeholder="Tax Type"
-                    id="deal_insurance_cost_tax_type_secondary"
-                  >
-                    <option value="" selected>Tax Type</option>
-                    <option
-                      :value="tax.name"
-                      v-for="tax in businessTaxSettings"
-                      :key="tax.name"
-                    >
-                      {{ tax.name }}
-                    </option>
-                  </select>
+                  <zd-select id="deal_insurance_cost_tax_type_secondary" :disabled="!enableDealInsuranceCostTaxEditing" placeholder="Tax Type" v-model="deal_insurances_form.cost_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...((businessTaxSettings) || []).map((tax) => ({ value: tax.name, label: `${tax.name}` }))]"></zd-select>
                 </div>
                 <!-- cost_tax_type_secondary : END -->
 
@@ -4755,10 +4216,12 @@ import DatePicker from "../../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
 import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
+import ZdSelect from "../../Common/ZdSelect.vue";
 
 export default {
   name: "DealWorksheet",
   components: {
+    "zd-select": ZdSelect,
     DatePicker,
     "v-select": vSelect,
   },
@@ -5478,6 +4941,7 @@ export default {
   },
   data() {
     return {
+      wsCollapsed: {},
       show_page: false,
       deal_fees_errors: [],
       deal_fees: [],
@@ -6698,6 +6162,9 @@ export default {
     },
   },
   methods: {
+    toggleWs(k) {
+      this.wsCollapsed = Object.assign({}, this.wsCollapsed, { [k]: !this.wsCollapsed[k] });
+    },
     ...mapActions("configuration", ["getBusinessTaxSettings"]),
     async rollADeal() {
       this.boll_a_deal_button_class = "bx-spin";
@@ -9091,6 +8558,136 @@ export default {
 };
 </script>
 <style lang="scss">
+/* ---- redesigned worksheet look (CSS only) ---- */
+#deal-worksheet-panel #deal-create-section {
+  --ws-border: #e2e8f0;
+  --ws-text: #0f172a;
+  --ws-muted: #64748b;
+  --ws-primary: #2563eb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  padding: 4px 16px 16px;
+
+  /* template picker row */
+  > .row > .row:first-child {
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--ws-border);
+    border-radius: 12px;
+    margin: 0 0 16px;
+    padding: 14px 8px 0;
+    label { margin-bottom: 14px; }
+    .btn-link { font-weight: 600; color: var(--ws-primary); text-align: left; padding: 0; margin-bottom: 14px; }
+  }
+
+  /* each column is a white card */
+  .row > .row > .card,
+  .row > .row > .card.col-md-4 {
+    background: #fff;
+    border: 1px solid var(--ws-border);
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 16px;
+    overflow: visible;
+  }
+  .row > .row > .card:not(:last-child) { margin-right: 12px; }
+  .card .card-body { padding: 16px 18px; margin: 0 !important; }
+  .card h4.card-title {
+    font-size: 16.15px;
+    font-weight: 700;
+    color: var(--ws-text);
+    margin: 0 0 14px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #eef2f6;
+    display: flex;
+    align-items: center;
+  }
+
+  /* stack the cards: Structure, (Finance), then Deal Summary below */
+  > .row > .row:nth-child(2) { flex-direction: column; flex-wrap: nowrap; margin: 0; max-width: 100%; flex: 0 0 100%; }
+  > .row > .row:nth-child(2) > .card { width: 100%; max-width: 100%; flex: 0 0 auto; margin-right: 0 !important; }
+
+  /* same left/right edges for the template bar and the cards below */
+  > .row > .row:nth-child(2) { padding: 0 !important; }
+  > .row > .row:first-child { padding-left: 18px; padding-right: 18px; margin-left: 0; margin-right: 0; }
+  > .row > .row:first-child > .offset-md-1 { margin-left: 0; flex: 0 0 auto; width: auto; padding-left: 0; padding-right: 20px; }
+
+  /* Structure: fields run 1 | 2, then 3 | 4 ... (field + its icons = half a row) */
+  @media (min-width: 1200px) {
+    > .row > .row:nth-child(2) > .card:first-child .card-body > .col-12 > .row {
+      > .w-100 { display: none; }
+      > .col-md-8 { flex: 0 0 42%; max-width: 42%; }
+      > .col-md-4.p-0.pt-1 { flex: 0 0 8%; max-width: 8%; padding-left: 12px !important; }
+    }
+  }
+
+  /* card header: title left, Save right, one line */
+  .card-body.row > h4.card-title { flex: 1 1 auto; max-width: none; width: auto; border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
+  .card-body.row > h4.card-title + .col-6 { flex: 0 0 auto; width: auto; max-width: none; margin-bottom: 8px; }
+
+  /* action icons sit centred on the input row */
+  .col-md-4.p-0.pt-1 { align-self: flex-end; padding: 0 0 16px !important; min-height: 56px; display: flex; align-items: center; gap: 8px; }
+
+  /* ---- lower sections (Fees ... Payments): blue header bar, outlined add button, collapse arrow ---- */
+  > .row > .col-md-12:not(.row) > .card { margin-bottom: 16px; }
+  > .row > .col-md-12:not(.row) > .card .card-body.row {
+    position: relative; align-items: center; padding: 14px 14px 16px; margin: 0 !important;
+    &::before { content: ""; position: absolute; top: 14px; left: 14px; right: 14px; height: 52px; background: #eef3fb; border-radius: 12px; }
+    > * { position: relative; z-index: 1; }
+  }
+  > .row > .col-md-12:not(.row) > .card h4.card-title {
+    order: 1; flex: 1 1 0; min-width: 0; max-width: none; width: auto; height: 52px; margin: 0; padding: 0 0 0 16px; border: 0;
+    font-size: 16.15px; font-weight: 500; color: #1e293b; display: flex; align-items: center;
+    > i.bx { width: auto; height: auto; padding: 0 !important; margin: 0 12px 0 0; background: none; border-radius: 0; color: #2563eb; font-size: 22px !important; display: inline-flex; }
+    > span { vertical-align: middle !important; }
+    .zd-ws-count { margin-left: 6px; font-size: 13.12px; color: #64748b; font-weight: 400; }
+  }
+  > .row > .col-md-12:not(.row) > .card .card-body.row > .col-4.text-right { order: 2; flex: 0 0 auto; width: auto; max-width: none; height: 52px; margin: 0; padding: 0 8px; display: flex; align-items: center; }
+  > .row > .col-md-12:not(.row) > .card .btn.btn-primary { height: 34px; padding: 0 16px; font-size: 13.12px; border-radius: 999px; i { padding-right: 0 !important; margin-right: 6px; font-size: 18px; } }
+  /* every button on this page: blue fill, white text and icons */
+  .btn.btn-primary, button.btn-primary {
+    background: #2563eb !important; border: 1px solid #2563eb !important; color: #fff !important;
+    * { color: #fff !important; }
+    &:hover, &:focus { background: #1d4ed8 !important; border-color: #1d4ed8 !important; color: #fff !important; }
+  }
+  .zd-ws-chev { order: 3; flex: 0 0 auto; height: 52px; width: 40px; border: 0; background: transparent; color: #1d4ed8; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-right: 6px; i { font-size: 24px; } }
+  .card-body.row > .row.col-12 { order: 4; margin: 12px 0 0; padding: 0; }
+  .zd-ws-empty-row td { padding: 26px 14px !important; color: #64748b; text-align: center; i.bx-package { font-size: 22px; vertical-align: middle; margin-right: 8px; color: #94a3b8; } }
+  .zd-ws-empty-add { margin-left: 8px; font-weight: 600; color: #1d4ed8; i { vertical-align: middle; font-size: 18px; } &:hover { text-decoration: underline; } }
+
+  /* tables */
+  .content-wrapper table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--ws-border); border-radius: 10px; overflow: hidden; }
+  .content-wrapper table thead tr, .content-wrapper table thead tr.bg-grey { background: #f1f5fb !important; }
+  .content-wrapper table thead th {
+    padding: 11px 14px; font-size: 12.12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: #475569; border: 0; border-bottom: 1px solid var(--ws-border);
+  }
+  .content-wrapper table tbody td { padding: 12px 14px; border: 0; border-top: 1px solid #eef2f6; color: var(--ws-text); vertical-align: middle; }
+  .content-wrapper table tbody tr:first-child td { border-top: 0; }
+  .content-wrapper table tbody tr:hover { background: #fafcff; }
+  .content-wrapper table tbody:empty::after { content: ""; }
+  .content-wrapper table .bx-dots-vertical-rounded { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #64748b; &:hover { background: #eef2f7; color: #2563eb; } }
+
+  /* header "Save" buttons */
+  .btn { border-radius: 8px; font-weight: 600; height: 36px; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--ws-primary); border-color: var(--ws-primary); &:hover { background: #1d4ed8; border-color: #1d4ed8; } }
+  .btn-link { height: auto; }
+
+  /* money inputs with the $ icon */
+  fieldset.has-icon-left .form-control { padding-left: 42px; }
+  fieldset.has-icon-left .form-control-position { left: 0; width: 42px; display: flex; align-items: center; justify-content: center; top: 0; height: 40px; color: #94a3b8; i { font-size: 20px; } }
+  .form-control[readonly], .form-control:disabled { background: #f8fafc; color: var(--ws-muted); }
+
+  /* small add / list icon buttons next to fields */
+  .btn-icon, .btn.btn-icon { width: 36px; padding: 0; justify-content: center; border-radius: 8px; }
+
+  /* deal summary table rows */
+  .table, .list-group { font-size: 14.13px; }
+  .table td, .table th { padding: 9px 10px; border-color: #eef2f6; }
+  .table tbody tr:hover { background: #f8fbff; }
+}
+
 #deal-worksheet-panel {
   .vdpComponent {
     height: 3.9em !important;
