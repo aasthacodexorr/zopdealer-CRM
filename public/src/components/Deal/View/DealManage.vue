@@ -41,7 +41,7 @@
             </div>
           </div>
         </div>
-        <ul class="right-scroll-list nav nav-tabs zd-dh-tabs" role="tablist">
+        <ul class="right-scroll-list nav nav-tabs zd-dh-tabs" role="tablist" @wheel="tabsWheel">
           <li class="nav-item">
             <a class="nav-link active d-flex align-items-center" id="deal-general-tab" data-toggle="tab" href="#deal-general-panel" aria-controls="General" role="tab" aria-selected="true"
               @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;">
@@ -1321,6 +1321,14 @@ export default {
     },
   },
   methods: {
+    /* mouse wheel / trackpad over the tabs moves only the tab row */
+    tabsWheel(e) {
+      const el = e.currentTarget;
+      if (el.scrollWidth <= el.clientWidth) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      el.scrollLeft += d;
+      e.preventDefault();
+    },
     ...mapActions("dealView", [
       "commitOnlyEntities",
       "commitCurrentEntity",
@@ -2010,7 +2018,12 @@ export default {
     margin: 0 !important;
     background: #ffffff !important;
     border-bottom: 0 !important;
-    overflow: visible !important;
+    /* the tab row scrolls on its own (sideways); it never scrolls the page */
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
 
     .nav-item {
       flex: 0 0 auto !important;
