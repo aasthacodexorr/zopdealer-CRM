@@ -32,7 +32,6 @@
           <span class="zd-dh-pill" :class="statusPillClass">{{ deal_status }}</span>
           <span class="zd-dh-pill zd-dh-pill--gray">{{ parseInt(retail_or_wholesale_flag) == 1 ? "Wholesale Deal" : "Retail Deal" }}</span>
           <div class="zd-dh-journey">
-            <span class="zd-dh-journey-label">Deal Journey:</span>
             <div class="zd-dh-steps">
               <div class="zd-dh-step" v-for="(step, i) in journeySteps" :key="step.label" :class="{ done: step.done }">
                 <span class="zd-dh-dot"><i v-if="step.done" class="bx bx-check"></i></span>
@@ -86,7 +85,7 @@
           <li class="nav-item">
             <a class="nav-link d-flex align-items-center" id="deal-worksheet-tab" data-toggle="tab" href="#deal-worksheet-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-calculator"></i><span>Worksheet</span></a>
           </li>
-          <li class="nav-item" v-show="parseInt(retail_or_wholesale_flag) == 0">
+          <li class="nav-item" style="display: none">
             <a class="nav-link d-flex align-items-center" id="deal-tradein-tab" data-toggle="tab" href="#deal-tradein-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = true; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-transfer"></i><span>Trade In</span></a>
           </li>
           <li class="nav-item" v-show="has_trade_in && parseInt(retail_or_wholesale_flag) == 0">

@@ -7,61 +7,59 @@
     <div class="content-body">
       <div class="content-wrapper mt-7 pt-1 pr-0 pl-0">
         <div class="content-body">
-          <div class="card shadow-none mb-0">
-            <div class="row m-1 pt-0">
-              <div class="col-12">
-                <router-link
-                  tag="button"
-                  style="cursor: pointer; float: right;"
-                  :to="{ name: 'deal-template-create' }"
-                  class="btn btn-primary"
-                  exact
-                >
-                  <i class="bx bxs-notepad" style="padding-right: 1em;"></i>
-                  Create New Template
-                </router-link>
+          <div class="card shadow-none mb-0 zd-tp">
+            <div class="zd-tp-head">
+              <button type="button" class="zd-tp-back" title="Back" @click="goBack"><i class="bx bx-arrow-back"></i></button>
+              <div class="zd-tp-title">
+                <h4>Deal Templates</h4>
+                <span>{{ backToDeal ? "Back to Deal #" + $route.query.from : "Reusable fees, accessories and finance settings for new deals" }}</span>
               </div>
+              <router-link
+                tag="button"
+                :to="{ name: 'deal-template-create', query: $route.query }"
+                class="btn btn-primary zd-tp-create"
+                exact
+              >
+                <i class="bx bx-plus"></i> Create New Template
+              </router-link>
             </div>
-            <div class="table-responsive tab-wid check-bulk">
+            <div class="table-responsive tab-wid check-bulk zd-tp-table">
               <table
                 id="table-extended-transactions"
                 class="list-page-content-p mt-0 mb-0"
                 style="width: 100%;"
               >
                 <thead>
-                  <tr class="bg-grey">
+                  <tr>
                     <th class="left-set">ID</th>
                     <th class="left-set">Template Name</th>
                     <th class="left-set">Retail Or Wholesale</th>
-                    <th class="left-set">Actions</th>
+                    <th class="left-set text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="template in deal_replicator_listing" :key="template.id">
                     <td>{{ template.id }}</td>
-                    <td>{{ template.title }}</td>
+                    <td class="zd-tp-name">{{ template.title }}</td>
                     <td>
-                      <span v-if="template.retail_or_wholesale_flag == '0'">
-                        Retail
-                      </span>
-                      <span v-else>
-                        Wholesale
+                      <span class="zd-tp-chip" :class="template.retail_or_wholesale_flag == '0' ? 'is-retail' : 'is-whole'">
+                        {{ template.retail_or_wholesale_flag == '0' ? "Retail" : "Wholesale" }}
                       </span>
                     </td>
-                    <td>
+                    <td class="text-right">
                       <router-link
                         tag="button"
-                        style="cursor: pointer;"
-                        :to="{
-                          name: 'deal-template-update',
-                          params: { id: template.id },
-                        }"
-                        class="btn btn-primary"
+                        title="Edit template"
+                        :to="{ name: 'deal-template-update', params: { id: template.id }, query: $route.query }"
+                        class="zd-tp-edit"
                         exact
                       >
                         <i class="bx bxs-edit-alt"></i>
                       </router-link>
                     </td>
+                  </tr>
+                  <tr v-if="deal_replicator_listing && !deal_replicator_listing.length">
+                    <td colspan="4" class="zd-tp-empty">No templates yet. Create one to reuse it on new deals.</td>
                   </tr>
                 </tbody>
               </table>
@@ -183,11 +181,18 @@ export default {
     };
   },
   computed: {
+    backToDeal() {
+      return !!(this.$route.query && this.$route.query.from);
+    },
     mainApp() {
       return this.application == "main";
     },
   },
   methods: {
+    goBack() {
+      if (this.backToDeal) this.$router.push({ name: "deal-update", params: { id: this.$route.query.from } });
+      else this.$router.back();
+    },
     formatString(emails){
       return emails.split(",");
     },
@@ -261,3 +266,21 @@ export default {
   },
 };
 </script>
+
+<style lang="scss">
+.zd-tp { font-family: var(--zd-font-family); font-size: 14.13px; color: #0f172a; background: #fff; border: 1px solid #e2e8f0 !important; border-radius: 14px; margin: 16px; overflow: hidden;
+  .zd-tp-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #eef2f6; }
+  .zd-tp-back { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; i { font-size: 22px; color: #334155; } &:hover { background: #f1f5f9; } }
+  .zd-tp-title { flex: 1 1 auto; h4 { margin: 0; font-size: 18px; font-weight: 700; } span { color: #64748b; font-size: 13.12px; } }
+  .zd-tp-create { height: 40px; padding: 0 18px; border-radius: 8px; font-weight: 600; background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; display: inline-flex; align-items: center; gap: 6px; i { color: #fff; font-size: 18px; } }
+  .zd-tp-table { padding: 4px 12px 12px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  thead th { background: #f8fafc; color: #64748b; font-size: 12.12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+  tbody tr:hover { background: #f8fbff; }
+  .zd-tp-name { font-weight: 600; }
+  .zd-tp-chip { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; &.is-retail { background: #eaf1ff; color: #1d4ed8; } &.is-whole { background: #fef3c7; color: #92400e; } }
+  .zd-tp-edit { width: 34px; height: 34px; border-radius: 8px; border: 0; background: #eaf1ff; color: #1d4ed8; cursor: pointer; &:hover { background: #dbe8ff; } i { font-size: 18px; color: #1d4ed8; } }
+  .zd-tp-empty { text-align: center; color: #64748b; padding: 28px 0 !important; }
+}
+</style>

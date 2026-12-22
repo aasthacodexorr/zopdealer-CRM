@@ -80,7 +80,7 @@
                       <!-- Customer Section : START -->
                       <div
                         class="col-md-12 col-12"
-                        v-if="parseInt(form.customer_type) == 0"
+                        v-show="parseInt(form.customer_type) == 0"
                       >
                         <div class="m-width-s">
                           <div class="row">
@@ -162,7 +162,7 @@
                             </div>
                             <div
                               class="col-md-4 col-xs-12 form-group"
-                              v-if="parseInt(form.rin_or_dl_flag) == 1"
+                              v-show="parseInt(form.rin_or_dl_flag) == 1"
                             >
                               <fieldset class="has-icon-left">
                                 <input
@@ -184,7 +184,7 @@
                             </div>
                             <div
                               class="col-md-4 col-xs-12 form-group"
-                              v-if="parseInt(form.rin_or_dl_flag) == 1"
+                              v-show="parseInt(form.rin_or_dl_flag) == 1"
                             >
                               <fieldset class="has-icon-left">
                                 <date-picker
@@ -208,7 +208,7 @@
                             </div>
                             <div
                               class="col-md-4 col-xs-12 form-group"
-                              v-if="parseInt(form.rin_or_dl_flag) == 0"
+                              v-show="parseInt(form.rin_or_dl_flag) == 0"
                             >
                               <fieldset class="has-icon-left">
                                 <input
@@ -234,7 +234,7 @@
                       <!-- Company Section : START -->
                       <div
                         class="col-md-12 col-12"
-                        v-if="parseInt(form.customer_type) == 1"
+                        v-show="parseInt(form.customer_type) == 1"
                       >
                         <div class="m-width-s">
                           <div class="row">
@@ -701,12 +701,10 @@ export default {
             this.form.rin_or_dl_flag = "1";
             this.form.rin = "";
             this.$nextTick(() => {
-              document.getElementById(
-                "driver_licence_expiry_date"
-              ).firstElementChild.placeholder = "DL Expiry Date";
-              document.getElementById(
-                "date_of_birth"
-              ).firstElementChild.placeholder = "Date Of Birth";
+              const dl = document.getElementById("driver_licence_expiry_date");
+              const dob = document.getElementById("date_of_birth");
+              if (dl && dl.firstElementChild) dl.firstElementChild.placeholder = "DL Expiry Date";
+              if (dob && dob.firstElementChild) dob.firstElementChild.placeholder = "Date Of Birth";
             });
           }
         }
@@ -777,34 +775,43 @@ export default {
         },
       })
         .then(({ data }) => {
-          for (const key in this.form) {
-            if (this.form.hasOwnProperty(key) && data.hasOwnProperty(key)) {
-              this.form[key] = data[key];
+          // some servers prepend PHP warnings to the JSON: pull the JSON object out of the text
+          if (typeof data === "string") {
+            const start = data.indexOf("{");
+            const end = data.lastIndexOf("}");
+            try {
+              data = JSON.parse(data.slice(start, end + 1));
+            } catch (e) {
+              console.error("Customer response is not valid JSON", data);
+              data = {};
             }
           }
+
+          // 1. fill every field that exists on the form
+          Object.keys(this.form).forEach((key) => {
+            if (data[key] !== undefined && data[key] !== null) {
+              this.form[key] = data[key];
+            }
+          });
 
           if (data.assignee == null) {
             this.form["assignee"] = "";
           }
 
-          let driver_licence_expiry_date = moment(
+          // 2. dates are shown as MM/DD/YYYY
+          const toUsDate = (value) => {
+            const m = moment(value);
+            return value && m.isValid() ? m.format("MM/DD/YYYY") : "";
+          };
+          this.form.driver_licence_expiry_date = toUsDate(
             data.driver_licence_expiry_date
           );
+          this.form.date_of_birth = toUsDate(data.date_of_birth);
 
-          this.form.driver_licence_expiry_date =
-            driver_licence_expiry_date.isValid()
-              ? driver_licence_expiry_date.format("MM/DD/YYYY")
-              : "";
-
-          let date_of_birth = moment(data.date_of_birth);
-
-          this.form.date_of_birth = date_of_birth.isValid()
-            ? date_of_birth.format("MM/DD/YYYY")
-            : "";
-
-          if (this.$helpers.isValidJsonString(data.other_data)) {
-            this.form.other_data = JSON.parse(data.other_data);
-          } else {
+          // 3. extra lead details shown under "More Information"
+          try {
+            this.form.other_data = JSON.parse(data.other_data) || [];
+          } catch (e) {
             this.form.other_data = [];
           }
 
@@ -818,7 +825,8 @@ export default {
             vm.loading = false;
           }, 10);
         })
-        .catch(({ response }) => {
+        .catch((e) => {
+          console.error("Could not load the customer", e);
           let error =
             "There were some errors in retrieving the customer details.";
           const toast = new Toast(error);
@@ -914,18 +922,15 @@ export default {
   },
   mounted() {
     const vm = this;
-    document.getElementById(
-      "driver_licence_expiry_date"
-    ).firstElementChild.placeholder = "DL Expiry Date";
-    document.getElementById("date_of_birth").firstElementChild.placeholder =
-      "Date Of Birth";
-    window.addEventListener("load", () => {
-      document.getElementById(
-        "driver_licence_expiry_date"
-      ).firstElementChild.placeholder = "DL Expiry Date";
-      document.getElementById("date_of_birth").firstElementChild.placeholder =
-        "Date Of Birth";
-    });
+    // the date pickers already get their placeholder from the `placeholder` prop; this only tops it up when the inner input exists
+    const setDatePlaceholders = () => {
+      const dl = document.getElementById("driver_licence_expiry_date");
+      const dob = document.getElementById("date_of_birth");
+      if (dl && dl.firstElementChild) dl.firstElementChild.placeholder = "DL Expiry Date";
+      if (dob && dob.firstElementChild) dob.firstElementChild.placeholder = "Date Of Birth";
+    };
+    setDatePlaceholders();
+    window.addEventListener("load", setDatePlaceholders);
 
     Inputmask({
       mask: "(999) 999-9999",

@@ -2757,7 +2757,7 @@
 
     <!-- Model Deal Fees : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealFeeModal"
       tabindex="-1"
       role="dialog"
@@ -2994,7 +2994,7 @@
 
     <!-- Model Deal Accessories : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealAccessoryModal"
       tabindex="-1"
       role="dialog"
@@ -3235,7 +3235,7 @@
 
     <!-- Model Warranty : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealWarrantyModal"
       tabindex="-1"
       role="dialog"
@@ -3512,7 +3512,7 @@
 
     <!-- Model Guarantee : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealGuaranteeModal"
       tabindex="-1"
       role="dialog"
@@ -3796,7 +3796,7 @@
 
     <!-- Model Payment : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealPaymentModal"
       tabindex="-1"
       role="dialog"
@@ -3939,7 +3939,7 @@
 
     <!-- Model Insurance : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-ws-modal"
       id="dealInsuranceModal"
       tabindex="-1"
       role="dialog"
@@ -8521,8 +8521,18 @@ export default {
     }
     this.show_page = true;
   },
+  beforeUnmount() {
+    (this._zdModals || []).forEach((m) => {
+      if (m.parentNode) m.parentNode.removeChild(m);
+    });
+    jQuery(".modal-backdrop").remove();
+    jQuery("body").removeClass("modal-open");
+  },
   mounted() {
     const vm = this;
+    // popups live on <body> so they can open from any tab (e.g. the General tab), not only while the Worksheet tab is visible
+    this._zdModals = Array.from(this.$el.querySelectorAll(".zd-ws-modal"));
+    this._zdModals.forEach((m) => document.body.appendChild(m));
     jQuery("#dealFeeModal").on("hidden.bs.modal", function () {
       vm.resetDealFeeForm();
     });
@@ -8558,6 +8568,61 @@ export default {
 };
 </script>
 <style lang="scss">
+/* ---- Add / Edit popups (Fee, Accessory, Warranty, Guarantee, Insurance, Payment) ---- */
+.zd-ws-modal {
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
+
+  .modal-dialog { max-width: 680px; }
+  .modal-content { border: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); overflow: visible; }
+
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #eef2f6; background: #fff; border-radius: 16px 16px 0 0;
+    .modal-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+    .close { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #f1f5f9; color: #475569; opacity: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; text-shadow: none; box-shadow: none;
+      &:hover { background: #e2e8f0; color: #0f172a; } } }
+
+  .modal-body { padding: 20px 24px 8px; }
+  .alert { display: flex !important; align-items: center; border-radius: 10px; padding: 11px 14px; font-size: 13.12px; margin-bottom: 16px !important; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+  .form-row { margin: 0 -8px; > [class*="col"] { padding: 0 8px; } }
+  .form-group { margin-bottom: 16px; }
+  label { font-size: 12.12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+
+  .form-control, .custom-select {
+    height: 40px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #fff; color: #0f172a; font-size: 14.13px; box-shadow: none; padding: 0 12px;
+    &:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); outline: 0; }
+    &[readonly], &:disabled { background: #f8fafc; color: #64748b; }
+  }
+  textarea.form-control { height: auto; min-height: 84px; padding-top: 10px; resize: vertical; }
+
+  /* searchable select inside the popup */
+  .v-select {
+    .vs__dropdown-toggle { height: 40px; align-items: center; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 8px 0 4px; background: #fff; }
+    &.vs--open .vs__dropdown-toggle { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+    .vs__selected-options { flex-wrap: nowrap; overflow: hidden; padding: 0 4px; }
+    .vs__selected, .vs__search, .vs__search:focus { font-size: 14.13px; margin: 0 4px; padding: 0; color: #0f172a; }
+    .vs__search::placeholder { color: #94a3b8; }
+    .vs__open-indicator { fill: #64748b; transform: scale(.8); }
+    &.vs--open .vs__open-indicator { transform: rotate(180deg) scale(.8); }
+    .vs__dropdown-menu { margin-top: 4px; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 28px rgba(15, 23, 42, .16); padding: 4px; max-height: 240px; }
+    .vs__dropdown-option { padding: 8px 12px; border-radius: 6px; }
+    .vs__dropdown-option--highlight { background: #eaf1ff; color: #1d4ed8; }
+  }
+
+  /* "Click To Add Cost" : just a centred pill, no line */
+  .divider { display: flex !important; justify-content: center; align-items: center; margin: 6px 0 18px; padding: 0; cursor: pointer; position: static; border: 0 !important; background: none !important; height: auto; width: 100%;
+    &::before, &::after { display: none !important; content: none !important; }
+    .divider-text { position: static !important; transform: none !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 !important; display: inline-flex !important; align-items: center; gap: 6px; padding: 8px 20px; border-radius: 8px; background: #eaf1ff !important; color: #1d4ed8 !important; border: 1px solid #cfe0ff; font-weight: 600; font-size: 13.12px; line-height: 1.4; white-space: nowrap; opacity: 1 !important; visibility: visible !important;
+      &::before { display: none !important; content: none !important; }
+      &::after { display: none !important; content: none !important; } } }
+
+  .modal-footer { padding: 14px 24px 18px; border-top: 1px solid #eef2f6; display: flex; justify-content: flex-end; gap: 10px; border-radius: 0 0 16px 16px;
+    .btn { height: 38px; min-width: 92px; padding: 0 20px; border-radius: 8px; font-weight: 600; font-size: 14.13px; margin: 0; }
+    .btn-secondary { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #334155 !important; &:hover { background: #f1f5f9 !important; } }
+    .btn-primary { background: #2563eb !important; border: 1px solid #2563eb !important; color: #fff !important; &:hover { background: #1d4ed8 !important; } } }
+}
+
 /* ---- redesigned worksheet look (CSS only) ---- */
 #deal-worksheet-panel #deal-create-section {
   --ws-border: #e2e8f0;

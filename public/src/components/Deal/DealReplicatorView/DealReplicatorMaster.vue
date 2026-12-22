@@ -10,7 +10,7 @@
             <router-link
               title="Back To List"
               tag="a"
-              :to="{ name: 'deal-templates' }"
+              :to="{ name: 'deal-templates', query: $route.query }"
               class="nav-link pr-0 pl-0 d-flex align-items-center"
               exact
             >

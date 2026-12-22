@@ -1,6 +1,37 @@
 <template>
   <div class="tab-pane active zd-do" :class="{ 'zd-loading': !loaded }" id="deal-general-panel" role="tabpanel" aria-labelledby="General">
     <div class="zd-do-wrap">
+      <div v-show="tradeOpen" class="zd-ti-overlay" @mousedown.self="closeTradeIn">
+        <div class="zd-ti-dialog">
+          <div class="zd-ti-head">
+            <h4>{{ hasTrade ? "Edit Trade In" : "Add Trade In" }}</h4>
+            <button type="button" class="zd-ti-x" @click="closeTradeIn"><i class="bx bx-x"></i></button>
+          </div>
+          <div class="zd-ti-body" ref="tiHost"></div>
+          <div class="zd-ti-foot">
+            <button type="button" class="btn btn-outline-secondary" @click="closeTradeIn">Close</button>
+            <button type="button" class="btn btn-primary" :disabled="tradeSaving" @click="saveTradeIn">{{ tradeSaving ? "Saving..." : "Save" }}</button>
+          </div>
+        </div>
+      </div>
+      <div v-show="rollOpen" class="zd-ti-overlay" @mousedown.self="rollOpen = false">
+        <div class="zd-ti-dialog zd-roll-dialog">
+          <div class="zd-ti-head">
+            <h4>Roll A Deal</h4>
+            <button type="button" class="zd-ti-x" @click="rollOpen = false"><i class="bx bx-x"></i></button>
+          </div>
+          <div class="zd-roll-body">
+            <label>Adjust {{ rollLabel }} Amount</label>
+            <span class="zd-box zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" placeholder="Adjust Amount" v-model="roll.amount" /></span>
+            <label>Adjust Column</label>
+            <zd-select placeholder="Select Column" v-model="roll.column" :options="rollCols"></zd-select>
+          </div>
+          <div class="zd-ti-foot">
+            <button type="button" class="btn btn-outline-secondary" @click="rollOpen = false">Close</button>
+            <button type="button" class="btn btn-primary" :disabled="rollBusy || !roll.column || !Number(roll.amount)" @click="doRoll"><i class="bx bx-buoy" :class="{ 'bx-spin': rollBusy }"></i> {{ rollBusy ? "Rolling..." : "Roll" }}</button>
+          </div>
+        </div>
+      </div>
       <!-- ============ Row 1 : vehicle / trade-in / deal info ============ -->
       <div class="zd-card zd-top">
         <div class="zd-top-vehicle">
@@ -8,30 +39,43 @@
             <img v-if="vehicleImage" :src="vehicleImage" alt="Vehicle" @error="vehicleImage = ''" />
             <i v-else class="bx bx-car"></i>
           </div>
-          <div class="zd-top-text">
-            <div v-if="!loaded" class="zd-skel" style="width: 190px; height: 20px"></div>
-            <h3 v-else class="zd-top-title">{{ vehicleTitle }}</h3>
-            <div class="zd-top-sub">
-              <span>{{ vehicle.exterior_color || "—" }}</span>
-              <span class="zd-bar"></span>
-              <span>{{ vehicle.interior_color || "—" }}</span>
+          <div class="zd-top-text" v-if="!loaded">
+            <div class="zd-skel" style="width: 200px; height: 18px"></div>
+            <div class="zd-skel" style="width: 130px; height: 12px"></div>
+            <div class="zd-skel" style="width: 160px; height: 12px"></div>
+            <div class="zd-skel" style="width: 230px; height: 12px"></div>
+          </div>
+          <div class="zd-top-text" v-else>
+            <h3 class="zd-top-title">{{ vehicleTitle }}</h3>
+            <div class="zd-top-sub" v-if="vehicle.exterior_color || vehicle.interior_color">
+              <span v-if="vehicle.exterior_color">{{ vehicle.exterior_color }}</span>
+              <span class="zd-bar" v-if="vehicle.exterior_color && vehicle.interior_color"></span>
+              <span v-if="vehicle.interior_color">{{ vehicle.interior_color }}</span>
             </div>
-            <div class="zd-top-line">Stock: <b>{{ vehicle.stock_no || "—" }}</b></div>
-            <div class="zd-top-line">VIN: <b>{{ vehicle.vin || "—" }}</b></div>
+            <div class="zd-top-line" v-if="vehicle.stock_no">Stock: <b>{{ vehicle.stock_no }}</b></div>
+            <div class="zd-top-line" v-if="vehicle.vin">VIN: <b>{{ vehicle.vin }}</b></div>
           </div>
         </div>
 
         <div class="zd-top-trade">
+          <a class="zd-trade-btn" v-if="loaded" href="#" :title="hasTrade ? 'Edit trade-in' : 'Add trade-in'" @click.prevent="openTradeIn">
+            <i class="bx" :class="hasTrade ? 'bxs-edit-alt' : 'bx-plus'"></i>
+          </a>
           <i class="bx bx-transfer zd-swap"></i>
           <div class="zd-top-img zd-top-img--sm">
             <i class="bx bx-car"></i>
           </div>
-          <div class="zd-top-text">
+          <div class="zd-top-text" v-if="!loaded">
+            <div class="zd-skel" style="width: 150px; height: 18px"></div>
+            <div class="zd-skel" style="width: 120px; height: 12px"></div>
+            <div class="zd-skel" style="width: 170px; height: 12px"></div>
+          </div>
+          <div class="zd-top-text" v-else>
             <h3 class="zd-top-title">{{ tradeTitle }}</h3>
-            <div class="zd-top-sub">
-              <span>{{ trade.exterior_color || "—" }}</span>
+            <div class="zd-top-sub" v-if="trade.exterior_color">
+              <span>{{ trade.exterior_color }}</span>
             </div>
-            <div class="zd-top-line">Odometer: <b>{{ tradeOdometer }}</b></div>
+            <div class="zd-top-line" v-if="trade.odometer">Odometer: <b>{{ tradeOdometer }}</b></div>
             <div class="zd-top-line">Trade Value: <b class="zd-strong">{{ money(trade.trade_value) }}</b></div>
           </div>
         </div>
@@ -152,6 +196,13 @@
 
         <!-- MIDDLE : worksheet -->
         <div class="zd-col zd-col--mid">
+          <!-- template bar (same logic as the Worksheet) -->
+        <div class="zd-card zd-tpl" v-if="templates.length || canTpl">
+          <span class="zd-tpl-l"><i class="bx bx-layout"></i> Select Template</span>
+          <zd-select class="zd-tpl-sel" placeholder="-- Select Deal Template --" v-model="tpl" :options="templates" :disabled="locked"></zd-select>
+          <button type="button" class="zd-tpl-apply" v-show="tpl !== ''" :disabled="tplBusy || locked" @click="applyTemplate">{{ tplBusy ? "Applying..." : "Apply" }}</button>
+          <router-link v-if="canTpl" :to="{ name: 'deal-templates', query: { from: id } }" class="zd-tpl-new"><i class="bx bx-plus"></i> Create New Template</router-link>
+        </div>
           <div class="zd-card">
             <div class="zd-card-head">
               <h4><i class="bx bx-calculator"></i>Worksheet / Deal Structure</h4>
@@ -160,7 +211,8 @@
                   <span :class="{ on: showFinance }" @click="wsView = 'finance'">Finance</span>
                   <span :class="{ on: !showFinance }" @click="wsView = 'cash'">Cash</span>
                 </span>
-                <a class="zd-soft-btn" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-refresh"></i> Roll A Deal</a>
+                <a class="zd-soft-btn" @click.prevent="openRoll"><i class="bx bx-refresh"></i> Roll A Deal</a>
+                <button type="button" class="zd-ws-save" :disabled="locked || wsSaving" @click="saveWorksheet"><i class="bx bxs-save"></i> {{ wsSaving ? "Saving..." : "Save" }}</button>
               </div>
             </div>
             <div class="zd-card-body zd-ws" :class="{ 'zd-ws--cash': !showFinance }">
@@ -168,36 +220,37 @@
                 <h5>Deal Structure</h5>
                 <div class="zd-wrow" :class="{ 'has-act': r.add }" v-for="r in structureRows" :key="r.label">
                   <span class="zd-fl">{{ r.label }}</span>
-                  <span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(r.value) }}</span></span>
-                  <a v-if="r.add" class="zd-plus" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i></a>
+                  <span v-if="r.edit" class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="breakdown[r.edit]" :disabled="locked" @input="setWs('deal_dealbreakdown_form', r.edit, $event.target.value)" /></span>
+                  <span v-else class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(r.value) }}</span></span>
+                  <a v-if="r.add" class="zd-plus" @click.prevent="addItem(r.sec)"><i class="bx bx-plus"></i></a>
                   <a v-if="r.add" class="zd-list" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-list-ul"></i></a>
                 </div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Tax Type</span>
-                  <span class="zd-box zd-box--link" title="Recalculates the deal: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ taxType }}</span><i class="bx bx-chevron-down"></i></span>
+                  <zd-select class="zd-ed-sel" :model-value="breakdown.purchase_tax_type" :options="taxOptions" :disabled="locked" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type', $event)"></zd-select>
                 </div>
               </div>
               <div class="zd-ws-col zd-ws-col--fin" v-if="showFinance">
                 <h5>Finance
-                  <label class="zd-override"><input type="checkbox" disabled :checked="finance.override_finance_calculation == '1'" /> Override Finance Calculation</label>
+                  <label class="zd-override"><input type="checkbox" :disabled="locked" :checked="finance.override_finance_calculation == '1'" @change="setWs('deal_finance_form', 'override_finance_calculation', $event.target.checked ? '1' : '0')" /> Override Finance Calculation</label>
                 </h5>
                 <div class="zd-wrow"><span class="zd-fl">Total Amount</span><span class="zd-box zd-box--money zd-box--grey"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.total_amount) }}</span></span></div>
                 <div class="zd-wrow"><span class="zd-fl">Total Amortization</span><span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(totalAmortization) }}</span></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Finance Commission</span><span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.finance_commission) }}</span></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Interest Rate</span><span class="zd-box"><span class="zd-v">{{ num(finance.interest_rate) }} %</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Finance Commission</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.finance_commission" :disabled="locked" @input="setWs('deal_finance_form', 'finance_commission', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Rate</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_rate" :disabled="locked" @input="setWs('deal_finance_form', 'interest_rate', $event.target.value)" /><span class="zd-cur">%</span></span></div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Interest Type</span>
                   <span class="zd-radios">
-                    <label><i class="bx" :class="finance.interest_rate_type == 'Variable' ? 'bx-radio-circle' : 'bx-radio-circle-marked'"></i> Fixed</label>
-                    <label><i class="bx" :class="finance.interest_rate_type == 'Variable' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Variable</label>
+                    <label @click="!locked && setWs('deal_finance_form', 'interest_rate_type', 'Fixed')"><i class="bx" :class="isVariable ? 'bx-radio-circle' : 'bx-radio-circle-marked'"></i> Fixed</label>
+                    <label @click="!locked && setWs('deal_finance_form', 'interest_rate_type', 'Variable Rate')"><i class="bx" :class="isVariable ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Variable</label>
                   </span>
                 </div>
-                <div class="zd-wrow"><span class="zd-fl">Term (Months)</span><span class="zd-box zd-box--link" title="Recalculates the payment: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ finance.term || 0 }}</span><i class="bx bx-chevron-down"></i></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Payment Frequency</span><span class="zd-box zd-box--link" title="Recalculates the payment: edit in Worksheet" @click="goTab('deal-worksheet-tab')"><span class="zd-v">{{ finance.payment_frequency || "Monthly" }}</span><i class="bx bx-chevron-down"></i></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Interest Amount</span><span class="zd-box zd-box--plain"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.interest_amount) }}</span></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Payment</span><span class="zd-box zd-box--money zd-box--grey zd-box--bold"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.emi_amount) }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Term (Months)</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="numeric" :value="finance.term" :disabled="locked" @input="setWs('deal_finance_form', 'term', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment Frequency</span><zd-select class="zd-ed-sel" :model-value="finance.payment_frequency || 'Monthly'" :options="['Weekly', 'Bi-Weekly', 'Monthly']" :disabled="locked" @update:modelValue="setWs('deal_finance_form', 'payment_frequency', $event)"></zd-select></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Amount</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_amount" :disabled="locked" @input="setWs('deal_finance_form', 'interest_amount', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment</span><span class="zd-box zd-box--money zd-box--edit zd-box--bold"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.emi_amount" :disabled="locked" @input="setWs('deal_finance_form', 'emi_amount', $event.target.value)" /></span></div>
                 <div class="zd-wrow"><span class="zd-fl">Lien Holder</span><span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.lien }"><input class="zd-text" type="text" placeholder="—" :value="finance.lien_holder_name" :disabled="locked || saving.lien" @change="saveLien($event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">First Payment Date</span><span class="zd-box"><i class="bx bx-calendar zd-pre"></i><span class="zd-v">{{ firstPayment }}</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">First Payment Date</span><span class="zd-box zd-box--edit"><input class="zd-text" type="date" :value="firstPaymentIso" :disabled="locked" @change="setFirstPayment($event.target.value)" /></span></div>
               </div>
             </div>
           </div>
@@ -233,7 +286,7 @@
         <div class="zd-sec-head" @click="toggle(sec.key)">
           <span class="zd-sec-ico"><i class="bx" :class="sec.icon"></i></span>
           <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
-          <a class="zd-add" @click.stop.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i> {{ sec.add }}</a>
+          <a class="zd-add" @click.stop.prevent="addItem(sec)"><i class="bx bx-plus"></i> {{ sec.add }}</a>
           <i class="bx zd-chev" :class="open[sec.key] ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
         </div>
         <div class="zd-sec-body" v-show="open[sec.key]">
@@ -260,7 +313,7 @@
                   <div class="zd-empty">
                     <i class="bx" :class="sec.emptyIcon"></i>
                     <span>No {{ sec.title.toLowerCase() }} added yet.</span>
-                    <a @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-plus"></i> {{ sec.add }}</a>
+                    <a @click.prevent="addItem(sec)"><i class="bx bx-plus"></i> {{ sec.add }}</a>
                   </div>
                 </td>
               </tr>
@@ -275,9 +328,11 @@
 <script>
 import moment from "moment";
 import Toast from "../../../library/Toast";
+import ZdSelect from "../../Common/ZdSelect.vue";
 
 export default {
   name: "DealOverview",
+  components: { "zd-select": ZdSelect },
   props: {
     id: { required: true },
     allUsers: { type: Array, default: () => [] },
@@ -291,6 +346,19 @@ export default {
       vehicle: {},
       vehicleImage: "",
       trade: {},
+      tradeOpen: false,
+      tpl: "",
+      tplBusy: false,
+      templates: [],
+      canTpl: false,
+      taxOptions: [],
+      wsSaving: false,
+      rollOpen: false,
+      rollBusy: false,
+      rollCols: [],
+      rollLabel: "Total Balance Due",
+      roll: { amount: "", column: "" },
+      tradeSaving: false,
       primary: {},
       secondary: {},
       hasCo: false,
@@ -338,6 +406,20 @@ export default {
       const t = [v.year, v.make, v.model].filter(Boolean).join(" ");
       return t || "No vehicle selected";
     },
+    isRetailDeal() {
+      return String(this.deal.retail_or_wholesale_flag ?? this.retail_or_wholesale_flag ?? 0) === "0";
+    },
+    firstPaymentIso() {
+      const d = moment(this.finance.first_payment_date, ["MM/DD/YYYY", moment.ISO_8601]);
+      return d.isValid() ? d.format("YYYY-MM-DD") : "";
+    },
+    isVariable() {
+      return /variable/i.test(String(this.finance.interest_rate_type || ""));
+    },
+    hasTrade() {
+      const v = this.trade || {};
+      return !!(v.year || v.make || v.model || v.vin);
+    },
     tradeTitle() {
       const v = this.trade;
       const t = [v.year, v.make, v.model].filter(Boolean).join(" ");
@@ -359,12 +441,20 @@ export default {
     structureRows() {
       const b = this.breakdown;
       return [
-        { label: "Selling Price", value: b.purchase_price },
-        { label: "Dealer Guarantee", value: this.sum(this.lists.guarantee) },
-        { label: "Extended Warranty", value: this.sum(this.lists.warranties), add: true },
-        { label: "Fees", value: this.sum(this.lists.fees), add: true },
-        { label: "Accessories", value: this.sum(this.lists.accessories), add: true },
-        { label: "Total Insurance", value: this.sum(this.lists.insurances) },
+        { label: "Selling Price", value: b.purchase_price, edit: "purchase_price" },
+        { label: "Dealer Guarantee", value: this.sum(this.lists.guarantee), add: true, sec: { key: "guarantee", items: this.lists.guarantee } },
+        { label: "Extended Warranty", value: this.sum(this.lists.warranties), add: true, sec: { key: "warranties", items: this.lists.warranties } },
+        { label: "Fees", value: this.sum(this.lists.fees), add: true, sec: { key: "fees", items: this.lists.fees } },
+        { label: "Accessories", value: this.sum(this.lists.accessories), add: true, sec: { key: "accessories", items: this.lists.accessories } },
+        { label: "Total Insurance", value: this.sum(this.lists.insurances), add: true, sec: { key: "insurances", items: this.lists.insurances } },
+        { label: "Trade Value", value: b.trade_value },
+        { label: "Licence Fee", value: b.licence_fee, edit: "licence_fee" },
+        ...(this.isRetailDeal
+          ? [
+              { label: "Gasoline", value: b.gasoline, edit: "gasoline" },
+              { label: "Lien Registration Fee", value: b.lien_registration_fee, edit: "lien_registration_fee" },
+            ]
+          : []),
       ];
     },
     summaryRows() {
@@ -597,6 +687,26 @@ export default {
       const el = document.getElementById(navId);
       if (el) el.click();
     },
+    // open the same Add popup the Worksheet uses, right here on the General tab
+    addItem(sec) {
+      const modals = {
+        fees: "#dealFeeModal",
+        accessories: "#dealAccessoryModal",
+        warranties: "#dealWarrantyModal",
+        guarantee: "#dealGuaranteeModal",
+        insurances: "#dealInsuranceModal",
+      };
+      // the Worksheet only allows 5 fees and 1 warranty: at the limit, take the user there instead
+      const atLimit = (sec.key == "fees" && sec.items.length >= 5) || (sec.key == "warranties" && sec.items.length >= 1);
+      const id = modals[sec.key];
+      const jq = window.jQuery;
+      if (atLimit || !id || !jq || !jq(id).length) {
+        this.goTab("deal-worksheet-tab");
+        return;
+      }
+      jq(id).one("hidden.bs.modal", () => this.load());
+      jq(id).modal("show");
+    },
     toggle(key) {
       this.open[key] = !this.open[key];
     },
@@ -637,6 +747,122 @@ export default {
       const u = (this.allUsers || []).find((x) => String(x.user_id) === String(userId));
       return u ? u.name : "—";
     },
+    // the Worksheet calculates subtotal, taxes, balance, payment... on the page itself: show the same numbers here
+    syncFromWorksheet() {
+      const el = document.getElementById("deal-worksheet-panel");
+      const ws = el && el.__vueParentComponent && el.__vueParentComponent.proxy;
+      if (!ws || !ws.is_deal_breakdown_loaded) return;
+      const merge = (base, live) => {
+        const out = Object.assign({}, base);
+        Object.keys(live || {}).forEach((k) => {
+          const v = live[k];
+          if (v !== null && v !== undefined && v !== "") out[k] = v;
+        });
+        return out;
+      };
+      const b = merge(this.breakdown, ws.deal_breakdown_form || ws.deal_dealbreakdown_form);
+      const f = merge(this.finance, ws.deal_finance_form);
+      const tp = (ws.getdealTemplates || []).map((t) => ({ value: t.id, label: String(t.title) }));
+      if (JSON.stringify(tp) !== JSON.stringify(this.templates)) this.templates = tp;
+      const tx = (ws.businessTaxSettings || []).map((t) => ({ value: t.name, label: String(t.name) }));
+      if (JSON.stringify(tx) !== JSON.stringify(this.taxOptions)) this.taxOptions = tx;
+      this.canTpl = !!ws.isAuthorized;
+      const rc = (ws.availableAdjustableColumns || []).map((c) => ({ value: c.value, label: c.label }));
+      if (JSON.stringify(rc) !== JSON.stringify(this.rollCols)) this.rollCols = rc;
+      this.rollLabel = ws.requestAdjustmentColumnLabel || "Total Balance Due";
+      if (JSON.stringify(b) !== JSON.stringify(this.breakdown)) this.breakdown = b;
+      if (JSON.stringify(f) !== JSON.stringify(this.finance)) this.finance = f;
+    },
+    setFirstPayment(v) {
+      const d = moment(v, "YYYY-MM-DD");
+      if (d.isValid()) this.setWs("deal_finance_form", "first_payment_date", d.format("MM/DD/YYYY"));
+    },
+    wsVm() {
+      const el = document.getElementById("deal-worksheet-panel");
+      return el && el.__vueParentComponent && el.__vueParentComponent.proxy;
+    },
+    // write into the Worksheet's own form: its watchers do all the calculations
+    setWs(group, key, value) {
+      const ws = this.wsVm();
+      if (!ws || !ws[group]) return;
+      ws[group][key] = value;
+      if (group === "deal_dealbreakdown_form") this.breakdown = Object.assign({}, this.breakdown, { [key]: value });
+      else this.finance = Object.assign({}, this.finance, { [key]: value });
+      setTimeout(() => this.syncFromWorksheet(), 60);
+    },
+    openRoll() {
+      this.roll = { amount: "", column: "" };
+      this.syncFromWorksheet();
+      this.rollOpen = true;
+    },
+    async doRoll() {
+      const ws = this.wsVm();
+      if (!ws || this.rollBusy) return;
+      this.rollBusy = true;
+      try {
+        ws.roll_a_deal.adjust_amount = this.roll.amount;
+        ws.roll_a_deal.adjust_column = this.roll.column;
+        await ws.rollADeal();
+        this.rollOpen = false;
+        await this.load();
+      } finally {
+        this.rollBusy = false;
+      }
+    },
+    async applyTemplate() {
+      const ws = this.wsVm();
+      if (!ws || this.tpl === "") return;
+      this.tplBusy = true;
+      try {
+        ws.selected_deal_template = this.tpl;
+        await ws.importDealTemplate(this.tpl);
+        this.tpl = "";
+        await this.load();
+      } finally {
+        this.tplBusy = false;
+      }
+    },
+    async saveWorksheet() {
+      const ws = this.wsVm();
+      if (!ws || this.wsSaving) return;
+      this.wsSaving = true;
+      try {
+        await ws.updateWorksheetAndFinance();
+        await this.load();
+      } finally {
+        this.wsSaving = false;
+      }
+    },
+    openTradeIn() {
+      const panel = document.getElementById("deal-tradein-panel");
+      const host = this.$refs.tiHost;
+      if (!panel || !host) return this.goTab("deal-tradein-tab");
+      this._tiPanel = panel;
+      this._tiParent = panel.parentNode;
+      this._tiNext = panel.nextSibling;
+      panel.classList.add("zd-ti-live");
+      host.appendChild(panel);
+      this.tradeOpen = true;
+      document.body.classList.add("zd-ti-open");
+    },
+    restoreTradePanel() {
+      const panel = this._tiPanel;
+      if (panel && this._tiParent) {
+        panel.classList.remove("zd-ti-live");
+        this._tiParent.insertBefore(panel, this._tiNext && this._tiNext.parentNode === this._tiParent ? this._tiNext : null);
+      }
+      this._tiPanel = null;
+      document.body.classList.remove("zd-ti-open");
+    },
+    closeTradeIn() {
+      this.tradeOpen = false;
+      this.tradeSaving = false;
+      this.restoreTradePanel();
+    },
+    saveTradeIn() {
+      this.tradeSaving = true;
+      Event.fire("save_deal_trade_in", null);
+    },
     ensureCdn() {
       if (window.global && window.global.cdn) return Promise.resolve(window.global.cdn);
       return axios({ method: "get", url: window.location.origin + "/api/admin/get/cdn" })
@@ -667,9 +893,32 @@ export default {
         const item = data && data.inventory && data.inventory[0];
         if (item) {
           this.vehicle = item;
-          if (item.image_urls) {
+          let raw = item.image_urls || item.image_url || item.image || "";
+          // the business list may not carry photos: the website inventory API (used by Leads) does
+          if (!raw) {
+            try {
+              const web = await axios({
+                method: "get",
+                url: window.location.origin + "/api/website/inventory?zm_stock_no[]=" + encodeURIComponent(stockNo),
+              });
+              const w = web.data && web.data.inventory && web.data.inventory[0];
+              raw = (w && (w.image_urls || w.image_url || w.image)) || "";
+            } catch (e) {}
+          }
+          // last resort: the photo table itself (the search index can lag behind), as the Leads page does
+          if (!raw) {
+            const invId = item.inventory_id || (this.deal.inventory && this.deal.inventory[0] && this.deal.inventory[0].inventory_id);
+            if (invId) {
+              try {
+                const g = await axios({ method: "get", url: window.location.origin + "/api/website/inventory/images/" + invId });
+                const first = g.data && g.data.gallery && g.data.gallery[0];
+                raw = (first && first.image_url) || "";
+              } catch (e) {}
+            }
+          }
+          if (raw) {
             const cdn = await this.ensureCdn();
-            this.vehicleImage = this.firstImage(item.image_urls, cdn);
+            this.vehicleImage = this.firstImage(raw, cdn);
           }
         }
       } catch (e) {}
@@ -726,27 +975,83 @@ export default {
         )
       );
       await Promise.all(jobs);
+      this.syncFromWorksheet();
       this.wsView = ""; // follow the deal's own type again
       this.loaded = true;
     },
   },
   mounted() {
     this.load();
+    this._wsTimer = setInterval(() => this.syncFromWorksheet(), 800);
     document.addEventListener("click", this.closeDd);
     // refresh when the worksheet / deal form is saved
     this._refresh = () => this.load();
     Event.listen("save_deal_complete", this._refresh);
     Event.listen("update_worksheet_data", this._refresh);
+    this._tiDone = (data) => {
+      if (!this.tradeOpen) return;
+      this.tradeSaving = false;
+      if (data) {
+        this.closeTradeIn();
+        this.load();
+      }
+    };
+    Event.listen("save_deal_trade_in_complete", this._tiDone);
   },
   beforeUnmount() {
+    clearInterval(this._wsTimer);
     document.removeEventListener("click", this.closeDd);
     Event.off("save_deal_complete", this._refresh);
     Event.off("update_worksheet_data", this._refresh);
+    Event.off("save_deal_trade_in_complete", this._tiDone);
+    this.restoreTradePanel();
   },
 };
 </script>
 
 <style lang="scss">
+body.zd-ti-open { overflow: hidden; }
+.zd-roll-dialog { max-width: 440px !important; }
+.zd-roll-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 8px;
+  label { font-size: 12.12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #64748b; margin: 6px 0 0; }
+  .zd-box { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;
+    .zd-text { flex: 1; border: 0; outline: 0; background: transparent; font-size: 14.13px; min-width: 0; } .zd-cur { color: #64748b; } } }
+
+#deal-general-panel.zd-do .zd-col--mid > .zd-card.zd-tpl { flex: 0 0 auto; }
+#deal-general-panel.zd-do .zd-tpl {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  .zd-tpl-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #0f172a; white-space: nowrap; i { font-size: 20px; color: #2563eb; } }
+  .zd-tpl-sel { flex: 1 1 auto; min-width: 160px; }
+  .zd-tpl-apply { height: 38px; padding: 0 22px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } }
+  .zd-tpl-new { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 16px; border-radius: 8px; white-space: nowrap; flex: 0 0 auto; background: #eaf1ff; color: #1d4ed8; font-weight: 600; text-decoration: none; &:hover { background: #dbe8ff; } }
+}
+#deal-general-panel.zd-do .zd-ws-save { height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } i { color: #fff; } }
+#deal-general-panel.zd-do .zd-ed-sel { flex: 1 1 auto; min-width: 0; }
+#deal-general-panel.zd-do .zd-radios label { cursor: pointer; }
+.zd-ti-overlay {
+  position: fixed; inset: 0; z-index: 1060; background: rgba(15, 23, 42, 0.5);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  .zd-ti-dialog { background: #fff; border-radius: 14px; width: 100%; max-width: 980px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(15, 23, 42, 0.3); }
+  .zd-ti-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid #e2e8f0;
+    h4 { margin: 0; font-size: 18px; font-weight: 600; color: #0f172a; } }
+  .zd-ti-x { border: 0; background: transparent; font-size: 26px; line-height: 1; color: #64748b; cursor: pointer; }
+  .zd-ti-body { overflow-y: auto; padding: 4px 8px; flex: 1; background: #f8fafc; }
+  .zd-ti-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid #e2e8f0; }
+  .zd-ti-foot .btn-primary { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
+  #deal-tradein-panel.zd-ti-live #deal-trade-in-section h4.card-title.col-12 { display: none; }
+  #deal-tradein-panel.zd-ti-live { display: block !important; opacity: 1 !important; visibility: visible !important; }
+}
+#deal-general-panel.zd-do .zd-top-trade { position: relative; }
+#deal-general-panel.zd-do .zd-top-trade { align-self: stretch; }
+#deal-general-panel.zd-do .zd-top-trade .zd-top-text { padding-right: 40px; }
+#deal-general-panel.zd-do .zd-top-trade .zd-top-line { white-space: nowrap; }
+#deal-general-panel.zd-do .zd-trade-btn {
+  position: absolute; top: -4px; right: 10px; width: 28px; height: 28px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #eaf1ff; color: #1d4ed8; text-decoration: none; cursor: pointer;
+  &:hover { background: #dbe8ff; color: #1d4ed8; }
+  i { font-size: 16px; }
+}
 #deal-general-panel.zd-do {
   --zd-text: #0f172a;
   --zd-muted: #64748b;
@@ -771,7 +1076,7 @@ export default {
   }
   .zd-skel {
     border-radius: 6px;
-    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);
+    background: linear-gradient(90deg, #f1f5f9 25%, #e7edf4 37%, #f1f5f9 63%);
     background-size: 400% 100%;
     animation: zd-shimmer 1.3s ease infinite;
   }
@@ -782,19 +1087,19 @@ export default {
 
   /* ---------- shimmer while the deal is loading ---------- */
   &.zd-loading {
-    .zd-box, .zd-sv, .zd-top-title, .zd-top-line b, .zd-top-sub, .zd-disc, .zd-frow .zd-v, .zd-sq, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-soft-btn, .zd-edit {
+    .zd-box, .zd-sv, .zd-disc, .zd-frow .zd-v, .zd-sq, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-soft-btn, .zd-edit {
       position: relative;
       color: transparent !important;
       border-color: transparent !important;
       border-radius: 8px;
-      background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e7edf4 37%, #f1f5f9 63%) !important;
       background-size: 400% 100% !important;
       animation: zd-shimmer 1.3s ease infinite;
       pointer-events: none;
       > * { visibility: hidden; }
       img { visibility: hidden; }
     }
-    .zd-top-title, .zd-top-line b, .zd-top-sub { display: inline-block; min-width: 120px; min-height: 16px; }
+    .zd-top-text { gap: 9px; }
     .zd-sico, .zd-plus, .zd-list { opacity: .35; }
     .zd-chip { color: transparent; background: #e2e8f0; }
     .zd-add { pointer-events: none; opacity: .5; }
