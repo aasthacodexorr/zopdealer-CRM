@@ -264,7 +264,7 @@ export default {
     font-weight: 600;
     letter-spacing: 0.02em;
   }
-  .dl-actions { white-space: nowrap; }
+  .dl-actions { white-space: nowrap; vertical-align: middle; }
   .dl-btn {
     width: 34px;
     height: 34px;
@@ -272,9 +272,16 @@ export default {
     margin-left: 6px;
     border-radius: 8px;
     font-size: 17.16px;
-    line-height: 34px;
-    text-align: center;
+    /* the icon font sets its own line-height, which pushed the glyph to the top: centre it with flex */
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    line-height: 1 !important;
+    vertical-align: middle;
+    text-decoration: none;
+    box-sizing: border-box;
     box-shadow: none !important;
+    &::before { display: block; line-height: 1; margin: 0; }
     &--primary {
       background: #2563eb !important;
       border-color: #2563eb !important;

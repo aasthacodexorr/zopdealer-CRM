@@ -15,7 +15,7 @@
                 <form class="form form-horizontal webapp-form">
                   <div class="form-body">
                     <div class="row">
-                      <div class="col-md-12 col-12">
+                      <div class="col-md-12 col-12 pu-slot pu-slot--basics">
                         <div class="m-width-s pu-card pu-card--basics">
                           <div class="row align-items-center">
                             <div class="col-md-3">
@@ -54,7 +54,7 @@
                                   cursor: pointer;
                                 "
                               >
-                                View File
+                                <i class="bx bx-file"></i> View File
                               </a>
                               <button
                                 @click.prevent="
@@ -70,7 +70,7 @@
                                   cursor: pointer;
                                 "
                               >
-                                <i class="bx bx-folder-minus"></i>
+                                <i class="bx bx-trash-alt"></i>
                               </button>
                               <label
                                 class="btn btn-secondary p-50 text-uppercase"
@@ -103,6 +103,15 @@
                               />
                             </div>
                             <div class="w-100"></div>
+                            <div class="col-md-3">
+                              <label>Purchased By</label>
+                            </div>
+                            <div class="col-md-3 form-group pu-by">
+                              <!-- static placeholder value for now (not saved) -->
+                              <select class="custom-select">
+                                <option selected>Gurtaj Boparai</option>
+                              </select>
+                            </div>
 
                             <div class="col-md-3">
                               <label>Plate No</label>
@@ -175,12 +184,8 @@
                                 module.
                               </p>
                             </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-md-12 col-12">
-                        <div class="m-width-s pu-card pu-card--vendor">
-                          <div class="pu-vendor-row">
+                            <div class="col-12 pu-vendor-inline">
+                              <div class="pu-vendor-row">
                             <div class="pu-vendor-select form-group">
                               <v-select
                                 append-to-body
@@ -210,9 +215,11 @@
                               </button>
                             </div>
                           </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      <div class="col-md-12 col-12">
+                      <div class="col-md-12 col-12 pu-slot pu-slot--seller">
                         <div class="m-width-s pu-card pu-card--seller">
                           <div class="row">
                             <h3 class="col-12 pu-card-title">
@@ -620,9 +627,12 @@
                         </div>
                       </div>
                       <!-- section for taxes : START -->
-                      <div class="col-md-12 col-12">
+                      <div class="col-md-12 col-12 pu-slot pu-slot--pricing">
                         <div class="m-width-s pu-card pu-card--pricing">
                           <div class="row">
+                            <h3 class="col-12 pu-card-title pu-title-ico">
+                              <i class="bx bx-purchase-tag-alt"></i> Purchase Price
+                            </h3>
                             <div class="col-md-3">
                               <div class="col-xs-12">
                                 <label for="price">Purchase Price</label>
@@ -822,592 +832,322 @@
                       <!-- section for taxes : END -->
                       <!-- additional information about transfer : START -->
                       <!-- section for taxes : START -->
-                      <div class="col-md-12 col-12">
+                      <div class="col-md-12 col-12 pu-slot pu-slot--status">
                         <div class="m-width-s pu-card pu-card--status">
-                          <div class="row">
-                            <!-- Payment : START -->
-                            <div class="col-md-4">
-                              <label>Has been paid for?</label>
-                            </div>
-                            <div class="col-md-2 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  id="switchForThePaidFlag"
-                                  v-model="form.has_been_paid_for"
-                                  name="has_been_paid_for"
-                                  true-value="1"
-                                  false-value="0"
-                                  checked="checked"
-                                  class="custom-control-input"
-                                />
-                                <label
-                                  for="switchForThePaidFlag"
-                                  class="custom-control-label"
-                                >
-                                  <span class="switch-icon-left">YES</span>
-                                  <span class="switch-icon-right">NO</span>
-                                </label>
-                              </div>
-                            </div>
-                            <div
-                              v-show="form.has_been_paid_for == '1'"
-                              class="col-md-3 form-group"
-                            >
-                              <fieldset class="has-icon-left">
-                                <date-picker
+                          <h3 class="pu-card-title pu-title-ico pu-status-title">
+                            <i class="bx bx-layer"></i> Ownership &amp; Liens
+                          </h3>
+                          <div class="pu-steps">
+                            <div class="pu-step" :class="{ 'is-done': form.has_been_paid_for == '1' }">
+                              <button
+                                type="button"
+                                class="pu-dot"
+                                :title="form.has_been_paid_for == '1' ? 'Click to mark as not done' : 'Not done'"
+                                @click.prevent="form.has_been_paid_for = form.has_been_paid_for == '1' ? '0' : '1'"
+                              ><i class="bx bx-check"></i></button>
+                              <div class="pu-step-main">
+                                <div class="pu-step-title">Has Been Paid For?</div>
+                                <div class="pu-step-sub" v-if="form.has_been_paid_for == '1'">
+                                <div class="pu-datewrap">
+                                  <span class="pu-date-text">{{ fmtDate(form.payment_date) }}</span>
+                                  <date-picker
                                   v-model="form.payment_date"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'payment_date',
-                                    ),
-                                  }"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('payment_date') }"
                                   @change="delete errors.payment_date"
                                   :title="errors.payment_date"
                                 ></date-picker>
-                              </fieldset>
-                            </div>
-                            <!-- Has been paid receipt : START -->
-                            <div
-                              class="col-md-3"
-                              v-show="form.has_been_paid_for == '1'"
-                            >
-                              <a
-                                :href="
-                                  parseAttachmentUrl(form.purchase_receipt_url)
-                                "
-                                class="btn btn-secondary p-50 text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.purchase_receipt_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                View File
-                              </a>
-                              <button
-                                @click.prevent="
-                                  deleteAttachmentConfirmation(
-                                    form.purchase_receipt_url,
-                                  )
-                                "
-                                class="btn btn-danger text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.purchase_receipt_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                <i class="bx bx-folder-minus"></i>
-                              </button>
-                              <label
-                                class="btn btn-secondary p-50 text-uppercase"
-                                v-show="
-                                  !showAttachment(form.purchase_receipt_url)
-                                "
-                                :for="
-                                  `inventory_expense_attachment_purchase_receipt_url`
-                                "
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                  color: #fff;
-                                "
-                              >
-                                Upload File
-                              </label>
-                              <input
-                                :id="
-                                  `inventory_expense_attachment_purchase_receipt_url`
-                                "
-                                class="d-none"
-                                type="file"
-                                ref="attachment"
-                                @change="
-                                  savePurchaseAttachment(
-                                    $event,
-                                    inventory_purchase_id,
-                                    'PURCHASE_RECEIPT',
-                                  )
-                                "
-                              />
-                            </div>
-                            <!-- Has been paid receipt : END -->
-                            <!-- Payment : END -->
-                            <div class="w-100"></div>
-                            <!-- Title Received : START -->
-                            <div class="col-md-4">
-                              <label>Title has been received?</label>
-                            </div>
-                            <div class="col-md-2 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  id="switchForHasTitleBeenReceived"
-                                  v-model="form.has_title_been_received"
-                                  name="has_title_been_received"
-                                  true-value="1"
-                                  false-value="0"
-                                  checked="checked"
-                                  class="custom-control-input"
-                                />
+                                </div>
+                              </div>
+                                
+                              </div>
+                              <div class="pu-step-side">
+                                <template v-if="form.has_been_paid_for == '1'">
+                                  <div class="pu-doc">
+                                <a
+                                  v-if="showAttachment(form.purchase_receipt_url)"
+                                  :href="parseAttachmentUrl(form.purchase_receipt_url)"
+                                  class="pu-ibtn"
+                                  title="View file"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                ><i class="bx bx-file"></i></a>
+                                <button
+                                  v-if="showAttachment(form.purchase_receipt_url)"
+                                  type="button"
+                                  class="pu-ibtn pu-ibtn--danger"
+                                  title="Delete file"
+                                  @click.prevent="deleteAttachmentConfirmation(form.purchase_receipt_url)"
+                                ><i class="bx bx-trash-alt"></i></button>
                                 <label
-                                  for="switchForHasTitleBeenReceived"
-                                  class="custom-control-label"
-                                >
-                                  <span class="switch-icon-left">YES</span>
-                                  <span class="switch-icon-right">NO</span>
-                                </label>
+                                  v-else
+                                  class="pu-ibtn"
+                                  title="Upload file"
+                                  :for="`inventory_expense_attachment_purchase_receipt_url`"
+                                ><i class="bx bx-upload"></i></label>
+                                <input
+                                  :id="`inventory_expense_attachment_purchase_receipt_url`"
+                                  class="d-none"
+                                  type="file"
+                                  ref="attachment"
+                                  @change="savePurchaseAttachment($event, inventory_purchase_id, 'PURCHASE_RECEIPT')"
+                                />
+                              </div>
+                                </template>
+                                <button
+                                  v-else
+                                  type="button"
+                                  class="pu-mark"
+                                  @click.prevent="markStepComplete('has_been_paid_for', 'payment_date')"
+                                >Mark Complete</button>
                               </div>
                             </div>
-                            <div
-                              v-show="form.has_title_been_received == '1'"
-                              class="col-md-3 form-group"
-                            >
-                              <fieldset class="has-icon-left">
-                                <date-picker
+                            <div class="pu-step" :class="{ 'is-done': form.has_title_been_received == '1' }">
+                              <button
+                                type="button"
+                                class="pu-dot"
+                                :title="form.has_title_been_received == '1' ? 'Click to mark as not done' : 'Not done'"
+                                @click.prevent="form.has_title_been_received = form.has_title_been_received == '1' ? '0' : '1'"
+                              ><i class="bx bx-check"></i></button>
+                              <div class="pu-step-main">
+                                <div class="pu-step-title">Title Received?</div>
+                                <div class="pu-step-sub" v-if="form.has_title_been_received == '1'">
+                                <div class="pu-datewrap">
+                                  <span class="pu-date-text">{{ fmtDate(form.title_received_date) }}</span>
+                                  <date-picker
                                   v-model="form.title_received_date"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'title_received_date',
-                                    ),
-                                  }"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('title_received_date') }"
                                   @change="delete errors.title_received_date"
                                   :title="errors.title_received_date"
                                 ></date-picker>
-                              </fieldset>
-                            </div>
-                            <!-- Received Vehicle Title : START -->
-                            <div
-                              class="col-md-3"
-                              v-show="form.has_title_been_received == '1'"
-                            >
-                              <a
-                                :href="
-                                  parseAttachmentUrl(form.ownership_title_url)
-                                "
-                                class="btn btn-secondary p-50 text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.ownership_title_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                View File
-                              </a>
-                              <button
-                                @click.prevent="
-                                  deleteAttachmentConfirmation(
-                                    form.ownership_title_url,
-                                  )
-                                "
-                                class="btn btn-danger text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.ownership_title_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                <i class="bx bx-folder-minus"></i>
-                              </button>
-                              <label
-                                class="btn btn-secondary p-50 text-uppercase"
-                                v-show="
-                                  !showAttachment(form.ownership_title_url)
-                                "
-                                :for="
-                                  `inventory_expense_attachment_ownership_title_url`
-                                "
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                  color: #fff;
-                                "
-                              >
-                                Upload File
-                              </label>
-                              <input
-                                :id="
-                                  `inventory_expense_attachment_ownership_title_url`
-                                "
-                                class="d-none"
-                                type="file"
-                                ref="attachment"
-                                @change="
-                                  savePurchaseAttachment(
-                                    $event,
-                                    inventory_purchase_id,
-                                    'OWNERSHIP_TITLE',
-                                  )
-                                "
-                              />
-                            </div>
-                            <!-- Received Vehicle Title : END -->
-                            <!-- Title Received : END -->
-                            <div class="w-100"></div>
-                            <!-- Title Transfer : START -->
-                            <div class="col-md-4">
-                              <label>Title has been transferred?</label>
-                            </div>
-                            <div class="col-md-2 form-group">
-                              <div class="custom-control custom-switch">
-                                <input
-                                  type="checkbox"
-                                  id="switchForHasTitleBeenTransferred"
-                                  v-model="form.has_title_been_transferred"
-                                  name="has_title_been_transferred"
-                                  true-value="1"
-                                  false-value="0"
-                                  checked="checked"
-                                  class="custom-control-input"
-                                />
+                                </div>
+                              </div>
+                                
+                              </div>
+                              <div class="pu-step-side">
+                                <template v-if="form.has_title_been_received == '1'">
+                                  <div class="pu-doc">
+                                <a
+                                  v-if="showAttachment(form.ownership_title_url)"
+                                  :href="parseAttachmentUrl(form.ownership_title_url)"
+                                  class="pu-ibtn"
+                                  title="View file"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                ><i class="bx bx-file"></i></a>
+                                <button
+                                  v-if="showAttachment(form.ownership_title_url)"
+                                  type="button"
+                                  class="pu-ibtn pu-ibtn--danger"
+                                  title="Delete file"
+                                  @click.prevent="deleteAttachmentConfirmation(form.ownership_title_url)"
+                                ><i class="bx bx-trash-alt"></i></button>
                                 <label
-                                  for="switchForHasTitleBeenTransferred"
-                                  class="custom-control-label"
-                                >
-                                  <span class="switch-icon-left">YES</span>
-                                  <span class="switch-icon-right">NO</span>
-                                </label>
+                                  v-else
+                                  class="pu-ibtn"
+                                  title="Upload file"
+                                  :for="`inventory_expense_attachment_ownership_title_url`"
+                                ><i class="bx bx-upload"></i></label>
+                                <input
+                                  :id="`inventory_expense_attachment_ownership_title_url`"
+                                  class="d-none"
+                                  type="file"
+                                  ref="attachment"
+                                  @change="savePurchaseAttachment($event, inventory_purchase_id, 'OWNERSHIP_TITLE')"
+                                />
+                              </div>
+                                </template>
+                                <button
+                                  v-else
+                                  type="button"
+                                  class="pu-mark"
+                                  @click.prevent="markStepComplete('has_title_been_received', 'title_received_date')"
+                                >Mark Complete</button>
                               </div>
                             </div>
-                            <div class="w-100"></div>
-                            <!-- Permit Field : START -->
-                            <div
-                                v-show="form.has_title_been_transferred == '1'"
-                                class="col-md-3 form-group"
-                            >
-                              <fieldset>
-                                <input
-                                    type="text"
-                                    placeholder="Permit Number"
-                                    v-model="form.permit_number"
-                                    :class="{
-                                    'is-invalid': errors.hasOwnProperty('permit_number'),
-                                  }"
-                                    @change="delete errors.permit_number"
-                                    :title="errors.permit_number"
-                                    class="form-control"
-                                />
-                              </fieldset>
-                            </div>
-                            <!-- Permit Field : END -->
-                            <div
-                              v-show="form.has_title_been_transferred == '1'"
-                              class="col-md-3 form-group"
-                            >
-                              <fieldset class="has-icon-left">
-                                <date-picker
+                            <div class="pu-step" :class="{ 'is-done': form.has_title_been_transferred == '1' }">
+                              <button
+                                type="button"
+                                class="pu-dot"
+                                :title="form.has_title_been_transferred == '1' ? 'Click to mark as not done' : 'Not done'"
+                                @click.prevent="form.has_title_been_transferred = form.has_title_been_transferred == '1' ? '0' : '1'"
+                              ><i class="bx bx-check"></i></button>
+                              <div class="pu-step-main">
+                                <div class="pu-step-title">Title Transferred?</div>
+                                <div class="pu-step-sub" v-if="form.has_title_been_transferred == '1'">
+                                <div class="pu-datewrap">
+                                  <span class="pu-date-text">{{ fmtDate(form.title_transfer_date) }}</span>
+                                  <date-picker
                                   v-model="form.title_transfer_date"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'title_transfer_date',
-                                    ),
-                                  }"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('title_transfer_date') }"
                                   @change="delete errors.title_transfer_date"
                                   :title="errors.title_transfer_date"
                                 ></date-picker>
-                              </fieldset>
+                                </div>
+                              </div>
+                                <input
+                                  v-if="form.has_title_been_transferred == '1'"
+                                  type="text"
+                                  placeholder="Permit Number"
+                                  v-model="form.permit_number"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('permit_number') }"
+                                  @change="delete errors.permit_number"
+                                  :title="errors.permit_number"
+                                  class="form-control pu-mini"
+                                />
+                              </div>
+                              <div class="pu-step-side">
+                                <template v-if="form.has_title_been_transferred == '1'">
+                                  <div class="pu-doc">
+                                <a
+                                  v-if="showAttachment(form.title_transfer_proof_url)"
+                                  :href="parseAttachmentUrl(form.title_transfer_proof_url)"
+                                  class="pu-ibtn"
+                                  title="View file"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                ><i class="bx bx-file"></i></a>
+                                <button
+                                  v-if="showAttachment(form.title_transfer_proof_url)"
+                                  type="button"
+                                  class="pu-ibtn pu-ibtn--danger"
+                                  title="Delete file"
+                                  @click.prevent="deleteAttachmentConfirmation(form.title_transfer_proof_url)"
+                                ><i class="bx bx-trash-alt"></i></button>
+                                <label
+                                  v-else
+                                  class="pu-ibtn"
+                                  title="Upload file"
+                                  :for="`inventory_expense_attachment_title_transfer_proof_url`"
+                                ><i class="bx bx-upload"></i></label>
+                                <input
+                                  :id="`inventory_expense_attachment_title_transfer_proof_url`"
+                                  class="d-none"
+                                  type="file"
+                                  ref="attachment"
+                                  @change="savePurchaseAttachment($event, inventory_purchase_id, 'TITLE_TRANSFER_PROOF')"
+                                />
+                              </div>
+                                </template>
+                                <button
+                                  v-else
+                                  type="button"
+                                  class="pu-mark"
+                                  @click.prevent="markStepComplete('has_title_been_transferred', 'title_transfer_date')"
+                                >Mark Complete</button>
+                              </div>
                             </div>
-                            <!-- TITLE TRANSFER FILE : START -->
-                            <div
-                              class="col-md-3"
-                              v-show="form.has_title_been_transferred == '1'"
-                            >
-                              <a
-                                :href="
-                                  parseAttachmentUrl(
-                                    form.title_transfer_proof_url,
-                                  )
-                                "
-                                class="btn btn-secondary p-50 text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.title_transfer_proof_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                View File
-                              </a>
+                            <div class="pu-step pu-step--select" :class="{ 'is-done': form.has_lien == '1' || form.has_lien == '2' }">
+                              <span class="pu-dot pu-dot--static"><i class="bx bx-check"></i></span>
+                              <div class="pu-step-main">
+                                <div class="pu-step-title">Has Lien?</div>
+                                <div class="pu-step-sub" v-if="form.has_lien == '1'">
+                                  <input
+                                    type="text"
+                                    placeholder="Lien Amount"
+                                    v-model="form.lien_amount"
+                                    :class="{ 'is-invalid': errors.hasOwnProperty('lien_amount') }"
+                                    @change="delete errors.lien_amount"
+                                    :title="errors.lien_amount"
+                                    class="form-control pu-mini"
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder="Lien Holder Name"
+                                    v-model="form.lien_holder_name"
+                                    :class="{ 'is-invalid': errors.hasOwnProperty('lien_holder_name') }"
+                                    @change="delete errors.lien_holder_name"
+                                    :title="errors.lien_holder_name"
+                                    class="form-control pu-mini"
+                                  />
+                                </div>
+                              </div>
+                              <div class="pu-step-side">
+                                <select
+                                  id="has_lien"
+                                  class="custom-select pu-select"
+                                  v-model="form.has_lien"
+                                  name="has_lien"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('has_lien') }"
+                                  @change="delete errors.has_lien"
+                                  :title="errors.has_lien"
+                                >
+                                  <option value="0">Not Selected</option>
+                                  <option value="2">No</option>
+                                  <option value="1">Yes</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="pu-step" :class="{ 'is-done': form.lien_has_been_paid == '1' }">
                               <button
-                                @click.prevent="
-                                  deleteAttachmentConfirmation(
-                                    form.title_transfer_proof_url,
-                                  )
-                                "
-                                class="btn btn-danger text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.title_transfer_proof_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                <i class="bx bx-folder-minus"></i>
-                              </button>
-                              <label
-                                class="btn btn-secondary p-50 text-uppercase"
-                                v-show="
-                                  !showAttachment(form.title_transfer_proof_url)
-                                "
-                                :for="
-                                  `inventory_expense_attachment_title_transfer_proof_url`
-                                "
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                  color: #fff;
-                                "
-                              >
-                                Upload File
-                              </label>
-                              <input
-                                :id="
-                                  `inventory_expense_attachment_title_transfer_proof_url`
-                                "
-                                class="d-none"
-                                type="file"
-                                ref="attachment"
-                                @change="
-                                  savePurchaseAttachment(
-                                    $event,
-                                    inventory_purchase_id,
-                                    'TITLE_TRANSFER_PROOF',
-                                  )
-                                "
-                              />
-                            </div>
-                            <!-- TITLE TRANSFER FILE : END -->
-                            <!-- Title Transfer : END -->
-                            <div class="w-100"></div>
-                            <!-- Has Lien : START -->
-                            <div class="col-md-3">
-                              <label>Has Lien?</label>
-                            </div>
-                            <div class="col-md-3 form-group">
-                              <select
-                                id="has_lien"
-                                class="custom-select"
-                                v-model="form.has_lien"
-                                name="has_lien"
-                                :class="{
-                                  'is-invalid': errors.hasOwnProperty(
-                                    'has_lien',
-                                  ),
-                                }"
-                                @change="delete errors.has_lien"
-                                :title="errors.has_lien"
-                              >
-                                <option value="0">Not Selected</option>
-                                <option value="2">NO</option>
-                                <option value="1">YES</option>
-                              </select>
-                            </div>
-                            <div
-                              class="col-md-3 col-xs-12 form-group"
-                              v-show="form.has_lien == '1'"
-                            >
-                              <fieldset class="has-icon-left">
-                                <input
-                                  type="text"
-                                  placeholder="Lien Amount"
-                                  v-model="form.lien_amount"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'lien_amount',
-                                    ),
-                                  }"
-                                  @change="delete errors.lien_amount"
-                                  :title="errors.lien_amount"
-                                  class="form-control"
-                                />
-                                <div class="form-control-position">
-                                  <i
-                                    class="bx bxs-dollar-circle font-medium-3"
-                                  ></i>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <div
-                              class="col-md-3 col-xs-12 form-group"
-                              v-show="form.has_lien == '1'"
-                            >
-                              <fieldset class="has-icon-left">
-                                <input
-                                  type="text"
-                                  placeholder="Lien Holder Name"
-                                  v-model="form.lien_holder_name"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'lien_holder_name',
-                                    ),
-                                  }"
-                                  @change="delete errors.lien_holder_name"
-                                  :title="errors.lien_holder_name"
-                                  class="form-control"
-                                />
-                                <div class="form-control-position">
-                                  <i class="bx bxs-bank font-medium-3"></i>
-                                </div>
-                              </fieldset>
-                            </div>
-                            <!-- Has Lien : END -->
-                            <div class="w-100"></div>
-                            <!-- Has Lien Been Paid : START -->
-                            <div class="col-md-3">
-                              <label>Has Lien Been Paid?</label>
-                            </div>
-                            <div class="col-md-3 form-group">
-                              <select
-                                id="lien_has_been_paid"
-                                class="custom-select"
-                                v-model="form.lien_has_been_paid"
-                                name="lien_has_been_paid"
-                                :class="{
-                                  'is-invalid': errors.hasOwnProperty(
-                                    'lien_has_been_paid',
-                                  ),
-                                }"
-                                @change="delete errors.lien_has_been_paid"
-                                :title="errors.lien_has_been_paid"
-                              >
-                                <option value="0">Not Selected</option>
-                                <option value="2">NO</option>
-                                <option value="1">YES</option>
-                              </select>
-                            </div>
-                            <div
-                              v-show="form.lien_has_been_paid == '1'"
-                              class="col-md-3 form-group"
-                            >
-                              <fieldset class="has-icon-left">
-                                <date-picker
+                                type="button"
+                                class="pu-dot"
+                                :title="form.lien_has_been_paid == '1' ? 'Click to mark as not done' : 'Not done'"
+                                @click.prevent="form.lien_has_been_paid = form.lien_has_been_paid == '1' ? '0' : '1'"
+                              ><i class="bx bx-check"></i></button>
+                              <div class="pu-step-main">
+                                <div class="pu-step-title">Lien Paid?</div>
+                                <div class="pu-step-sub" v-if="form.lien_has_been_paid == '1'">
+                                <div class="pu-datewrap">
+                                  <span class="pu-date-text">{{ fmtDate(form.lien_paid_date) }}</span>
+                                  <date-picker
                                   v-model="form.lien_paid_date"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
-                                  :class="{
-                                    'is-invalid': errors.hasOwnProperty(
-                                      'lien_paid_date',
-                                    ),
-                                  }"
+                                  :class="{ 'is-invalid': errors.hasOwnProperty('lien_paid_date') }"
                                   @change="delete errors.lien_paid_date"
                                   :title="errors.lien_paid_date"
                                 ></date-picker>
-                              </fieldset>
+                                </div>
+                              </div>
+                                
+                              </div>
+                              <div class="pu-step-side">
+                                <template v-if="form.lien_has_been_paid == '1'">
+                                  <div class="pu-doc">
+                                <a
+                                  v-if="showAttachment(form.lien_paid_proof_url)"
+                                  :href="parseAttachmentUrl(form.lien_paid_proof_url)"
+                                  class="pu-ibtn"
+                                  title="View file"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                ><i class="bx bx-file"></i></a>
+                                <button
+                                  v-if="showAttachment(form.lien_paid_proof_url)"
+                                  type="button"
+                                  class="pu-ibtn pu-ibtn--danger"
+                                  title="Delete file"
+                                  @click.prevent="deleteAttachmentConfirmation(form.lien_paid_proof_url)"
+                                ><i class="bx bx-trash-alt"></i></button>
+                                <label
+                                  v-else
+                                  class="pu-ibtn"
+                                  title="Upload file"
+                                  :for="`inventory_expense_attachment_lien_paid_proof_url`"
+                                ><i class="bx bx-upload"></i></label>
+                                <input
+                                  :id="`inventory_expense_attachment_lien_paid_proof_url`"
+                                  class="d-none"
+                                  type="file"
+                                  ref="attachment"
+                                  @change="savePurchaseAttachment($event, inventory_purchase_id, 'LIEN_PAID_PROOF')"
+                                />
+                              </div>
+                                </template>
+                                <button
+                                  v-else
+                                  type="button"
+                                  class="pu-mark"
+                                  @click.prevent="markStepComplete('lien_has_been_paid', 'lien_paid_date')"
+                                >Mark Complete</button>
+                              </div>
                             </div>
-                            <div
-                              class="col-md-3"
-                              v-show="form.lien_has_been_paid == '1'"
-                            >
-                              <a
-                                :href="
-                                  parseAttachmentUrl(form.lien_paid_proof_url)
-                                "
-                                class="btn btn-secondary p-50 text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.lien_paid_proof_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                View File
-                              </a>
-                              <button
-                                @click.prevent="
-                                  deleteAttachmentConfirmation(
-                                    form.lien_paid_proof_url,
-                                  )
-                                "
-                                class="btn btn-danger text-uppercase"
-                                target="_blank"
-                                v-show="
-                                  showAttachment(form.lien_paid_proof_url)
-                                "
-                                rel="noopener noreferrer"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                "
-                              >
-                                <i class="bx bx-folder-minus"></i>
-                              </button>
-                              <label
-                                class="btn btn-secondary p-50 text-uppercase"
-                                v-show="
-                                  !showAttachment(form.lien_paid_proof_url)
-                                "
-                                :for="
-                                  `inventory_expense_attachment_lien_paid_proof_url`
-                                "
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                  cursor: pointer;
-                                  color: #fff;
-                                "
-                              >
-                                Upload File
-                              </label>
-                              <input
-                                :id="
-                                  `inventory_expense_attachment_lien_paid_proof_url`
-                                "
-                                class="d-none"
-                                type="file"
-                                ref="attachment"
-                                @change="
-                                  savePurchaseAttachment(
-                                    $event,
-                                    inventory_purchase_id,
-                                    'LIEN_PAID_PROOF',
-                                  )
-                                "
-                              />
-                            </div>
-                            <!-- Has Lien Been Paid : END-->
                           </div>
                         </div>
                       </div>
@@ -1696,6 +1436,17 @@ export default {
     },
     ...mapActions("configuration", ["getBusinessTaxSettings"]),
     ...mapActions("vendor", ["getAllVendors"]),
+    // Ownership & Liens: "Mark Complete" turns the step on and stamps today's date when none is set
+    fmtDate(value) {
+      const m = moment(value, "MM/DD/YYYY", true);
+      return m.isValid() ? m.format("MMM D, YYYY") : value || "";
+    },
+    markStepComplete(flag, date_field) {
+      this.form[flag] = "1";
+      if (date_field && !this.form[date_field]) {
+        this.form[date_field] = moment(new Date()).format("MM/DD/YYYY");
+      }
+    },
     parseAttachmentUrl(url) {
       return this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, url);
     },
@@ -2270,5 +2021,261 @@ input:read-only {
     margin: 4px 8px 14px;
     background: #f1f5f9;
   }
+}
+
+/* ===== Purchase tab: new layout (left forms | right Ownership & Liens) ===== */
+#purchase-initial-section.pu-page {
+  .form-body > .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 350px;
+    gap: 14px;
+    margin: 0;
+    align-items: start;
+    > .pu-slot { width: auto; max-width: none; padding: 0; flex: none; min-width: 0; }
+    .pu-card { margin-bottom: 0; }
+  }
+  .pu-slot--basics,
+  .pu-slot--vendor { grid-column: 1 / 3; }
+  .pu-slot--seller { grid-column: 1; }
+  .pu-slot--pricing { grid-column: 2; }
+  .pu-slot--status { grid-column: 3; grid-row: 1 / span 3; position: sticky; top: 8px; }
+
+  @media (max-width: 1299.98px) {
+    .form-body > .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pu-slot--status { grid-column: 1 / 3; grid-row: auto; position: static; }
+  }
+  @media (max-width: 899.98px) {
+    .form-body > .row { grid-template-columns: minmax(0, 1fr); }
+    .pu-slot--basics, .pu-slot--vendor, .pu-slot--seller, .pu-slot--pricing, .pu-slot--status { grid-column: 1; }
+  }
+
+  /* Seller card: two columns of fields */
+  .pu-card--seller > .row {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin: 0;
+    > [class*="col-"] { width: auto; max-width: none; flex: none; padding: 0; min-width: 0; }
+    > .w-100 { display: none; }
+    > .pu-card-title, > .pu-private { grid-column: 1 / -1; }
+    > .col-md-12 { grid-column: 1 / -1; }
+  }
+
+  /* Purchase Price card: two columns, total across both */
+  .pu-card--pricing > .row {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin: 0;
+    > [class*="col-"] { width: auto; max-width: none; flex: none; padding: 0; min-width: 0; }
+    > .pu-card-title { grid-column: 1 / -1; }
+  }
+  .pu-title-ico { display: flex; align-items: center; gap: 10px; padding: 0 !important; margin-bottom: 10px !important;
+    i { font-size: 24px; color: #334155; } }
+
+  /* Ownership & Liens timeline */
+  .pu-card--status { padding: 16px 18px; }
+  .pu-steps { position: relative; display: flex; flex-direction: column; }
+  .pu-step { position: relative; display: grid; grid-template-columns: 29px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0 14px;
+    &:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 35px; bottom: -6px; width: 2px; background: #dbe3ec; }
+    &.is-done:not(:last-child)::before { background: #22c55e; } }
+  .pu-dot { width: 29px; height: 29px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; color: transparent; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font-size: 18px; z-index: 1;
+    &--static { cursor: default; } }
+  .pu-step.is-done .pu-dot { background: #22c55e; border-color: #22c55e; color: #fff; }
+  .pu-step-title { font-weight: 700; font-size: 14.13px; line-height: 29px; color: #0f172a; }
+  .pu-step-sub { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .pu-step-side { display: flex; align-items: center; min-height: 29px; gap: 6px; }
+  .pu-doc { display: inline-flex; gap: 6px; }
+  .pu-ibtn { width: 38px; height: 38px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #1e293b; cursor: pointer; margin: 0; padding: 0; box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    &:hover { background: #f1f5f9; }
+    &--danger { color: #dc2626; } }
+  .pu-mark { height: 36px; padding: 0 14px; border: 1.5px solid #3b82f6; border-radius: 8px; background: #fff; color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; white-space: nowrap;
+    &:hover { background: #eff6ff; } }
+  .pu-select { height: 34px; min-width: 88px; padding: 0 28px 0 12px; border-radius: 8px; font-weight: 600; background-color: #f1f5f9; border: 1px solid #e2e8f0; }
+  .pu-mini { height: 36px; border-radius: 8px; font-size: 13.12px; }
+  .pu-step-sub .vdpComponent, .pu-step-sub .mx-datepicker { width: 100%; }
+}
+
+/* ===== Purchase basics + vendor as ONE compact card ===== */
+#purchase-initial-section.pu-page {
+  .pu-slot--basics { grid-column: 1 / 3; }
+  .pu-card--basics { padding: 14px 18px 16px; }
+  .pu-card--basics > .row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 0;
+    > [class*="col-"] { width: auto; max-width: none; flex: 0 0 auto; padding: 0; margin: 0; }
+    > .w-100 { flex: 0 0 100%; width: 100%; height: 0; margin: -4px 0 0; }
+    > .form-group { margin-bottom: 0; }
+    label:not(.custom-control-label):not(.btn) { margin: 0; white-space: nowrap; font-size: 13.12px; font-weight: 700; }
+    /* row 1: Purchased On | date | View File | delete */
+    > :nth-child(1) { flex: 0 0 110px; }
+    > :nth-child(2) { flex: 0 0 240px; }
+    > :nth-child(3) { flex: 1 1 auto; }
+    /* row 2: Plate No | input | No of Keys | input | Bought from... | switch */
+    > :nth-child(7) { flex: 0 0 110px; }
+    > :nth-child(8) { flex: 0 0 150px; }
+    > :nth-child(9) { flex: 0 0 auto; }
+    > :nth-child(10) { flex: 0 0 130px; }
+    > :nth-child(11) { flex: 0 0 auto; padding-left: 18px; border-left: 1px solid #dbe3ec; max-width: 150px; line-height: 1.25; }
+    > :nth-child(11) label { white-space: normal; }
+    > :nth-child(12) { flex: 0 0 auto; }
+    /* the info bar and the vendor row take the full width */
+    > :nth-child(13) { flex: 0 0 100%; }
+  }
+  .pu-card--basics .pu-info { background: #e8edf5; border: 1px solid #d5dce8; color: #334155; border-radius: 8px; padding: 9px 14px; font-size: 13.12px; box-shadow: none; }
+  .pu-card--basics .form-control { height: 38px; }
+  .pu-vendor-inline { flex: 0 0 100%; width: 100%; }
+  .pu-vendor-inline .pu-vendor-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pu-vendor-inline .pu-vendor-select { flex: 0 1 300px; max-width: 300px; min-width: 220px; margin: 0; }
+  .pu-vendor-inline .pu-vendor-actions { display: inline-flex; gap: 10px; align-items: center; }
+}
+
+/* ===== Purchase basics: robust one-line rows (overrides above) ===== */
+#purchase-initial-section.pu-page .pu-card--basics > .row {
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 12px 14px !important;
+  > [class*="col-"], > div { max-width: none !important; width: auto !important; padding: 0 !important; margin: 0 !important; }
+  > .w-100 { flex: 0 0 100% !important; width: 100% !important; height: 0 !important; margin: -6px 0 0 !important; }
+  /* row 1 */
+  > :nth-child(1) { flex: 0 0 104px !important; }
+  > :nth-child(2) { flex: 0 1 240px !important; min-width: 170px !important; }
+  > :nth-child(3) { flex: 0 0 auto !important; display: flex; align-items: center; gap: 8px; }
+  /* row 2 */
+  > :nth-child(7) { flex: 0 0 104px !important; }
+  > :nth-child(8) { flex: 0 1 150px !important; min-width: 100px !important; }
+  > :nth-child(9) { flex: 0 0 auto !important; }
+  > :nth-child(10) { flex: 0 1 140px !important; min-width: 96px !important; }
+  > :nth-child(11) { flex: 0 1 150px !important; min-width: 110px !important; padding-left: 16px !important; border-left: 1px solid #dbe3ec; line-height: 1.25; }
+  > :nth-child(12) { flex: 0 0 auto !important; }
+  > :nth-child(13), > .pu-vendor-inline { flex: 0 0 100% !important; width: 100% !important; }
+  > :nth-child(11) label { white-space: normal !important; }
+  label:not(.custom-control-label):not(.btn) { white-space: nowrap; }
+  > .form-group { margin-bottom: 0 !important; }
+  fieldset, .vdpComponent, .mx-datepicker { width: 100% !important; margin-bottom: 0 !important; }
+  .form-control { width: 100% !important; min-width: 0 !important; }
+  .pu-vendor-inline .pu-vendor-row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .pu-vendor-inline .pu-vendor-select { flex: 0 1 300px !important; min-width: 180px !important; width: auto !important; }
+  .pu-vendor-inline .pu-vendor-actions { flex: 0 0 auto !important; display: inline-flex !important; gap: 10px; }
+}
+
+/* Purchased On: View File (dark) and delete (red) buttons */
+#purchase-initial-section.pu-page .pu-card--basics > .row > :nth-child(3) {
+  a.btn.btn-secondary, label.btn.btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px !important;
+    background: #334155 !important; border: 1px solid #334155 !important; color: #ffffff !important;
+    border-radius: 8px; font-weight: 600; font-size: 13.12px; text-transform: none !important; box-shadow: none;
+    i { font-size: 17px; }
+    &:hover { background: #1e293b !important; border-color: #1e293b !important; }
+  }
+  button.btn.btn-danger {
+    display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0 !important;
+    background: #ef4444 !important; border: 1px solid #ef4444 !important; color: #ffffff !important;
+    border-radius: 8px; box-shadow: none;
+    i { font-size: 18px; color: #ffffff; }
+    &:hover { background: #dc2626 !important; border-color: #dc2626 !important; }
+  }
+}
+
+/* Purchase basics + vendor: every control is 38px tall */
+#purchase-initial-section.pu-page .pu-card--basics > .row {
+  .form-control,
+  .vdpComponent input,
+  .mx-datepicker input,
+  .mx-input,
+  input[type="text"],
+  input[type="tel"] { height: 38px !important; min-height: 38px !important; box-sizing: border-box; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 36px !important; }
+  .vdpComponent, .mx-datepicker { height: 38px; }
+  .pu-vendor-select .vs__dropdown-toggle { height: 38px !important; min-height: 38px !important; padding: 0 !important; align-items: center; }
+  .pu-vendor-select .vs__selected-options, .pu-vendor-select .vs__search { padding-top: 0; padding-bottom: 0; margin: 0; }
+  .pu-vendor-select .vs__search { height: 36px; line-height: 36px; }
+  .pu-vendor-select, .pu-vendor-select .v-select { height: 38px; margin: 0 !important; }
+  .pu-vendor-actions .btn, .pu-vendor-actions a.btn { height: 38px !important; display: inline-flex; align-items: center; padding: 0 16px !important; font-size: 13.12px; font-weight: 600; }
+  > :nth-child(11) { flex: 0 1 210px !important; }
+  > :nth-child(11) label { font-size: 13.12px; line-height: 1.25; }
+}
+
+/* Row 2 fits on one line: toggle sits at the far right end, next to its label */
+#purchase-initial-section.pu-page .pu-card--basics > .row {
+  > :nth-child(7) { flex: 0 0 96px !important; }
+  > :nth-child(8) { flex: 0 1 130px !important; min-width: 90px !important; }
+  > :nth-child(10) { flex: 0 1 120px !important; min-width: 90px !important; }
+  > :nth-child(11) { flex: 0 1 175px !important; min-width: 120px !important; }
+  > :nth-child(12) { flex: 0 0 auto !important; margin-left: auto !important; display: flex; align-items: center; }
+  > :nth-child(12) .custom-control { margin: 0; }
+}
+
+/* Row 2 (Purchased By | Plate No | No of Keys | Bought from...) stays on ONE line: items shrink */
+#purchase-initial-section.pu-page .pu-card--basics > .row {
+  > :nth-child(5) { flex: 0 0 auto !important; min-width: 0 !important; }
+  > :nth-child(6) { flex: 1 1 170px !important; min-width: 120px !important; max-width: 230px !important; }
+  > :nth-child(7) { flex: 0 0 auto !important; }
+  > :nth-child(8) { flex: 1 1 120px !important; min-width: 80px !important; max-width: 160px !important; }
+  > :nth-child(9) { flex: 0 0 auto !important; }
+  > :nth-child(10) { flex: 1 1 110px !important; min-width: 80px !important; max-width: 150px !important; }
+  > :nth-child(11) { flex: 0 1 165px !important; min-width: 100px !important; }
+  > :nth-child(12) { flex: 0 0 auto !important; margin-left: auto !important; }
+  > :nth-child(13) { flex: 0 0 100% !important; width: 100% !important; }
+  .pu-by .custom-select { height: 38px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13.5px; padding: 0 28px 0 12px; }
+  > :nth-child(1) { flex: 0 0 auto !important; }
+  > :nth-child(5) { flex: 0 0 auto !important; }
+}
+
+/* Bought from Public or Company?: no divider, toggle right beside the label */
+#purchase-initial-section.pu-page .pu-card--basics > .row {
+  > :nth-child(11) { border-left: 0 !important; padding-left: 0 !important; flex: 0 0 auto !important; max-width: none !important; }
+  > :nth-child(11) label { white-space: nowrap !important; }
+  > :nth-child(12) { margin-left: 0 !important; flex: 0 0 auto !important; }
+}
+
+/* Timeline circles: no blue focus ring; completed ones keep a green border */
+#purchase-initial-section.pu-page .pu-dot,
+#purchase-initial-section.pu-page .pu-dot:focus,
+#purchase-initial-section.pu-page .pu-dot:focus-visible,
+#purchase-initial-section.pu-page .pu-dot:active { outline: none !important; box-shadow: none !important; }
+#purchase-initial-section.pu-page .pu-step.is-done .pu-dot,
+#purchase-initial-section.pu-page .pu-step.is-done .pu-dot:focus,
+#purchase-initial-section.pu-page .pu-step.is-done .pu-dot:active { border: 2px solid #22c55e !important; background: #22c55e !important; }
+
+/* Ownership & Liens: compact rows (date as text, one doc icon, thin dividers) */
+#purchase-initial-section.pu-page {
+  .pu-step { padding: 9px 0 10px; border-bottom: 1px solid #eef2f6;
+    &:last-child { border-bottom: 0; }
+    &::before { top: 33px !important; } }
+  .pu-step-title { font-size: 13.5px; line-height: 29px; }
+  .pu-step-sub { margin-top: -4px; gap: 4px; }
+  .pu-datewrap { position: relative; display: inline-block; font-size: 12.11px; color: #475569; line-height: 1.2; }
+  .pu-date-text { display: inline-block; cursor: pointer; }
+  .pu-datewrap .vdpComponent, .pu-datewrap .mx-datepicker, .pu-datewrap > div:not(.pu-date-text), .pu-datewrap fieldset {
+    position: absolute !important; left: 0; top: 0; width: 100% !important; height: 100% !important; opacity: 0; margin: 0 !important; }
+  .pu-datewrap input { width: 100% !important; height: 100% !important; cursor: pointer; }
+  .pu-ibtn { width: 34px; height: 34px; font-size: 18px; border-radius: 9px; }
+  .pu-ibtn--danger { display: none; }
+  .pu-step:hover .pu-ibtn--danger { display: inline-flex; }
+}
+
+/* Divider lines start after the timeline column so they never touch the green line */
+#purchase-initial-section.pu-page .pu-step { border-bottom: 0 !important; }
+#purchase-initial-section.pu-page .pu-step:not(:last-child)::after { content: ""; position: absolute; left: 43px; right: 0; bottom: 0; height: 1px; background: #eef2f6; }
+
+/* Same side space as the other tabs: the tab wrapper already adds 16px inside the card-body, so the
+   Purchase cards start at the same left / right edge as General (the grid sits flush in the wrapper). */
+#purchase-initial-section.pu-page > .row > [class*="col-"],
+#purchase-initial-section.pu-page > .row > [class*="col-"] > .card > .card-content > .card-body {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+#purchase-initial-section.pu-page > .row { margin-left: 0 !important; margin-right: 0 !important; }
+
+/* Ownership & Liens stays in view while the left side scrolls: nothing above it may clip (overflow) */
+#purchase-initial-section.pu-page,
+#purchase-initial-section.pu-page .card,
+#purchase-initial-section.pu-page .card-content,
+#purchase-initial-section.pu-page .card-body,
+#purchase-initial-section.pu-page form,
+#purchase-initial-section.pu-page .form-body,
+#purchase-initial-section.pu-page .form-body > .row,
+#purchase-initial-section.pu-page > .row,
+#purchase-initial-section.pu-page > .row > [class*="col-"] { overflow: visible !important; }
+#purchase-initial-section.pu-page .pu-slot--status { align-self: start; position: sticky !important; top: 8px; z-index: 3; }
+@media (max-width: 1299.98px) {
+  #purchase-initial-section.pu-page .pu-slot--status { position: static !important; }
+}
+
+/* Purchase Price is short: it stays in view while the (taller) seller card scrolls */
+#purchase-initial-section.pu-page .pu-slot--pricing { align-self: start; position: sticky !important; top: 8px; z-index: 3; }
+@media (max-width: 899.98px) {
+  #purchase-initial-section.pu-page .pu-slot--pricing { position: static !important; }
 }
 </style>

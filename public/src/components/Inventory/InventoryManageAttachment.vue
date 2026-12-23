@@ -54,7 +54,6 @@
                     <a :href="$data[row.url]" target="_blank" rel="noopener noreferrer" class="at-file" :title="$data[row.url]">{{ fileName($data[row.url]) }}</a>
                   </template>
                   <template v-else>
-                    <i class="bx bx-circle at-none"></i>
                     <span class="at-nofile">No file added</span>
                   </template>
                 </div>

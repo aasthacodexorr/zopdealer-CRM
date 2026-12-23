@@ -28,7 +28,7 @@
             <span class="dc-card-icon" :class="`dc-card-icon--${sIndex % 4}`">
               <i class="bx bx-list-check"></i>
             </span>
-            <h5 class="dc-card-title">{{ section.title }}</h5>
+            <h5 class="dc-card-title">{{ pretty(section.title) }}</h5>
           </div>
 
           <div class="dc-grid">
@@ -40,7 +40,7 @@
                 :key="`checkpoint_div_${index}`"
                 v-if="checkpoint.type === `Textbox`"
               >
-                <label class="dc-label" :for="`checkpoint_${index}`">{{ checkpoint.question }}</label>
+                <label class="dc-label" :for="`checkpoint_${index}`">{{ pretty(checkpoint.question) }}</label>
                 <textarea
                   :id="`checkpoint_${index}`"
                   v-model="internal_inspection_checkpoints[index].answer"
@@ -56,7 +56,7 @@
                 :key="`checkpoint_div_${index}`"
                 v-if="checkpoint.type === `InputField`"
               >
-                <label class="dc-label" :for="`checkpoint_${index}`">{{ checkpoint.question }}</label>
+                <label class="dc-label" :for="`checkpoint_${index}`">{{ pretty(checkpoint.question) }}</label>
                 <input
                   :id="`checkpoint_${index}`"
                   type="text"
@@ -74,7 +74,7 @@
               >
                 <div class="dc-choice-row">
                   <div class="dc-choice-text">
-                    <span class="dc-question">{{ checkpoint.question }}</span>
+                    <span class="dc-question">{{ pretty(checkpoint.question) }}</span>
                   </div>
                   <div class="dc-segmented" role="group" :aria-label="checkpoint.question">
                     <button
@@ -110,7 +110,7 @@
               >
                 <div class="dc-choice-row">
                   <div class="dc-choice-text">
-                    <span class="dc-question">{{ checkpoint.question }}</span>
+                    <span class="dc-question">{{ pretty(checkpoint.question) }}</span>
                   </div>
                   <select
                     :name="checkpoint.question"
@@ -189,10 +189,28 @@ export default {
     optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
     },
+    // Labels saved in ALL CAPS are shown as "Title Case" (short codes like ABS / TMPS stay capital)
+    pretty(text) {
+      const t = String(text == null ? "" : text);
+      if (!t || t !== t.toUpperCase() || !/[A-Z]/.test(t)) return t;
+      const keep = ["ABS", "TMPS", "TPMS", "VIN", "VIN#", "MFG", "MFR", "USA", "RIN", "DL", "SRS", "AWD", "4WD", "FWD", "RWD", "DOT", "LED", "HID", "PDF", "AC", "A/C", "HVAC", "OEM", "RPM", "ID", "N/A"];
+      const small = ["OF", "AND", "OR", "THE", "A", "AN", "TO", "IN", "ON", "AT", "BY", "FOR"];
+      return t
+        .split(" ")
+        .map((w, i) => {
+          if (keep.includes(w)) return w;
+          const lw = w.toLowerCase();
+          if (i > 0 && small.includes(w)) return lw;
+          return lw.replace(/(^|[\/&(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+        })
+        .join(" ");
+    },
     segmentClass(option, value) {
       if (option !== value) return "";
       if (option === "Yes") return "is-active is-yes";
       if (option === "No") return "is-active is-no";
+      if (option === "Passed") return "is-active is-passed";
+      if (option === "Failed") return "is-active is-failed";
       return "is-active is-na";
     },
     switchButtonColor(option, value) {
@@ -450,6 +468,37 @@ export default {
 #inventory-manage-internal-inspection-section {
   @include checklist-form;
   &.dc-page { padding: 0 0 24px; }
+
+  /* 4 columns on wide screens, 3 on laptops, 2 on tablets, 1 on phones */
+  .dc-grid { gap: 10px 12px; }
+  .dc-item--half,
+  .dc-item--quarter { grid-column: span 3; }
+  .dc-choice { padding: 8px 12px; min-height: 52px; display: flex; flex-direction: column; justify-content: center; }
+  /* the label keeps a readable width (max 2 lines); if the tile is too narrow the buttons drop underneath */
+  .dc-choice-row { flex-wrap: wrap; gap: 6px 10px; }
+  .dc-choice-text { flex: 1 1 130px; min-width: 130px; }
+  .dc-question { font-size: 13.12px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; word-break: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .dc-choice .dc-select { width: 120px; }
+  .dc-seg-btn { min-width: 38px; padding: 0 8px; }
+  /* Yes / Passed = green, No / Failed = red, N/A stays grey */
+  .dc-seg-btn.is-passed,
+  .dc-seg-btn.is-yes { background: #16a34a; color: #ffffff; }
+  .dc-seg-btn.is-failed,
+  .dc-seg-btn.is-no { background: #dc2626; color: #ffffff; }
+
+  @media (max-width: 1399.98px) {
+    .dc-item--half,
+    .dc-item--quarter { grid-column: span 4; }
+  }
+  @media (max-width: 1099.98px) {
+    .dc-item--half,
+    .dc-item--quarter { grid-column: span 6; }
+  }
+  @media (max-width: 699.98px) {
+    .dc-item--half,
+    .dc-item--quarter { grid-column: span 12; }
+  }
 }
 </style>
 

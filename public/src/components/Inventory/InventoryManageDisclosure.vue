@@ -67,47 +67,54 @@
           </div>
         </div>
 
-        <!-- Disclosure tiles -->
-        <div class="dcx-grid">
-          <template v-for="{ disclosure, index } in visibleItems" :key="`dcx_${index}`">
-            <div class="dcx-tile" :class="{ 'dcx-tile--stack': disclosure.has_additional_information === '1' && disclosures[index].answer === 'Yes' }">
-              <div class="dcx-tile-row">
-                <span class="dcx-q">{{ disclosure.question }}</span>
+        <!-- Disclosure sections: header + tiles (label on top, answer below) -->
+        <div class="dcx-sec" v-for="(section, sIndex) in visibleSections" :key="`dcx_sec_${sIndex}`">
+          <div class="dcx-sec-head" v-if="section.title">
+            <span class="dcx-sec-icon" :class="`dcx-sec-icon--${sIndex % 4}`"><i class="bx" :class="sectionIcon(section.title)"></i></span>
+            <h5 class="dcx-sec-title">{{ section.title }}</h5>
+          </div>
+          <div class="dcx-grid">
+            <div
+              class="dcx-tile"
+              v-for="{ disclosure, index } in section.items"
+              :key="`dcx_${index}`"
+            >
+              <span class="dcx-q">{{ disclosure.question }}</span>
 
-                <!-- Yes / No / N/A -->
-                <div v-if="disclosure.type === 'YesNoQuestion' || disclosure.type === 'Switch'" class="dcx-seg" role="group" :aria-label="disclosure.question">
-                  <button
-                    type="button"
-                    class="dcx-seg-btn"
-                    :class="segmentClass(option, disclosures[index].answer)"
-                    v-for="option in disclosure.options"
-                    :key="`dcx_${index}_${option}`"
-                    @click="disclosures[index].answer = option; checkForPrefilledTemplate(disclosures[index]);"
-                  >{{ optionLabel(option) }}</button>
-                </div>
-
-                <!-- Dropdown -->
-                <div v-else-if="disclosure.type === 'Dropdown'" class="dcx-ctl">
-                  <zd-select
-                    placeholder="Select..."
-                    :model-value="disclosures[index].answer"
-                    :options="(disclosure.options || []).map((o) => ({ value: o, label: o == '' ? 'Not Applicable' : o }))"
-                    @update:modelValue="(v) => { disclosures[index].answer = v; checkForPrefilledTemplate(disclosures[index]); }"
-                  ></zd-select>
-                </div>
-
-                <!-- Text input -->
-                <div v-else class="dcx-ctl">
-                  <input
-                    type="text"
-                    class="dcx-input"
-                    :id="`disclosure_${index}`"
-                    placeholder="Enter disclosure..."
-                    @change="checkForPrefilledTemplate(disclosures[index])"
-                    v-model="disclosures[index].answer"
-                  />
-                </div>
+              <!-- Yes / No / N/A -->
+              <div v-if="disclosure.type === 'YesNoQuestion' || disclosure.type === 'Switch'" class="dcx-seg" role="group" :aria-label="disclosure.question">
+                <button
+                  type="button"
+                  class="dcx-seg-btn"
+                  :class="segmentClass(option, disclosures[index].answer)"
+                  v-for="option in orderedOptions(disclosure.options)"
+                  :key="`dcx_${index}_${option}`"
+                  @click="disclosures[index].answer = option; checkForPrefilledTemplate(disclosures[index]);"
+                >{{ optionLabel(option) }}</button>
               </div>
+
+              <!-- Dropdown -->
+              <div v-else-if="disclosure.type === 'Dropdown'" class="dcx-ctl">
+                <zd-select
+                  placeholder="Select..."
+                  :model-value="disclosures[index].answer"
+                  :options="(disclosure.options || []).map((o) => ({ value: o, label: o == '' ? 'Not Applicable' : o }))"
+                  @update:modelValue="(v) => { disclosures[index].answer = v; checkForPrefilledTemplate(disclosures[index]); }"
+                ></zd-select>
+              </div>
+
+              <!-- Text input -->
+              <div v-else class="dcx-ctl">
+                <input
+                  type="text"
+                  class="dcx-input"
+                  :id="`disclosure_${index}`"
+                  placeholder="Enter disclosure..."
+                  @change="checkForPrefilledTemplate(disclosures[index])"
+                  v-model="disclosures[index].answer"
+                />
+              </div>
+
               <input
                 v-if="disclosure.has_additional_information === '1' && disclosures[index].answer === 'Yes'"
                 type="text"
@@ -116,9 +123,9 @@
                 class="dcx-input dcx-additional"
               />
             </div>
-          </template>
-          <div v-if="!visibleItems.length" class="dcx-none">No selected disclosures yet. Use "Show All" to fill them in.</div>
+          </div>
         </div>
+        <div v-if="!visibleSections.length" class="dcx-none">No selected disclosures yet. Use "Show All" to fill them in.</div>
       </form>
       <inventory-disclosure-template :elementId="'inventory_disclosure'"  />
     </section>
@@ -195,6 +202,20 @@ export default {
       if (this.dcFilter) return this.dcFilter;
       return "all";
     },
+    // sections (Header rows) with only the tiles that pass the Show Selected / Show All filter
+    visibleSections() {
+      const showAll = this.activeFilter === "all";
+      return this.sections
+        .map((sec) => ({
+          title: sec.title,
+          items: sec.items.filter(
+            ({ disclosure, index }) =>
+              disclosure.type !== "Textbox" &&
+              (showAll || this.isAnswered(this.disclosures[index].answer))
+          ),
+        }))
+        .filter((sec) => sec.items.length);
+    },
     visibleItems() {
       if (this.activeFilter === "all") return this.tileItems;
       return this.tileItems.filter(({ index }) => this.isAnswered(this.disclosures[index].answer));
@@ -220,6 +241,11 @@ export default {
         this.disclosures_snapshot = this.disclosuresStateText;
         Event.fire("inventory_tab_dirty", { tab: "disclosures", dirty: false });
       });
+    },
+    // Always show Yes, No, then N/A (the saved option order can differ)
+    orderedOptions(options) {
+      const rank = (o) => (o === "Yes" ? 0 : o === "No" ? 1 : 2);
+      return [...(options || [])].sort((a, b) => rank(a) - rank(b));
     },
     isAnswered(answer) {
       const a = String(answer ?? "").trim();
@@ -648,6 +674,20 @@ export default {
   @media (max-width: 1399.98px) { .dcx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1099.98px) { .dcx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dcx-top { grid-template-columns: 1fr; } }
   @media (max-width: 699.98px) { .dcx-grid { grid-template-columns: 1fr; } }
+}
+
+/* ===== Disclosures: section cards, tile = label on top, answer below ===== */
+#disclosure-block-list .dcx {
+  .dcx-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .dcx-sec-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #eef2f6; }
+  .dcx-sec-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+    &--0 { background: #ecfdf5; color: #059669; } &--1 { background: #eff6ff; color: #2563eb; } &--2 { background: #f5f3ff; color: #7c3aed; } &--3 { background: #fff7ed; color: #ea580c; } }
+  .dcx-sec-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+  .dcx-grid { gap: 12px; }
+  .dcx-tile { padding: 12px 14px; gap: 8px; align-items: stretch; justify-content: flex-start; min-height: 0; }
+  .dcx-q { font-size: 14.13px; font-weight: 700; }
+  .dcx-seg { align-self: flex-start; }
+  .dcx-ctl { flex: none; width: 100%; max-width: 260px; }
 }
 
 @keyframes dc-shimmer {
