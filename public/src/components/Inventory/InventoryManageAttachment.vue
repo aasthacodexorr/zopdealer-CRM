@@ -6,498 +6,132 @@
     role="tabpanel"
   >
     <!-- Attachments  form layout section start -->
-    <section id="attachments " class="at-page">
-      <div class="at-card">
-        <div class="at-card-head border-line-bottom-title">
-          <h4 class="at-title">Attachments</h4>
-        </div>
-        <form
-          class="form form-horizontal webapp-form"
-          id="vehicle-form"
-        >
-          <div class="form-body">
-            <div class="at-list">
-                <div class="at-row">
-                  <div class="at-row-label">
-                    <label>Vehicle History Report</label>
-                  </div>
-                  <div class="at-row-controls">
-                    <div class="at-check">
-                      <div class="form-check">
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            class="checkbox-input"
-                            id="vehicleHistoryReport"
-                            v-model="vehicleHistoryReportFile"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label
-                            class="form-check-label"
-                            for="vehicleHistoryReport"
-                            style="cursor: pointer"
-                          >
-                            Check To Add File.
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      class="at-input"
-                      v-if="vehicleHistoryReportFile == '1'"
-                    >
-                      <div class="custom-file at-file">
-                        <input
-                          type="file"
-                          class="custom-file-input"
-                          @change="
-                            saveFile(
-                              $event,
-                              'vehicleHistoryReport',
-                              'Vehicle History Report',
-                              'vehicleHistoryReportUrl'
-                            )
-                          "
-                          id="vehicleHistoryReportFileInput"
-                        />
-                        <label
-                          class="custom-file-label attach-file-label"
-                          for="vehicleHistoryReportFileInput"
-                          >Upload file</label
-                        >
-                      </div>
-                    </div>
-                    <div class="at-input at-url" v-else>
-                      <input
-                        type="text"
-                        v-model="vehicleHistoryReportInput"
-                        class="form-control"
-                        placeholder="Vehicle History Report Url"
-                      />
-                      <button
-                        @click.prevent="
-                          saveUrl(
-                            'vehicleHistoryReportInput',
-                            'Vehicle History Report',
-                            'vehicleHistoryReportUrl'
-                          )
-                        "
-                        class="btn btn-primary at-btn at-btn-primary"
-                      >
-                        <i class="bx bxs-save"></i> Save
-                      </button>
-                    </div>
-                    <div class="at-actions">
-                      <a
-                        v-if="vehicleHistoryReportUrl"
-                        :href="vehicleHistoryReportUrl"
-                        target="_blank"
-                        class="btn btn-info at-btn at-btn-ghost"
-                        rel="noopener noreferrer"
-                        ><i class="bx bx-link-external"></i>View</a
-                      >
-                      <button
-                        v-if="vehicleHistoryReportUrl"
-                        @click.prevent="
-                          deleteFile(
-                            'Vehicle History Report',
-                            'vehicleHistoryReportUrl'
-                          )
-                        "
-                        class="btn btn-danger at-btn at-btn-danger"
-                      >
-                        <i class="bx bx-trash-alt"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="at-row">
-                  <div class="at-row-label">
-                    <label>Vehicle Repair Report </label>
-                  </div>
-                  <div class="at-row-controls">
-                    <div class="at-check">
-                      <div class="form-check">
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            class="checkbox-input"
-                            id="vehicleRepairReportFile"
-                            v-model="vehicleRepairReportFile"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label
-                            class="form-check-label"
-                            for="vehicleRepairReportFile"
-                            style="cursor: pointer"
-                          >
-                            Check To Add File.
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      class="at-input"
-                      v-if="vehicleRepairReportFile == '1'"
-                    >
-                      <div class="custom-file at-file">
-                        <input
-                          type="file"
-                          class="custom-file-input"
-                          @change="
-                            saveFile(
-                              $event,
-                              'vehicleRepairReport',
-                              'Vehicle Repair Report',
-                              'vehicleRepairReportUrl'
-                            )
-                          "
-                          id="vehicleRepairReportFileInput"
-                        />
-                        <label
-                          class="custom-file-label attach-file-label"
-                          for="vehicleRepairReportFileInput"
-                          >Upload file</label
-                        >
-                      </div>
-                    </div>
-                    <div class="at-input at-url" v-else>
-                      <input
-                        type="text"
-                        v-model="vehicleRepairReportInput"
-                        class="form-control"
-                        placeholder="Vehicle Repair Report Url"
-                      />
-                      <button
-                        @click.prevent="
-                          saveUrl(
-                            'vehicleRepairReportInput',
-                            'Vehicle Repair Report',
-                            'vehicleRepairReportUrl'
-                          )
-                        "
-                        class="btn btn-primary at-btn at-btn-primary"
-                      >
-                        <i class="bx bxs-save"></i> Save
-                      </button>
-                    </div>
-                    <div class="at-actions">
-                      <a
-                        v-if="vehicleRepairReportUrl"
-                        :href="vehicleRepairReportUrl"
-                        target="_blank"
-                        class="btn btn-info at-btn at-btn-ghost"
-                        rel="noopener noreferrer"
-                        ><i class="bx bx-link-external"></i>View</a
-                      >
-                      <button
-                        v-if="vehicleRepairReportUrl"
-                        @click.prevent="
-                          deleteFile(
-                            'Vehicle Repair Report',
-                            'vehicleRepairReportUrl'
-                          )
-                        "
-                        class="btn btn-danger at-btn at-btn-danger"
-                      >
-                        <i class="bx bx-trash-alt"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="at-row">
-                  <div class="at-row-label">
-                    <label>Window Sticker</label>
-                  </div>
-                  <div class="at-row-controls">
-                    <div class="at-check">
-                      <div class="form-check">
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            class="checkbox-input"
-                            id="windowStickerFile"
-                            v-model="windowStickerFile"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label
-                            class="form-check-label"
-                            for="windowStickerFile"
-                            style="cursor: pointer"
-                          >
-                            Check To Add File.
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      class="at-input"
-                      v-if="windowStickerFile == '1'"
-                    >
-                      <div class="custom-file at-file">
-                        <input
-                          type="file"
-                          class="custom-file-input"
-                          @change="
-                            saveFile(
-                              $event,
-                              'windowSticker',
-                              'Window Sticker',
-                              'windowStickerUrl'
-                            )
-                          "
-                          id="windowStickerFileInput"
-                        />
-                        <label
-                          class="custom-file-label attach-file-label"
-                          for="windowStickerFileInput"
-                          >Upload file</label
-                        >
-                      </div>
-                    </div>
-                    <div class="at-input at-url" v-else>
-                      <input
-                        type="text"
-                        v-model="windowStickerInput"
-                        class="form-control"
-                        placeholder="Window Sticker Url"
-                      />
-                      <button
-                        @click.prevent="
-                          saveUrl(
-                            'windowStickerInput',
-                            'Window Sticker',
-                            'windowStickerUrl'
-                          )
-                        "
-                        class="btn btn-primary at-btn at-btn-primary"
-                      >
-                        <i class="bx bxs-save"></i> Save
-                      </button>
-                    </div>
-                    <div class="at-actions">
-                      <a
-                        v-if="windowStickerUrl"
-                        :href="windowStickerUrl"
-                        target="_blank"
-                        class="btn btn-info at-btn at-btn-ghost"
-                        rel="noopener noreferrer"
-                        ><i class="bx bx-link-external"></i>View</a
-                      >
-                      <button
-                        v-if="windowStickerUrl"
-                        @click.prevent="
-                          deleteFile(
-                            'Window Sticker',
-                            'windowStickerUrl'
-                          )
-                        "
-                        class="btn btn-danger at-btn at-btn-danger"
-                      >
-                        <i class="bx bx-trash-alt"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="at-row">
-                  <div class="at-row-label">
-                    <label>Other</label>
-                  </div>
-                  <div class="at-row-controls">
-                    <div class="at-check">
-                      <div class="form-check">
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            class="checkbox-input"
-                            id="otherReport"
-                            v-model="otherReportFile"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label
-                            class="form-check-label"
-                            for="otherReport"
-                            style="cursor: pointer"
-                          >
-                            Check To Add File.
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      class="at-input"
-                      v-if="otherReportFile == '1'"
-                    >
-                      <div class="custom-file at-file">
-                        <input
-                          type="file"
-                          class="custom-file-input"
-                          @change="
-                            saveFile(
-                              $event,
-                              'otherReport',
-                              'Other Report',
-                              'otherReportUrl'
-                            )
-                          "
-                          id="otherReportFileInput"
-                        />
-                        <label
-                          class="custom-file-label attach-file-label"
-                          for="otherReportFileInput"
-                          >Upload file</label
-                        >
-                      </div>
-                    </div>
-                    <div class="at-input at-url" v-else>
-                      <input
-                        type="text"
-                        v-model="otherReportInput"
-                        class="form-control"
-                        placeholder="Other File Url"
-                      />
-                      <button
-                        @click.prevent="
-                          saveUrl(
-                            'otherReportInput',
-                            'Other Report',
-                            'otherReportUrl'
-                          )
-                        "
-                        class="btn btn-primary at-btn at-btn-primary"
-                      >
-                        <i class="bx bxs-save"></i> Save
-                      </button>
-                    </div>
-                    <div class="at-actions">
-                      <a
-                        v-if="otherReportUrl"
-                        :href="otherReportUrl"
-                        target="_blank"
-                        class="btn btn-info at-btn at-btn-ghost"
-                        rel="noopener noreferrer"
-                        ><i class="bx bx-link-external"></i>View</a
-                      >
-                      <button
-                        v-if="otherReportUrl"
-                        @click.prevent="
-                          deleteFile(
-                            'Other Report',
-                            'otherReportUrl'
-                          )
-                        "
-                        class="btn btn-danger at-btn at-btn-danger"
-                      >
-                        <i class="bx bx-trash-alt"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <!-- Video -->
-                <div class="at-row">
-                  <div class="at-row-label">
-                    <label>Video URL</label>
-                  </div>
-                  <div class="at-row-controls">
-                    <div class="at-check" style="visibility: hidden">
-                      <div class="form-check">
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            class="checkbox-input"
-                            id="Video"
-                            v-model="VideoFile"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label
-                            class="form-check-label"
-                            for="Video"
-                            style="cursor: pointer"
-                          >
-                            Check To Add File.
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      class="at-input" style="visibility: hidden"
-                      v-if="VideoFile == '1'"
-                    >
-                      <div class="custom-file at-file">
-                        <input
-                          type="file"
-                          class="custom-file-input"
-                          @change="
-                            saveFile(
-                              $event,
-                              'Video',
-                              'Video Url',
-                              'VideoUrl'
-                            )
-                          "
-                          id="VideoFileInput"
-                        />
-                        <label
-                          class="custom-file-label attach-file-label"
-                          for="VideoFileInput"
-                          >Upload file</label
-                        >
-                      </div>
-                    </div>
-                    <div class="at-input at-url" v-else>
-                      <input
-                        type="text"
-                        v-model="VideoInput"
-                        class="form-control"
-                        placeholder="Video Url"
-                      />
-                      <button
-                        @click.prevent="
-                          saveUrl(
-                            'VideoInput',
-                            'Video Url',
-                            'VideoUrl'
-                          )
-                        "
-                        class="btn btn-primary at-btn at-btn-primary"
-                      >
-                        <i class="bx bxs-save"></i> Save
-                      </button>
-                    </div>
-                    <div class="at-actions">
-                      <a
-                        v-if="VideoUrl"
-                        :href="VideoUrl"
-                        target="_blank"
-                        class="btn btn-info at-btn at-btn-ghost"
-                        rel="noopener noreferrer"
-                        ><i class="bx bx-link-external"></i>View</a
-                      >
-                      <button
-                        v-if="VideoUrl"
-                        @click.prevent="
-                          deleteFile(
-                            'Video Url',
-                            'VideoUrl'
-                          )
-                        "
-                        class="btn btn-danger at-btn at-btn-danger"
-                      >
-                        <i class="bx bx-trash-alt"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <!-- Video -->
+    <section id="attachments" class="at-page">
+      <div class="at-layout">
+        <!-- ===== Left: attachments list ===== -->
+        <div class="at-card at-main">
+          <div class="at-head">
+            <span class="at-head-icon">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </span>
+            <div>
+              <h4 class="at-title">Attachments</h4>
+              <p class="at-sub">Manage vehicle documents, reports and other files.</p>
             </div>
           </div>
-        </form>
+
+          <div class="at-list">
+            <div class="at-item" v-for="row in rows" :key="row.key">
+              <div class="at-row">
+                <div class="at-name">
+                  <span class="at-ico" :class="{ 'at-ico--carfax': row.icon === 'carfax' }">
+                    <template v-if="row.icon === 'carfax'">C</template>
+                    <svg v-else viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <!-- wrench -->
+                      <path v-if="row.icon === 'wrench'" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                      <!-- document with lines -->
+                      <template v-else-if="row.icon === 'doc'">
+                        <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+                        <path d="M14 2v5h5"/>
+                        <path d="M9 13h6M9 17h6M9 9h2"/>
+                      </template>
+                      <!-- video: rounded square with play triangle -->
+                      <template v-else-if="row.icon === 'video'">
+                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                        <path d="M10 9.2v5.6l4.6-2.8z"/>
+                      </template>
+                      <!-- paperclip -->
+                      <path v-else d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                  </span>
+                  <span class="at-label">{{ row.label }}</span>
+                  <span v-if="row.required" class="at-req">Required</span>
+                </div>
+
+                <div class="at-status">
+                  <template v-if="$data[row.url]">
+                    <i class="bx bx-check-circle at-ok"></i>
+                    <a :href="$data[row.url]" target="_blank" rel="noopener noreferrer" class="at-file" :title="$data[row.url]">{{ fileName($data[row.url]) }}</a>
+                  </template>
+                  <template v-else>
+                    <i class="bx bx-circle at-none"></i>
+                    <span class="at-nofile">No file added</span>
+                  </template>
+                </div>
+
+                <div class="at-btns">
+                  <button type="button" class="at-btn at-btn--ghost" @click="toggleUrl(row.key)">
+                    <i class="bx bx-link"></i> Add URL
+                  </button>
+                  <button type="button" class="at-btn at-btn--primary" @click="browse(row.key)">
+                    <i class="bx bx-upload"></i> Browse
+                  </button>
+                  <input
+                    type="file"
+                    class="at-hidden"
+                    :ref="'file_' + row.key"
+                    @change="onPick($event, row)"
+                  />
+                </div>
+
+                <div class="at-tools">
+                  <template v-if="$data[row.url]">
+                    <a :href="$data[row.url]" target="_blank" rel="noopener noreferrer" class="at-icon-btn" title="View"><i class="bx bx-show"></i></a>
+                    <a :href="$data[row.url]" download target="_blank" rel="noopener noreferrer" class="at-icon-btn" title="Download"><i class="bx bx-download"></i></a>
+                  </template>
+                  <span v-else class="at-tools-gap"></span>
+                  <div class="at-menu-wrap">
+                    <button type="button" class="at-icon-btn" title="More" @click.stop="toggleMenu(row.key)">
+                      <i class="bx bx-dots-vertical-rounded"></i>
+                    </button>
+                    <div class="at-menu" v-if="menuOpen === row.key">
+                      <button type="button" class="at-menu-item" :disabled="!$data[row.url]" @click="menuOpen = null; deleteFile(row.header, row.url)">
+                        <i class="bx bx-trash-alt"></i> Delete file
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Add URL: opens under the row -->
+              <div class="at-urlrow" v-if="urlOpen === row.key">
+                <input
+                  type="text"
+                  class="at-urlinput"
+                  v-model="$data[row.input]"
+                  :placeholder="row.label + ' URL'"
+                  @keyup.enter="saveRowUrl(row)"
+                />
+                <button type="button" class="at-btn at-btn--primary" @click="saveRowUrl(row)"><i class="bx bxs-save"></i> Save</button>
+                <button type="button" class="at-btn at-btn--ghost" @click="urlOpen = null">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Right: Carfax integration ===== -->
+        <div class="at-card at-side">
+          <div class="at-side-head">
+            <span class="at-ico at-ico--carfax">C</span>
+            <h4>Carfax Integration</h4>
+          </div>
+          <div class="at-conn" :class="{ 'at-conn--off': carfaxAvailable === false }">
+            <i class="bx" :class="carfaxAvailable === false ? 'bx-x-circle' : 'bx-check-circle'"></i>
+            <span v-if="carfaxAvailable === null">Checking connection...</span>
+            <span v-else-if="carfaxAvailable">Connected with Carfax Canada</span>
+            <span v-else>Not connected with Carfax Canada</span>
+          </div>
+          <ul class="at-points">
+            <li><i class="bx bxs-check-circle"></i> View Carfax reports in Zop</li>
+            <li><i class="bx bxs-check-circle"></i> Auto-attach to vehicle</li>
+            <li><i class="bx bxs-check-circle"></i> Keep reports up to date</li>
+          </ul>
+          <a class="at-request" role="button" data-toggle="modal" data-target="#carfaxRequestModal">
+            <i class="bx bx-link-external"></i> Request Integration
+          </a>
+        </div>
       </div>
+
       <div class="at-carfax">
         <carfax-order
           :app_metadata="app_metadata"
@@ -530,6 +164,9 @@ export default {
   name: "InventoryManageAttachment",
   data() {
     return {
+      urlOpen: null,
+      menuOpen: null,
+      carfaxAvailable: null,
       vehicleHistoryReport: null,
       vehicleHistoryReportInput: null,
       vehicleHistoryReportFile: "0",
@@ -556,7 +193,64 @@ export default {
       VideoUrl: null,
     };
   },
+  computed: {
+    // one entry per attachment row: ties the row to the existing data fields and API headers
+    rows() {
+      return [
+        { key: "history", label: "Vehicle History Report", required: true, icon: "carfax", data: "vehicleHistoryReport", header: "Vehicle History Report", input: "vehicleHistoryReportInput", url: "vehicleHistoryReportUrl" },
+        { key: "repair", label: "Vehicle Repair Report", icon: "wrench", data: "vehicleRepairReport", header: "Vehicle Repair Report", input: "vehicleRepairReportInput", url: "vehicleRepairReportUrl" },
+        { key: "sticker", label: "Window Sticker", required: true, icon: "doc", data: "windowSticker", header: "Window Sticker", input: "windowStickerInput", url: "windowStickerUrl" },
+        { key: "video", label: "Video", icon: "video", data: "Video", header: "Video Url", input: "VideoInput", url: "VideoUrl" },
+        { key: "other", label: "Other", icon: "clip", data: "otherReport", header: "Other Report", input: "otherReportInput", url: "otherReportUrl" },
+      ];
+    },
+  },
   methods: {
+    fileName(url) {
+      try {
+        const clean = String(url).split("?")[0].split("#")[0];
+        return decodeURIComponent(clean.substring(clean.lastIndexOf("/") + 1)) || url;
+      } catch (e) {
+        return url;
+      }
+    },
+    toggleUrl(key) {
+      this.urlOpen = this.urlOpen === key ? null : key;
+    },
+    toggleMenu(key) {
+      this.menuOpen = this.menuOpen === key ? null : key;
+    },
+    browse(key) {
+      const el = this.$refs["file_" + key];
+      const input = Array.isArray(el) ? el[0] : el;
+      if (input) input.click();
+    },
+    async onPick(event, row) {
+      if (!event.target.files || !event.target.files.length) return;
+      await this.saveFile(event, row.data, row.header, row.url);
+      event.target.value = "";
+    },
+    async saveRowUrl(row) {
+      if (!String(this.$data[row.input] || "").trim()) return;
+      await this.saveUrl(row.input, row.header, row.url);
+      this.urlOpen = null;
+    },
+    closeMenu() {
+      this.menuOpen = null;
+    },
+    getCarfaxStatus() {
+      axios({
+        method: "get",
+        url: `${window.location.origin}/api/business/carfax/reports/available`,
+        headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+      })
+        .then(({ data }) => {
+          this.carfaxAvailable = !!data.is_available;
+        })
+        .catch(() => {
+          this.carfaxAvailable = false;
+        });
+    },
     async saveFile(event, data, header, file_url) {
       const vm = this;
       let formData = new FormData();
@@ -761,6 +455,11 @@ export default {
   },
   created() {
     this.retriveAllFiles();
+    this.getCarfaxStatus();
+    document.addEventListener("click", this.closeMenu);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.closeMenu);
   },
   mounted() {
     const vm = this;
@@ -780,233 +479,76 @@ export default {
    Inventory — Attachments tab. Scoped to #attachments-block-list.
    ========================================================================== */
 #attachments-block-list {
-  .at-page {
-    padding: 8px 20px 12px;
-    color: #0f172a;
-  }
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
 
-  .at-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    margin-bottom: 10px;
-    overflow: visible;
-  }
-  .at-card-head {
-    padding: 10px 18px;
-    margin-bottom: 0;
-    border-bottom: 1px solid #e2e8f0;
-  }
-  .at-title {
-    margin: 0;
-    font-size: 17.16px;
-    font-weight: 600;
-    color: #0f172a;
-  }
+  .at-page { padding: 8px 20px 14px; }
+  .at-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; margin-bottom: 10px; }
+  .at-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
 
-  .at-list {
-    display: flex;
-    flex-direction: column;
-  }
-  .at-row {
-    display: grid;
-    grid-template-columns: minmax(200px, 260px) 1fr;
-    align-items: center;
-    gap: 16px;
-    padding: 7px 18px;
-    border-bottom: 1px solid #f1f5f9;
-    transition: background 0.15s;
-    &:last-child { border-bottom: 0; }
-    &:hover { background: #f8fafc; }
-  }
-  .at-row-label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    label {
-      margin: 0;
-      font-size: 15.14px;
-      font-weight: 500;
-      color: #1e293b;
-      text-transform: none;
-      letter-spacing: 0;
-    }
-  }
-  .at-icon {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    border-radius: 9px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19.18px;
-    &--0 { background: #eff6ff; color: #2563eb; }
-    &--1 { background: #fff7ed; color: #ea580c; }
-    &--2 { background: #ecfdf5; color: #059669; }
-    &--3 { background: #f1f5f9; color: #475569; }
-    &--4 { background: #f5f3ff; color: #7c3aed; }
-  }
+  .at-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #eef2f6; }
+  .at-head-icon { color: #2563eb; display: inline-flex; width: 34px; justify-content: center; }
+  .at-title { margin: 0; font-size: 19px; font-weight: 700; }
+  .at-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
 
-  .at-row-controls {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr) 132px;
-    align-items: center;
-    gap: 12px;
-  }
-  .at-check {
-    .form-check { padding-left: 0; }
-    .checkbox label {
-      font-size: 14.13px;
-      color: #475569;
-      text-transform: none;
-      letter-spacing: 0;
-    }
-  }
+  .at-list { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .at-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .at-row { display: grid; grid-template-columns: minmax(200px, 1.1fr) minmax(0, 1.2fr) auto auto; align-items: center; gap: 14px; padding: 10px 14px; min-height: 64px; }
 
-  .at-input { min-width: 0; }
-  .at-url {
-    display: flex;
-    gap: 8px;
-    .form-control {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 36px;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      font-size: 14.13px;
-      color: #0f172a;
-      box-shadow: none;
-      &:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-      }
-    }
-  }
-  .at-file {
-    height: 36px;
-    .custom-file-input { height: 36px; cursor: pointer; }
-    .custom-file-label {
-      height: 36px;
-      line-height: 34px;
-      padding: 0 12px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 8px;
-      background: #f8fafc;
-      color: #475569;
-      font-size: 14.13px;
-      text-transform: none;
-      letter-spacing: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      box-shadow: none;
-      &::after {
-        height: 34px;
-        line-height: 34px;
-        padding: 0 12px;
-        border-left: 1px solid #e2e8f0;
-        border-radius: 0 8px 8px 0;
-        background: #ffffff;
-        color: #2563eb;
-        font-weight: 500;
-      }
-    }
-    &:hover .custom-file-label { border-color: #2563eb; background: #eff6ff; }
-  }
+  .at-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .at-ico { flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; color: #334155;
+    &--carfax { background: #0b0f1a; color: #fff; border-radius: 8px; font-size: 18px; font-weight: 800; } }
+  .at-label { font-weight: 700; font-size: 14.13px; }
+  .at-req { background: #dbeafe; color: #1d4ed8; border-radius: 6px; padding: 2px 9px; font-size: 12.11px; font-weight: 600; }
 
-  .at-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    min-width: 110px;
-  }
-  .at-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 8px;
-    font-size: 14.13px;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    box-shadow: none !important;
-    i { font-size: 17.16px; position: static; top: 0; line-height: 1; }
-  }
-  .at-btn-primary {
-    background: #2563eb !important;
-    border: 1px solid #2563eb !important;
-    color: #ffffff !important;
-    &:hover { background: #1d4ed8 !important; }
-  }
-  .at-btn-ghost {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    color: #2563eb !important;
-    &:hover { background: #eff6ff !important; border-color: #bfdbfe !important; }
-  }
-  .at-btn-danger {
-    width: 36px;
-    padding: 0;
-    background: #ffffff !important;
-    border: 1px solid #fecaca !important;
-    color: #dc2626 !important;
-    &:hover { background: #fef2f2 !important; }
-  }
+  .at-status { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .at-ok { color: #16a34a; font-size: 20px; flex: 0 0 auto; }
+  .at-none { color: #94a3b8; font-size: 18px; flex: 0 0 auto; }
+  .at-file { color: #1d4ed8; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; &:hover { text-decoration: underline; } }
+  .at-nofile { color: #64748b; }
 
-  /* No extra gap above and between the rows */
-  .at-card > form,
-  .at-card .form-body {
-    margin: 0;
-    padding: 0;
-  }
+  .at-btns { display: flex; gap: 10px; }
+  .at-hidden { display: none; }
+  .at-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 8px; font-size: 13.12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; white-space: nowrap;
+    i { font-size: 16px; }
+    &--ghost { background: #fff; border-color: #dbe3ec; color: #1d4ed8; &:hover { background: #f1f5f9; } }
+    &--primary { background: #2563eb; color: #fff; &:hover { background: #1d4ed8; } } }
 
-  /* Carfax order card: smaller header and a one-line message */
+  .at-tools { display: flex; align-items: center; gap: 4px; padding-left: 12px; border-left: 1px solid #e2e8f0; min-width: 118px; justify-content: flex-end; }
+  .at-tools-gap { flex: 1; }
+  .at-icon-btn { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 8px; font-size: 22px; color: #1e293b; cursor: pointer; text-decoration: none;
+    &:hover { background: #e8eef7; color: #0f172a; } }
+  .at-menu-wrap { position: relative; }
+  .at-menu { position: absolute; right: 0; top: 38px; z-index: 20; min-width: 150px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .14); padding: 4px; }
+  .at-menu-item { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 13.12px; color: #b91c1c; cursor: pointer; text-align: left;
+    &:hover:not(:disabled) { background: #fef2f2; } &:disabled { color: #94a3b8; cursor: not-allowed; } }
+
+  .at-urlrow { display: flex; gap: 10px; align-items: center; padding: 0 14px 12px; }
+  .at-urlinput { flex: 1; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font-size: 13.5px; background: #fff;
+    &:focus { outline: 0; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+
+  /* Carfax side card */
+  .at-side { padding: 18px; }
+  .at-side-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; h4 { margin: 0; font-size: 17px; font-weight: 700; } }
+  .at-conn { display: flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534; border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 13.12px;
+    i { font-size: 20px; color: #16a34a; }
+    &--off { background: #f1f5f9; color: #475569; i { color: #94a3b8; } } }
+  .at-points { list-style: none; margin: 16px 2px 18px; padding: 0; display: flex; flex-direction: column; gap: 12px;
+    li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; } i { color: #16a34a; font-size: 20px; } }
+  .at-request { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 1px solid #93c5fd; border-radius: 8px; color: #1d4ed8; font-weight: 600; background: #fff; cursor: pointer; text-decoration: none;
+    &:hover { background: #eff6ff; color: #1d4ed8; } }
+
+  /* Carfax order card (history table) under the two columns */
   .at-carfax {
-    margin-top: 0;
-
-    .card {
-      margin-top: 0 !important;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .card-header {
-      padding: 10px 18px !important;
-      margin-bottom: 0;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 17.16px;
-      font-weight: 600;
-    }
-
-    .alert {
-      margin: 10px 18px;
-      padding: 8px 12px;
-      font-size: 14.13px;
-      line-height: 1.4;
-    }
-
-    .card-body {
-      padding: 0 18px 10px !important;
-    }
+    .card { margin-top: 0 !important; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+    .card-header { padding: 10px 18px !important; margin-bottom: 0; }
+    .card-title { margin: 0; font-size: 17.16px; font-weight: 600; }
+    .alert { margin: 10px 18px; padding: 8px 12px; font-size: 14.13px; line-height: 1.4; }
+    .card-body { padding: 0 18px 10px !important; }
   }
 
-  @media (max-width: 1199px) {
-    .at-row { grid-template-columns: 1fr; gap: 10px; }
-  }
-  @media (max-width: 767px) {
-    .at-row-controls { grid-template-columns: 1fr; }
-    .at-actions { justify-content: flex-start; }
-  }
+  @media (max-width: 1199px) { .at-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 991px) { .at-row { grid-template-columns: 1fr; gap: 10px; } .at-tools { border-left: 0; padding-left: 0; justify-content: flex-start; } }
 }
 </style>
-

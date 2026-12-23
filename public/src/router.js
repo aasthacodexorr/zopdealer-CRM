@@ -215,7 +215,12 @@ let routes = [
     path: "/deal/create",
     name: "deal-create",
     component: require("./components/Deal/View/DealManage").default,
-    props: true,
+    // vue-router 4 drops non-path params, so the preselected stock / customer travel in the query
+    props: (route) => ({
+      ...route.params,
+      preselected_stock_no: String(route.query.stock_no || route.params.preselected_stock_no || ""),
+      preselected_customer_id: route.query.customer_id || route.params.preselected_customer_id || "",
+    }),
   },
   {
     path: "/deal/update/:id",

@@ -506,6 +506,99 @@
               </div>
             </div>
 
+            <div class="zd-hr"></div>
+
+            <!-- Colours, Title & Location (moved into Vehicle Details) -->
+            <!-- Colours -->
+            <div class="zd-vd-colours">
+              <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
+              <label class="zd-l" for="exterior_color">Exterior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Exterior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.exterior_color || null"
+                  @update:modelValue="(v) => (form.exterior_color = v || '')"
+                  :options="exterior_colour_options"
+                  :inputId="'exterior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Exterior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
+              </div>
+              <label class="zd-l" for="interior_color">Interior Colour</label>
+              <div class="zd-ctl zd-span-2" title="Interior Colour">
+                <v-select
+                  class="zd-colour-select"
+                  :modelValue="form.interior_color || null"
+                  @update:modelValue="(v) => (form.interior_color = v || '')"
+                  :options="interior_colour_options"
+                  :inputId="'interior_color'"
+                  append-to-body
+                  taggable
+                  placeholder="Interior Colour"
+                >
+                  <template #option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                  <template #selected-option="{ label }">
+                    <span class="zd-colour-opt">
+                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                    </span>
+                  </template>
+                </v-select>
+              </div>
+
+            </div>
+
+            <div class="zd-hr"></div>
+
+            <!-- Group 3: Title -->
+            <div class="zd-g zd-g3">
+              <label class="zd-l zd-l-top">Title</label>
+              <text-editor
+                name="description"
+                :elementId="'text-editor-settings-1'"
+                v-model="form.title"
+              >
+              </text-editor>
+            </div>
+
+
+            <!-- Location -->
+            <div class="zd-g zd-g3">
+              <label class="zd-l" for="location">Location</label>
+              <div class="zd-location">
+                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
+                <select
+                  class="custom-select form-control"
+                  v-model="form.location"
+                  id="location"
+                  name="location"
+                >
+                  <option value="" selected disabled>Select location</option>
+                  <option
+                    :value="location"
+                    v-for="location in locations"
+                    :key="location.index"
+                  >
+                    {{ location }}
+                  </option>
+                </select>
+              </div>
+            </div>
           </form>
         </div>
 
@@ -693,19 +786,18 @@
               <div class="zd-pf-two">
                 <div class="zd-pf-block">
                   <label class="zd-pf-label" for="pf_down">Downpayment</label>
-                  <div class="zd-pf-money zd-pf-money--suffix">
+                  <div class="zd-pf-money">
+                    <span class="zd-pf-cur">$</span>
                     <input
                       id="pf_down"
                       min="0"
-                      max="100"
                       type="number"
                       step="0.01"
                       aria-label="Downpayment"
-                      @keyup="changeDownpayment()"
+                      @input="changeDownpayment()"
                       v-model="form.downpayment"
                       class="form-control"
                     />
-                    <span class="zd-pf-cur">%</span>
                   </div>
                 </div>
                 <div class="zd-pf-block">
@@ -761,7 +853,7 @@
                   </span>
                 </div>
                 <div class="zd-pf-emi-stat">
-                  <b>{{ form.downpayment }}%</b><span>Downpayment</span>
+                  <b>${{ form.downpayment }}</b><span>Downpayment</span>
                 </div>
                 <div class="zd-pf-emi-stat">
                   <b>{{ form.interest_rate }}%</b><span>Interest</span>
@@ -773,105 +865,6 @@
             </template>
           </form>
         </div>
-      </div>
-
-      <!-- Colours, title and location: full width under both cards -->
-      <div class="zd-vi-box zd-vi-wide">
-        <div class="card-header border-line-bottom-title">
-          <h4 class="card-title"><i class="bx bx-palette zd-vi-title-icon"></i>Colours, Title &amp; Location</h4>
-        </div>
-        <form class="form webapp-form zd-vi zd-vi-body" @submit.prevent>
-            <!-- Colours -->
-            <div class="zd-vd-colours">
-              <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
-              <label class="zd-l" for="exterior_color">Exterior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Exterior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.exterior_color || null"
-                  @update:modelValue="(v) => (form.exterior_color = v || '')"
-                  :options="exterior_colour_options"
-                  :inputId="'exterior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Exterior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
-              </div>
-              <label class="zd-l" for="interior_color">Interior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Interior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.interior_color || null"
-                  @update:modelValue="(v) => (form.interior_color = v || '')"
-                  :options="interior_colour_options"
-                  :inputId="'interior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Interior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
-              </div>
-
-            </div>
-
-            <div class="zd-hr"></div>
-
-            <!-- Group 3: Title -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l zd-l-top">Title</label>
-              <text-editor
-                name="description"
-                :elementId="'text-editor-settings-1'"
-                v-model="form.title"
-              >
-              </text-editor>
-            </div>
-
-
-            <!-- Location -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l" for="location">Location</label>
-              <div class="zd-location">
-                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
-                <select
-                  class="custom-select form-control"
-                  v-model="form.location"
-                  id="location"
-                  name="location"
-                >
-                  <option value="" selected disabled>Select location</option>
-                  <option
-                    :value="location"
-                    v-for="location in locations"
-                    :key="location.index"
-                  >
-                    {{ location }}
-                  </option>
-                </select>
-              </div>
-            </div>
-        </form>
       </div>
     </section>
     <!-- // form layout section end -->
@@ -1866,8 +1859,8 @@ export default {
         amount = price;
       }
 
+      // Downpayment is a dollar amount (it used to be a % of the price)
       let down = parseFloat(this.form.downpayment);
-      down = (down * amount) / 100;
       return isFinite(down) ? "$" + down + " Down Payment" : "Not Available";
     },
     EMI() {
@@ -1896,8 +1889,8 @@ export default {
         monInt = annInterest / 2600;
       }
 
+      // Downpayment is a dollar amount, taken straight off the price
       let down = parseFloat(this.form.downpayment);
-      down = (down * amount) / 100;
 
       let cal = (
         (monInt + monInt / (Math.pow(1 + monInt, months) - 1)) *
@@ -2108,10 +2101,12 @@ export default {
       });
     },
     changeDownpayment() {
-      this.form.downpayment =
-        this.form.downpayment <= 100 && this.form.downpayment >= 0
-          ? this.form.downpayment
-          : 0;
+      // dollars: any amount from 0 up (no 100 cap now that it is not a percentage)
+      let down = parseFloat(this.form.downpayment);
+      const price = parseFloat(this.form.price);
+      if (!(down >= 0)) down = 0;
+      if (isFinite(price) && price > 0 && down > price) down = price; // cannot exceed the price
+      this.form.downpayment = this.form.downpayment === "" ? "" : String(down);
     },
     changeInterestRate() {
       this.form.interest_rate =
@@ -3699,13 +3694,25 @@ export default {
   }
   .zd-pf-emi {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    /* amount on its own row, the three stats under it */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 6px;
     align-items: center;
     margin-top: 16px;
     padding: 14px;
     border-radius: 12px;
     background: #e6edf9;
+  }
+  .zd-pf-emi-main {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .zd-pf-emi-value {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    min-width: 0;
   }
   .zd-pf-emi-label {
     display: block;
@@ -3715,6 +3722,7 @@ export default {
   }
   .zd-pf-emi-amount {
     font-size: 25.25px;
+    white-space: nowrap;
     font-weight: 700;
     color: #0f172a;
   }
@@ -3727,11 +3735,17 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: center;
+    min-width: 0;
+    text-align: center;
     padding-left: 6px;
     border-left: 1px solid #cbd5e1;
     b {
       font-size: 16.15px;
       color: #0f172a;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     span {
       font-size: 12.11px;
@@ -3742,12 +3756,6 @@ export default {
     .zd-pf-two,
     .zd-pf-switches {
       grid-template-columns: 1fr;
-    }
-    .zd-pf-emi {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .zd-pf-emi-main {
-      grid-column: 1 / -1;
     }
   }
 

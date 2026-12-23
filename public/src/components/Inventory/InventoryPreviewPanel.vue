@@ -141,7 +141,7 @@
         <router-link
           :to="{
             name: 'deal-create',
-            params: { preselected_stock_no: displayStockNo !== '—' ? displayStockNo : '' },
+            query: { stock_no: displayStockNo !== '—' ? displayStockNo : '' },
           }"
           class="zd-pv-btn zd-pv-btn--primary"
         >

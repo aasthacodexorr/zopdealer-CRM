@@ -21,175 +21,103 @@
         <i class="bx bx-file-blank"></i>
         <div class="dc-empty__title">No disclosures</div>
       </div>
-      <form v-else class="form form-horizontal webapp-form dc-form">
-        <div
-          class="dc-card"
-          v-for="(section, sIndex) in sections"
-          :key="`disclosure_section_${sIndex}`"
-        >
-          <div class="dc-card-head" v-if="section.title">
-            <span class="dc-card-icon" :class="`dc-card-icon--${sIndex % 4}`">
-              <i class="bx" :class="sectionIcon(section.title)"></i>
-            </span>
-            <h5 class="dc-card-title">{{ section.title }}</h5>
-          </div>
-
-          <div class="dc-grid">
-            <template v-for="{ disclosure, index } in section.items">
-              <!-- textbox : START -->
-              <div
-                class="dc-item dc-item--full"
-                :key="`disclosure_div_${index}`"
-                v-if="disclosure.type === `Textbox`"
-              >
-                <div class="dc-statement-head">
-                  <label class="dc-label mb-0" :for="`disclosure_${index}`">
-                    {{ disclosure.question }}
-                  </label>
-                  <div
-                    class="dc-statement-actions"
-                    v-if="disclosure.question === 'Complete Disclosure'"
-                  >
-                    <div class="dc-template-cta">
-                      <inventory-disclosure-template-c-t-a :elementId="'inventory_disclosure'" />
-                    </div>
-                    <button
-                      type="button"
-                      class="dc-btn dc-btn-ghost dc-btn-sm"
-                      title="Reset Disclosures"
-                      @click="confirmResetAction"
-                    >
-                      <i class="bx bx-reset"></i>
-                      <span>Reset</span>
-                    </button>
-                  </div>
+      <form v-else class="form webapp-form dcx" @submit.prevent>
+        <!-- Top: header card + summary card -->
+        <div class="dcx-top">
+          <div class="dcx-card dcx-head">
+            <div class="dcx-head-row">
+              <div class="dcx-head-text">
+                <h3>Vehicle Disclosure</h3>
+                <p>Record applicable disclosure details for this vehicle.</p>
+              </div>
+              <div class="dcx-tools">
+                <div class="dcx-toggle" role="group" aria-label="Filter disclosures">
+                  <button type="button" :class="{ on: activeFilter === 'selected' }" @click="dcFilter = 'selected'">Show Selected ({{ stats.completed }})</button>
+                  <button type="button" :class="{ on: activeFilter === 'all' }" @click="dcFilter = 'all'">Show All ({{ stats.total }})</button>
                 </div>
+                <a class="dcx-btn" role="button" data-toggle="modal" :data-target="'#disclosureTemplateModal_inventory_disclosure'">
+                  Templates <i class="bx bx-chevron-down"></i>
+                </a>
+                <button type="button" class="dcx-btn" title="Reset Disclosures" @click="confirmResetAction">
+                  <i class="bx bx-reset"></i> Reset
+                </button>
+              </div>
+            </div>
+            <template v-for="{ disclosure, index } in textItems" :key="`dcx_text_${index}`">
+              <div class="dcx-complete">
+                <label :for="`disclosure_${index}`">{{ disclosure.question }}</label>
                 <textarea
                   :id="`disclosure_${index}`"
                   @change="checkForPrefilledTemplate(disclosures[index])"
                   v-model="disclosures[index].answer"
-                  class="form-control dc-textarea"
-                  rows="4"
+                  class="dcx-textarea"
+                  rows="3"
+                  placeholder="Add any additional disclosures, notes, or remarks..."
                 ></textarea>
               </div>
-              <!-- textbox : END -->
-
-              <!-- InputField : START -->
-              <div
-                class="dc-item dc-item--half"
-                :key="`disclosure_div_${index}`"
-                v-if="disclosure.type === `InputField`"
-              >
-                <label class="dc-label" :for="`disclosure_${index}`">{{ disclosure.question }}</label>
-                <input
-                  :id="`disclosure_${index}`"
-                  type="text"
-                  @change="checkForPrefilledTemplate(disclosures[index])"
-                  v-model="disclosures[index].answer"
-                  class="form-control dc-input"
-                />
-              </div>
-              <!-- InputField : END -->
-
-              <!-- button group / switch : START -->
-              <div
-                class="dc-item dc-item--half dc-choice"
-                :key="`disclosure_div_${index}`"
-                v-if="disclosure.type === `YesNoQuestion` || disclosure.type === `Switch`"
-              >
-                <div class="dc-choice-row">
-                  <div class="dc-choice-text">
-                    <span class="dc-question">{{ disclosure.question }}</span>
-                  </div>
-                  <div
-                    class="dc-segmented"
-                    role="group"
-                    :aria-label="disclosure.question"
-                  >
-                    <button
-                      @click="
-                        disclosures[index].answer = option;
-                        checkForPrefilledTemplate(disclosures[index]);
-                      "
-                      type="button"
-                      class="dc-seg-btn"
-                      :class="segmentClass(option, disclosures[index].answer)"
-                      v-for="option in disclosure.options"
-                      :key="`disclosure_div_${index}_${option}`"
-                    >
-                      {{ optionLabel(option) }}
-                    </button>
-                  </div>
-                </div>
-                <input
-                  v-if="
-                    disclosure.has_additional_information === '1' &&
-                    disclosures[index].answer === 'Yes'
-                  "
-                  type="text"
-                  v-model="disclosures[index].additional_information"
-                  :placeholder="disclosures[index].additional_information_placeholder"
-                  class="form-control dc-input dc-additional"
-                />
-              </div>
-              <!-- button group / switch : END -->
-
-              <!-- dropdown : START -->
-              <div
-                class="dc-item dc-item--half dc-choice"
-                :key="`disclosure_div_${index}`"
-                v-if="disclosure.type === `Dropdown`"
-              >
-                <div class="dc-choice-row">
-                  <div class="dc-choice-text">
-                    <span class="dc-question">{{ disclosure.question }}</span>
-                  </div>
-                  <select
-                    :name="disclosure.question"
-                    class="form-control dc-select"
-                    @change="checkForPrefilledTemplate(disclosures[index])"
-                    v-model="disclosures[index].answer"
-                  >
-                    <option
-                      :value="option"
-                      v-for="option in disclosure.options"
-                      :key="`disclosure_div_${index}_${option}`"
-                    >
-                      {{ option == "" ? "Not Applicable" : option }}
-                    </option>
-                  </select>
-                </div>
-                <input
-                  v-if="
-                    disclosure.has_additional_information === '1' &&
-                    disclosures[index].answer === 'Yes'
-                  "
-                  type="text"
-                  v-model="disclosures[index].additional_information"
-                  :placeholder="disclosures[index].additional_information_placeholder"
-                  class="form-control dc-input dc-additional"
-                />
-              </div>
-              <!-- dropdown : END -->
-
-              <!-- DynamicInputField : START -->
-              <div
-                class="dc-item dc-item--half"
-                :key="`disclosure_div_${index}`"
-                v-if="disclosure.type === `DynamicInputField`"
-              >
-                <label class="dc-label" :for="`disclosure_${index}`">{{ disclosure.question }}</label>
-                <input
-                  :id="`disclosure_${index}`"
-                  type="text"
-                  @change="checkForPrefilledTemplate(disclosures[index])"
-                  v-model="disclosures[index].answer"
-                  class="form-control dc-input"
-                />
-              </div>
-              <!-- DynamicInputField : END -->
             </template>
           </div>
+
+          <div class="dcx-card dcx-summary">
+            <div class="dcx-summary-title"><i class="bx bx-file"></i> Disclosure Summary</div>
+            <div class="dcx-summary-row">
+              <span class="ok"><i class="bx bx-check-circle"></i> {{ stats.completed }} Completed</span>
+              <span class="na"><i class="bx bx-block"></i> {{ stats.na }} Not Applicable</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclosure tiles -->
+        <div class="dcx-grid">
+          <template v-for="{ disclosure, index } in visibleItems" :key="`dcx_${index}`">
+            <div class="dcx-tile" :class="{ 'dcx-tile--stack': disclosure.has_additional_information === '1' && disclosures[index].answer === 'Yes' }">
+              <div class="dcx-tile-row">
+                <span class="dcx-q">{{ disclosure.question }}</span>
+
+                <!-- Yes / No / N/A -->
+                <div v-if="disclosure.type === 'YesNoQuestion' || disclosure.type === 'Switch'" class="dcx-seg" role="group" :aria-label="disclosure.question">
+                  <button
+                    type="button"
+                    class="dcx-seg-btn"
+                    :class="segmentClass(option, disclosures[index].answer)"
+                    v-for="option in disclosure.options"
+                    :key="`dcx_${index}_${option}`"
+                    @click="disclosures[index].answer = option; checkForPrefilledTemplate(disclosures[index]);"
+                  >{{ optionLabel(option) }}</button>
+                </div>
+
+                <!-- Dropdown -->
+                <div v-else-if="disclosure.type === 'Dropdown'" class="dcx-ctl">
+                  <zd-select
+                    placeholder="Select..."
+                    :model-value="disclosures[index].answer"
+                    :options="(disclosure.options || []).map((o) => ({ value: o, label: o == '' ? 'Not Applicable' : o }))"
+                    @update:modelValue="(v) => { disclosures[index].answer = v; checkForPrefilledTemplate(disclosures[index]); }"
+                  ></zd-select>
+                </div>
+
+                <!-- Text input -->
+                <div v-else class="dcx-ctl">
+                  <input
+                    type="text"
+                    class="dcx-input"
+                    :id="`disclosure_${index}`"
+                    placeholder="Enter disclosure..."
+                    @change="checkForPrefilledTemplate(disclosures[index])"
+                    v-model="disclosures[index].answer"
+                  />
+                </div>
+              </div>
+              <input
+                v-if="disclosure.has_additional_information === '1' && disclosures[index].answer === 'Yes'"
+                type="text"
+                v-model="disclosures[index].additional_information"
+                :placeholder="disclosures[index].additional_information_placeholder"
+                class="dcx-input dcx-additional"
+              />
+            </div>
+          </template>
+          <div v-if="!visibleItems.length" class="dcx-none">No selected disclosures yet. Use "Show All" to fill them in.</div>
         </div>
       </form>
       <inventory-disclosure-template :elementId="'inventory_disclosure'"  />
@@ -201,11 +129,13 @@ import vSelect from "vue-select";
 import Toast from "../../library/Toast";
 import InventoryDisclosureTemplate from "./InventoryDisclosureTemplate.vue";
 import InventoryDisclosureTemplateCTA from "./InventoryDisclosureTemplateCTA.vue";
+import ZdSelect from "../Common/ZdSelect.vue";
 
 export default {
   name: "InventoryManageDisclosure",
   components: {
     "v-select": vSelect,
+    "zd-select": ZdSelect,
     InventoryDisclosureTemplateCTA,
     InventoryDisclosureTemplate,
   },
@@ -216,6 +146,7 @@ export default {
       disclosures: [],
       // Skeleton while loading; saved state for the Save button (enabled only after a change)
       disclosures_loading: false,
+      dcFilter: null, // null = "all"; changes only when the user clicks a toggle
       disclosures_snapshot: null,
     };
   },
@@ -238,6 +169,36 @@ export default {
       });
       return sections;
     },
+    // free-text blocks ("Complete Disclosure") go in the header card, everything else becomes a tile
+    textItems() {
+      const out = [];
+      this.disclosures.forEach((d, index) => {
+        if (d.type === "Textbox") out.push({ disclosure: d, index });
+      });
+      return out;
+    },
+    tileItems() {
+      const out = [];
+      this.disclosures.forEach((d, index) => {
+        if (d.type !== "Header" && d.type !== "Textbox") out.push({ disclosure: d, index });
+      });
+      return out;
+    },
+    stats() {
+      let completed = 0;
+      this.tileItems.forEach(({ index }) => {
+        if (this.isAnswered(this.disclosures[index].answer)) completed++;
+      });
+      return { total: this.tileItems.length, completed, na: this.tileItems.length - completed };
+    },
+    activeFilter() {
+      if (this.dcFilter) return this.dcFilter;
+      return "all";
+    },
+    visibleItems() {
+      if (this.activeFilter === "all") return this.tileItems;
+      return this.tileItems.filter(({ index }) => this.isAnswered(this.disclosures[index].answer));
+    },
     disclosuresStateText() {
       return JSON.stringify(this.disclosures || []);
     },
@@ -259,6 +220,10 @@ export default {
         this.disclosures_snapshot = this.disclosuresStateText;
         Event.fire("inventory_tab_dirty", { tab: "disclosures", dirty: false });
       });
+    },
+    isAnswered(answer) {
+      const a = String(answer ?? "").trim();
+      return a !== "" && a !== "N/A" && a !== "Not Applicable";
     },
     optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
@@ -625,6 +590,64 @@ export default {
       color: #0f172a;
     }
   }
+}
+
+/* ===== Disclosures tab: compact tile layout ===== */
+#disclosure-block-list .dcx {
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
+  --dc-border: #e2e8f0;
+  --dc-muted: #64748b;
+  --dc-blue: #2563eb;
+
+  .dcx-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  .dcx-card { background: #fff; border: 1px solid var(--dc-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .dcx-head { padding: 16px 18px; }
+  .dcx-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .dcx-head-text h3 { margin: 0; font-size: 20px; font-weight: 700; }
+  .dcx-head-text p { margin: 2px 0 0; color: var(--dc-muted); font-size: 13.12px; }
+  .dcx-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dcx-toggle { display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px; border: 1px solid var(--dc-border);
+    button { border: 0; background: transparent; border-radius: 999px; padding: 6px 16px; font-weight: 600; font-size: 13.12px; color: #334155; cursor: pointer;
+      &.on { background: var(--dc-blue); color: #fff; } } }
+  .dcx-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--dc-border); border-radius: 8px; background: #fff; color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none;
+    i { font-size: 16px; }
+    &:hover { background: #f1f5f9; color: #1d4ed8; } }
+  .dcx-complete { margin-top: 14px; border-top: 1px solid #eef2f6; padding-top: 12px;
+    label { display: block; font-weight: 700; margin-bottom: 6px; } }
+  .dcx-textarea { width: 100%; min-height: 84px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14.13px; resize: vertical; background: #fff;
+    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+
+  .dcx-summary { padding: 14px; background: #f8fafc; }
+  .dcx-summary-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; padding: 10px 12px; background: #f1f5f9; border-radius: 10px; i { color: var(--dc-blue); font-size: 20px; } }
+  .dcx-summary-row { display: flex; gap: 18px; padding: 14px 6px 4px; font-size: 13.12px; font-weight: 600;
+    span { display: inline-flex; align-items: center; gap: 6px; }
+    .ok i { color: #16a34a; font-size: 20px; } .na { color: var(--dc-muted); } .na i { font-size: 20px; } }
+
+  .dcx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .dcx-tile { background: #f8fafc; border: 1px solid var(--dc-border); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); padding: 8px 14px; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .dcx-tile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dcx-q { font-weight: 700; font-size: 14.13px; color: #0f172a; line-height: 1.25; min-width: 0; }
+  .dcx-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--dc-border); border-radius: 999px; background: #fff; padding: 2px; gap: 3px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+  .dcx-seg-btn { border: 1.5px solid transparent; background: transparent; border-radius: 999px; padding: 5px 14px; font-size: 13.12px; font-weight: 500; color: #475569; cursor: pointer; transition: background .15s, border-color .15s;
+    position: relative;
+    &:not(:first-child):not(.is-active):not(.is-active + .dcx-seg-btn)::before { content: ""; position: absolute; left: -2px; top: 22%; height: 56%; width: 1px; background: #dbe3ec; }
+    &:hover:not(.is-active) { background: #f1f5f9; }
+    &:focus, &:focus-visible, &:active { outline: none !important; box-shadow: none !important; }
+    &.is-active { font-weight: 700; }
+    &.is-active.is-yes { background: #dcfce7 !important; border: 1.5px solid #22c55e !important; color: #15803d !important; }
+    &.is-active.is-no { background: #fee2e2 !important; border: 1.5px solid #ef4444 !important; color: #b91c1c !important; }
+    &.is-active.is-na { background: #eaf1ff !important; border: 1.5px solid #3b82f6 !important; color: #1d4ed8 !important; } }
+  .dcx-ctl { flex: 0 1 200px; min-width: 120px; }
+  .dcx-input { width: 100%; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 13.5px; background: #fff;
+    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+  .dcx-additional { height: 34px; }
+  .dcx-none { grid-column: 1 / -1; text-align: center; color: var(--dc-muted); padding: 28px 0; background: #fff; border: 1px dashed var(--dc-border); border-radius: 12px; }
+
+  @media (max-width: 1399.98px) { .dcx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1099.98px) { .dcx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dcx-top { grid-template-columns: 1fr; } }
+  @media (max-width: 699.98px) { .dcx-grid { grid-template-columns: 1fr; } }
 }
 
 @keyframes dc-shimmer {

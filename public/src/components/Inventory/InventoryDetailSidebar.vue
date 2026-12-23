@@ -286,7 +286,7 @@
             <router-link
               :to="{
                 name: 'deal-create',
-                params: { preselected_stock_no: inventory.stock_no || '' },
+                query: { stock_no: inventory.stock_no || '' },
               }"
               class="zd-ds-action-btn"
             >

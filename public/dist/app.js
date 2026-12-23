@@ -38336,6 +38336,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   name: "InventoryManageAttachment",
   data: function data() {
     return {
+      urlOpen: null,
+      menuOpen: null,
+      carfaxAvailable: null,
       vehicleHistoryReport: null,
       vehicleHistoryReportInput: null,
       vehicleHistoryReportFile: "0",
@@ -38358,38 +38361,167 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       VideoUrl: null
     };
   },
+  computed: {
+    // one entry per attachment row: ties the row to the existing data fields and API headers
+    rows: function rows() {
+      return [{
+        key: "history",
+        label: "Vehicle History Report",
+        required: true,
+        icon: "carfax",
+        data: "vehicleHistoryReport",
+        header: "Vehicle History Report",
+        input: "vehicleHistoryReportInput",
+        url: "vehicleHistoryReportUrl"
+      }, {
+        key: "repair",
+        label: "Vehicle Repair Report",
+        icon: "wrench",
+        data: "vehicleRepairReport",
+        header: "Vehicle Repair Report",
+        input: "vehicleRepairReportInput",
+        url: "vehicleRepairReportUrl"
+      }, {
+        key: "sticker",
+        label: "Window Sticker",
+        required: true,
+        icon: "doc",
+        data: "windowSticker",
+        header: "Window Sticker",
+        input: "windowStickerInput",
+        url: "windowStickerUrl"
+      }, {
+        key: "video",
+        label: "Video",
+        icon: "video",
+        data: "Video",
+        header: "Video Url",
+        input: "VideoInput",
+        url: "VideoUrl"
+      }, {
+        key: "other",
+        label: "Other",
+        icon: "clip",
+        data: "otherReport",
+        header: "Other Report",
+        input: "otherReportInput",
+        url: "otherReportUrl"
+      }];
+    }
+  },
   methods: {
-    saveFile: function saveFile(event, data, header, file_url) {
+    fileName: function fileName(url) {
+      try {
+        var clean = String(url).split("?")[0].split("#")[0];
+        return decodeURIComponent(clean.substring(clean.lastIndexOf("/") + 1)) || url;
+      } catch (e) {
+        return url;
+      }
+    },
+    toggleUrl: function toggleUrl(key) {
+      this.urlOpen = this.urlOpen === key ? null : key;
+    },
+    toggleMenu: function toggleMenu(key) {
+      this.menuOpen = this.menuOpen === key ? null : key;
+    },
+    browse: function browse(key) {
+      var el = this.$refs["file_" + key];
+      var input = Array.isArray(el) ? el[0] : el;
+      if (input) input.click();
+    },
+    onPick: function onPick(event, row) {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-        var vm, formData, message, toast;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.n) {
             case 0:
-              vm = _this;
+              if (!(!event.target.files || !event.target.files.length)) {
+                _context.n = 1;
+                break;
+              }
+              return _context.a(2);
+            case 1:
+              _context.n = 2;
+              return _this.saveFile(event, row.data, row.header, row.url);
+            case 2:
+              event.target.value = "";
+            case 3:
+              return _context.a(2);
+          }
+        }, _callee);
+      }))();
+    },
+    saveRowUrl: function saveRowUrl(row) {
+      var _this2 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.n) {
+            case 0:
+              if (String(_this2.$data[row.input] || "").trim()) {
+                _context2.n = 1;
+                break;
+              }
+              return _context2.a(2);
+            case 1:
+              _context2.n = 2;
+              return _this2.saveUrl(row.input, row.header, row.url);
+            case 2:
+              _this2.urlOpen = null;
+            case 3:
+              return _context2.a(2);
+          }
+        }, _callee2);
+      }))();
+    },
+    closeMenu: function closeMenu() {
+      this.menuOpen = null;
+    },
+    getCarfaxStatus: function getCarfaxStatus() {
+      var _this3 = this;
+      axios({
+        method: "get",
+        url: "".concat(window.location.origin, "/api/business/carfax/reports/available"),
+        headers: {
+          Authorization: "Bearer " + window.$cookies.get("_token")
+        }
+      }).then(function (_ref) {
+        var data = _ref.data;
+        _this3.carfaxAvailable = !!data.is_available;
+      })["catch"](function () {
+        _this3.carfaxAvailable = false;
+      });
+    },
+    saveFile: function saveFile(event, data, header, file_url) {
+      var _this4 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var vm, formData, message, toast;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.n) {
+            case 0:
+              vm = _this4;
               formData = new FormData();
-              _this.$data[data] = event.target.files[0];
-              formData.append("file", _this.$data[data], _this.$data[data].name);
+              _this4.$data[data] = event.target.files[0];
+              formData.append("file", _this4.$data[data], _this4.$data[data].name);
               formData.append("header", header);
               message = "Uploading File ...";
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](message);
               toast.fire();
-              if (!(_this.$route.params.id && _this.$route.name == "inventory-update")) {
-                _context.n = 1;
+              if (!(_this4.$route.params.id && _this4.$route.name == "inventory-update")) {
+                _context3.n = 1;
                 break;
               }
-              _context.n = 1;
+              _context3.n = 1;
               return axios({
                 method: "post",
                 data: formData,
-                url: window.location.origin + "/api/business/inventory/file/upload/" + _this.$route.params.id,
+                url: window.location.origin + "/api/business/inventory/file/upload/" + _this4.$route.params.id,
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token"),
                   "Content-Type": "multipart/form-data"
                 }
-              }).then(function (_ref) {
-                var data = _ref.data;
-                vm.$data[file_url] = _this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, data.file_url);
+              }).then(function (_ref2) {
+                var data = _ref2.data;
+                vm.$data[file_url] = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, data.file_url);
                 var success_message = "Finished Uploading File.";
                 toast.success(success_message);
                 toast.close();
@@ -38405,43 +38537,43 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 toast.close();
               });
             case 1:
-              _context.n = 2;
-              return _this.$helpers.gTagClickEvent(_this, "zd_action", "inventory", "attachment", "save");
+              _context3.n = 2;
+              return _this4.$helpers.gTagClickEvent(_this4, "zd_action", "inventory", "attachment", "save");
             case 2:
-              return _context.a(2);
+              return _context3.a(2);
           }
-        }, _callee);
+        }, _callee3);
       }))();
     },
     saveUrl: function saveUrl(input, header, file_url) {
-      var _this2 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+      var _this5 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
         var formData, vm, message, toast;
-        return _regenerator().w(function (_context2) {
-          while (1) switch (_context2.n) {
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.n) {
             case 0:
               formData = new FormData();
-              formData.append("file_url", _this2.$data[input]);
+              formData.append("file_url", _this5.$data[input]);
               formData.append("header", header);
-              vm = _this2;
+              vm = _this5;
               message = "Saving File Url";
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](message);
               toast.fire();
-              if (!(_this2.$route.params.id && _this2.$route.name == "inventory-update")) {
-                _context2.n = 1;
+              if (!(_this5.$route.params.id && _this5.$route.name == "inventory-update")) {
+                _context4.n = 1;
                 break;
               }
-              _context2.n = 1;
+              _context4.n = 1;
               return axios({
                 method: "post",
                 data: formData,
-                url: window.location.origin + "/api/business/inventory/file/upload/" + _this2.$route.params.id,
+                url: window.location.origin + "/api/business/inventory/file/upload/" + _this5.$route.params.id,
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token"),
                   "Content-Type": "multipart/form-data"
                 }
-              }).then(function (_ref2) {
-                var data = _ref2.data;
+              }).then(function (_ref3) {
+                var data = _ref3.data;
                 vm.$data[file_url] = data.file_url;
                 var success_message = "Finished Saving Url.";
                 toast.success(success_message);
@@ -38457,62 +38589,62 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 toast.close();
               });
             case 1:
-              _context2.n = 2;
-              return _this2.$helpers.gTagClickEvent(_this2, "zd_action", "inventory", "attachment", "save");
+              _context4.n = 2;
+              return _this5.$helpers.gTagClickEvent(_this5, "zd_action", "inventory", "attachment", "save");
             case 2:
-              return _context2.a(2);
+              return _context4.a(2);
           }
-        }, _callee2);
+        }, _callee4);
       }))();
     },
     deleteFile: function deleteFile(header, input) {
-      var _this3 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+      var _this6 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
         var vm, formData, message, toast;
-        return _regenerator().w(function (_context3) {
-          while (1) switch (_context3.n) {
+        return _regenerator().w(function (_context5) {
+          while (1) switch (_context5.n) {
             case 0:
-              vm = _this3;
+              vm = _this6;
               formData = new FormData();
               formData.append("header", header);
               message = "Deleting File";
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](message);
               toast.fire();
-              if (!(_this3.$route.params.id && _this3.$route.name == "inventory-update")) {
-                _context3.n = 1;
+              if (!(_this6.$route.params.id && _this6.$route.name == "inventory-update")) {
+                _context5.n = 1;
                 break;
               }
-              _context3.n = 1;
+              _context5.n = 1;
               return axios({
                 method: "post",
-                url: window.location.origin + "/api/business/inventory/file/delete/" + _this3.$route.params.id,
+                url: window.location.origin + "/api/business/inventory/file/delete/" + _this6.$route.params.id,
                 data: formData,
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token")
                 }
-              }).then(function (_ref3) {
-                var data = _ref3.data;
+              }).then(function (_ref4) {
+                var data = _ref4.data;
                 var success_message = "Attachment deleted successfully.";
                 toast.success(success_message);
                 toast.close();
-                _this3[input] = null;
-                _this3.retriveAllFiles();
+                _this6[input] = null;
+                _this6.retriveAllFiles();
               })["catch"](function (error) {
                 var error_message = "There were some errors in deleting the attachment.";
                 toast.fail(error_message);
                 toast.close();
               });
             case 1:
-              _context3.n = 2;
-              return _this3.$helpers.gTagClickEvent(_this3, "zd_action", "inventory", "attachment", "delete");
+              _context5.n = 2;
+              return _this6.$helpers.gTagClickEvent(_this6, "zd_action", "inventory", "attachment", "delete");
             case 2:
-              return _context3.a(2);
+              return _context5.a(2);
           }
-        }, _callee3);
+        }, _callee5);
       }))();
     },
     retriveAllFiles: function retriveAllFiles() {
-      var _this4 = this;
+      var _this7 = this;
       var vm = this;
       if (this.$route.params.id && this.$route.name == "inventory-update") {
         axios({
@@ -38521,19 +38653,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token")
           }
-        }).then(function (_ref4) {
-          var data = _ref4.data;
+        }).then(function (_ref5) {
+          var data = _ref5.data;
           data.files.forEach(function (element) {
             if (element.header == "Vehicle History Report") {
-              vm.$data.vehicleHistoryReportUrl = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
+              vm.$data.vehicleHistoryReportUrl = _this7.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
             } else if (element.header == "Vehicle Repair Report") {
-              vm.$data.vehicleRepairReportUrl = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
+              vm.$data.vehicleRepairReportUrl = _this7.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
             } else if (element.header == "Window Sticker") {
-              vm.$data.windowStickerUrl = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
+              vm.$data.windowStickerUrl = _this7.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
             } else if (element.header == "Other Report") {
-              vm.$data.otherReportUrl = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
+              vm.$data.otherReportUrl = _this7.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
             } else if (element.header == "Video Url") {
-              vm.$data.VideoUrl = _this4.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
+              vm.$data.VideoUrl = _this7.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, element.file_url);
             }
           });
         });
@@ -38542,6 +38674,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   },
   created: function created() {
     this.retriveAllFiles();
+    this.getCarfaxStatus();
+    document.addEventListener("click", this.closeMenu);
+  },
+  beforeUnmount: function beforeUnmount() {
+    document.removeEventListener("click", this.closeMenu);
   },
   mounted: function mounted() {
     var vm = this;
@@ -39041,6 +39178,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../library/Toast */ "./public/src/library/Toast.js");
 /* harmony import */ var _InventoryDisclosureTemplate_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./InventoryDisclosureTemplate.vue */ "./public/src/components/Inventory/InventoryDisclosureTemplate.vue");
 /* harmony import */ var _InventoryDisclosureTemplateCTA_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./InventoryDisclosureTemplateCTA.vue */ "./public/src/components/Inventory/InventoryDisclosureTemplateCTA.vue");
+/* harmony import */ var _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Common/ZdSelect.vue */ "./public/src/components/Common/ZdSelect.vue");
 function _slicedToArray(r, e) { return _arrayWithHoles(r) || _iterableToArrayLimit(r, e) || _unsupportedIterableToArray(r, e) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -39056,10 +39194,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   name: "InventoryManageDisclosure",
   components: {
     "v-select": vue_select__WEBPACK_IMPORTED_MODULE_0__["default"],
+    "zd-select": _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
     InventoryDisclosureTemplateCTA: _InventoryDisclosureTemplateCTA_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     InventoryDisclosureTemplate: _InventoryDisclosureTemplate_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
   },
@@ -39070,6 +39210,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       disclosures: [],
       // Skeleton while loading; saved state for the Save button (enabled only after a change)
       disclosures_loading: false,
+      dcFilter: null,
+      // null = "all"; changes only when the user clicks a toggle
       disclosures_snapshot: null
     };
   },
@@ -39101,6 +39243,52 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       return sections;
     },
+    // free-text blocks ("Complete Disclosure") go in the header card, everything else becomes a tile
+    textItems: function textItems() {
+      var out = [];
+      this.disclosures.forEach(function (d, index) {
+        if (d.type === "Textbox") out.push({
+          disclosure: d,
+          index: index
+        });
+      });
+      return out;
+    },
+    tileItems: function tileItems() {
+      var out = [];
+      this.disclosures.forEach(function (d, index) {
+        if (d.type !== "Header" && d.type !== "Textbox") out.push({
+          disclosure: d,
+          index: index
+        });
+      });
+      return out;
+    },
+    stats: function stats() {
+      var _this = this;
+      var completed = 0;
+      this.tileItems.forEach(function (_ref) {
+        var index = _ref.index;
+        if (_this.isAnswered(_this.disclosures[index].answer)) completed++;
+      });
+      return {
+        total: this.tileItems.length,
+        completed: completed,
+        na: this.tileItems.length - completed
+      };
+    },
+    activeFilter: function activeFilter() {
+      if (this.dcFilter) return this.dcFilter;
+      return "all";
+    },
+    visibleItems: function visibleItems() {
+      var _this2 = this;
+      if (this.activeFilter === "all") return this.tileItems;
+      return this.tileItems.filter(function (_ref2) {
+        var index = _ref2.index;
+        return _this2.isAnswered(_this2.disclosures[index].answer);
+      });
+    },
     disclosuresStateText: function disclosuresStateText() {
       return JSON.stringify(this.disclosures || []);
     },
@@ -39121,14 +39309,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   methods: {
     // Current answers become the saved state (Save disabled until something changes)
     markDisclosuresSaved: function markDisclosuresSaved() {
-      var _this = this;
+      var _this3 = this;
       this.$nextTick(function () {
-        _this.disclosures_snapshot = _this.disclosuresStateText;
+        _this3.disclosures_snapshot = _this3.disclosuresStateText;
         Event.fire("inventory_tab_dirty", {
           tab: "disclosures",
           dirty: false
         });
       });
+    },
+    isAnswered: function isAnswered(answer) {
+      var a = String(answer !== null && answer !== void 0 ? answer : "").trim();
+      return a !== "" && a !== "N/A" && a !== "Not Applicable";
     },
     optionLabel: function optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
@@ -39157,15 +39349,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     },
     confirmResetAction: function confirmResetAction() {
-      var _this2 = this;
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var vm;
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.n) {
             case 0:
-              vm = _this2;
+              vm = _this4;
               _context2.n = 1;
-              return _this2.$swal({
+              return _this4.$swal({
                 showConfirmButton: true,
                 showCancelButton: true,
                 cancelButtonText: "Cancel",
@@ -39199,28 +39391,28 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     bulkDeleteDisclosures: function bulkDeleteDisclosures() {
-      var _this3 = this;
+      var _this5 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
         var vm, toast;
         return _regenerator().w(function (_context3) {
           while (1) switch (_context3.n) {
             case 0:
-              vm = _this3;
+              vm = _this5;
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_1__["default"]("Deleting disclosures ...");
               toast.fire();
               _context3.n = 1;
               return axios({
                 method: "get",
-                url: window.location.origin + "/api/business/inventory/".concat(_this3.$route.params.id, "/common/disclosures/delete"),
+                url: window.location.origin + "/api/business/inventory/".concat(_this5.$route.params.id, "/common/disclosures/delete"),
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token")
                 }
-              }).then(function (_ref2) {
-                var data = _ref2.data;
+              }).then(function (_ref4) {
+                var data = _ref4.data;
                 toast.success("Disclosures have been deleted.");
                 toast.close();
-              })["catch"](function (_ref3) {
-                var response = _ref3.response;
+              })["catch"](function (_ref5) {
+                var response = _ref5.response;
                 toast.fail("There were some errors deleting disclosures.");
                 toast.close();
               });
@@ -39234,7 +39426,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     getDisclosureConfiguration: function getDisclosureConfiguration() {
-      var _this4 = this;
+      var _this6 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
         var request_url;
         return _regenerator().w(function (_context4) {
@@ -39248,13 +39440,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token")
                 }
-              }).then(function (_ref4) {
-                var data = _ref4.data;
+              }).then(function (_ref6) {
+                var data = _ref6.data;
                 for (var key in data) {
                   if (data.hasOwnProperty(key)) {
                     var element = data[key];
                     if (element.key == "default_inventory_disclosure_template") {
-                      _this4.default_inventory_disclosure_template = JSON.parse(element.value);
+                      _this6.default_inventory_disclosure_template = JSON.parse(element.value);
                     }
                   }
                 }
@@ -39266,36 +39458,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     saveDisclosures: function saveDisclosures() {
-      var _this5 = this;
+      var _this7 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
         var vm, toast, formData, key, nested_key, request_url;
         return _regenerator().w(function (_context5) {
           while (1) switch (_context5.n) {
             case 0:
-              vm = _this5;
-              if (!Array.isArray(_this5.disclosures)) {
+              vm = _this7;
+              if (!Array.isArray(_this7.disclosures)) {
                 _context5.n = 2;
                 break;
               }
-              if (!(_this5.disclosures.length > 0)) {
+              if (!(_this7.disclosures.length > 0)) {
                 _context5.n = 2;
                 break;
               }
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_1__["default"]("Saving inventory disclosures ...");
               toast.fire();
               formData = new FormData();
-              for (key in _this5.disclosures) {
-                for (nested_key in _this5.disclosures[key]) {
-                  if (_this5.disclosures[key].hasOwnProperty(nested_key) && _this5.disclosures[key][nested_key] != null) {
+              for (key in _this7.disclosures) {
+                for (nested_key in _this7.disclosures[key]) {
+                  if (_this7.disclosures[key].hasOwnProperty(nested_key) && _this7.disclosures[key][nested_key] != null) {
                     if (nested_key === "options" || nested_key === "prefilled_templates") {
-                      formData.append("".concat(key, "[").concat(nested_key, "]"), JSON.stringify(_this5.disclosures[key][nested_key]));
+                      formData.append("".concat(key, "[").concat(nested_key, "]"), JSON.stringify(_this7.disclosures[key][nested_key]));
                     } else {
-                      formData.append("".concat(key, "[").concat(nested_key, "]"), _this5.disclosures[key][nested_key]);
+                      formData.append("".concat(key, "[").concat(nested_key, "]"), _this7.disclosures[key][nested_key]);
                     }
                   }
                 }
               }
-              request_url = "".concat(window.location.origin, "/api/business/inventory/").concat(_this5.$route.params.id, "/common/disclosures");
+              request_url = "".concat(window.location.origin, "/api/business/inventory/").concat(_this7.$route.params.id, "/common/disclosures");
               _context5.n = 1;
               return axios({
                 method: "post",
@@ -39305,12 +39497,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   Authorization: "Bearer " + window.$cookies.get("_token"),
                   "Content-Type": "multipart/form-data"
                 }
-              }).then(function (_ref5) {
-                var data = _ref5.data;
+              }).then(function (_ref7) {
+                var data = _ref7.data;
                 console.log(data);
                 toast.success("Inventory disclosures saved.");
                 toast.close();
-                vm.getDisclosures(_this5.$route.params.id);
+                vm.getDisclosures(_this7.$route.params.id);
                 vm.$data.errors = [];
               })["catch"](function (error) {
                 vm.$data.errors = error.response.data;
@@ -39334,13 +39526,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     getDisclosures: function getDisclosures(inventory_id) {
-      var _this6 = this;
+      var _this8 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
         var vm;
         return _regenerator().w(function (_context6) {
           while (1) switch (_context6.n) {
             case 0:
-              vm = _this6;
+              vm = _this8;
               _context6.n = 1;
               return axios({
                 method: "get",
@@ -39348,37 +39540,37 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 headers: {
                   Authorization: "Bearer " + window.$cookies.get("_token")
                 }
-              }).then(function (_ref6) {
-                var data = _ref6.data;
+              }).then(function (_ref8) {
+                var data = _ref8.data;
                 if (Array.isArray(data)) {
                   if (data.length > 0) {
-                    _this6.disclosures = data;
-                    for (var key in _this6.disclosures) {
-                      if (_this6.disclosures.hasOwnProperty(key)) {
-                        if (_this6.disclosures[key].hasOwnProperty("options")) {
+                    _this8.disclosures = data;
+                    for (var key in _this8.disclosures) {
+                      if (_this8.disclosures.hasOwnProperty(key)) {
+                        if (_this8.disclosures[key].hasOwnProperty("options")) {
                           try {
-                            _this6.disclosures[key].options = JSON.parse(_this6.disclosures[key].options);
+                            _this8.disclosures[key].options = JSON.parse(_this8.disclosures[key].options);
                           } catch (error) {}
                         }
-                        if (_this6.disclosures[key].hasOwnProperty("prefilled_templates")) {
+                        if (_this8.disclosures[key].hasOwnProperty("prefilled_templates")) {
                           try {
-                            if (_this6.$helpers.isValidJsonString(_this6.disclosures[key].prefilled_templates)) {
-                              _this6.disclosures[key].prefilled_templates = JSON.parse(_this6.disclosures[key].prefilled_templates);
+                            if (_this8.$helpers.isValidJsonString(_this8.disclosures[key].prefilled_templates)) {
+                              _this8.disclosures[key].prefilled_templates = JSON.parse(_this8.disclosures[key].prefilled_templates);
                             }
                           } catch (error) {}
                         }
-                        if (_this6.disclosures[key].hasOwnProperty("updated_at")) {
-                          delete _this6.disclosures[key]["updated_at"];
+                        if (_this8.disclosures[key].hasOwnProperty("updated_at")) {
+                          delete _this8.disclosures[key]["updated_at"];
                         }
-                        if (_this6.disclosures[key].hasOwnProperty("created_at")) {
-                          delete _this6.disclosures[key]["created_at"];
+                        if (_this8.disclosures[key].hasOwnProperty("created_at")) {
+                          delete _this8.disclosures[key]["created_at"];
                         }
                       }
                     }
                   }
                 }
-              })["catch"](function (_ref7) {
-                var response = _ref7.response;
+              })["catch"](function (_ref9) {
+                var response = _ref9.response;
                 vm.disclosures = JSON.parse(JSON.stringify(vm.default_inventory_disclosure_template));
               })["finally"](function () {
                 vm.disclosures_loading = false;
@@ -39418,13 +39610,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   created: function created() {
-    var _this7 = this;
+    var _this9 = this;
     return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
       var vm;
       return _regenerator().w(function (_context7) {
         while (1) switch (_context7.n) {
           case 0:
-            vm = _this7;
+            vm = _this9;
             if (!vm.updateView) {
               _context7.n = 2;
               break;
@@ -39434,7 +39626,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             return vm.getDisclosureConfiguration()["catch"](function () {});
           case 1:
             _context7.n = 2;
-            return vm.getDisclosures(_this7.$route.params.id);
+            return vm.getDisclosures(_this9.$route.params.id);
           case 2:
             return _context7.a(2);
         }
@@ -40812,8 +41004,9 @@ var COLOUR_HEX = {
       if (this.form.special_price_on != "1") {
         amount = price;
       }
+
+      // Downpayment is a dollar amount (it used to be a % of the price)
       var down = parseFloat(this.form.downpayment);
-      down = down * amount / 100;
       return isFinite(down) ? "$" + down + " Down Payment" : "Not Available";
     },
     EMI: function EMI() {
@@ -40837,8 +41030,9 @@ var COLOUR_HEX = {
         months = parseFloat(this.form.term) / 12 * 26;
         monInt = annInterest / 2600;
       }
+
+      // Downpayment is a dollar amount, taken straight off the price
       var down = parseFloat(this.form.downpayment);
-      down = down * amount / 100;
       var cal = ((monInt + monInt / (Math.pow(1 + monInt, months) - 1)) * (amount - (down || 0))).toFixed(2);
       return isFinite(cal) ? "$" + cal + " Per " + term_placeholder : "Not Available";
     },
@@ -41068,7 +41262,12 @@ var COLOUR_HEX = {
       });
     },
     changeDownpayment: function changeDownpayment() {
-      this.form.downpayment = this.form.downpayment <= 100 && this.form.downpayment >= 0 ? this.form.downpayment : 0;
+      // dollars: any amount from 0 up (no 100 cap now that it is not a percentage)
+      var down = parseFloat(this.form.downpayment);
+      var price = parseFloat(this.form.price);
+      if (!(down >= 0)) down = 0;
+      if (isFinite(price) && price > 0 && down > price) down = price; // cannot exceed the price
+      this.form.downpayment = this.form.downpayment === "" ? "" : String(down);
     },
     changeInterestRate: function changeInterestRate() {
       this.form.interest_rate = this.form.interest_rate <= 100 && this.form.interest_rate >= 0 ? this.form.interest_rate : 0;
@@ -97075,8 +97274,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     tag: "li",
     to: {
       name: 'deal-create',
-      params: {
-        preselected_customer_id: $data.customer_id
+      query: {
+        customer_id: $data.customer_id
       }
     },
     "class": "d-inline-block ml-1",
@@ -126829,8 +127028,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Quick Actions")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     to: {
       name: 'deal-create',
-      params: {
-        preselected_stock_no: $props.inventory.stock_no || ''
+      query: {
+        stock_no: $props.inventory.stock_no || ''
       }
     },
     "class": "zd-ds-action-btn"
@@ -132448,8 +132647,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading: same lines and heights, so nothing moves when the data arrives "), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"zd-zh__line1\"><span class=\"zd-skeleton zd-skeleton--title\"></span></div><div class=\"zd-zh__ids\"><span class=\"zd-skeleton zd-skeleton--badge\"></span></div><div class=\"zd-zh__status\"><span class=\"zd-skeleton zd-skeleton--badge\"></span></div><div class=\"zd-zh__strip\"><span class=\"zd-skeleton zd-skeleton--meta\"></span></div>", 4))], 64 /* STABLE_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Right side: Create Deal, previous / next "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     to: {
       name: 'deal-create',
-      params: {
-        preselected_stock_no: $data.inventory.stock_no
+      query: {
+        stock_no: $data.inventory.stock_no
       }
     },
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-zh__btn", {
@@ -132967,473 +133166,259 @@ var _hoisted_1 = {
   role: "tabpanel"
 };
 var _hoisted_2 = {
-  id: "attachments ",
+  id: "attachments",
   "class": "at-page"
 };
 var _hoisted_3 = {
-  "class": "at-card"
+  "class": "at-layout"
 };
 var _hoisted_4 = {
-  "class": "form form-horizontal webapp-form",
-  id: "vehicle-form"
+  "class": "at-card at-main"
 };
 var _hoisted_5 = {
-  "class": "form-body"
-};
-var _hoisted_6 = {
   "class": "at-list"
 };
-var _hoisted_7 = {
+var _hoisted_6 = {
   "class": "at-row"
+};
+var _hoisted_7 = {
+  "class": "at-name"
 };
 var _hoisted_8 = {
-  "class": "at-row-controls"
+  key: 1,
+  viewBox: "0 0 24 24",
+  width: "26",
+  height: "26",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": "1.6",
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+  "aria-hidden": "true"
 };
 var _hoisted_9 = {
-  "class": "at-check"
+  key: 0,
+  d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
 };
 var _hoisted_10 = {
-  "class": "form-check"
+  "class": "at-label"
 };
 var _hoisted_11 = {
-  "class": "checkbox"
+  key: 0,
+  "class": "at-req"
 };
 var _hoisted_12 = {
-  key: 0,
-  "class": "at-input"
+  "class": "at-status"
 };
-var _hoisted_13 = {
-  "class": "custom-file at-file"
-};
+var _hoisted_13 = ["href", "title"];
 var _hoisted_14 = {
-  key: 1,
-  "class": "at-input at-url"
+  "class": "at-btns"
 };
-var _hoisted_15 = {
-  "class": "at-actions"
-};
-var _hoisted_16 = ["href"];
-var _hoisted_17 = {
-  "class": "at-row"
-};
+var _hoisted_15 = ["onClick"];
+var _hoisted_16 = ["onClick"];
+var _hoisted_17 = ["onChange"];
 var _hoisted_18 = {
-  "class": "at-row-controls"
+  "class": "at-tools"
 };
-var _hoisted_19 = {
-  "class": "at-check"
-};
-var _hoisted_20 = {
-  "class": "form-check"
-};
+var _hoisted_19 = ["href"];
+var _hoisted_20 = ["href"];
 var _hoisted_21 = {
-  "class": "checkbox"
+  key: 1,
+  "class": "at-tools-gap"
 };
 var _hoisted_22 = {
-  key: 0,
-  "class": "at-input"
+  "class": "at-menu-wrap"
 };
-var _hoisted_23 = {
-  "class": "custom-file at-file"
-};
+var _hoisted_23 = ["onClick"];
 var _hoisted_24 = {
-  key: 1,
-  "class": "at-input at-url"
+  key: 0,
+  "class": "at-menu"
 };
-var _hoisted_25 = {
-  "class": "at-actions"
+var _hoisted_25 = ["disabled", "onClick"];
+var _hoisted_26 = {
+  key: 0,
+  "class": "at-urlrow"
 };
-var _hoisted_26 = ["href"];
-var _hoisted_27 = {
-  "class": "at-row"
-};
-var _hoisted_28 = {
-  "class": "at-row-controls"
-};
+var _hoisted_27 = ["onUpdate:modelValue", "placeholder", "onKeyup"];
+var _hoisted_28 = ["onClick"];
 var _hoisted_29 = {
-  "class": "at-check"
+  "class": "at-card at-side"
 };
 var _hoisted_30 = {
-  "class": "form-check"
+  key: 0
 };
 var _hoisted_31 = {
-  "class": "checkbox"
+  key: 1
 };
 var _hoisted_32 = {
-  key: 0,
-  "class": "at-input"
+  key: 2
 };
 var _hoisted_33 = {
-  "class": "custom-file at-file"
-};
-var _hoisted_34 = {
-  key: 1,
-  "class": "at-input at-url"
-};
-var _hoisted_35 = {
-  "class": "at-actions"
-};
-var _hoisted_36 = ["href"];
-var _hoisted_37 = {
-  "class": "at-row"
-};
-var _hoisted_38 = {
-  "class": "at-row-controls"
-};
-var _hoisted_39 = {
-  "class": "at-check"
-};
-var _hoisted_40 = {
-  "class": "form-check"
-};
-var _hoisted_41 = {
-  "class": "checkbox"
-};
-var _hoisted_42 = {
-  key: 0,
-  "class": "at-input"
-};
-var _hoisted_43 = {
-  "class": "custom-file at-file"
-};
-var _hoisted_44 = {
-  key: 1,
-  "class": "at-input at-url"
-};
-var _hoisted_45 = {
-  "class": "at-actions"
-};
-var _hoisted_46 = ["href"];
-var _hoisted_47 = {
-  "class": "at-row"
-};
-var _hoisted_48 = {
-  "class": "at-row-controls"
-};
-var _hoisted_49 = {
-  "class": "at-check",
-  style: {
-    "visibility": "hidden"
-  }
-};
-var _hoisted_50 = {
-  "class": "form-check"
-};
-var _hoisted_51 = {
-  "class": "checkbox"
-};
-var _hoisted_52 = {
-  key: 0,
-  "class": "at-input",
-  style: {
-    "visibility": "hidden"
-  }
-};
-var _hoisted_53 = {
-  "class": "custom-file at-file"
-};
-var _hoisted_54 = {
-  key: 1,
-  "class": "at-input at-url"
-};
-var _hoisted_55 = {
-  "class": "at-actions"
-};
-var _hoisted_56 = ["href"];
-var _hoisted_57 = {
   "class": "at-carfax"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_carfax_order = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("carfax-order");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Attachments  form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-card-head border-line-bottom-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
-    "class": "at-title"
-  }, "Attachments")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [_cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-row-label"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Vehicle History Report")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "class": "checkbox-input",
-    id: "vehicleHistoryReport",
-    "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
-      return $data.vehicleHistoryReportFile = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.vehicleHistoryReportFile]]), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "form-check-label",
-    "for": "vehicleHistoryReport",
-    style: {
-      "cursor": "pointer"
-    }
-  }, " Check To Add File. ", -1 /* CACHED */))])])]), $data.vehicleHistoryReportFile == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "file",
-    "class": "custom-file-input",
-    onChange: _cache[1] || (_cache[1] = function ($event) {
-      return $options.saveFile($event, 'vehicleHistoryReport', 'Vehicle History Report', 'vehicleHistoryReportUrl');
-    }),
-    id: "vehicleHistoryReportFileInput"
-  }, null, 32 /* NEED_HYDRATION */), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-file-label attach-file-label",
-    "for": "vehicleHistoryReportFileInput"
-  }, "Upload file", -1 /* CACHED */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
-      return $data.vehicleHistoryReportInput = $event;
-    }),
-    "class": "form-control",
-    placeholder: "Vehicle History Report Url"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.vehicleHistoryReportInput]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.saveUrl('vehicleHistoryReportInput', 'Vehicle History Report', 'vehicleHistoryReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-primary at-btn at-btn-primary"
-  }, _toConsumableArray(_cache[27] || (_cache[27] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bxs-save"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ", -1 /* CACHED */)])))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [$data.vehicleHistoryReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: $data.vehicleHistoryReportUrl,
-    target: "_blank",
-    "class": "btn btn-info at-btn at-btn-ghost",
-    rel: "noopener noreferrer"
-  }, _toConsumableArray(_cache[28] || (_cache[28] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Attachments  form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Left: attachments list ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [_cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"at-head\"><span class=\"at-head-icon\"><svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48\"></path></svg></span><div><h4 class=\"at-title\">Attachments</h4><p class=\"at-sub\">Manage vehicle documents, reports and other files.</p></div></div>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.rows, function (row) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      "class": "at-item",
+      key: row.key
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["at-ico", {
+        'at-ico--carfax': row.icon === 'carfax'
+      }])
+    }, [row.icon === 'carfax' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 0
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("C")], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" wrench "), row.icon === 'wrench' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("path", _hoisted_9)) : row.icon === 'doc' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 1
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" document with lines "), _cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+      d: "M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"
+    }, null, -1 /* CACHED */)), _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+      d: "M14 2v5h5"
+    }, null, -1 /* CACHED */)), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+      d: "M9 13h6M9 17h6M9 9h2"
+    }, null, -1 /* CACHED */))], 64 /* STABLE_FRAGMENT */)) : row.icon === 'video' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 2
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" video: rounded square with play triangle "), _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("rect", {
+      x: "3",
+      y: "4",
+      width: "18",
+      height: "16",
+      rx: "3"
+    }, null, -1 /* CACHED */)), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+      d: "M10 9.2v5.6l4.6-2.8z"
+    }, null, -1 /* CACHED */))], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 3
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" paperclip "), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+      d: "M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
+    }, null, -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))]))], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.label), 1 /* TEXT */), row.required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_11, "Required")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 0
+    }, [_cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-check-circle at-ok"
+    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      href: _ctx.$data[row.url],
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "class": "at-file",
+      title: _ctx.$data[row.url]
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.fileName(_ctx.$data[row.url])), 9 /* TEXT, PROPS */, _hoisted_13)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 1
+    }, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-circle at-none"
+    }, null, -1 /* CACHED */)), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "at-nofile"
+    }, "No file added", -1 /* CACHED */))], 64 /* STABLE_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-btn at-btn--ghost",
+      onClick: function onClick($event) {
+        return $options.toggleUrl(row.key);
+      }
+    }, _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-link"
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add URL ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_15), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-btn at-btn--primary",
+      onClick: function onClick($event) {
+        return $options.browse(row.key);
+      }
+    }, _toConsumableArray(_cache[11] || (_cache[11] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-upload"
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Browse ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      type: "file",
+      "class": "at-hidden",
+      ref_for: true,
+      ref: 'file_' + row.key,
+      onChange: function onChange($event) {
+        return $options.onPick($event, row);
+      }
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_17)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 0
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      href: _ctx.$data[row.url],
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "class": "at-icon-btn",
+      title: "View"
+    }, _toConsumableArray(_cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-show"
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_19), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      href: _ctx.$data[row.url],
+      download: "",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      "class": "at-icon-btn",
+      title: "Download"
+    }, _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-download"
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_20)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_21)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-icon-btn",
+      title: "More",
+      onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
+        return $options.toggleMenu(row.key);
+      }, ["stop"])
+    }, _toConsumableArray(_cache[14] || (_cache[14] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-dots-vertical-rounded"
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_23), $data.menuOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-menu-item",
+      disabled: !_ctx.$data[row.url],
+      onClick: function onClick($event) {
+        $data.menuOpen = null;
+        $options.deleteFile(row.header, row.url);
+      }
+    }, _toConsumableArray(_cache[15] || (_cache[15] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-trash-alt"
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete file ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_25)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add URL: opens under the row "), $data.urlOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      type: "text",
+      "class": "at-urlinput",
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return _ctx.$data[row.input] = $event;
+      },
+      placeholder: row.label + ' URL',
+      onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function ($event) {
+        return $options.saveRowUrl(row);
+      }, ["enter"])
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_27), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.$data[row.input]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-btn at-btn--primary",
+      onClick: function onClick($event) {
+        return $options.saveRowUrl(row);
+      }
+    }, _toConsumableArray(_cache[16] || (_cache[16] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bxs-save"
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_28), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      type: "button",
+      "class": "at-btn at-btn--ghost",
+      onClick: _cache[0] || (_cache[0] = function ($event) {
+        return $data.urlOpen = null;
+      })
+    }, "Cancel")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Right: Carfax integration ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "at-side-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "at-ico at-ico--carfax"
+  }, "C"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", null, "Carfax Integration")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["at-conn", {
+      'at-conn--off': $data.carfaxAvailable === false
+    }])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $data.carfaxAvailable === false ? 'bx-x-circle' : 'bx-check-circle'])
+  }, null, 2 /* CLASS */), $data.carfaxAvailable === null ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_30, "Checking connection...")) : $data.carfaxAvailable ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_31, "Connected with Carfax Canada")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_32, "Not connected with Carfax Canada"))], 2 /* CLASS */), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+    "class": "at-points"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bxs-check-circle"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" View Carfax reports in Zop")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bxs-check-circle"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Auto-attach to vehicle")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bxs-check-circle"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Keep reports up to date")])], -1 /* CACHED */)), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "at-request",
+    role: "button",
+    "data-toggle": "modal",
+    "data-target": "#carfaxRequestModal"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-link-external"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("View", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_16)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.vehicleHistoryReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-    key: 1,
-    onClick: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.deleteFile('Vehicle History Report', 'vehicleHistoryReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-danger at-btn at-btn-danger"
-  }, _toConsumableArray(_cache[29] || (_cache[29] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trash-alt"
-  }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-row-label"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Vehicle Repair Report ")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "class": "checkbox-input",
-    id: "vehicleRepairReportFile",
-    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
-      return $data.vehicleRepairReportFile = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.vehicleRepairReportFile]]), _cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "form-check-label",
-    "for": "vehicleRepairReportFile",
-    style: {
-      "cursor": "pointer"
-    }
-  }, " Check To Add File. ", -1 /* CACHED */))])])]), $data.vehicleRepairReportFile == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "file",
-    "class": "custom-file-input",
-    onChange: _cache[6] || (_cache[6] = function ($event) {
-      return $options.saveFile($event, 'vehicleRepairReport', 'Vehicle Repair Report', 'vehicleRepairReportUrl');
-    }),
-    id: "vehicleRepairReportFileInput"
-  }, null, 32 /* NEED_HYDRATION */), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-file-label attach-file-label",
-    "for": "vehicleRepairReportFileInput"
-  }, "Upload file", -1 /* CACHED */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
-      return $data.vehicleRepairReportInput = $event;
-    }),
-    "class": "form-control",
-    placeholder: "Vehicle Repair Report Url"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.vehicleRepairReportInput]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.saveUrl('vehicleRepairReportInput', 'Vehicle Repair Report', 'vehicleRepairReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-primary at-btn at-btn-primary"
-  }, _toConsumableArray(_cache[33] || (_cache[33] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bxs-save"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ", -1 /* CACHED */)])))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [$data.vehicleRepairReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: $data.vehicleRepairReportUrl,
-    target: "_blank",
-    "class": "btn btn-info at-btn at-btn-ghost",
-    rel: "noopener noreferrer"
-  }, _toConsumableArray(_cache[34] || (_cache[34] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-link-external"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("View", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_26)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.vehicleRepairReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-    key: 1,
-    onClick: _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.deleteFile('Vehicle Repair Report', 'vehicleRepairReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-danger at-btn at-btn-danger"
-  }, _toConsumableArray(_cache[35] || (_cache[35] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trash-alt"
-  }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-row-label"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Window Sticker")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "class": "checkbox-input",
-    id: "windowStickerFile",
-    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
-      return $data.windowStickerFile = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.windowStickerFile]]), _cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "form-check-label",
-    "for": "windowStickerFile",
-    style: {
-      "cursor": "pointer"
-    }
-  }, " Check To Add File. ", -1 /* CACHED */))])])]), $data.windowStickerFile == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "file",
-    "class": "custom-file-input",
-    onChange: _cache[11] || (_cache[11] = function ($event) {
-      return $options.saveFile($event, 'windowSticker', 'Window Sticker', 'windowStickerUrl');
-    }),
-    id: "windowStickerFileInput"
-  }, null, 32 /* NEED_HYDRATION */), _cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-file-label attach-file-label",
-    "for": "windowStickerFileInput"
-  }, "Upload file", -1 /* CACHED */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
-      return $data.windowStickerInput = $event;
-    }),
-    "class": "form-control",
-    placeholder: "Window Sticker Url"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.windowStickerInput]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.saveUrl('windowStickerInput', 'Window Sticker', 'windowStickerUrl');
-    }, ["prevent"])),
-    "class": "btn btn-primary at-btn at-btn-primary"
-  }, _toConsumableArray(_cache[39] || (_cache[39] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bxs-save"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ", -1 /* CACHED */)])))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [$data.windowStickerUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: $data.windowStickerUrl,
-    target: "_blank",
-    "class": "btn btn-info at-btn at-btn-ghost",
-    rel: "noopener noreferrer"
-  }, _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-link-external"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("View", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_36)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.windowStickerUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-    key: 1,
-    onClick: _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.deleteFile('Window Sticker', 'windowStickerUrl');
-    }, ["prevent"])),
-    "class": "btn btn-danger at-btn at-btn-danger"
-  }, _toConsumableArray(_cache[41] || (_cache[41] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trash-alt"
-  }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-row-label"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Other")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "class": "checkbox-input",
-    id: "otherReport",
-    "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
-      return $data.otherReportFile = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.otherReportFile]]), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "form-check-label",
-    "for": "otherReport",
-    style: {
-      "cursor": "pointer"
-    }
-  }, " Check To Add File. ", -1 /* CACHED */))])])]), $data.otherReportFile == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "file",
-    "class": "custom-file-input",
-    onChange: _cache[16] || (_cache[16] = function ($event) {
-      return $options.saveFile($event, 'otherReport', 'Other Report', 'otherReportUrl');
-    }),
-    id: "otherReportFileInput"
-  }, null, 32 /* NEED_HYDRATION */), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-file-label attach-file-label",
-    "for": "otherReportFileInput"
-  }, "Upload file", -1 /* CACHED */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
-      return $data.otherReportInput = $event;
-    }),
-    "class": "form-control",
-    placeholder: "Other File Url"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.otherReportInput]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.saveUrl('otherReportInput', 'Other Report', 'otherReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-primary at-btn at-btn-primary"
-  }, _toConsumableArray(_cache[45] || (_cache[45] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bxs-save"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ", -1 /* CACHED */)])))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [$data.otherReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: $data.otherReportUrl,
-    target: "_blank",
-    "class": "btn btn-info at-btn at-btn-ghost",
-    rel: "noopener noreferrer"
-  }, _toConsumableArray(_cache[46] || (_cache[46] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-link-external"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("View", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_46)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.otherReportUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-    key: 1,
-    onClick: _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.deleteFile('Other Report', 'otherReportUrl');
-    }, ["prevent"])),
-    "class": "btn btn-danger at-btn at-btn-danger"
-  }, _toConsumableArray(_cache[47] || (_cache[47] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trash-alt"
-  }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Video "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "at-row-label"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Video URL")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "class": "checkbox-input",
-    id: "Video",
-    "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
-      return $data.VideoFile = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.VideoFile]]), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "form-check-label",
-    "for": "Video",
-    style: {
-      "cursor": "pointer"
-    }
-  }, " Check To Add File. ", -1 /* CACHED */))])])]), $data.VideoFile == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "file",
-    "class": "custom-file-input",
-    onChange: _cache[21] || (_cache[21] = function ($event) {
-      return $options.saveFile($event, 'Video', 'Video Url', 'VideoUrl');
-    }),
-    id: "VideoFileInput"
-  }, null, 32 /* NEED_HYDRATION */), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-file-label attach-file-label",
-    "for": "VideoFileInput"
-  }, "Upload file", -1 /* CACHED */))])])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
-      return $data.VideoInput = $event;
-    }),
-    "class": "form-control",
-    placeholder: "Video Url"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.VideoInput]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    onClick: _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.saveUrl('VideoInput', 'Video Url', 'VideoUrl');
-    }, ["prevent"])),
-    "class": "btn btn-primary at-btn at-btn-primary"
-  }, _toConsumableArray(_cache[51] || (_cache[51] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bxs-save"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ", -1 /* CACHED */)])))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [$data.VideoUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-    key: 0,
-    href: $data.VideoUrl,
-    target: "_blank",
-    "class": "btn btn-info at-btn at-btn-ghost",
-    rel: "noopener noreferrer"
-  }, _toConsumableArray(_cache[52] || (_cache[52] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-link-external"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("View", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_56)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.VideoUrl ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-    key: 1,
-    onClick: _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.deleteFile('Video Url', 'VideoUrl');
-    }, ["prevent"])),
-    "class": "btn btn-danger at-btn at-btn-danger"
-  }, _toConsumableArray(_cache[53] || (_cache[53] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trash-alt"
-  }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Video ")])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_order, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Request Integration ")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_order, {
     app_metadata: $props.app_metadata,
     stock_no: $props.stock_no,
     vin: $props.vin
@@ -133901,73 +133886,73 @@ var _hoisted_3 = {
   "aria-label": "Loading disclosures"
 };
 var _hoisted_4 = {
-  key: 2,
-  "class": "form form-horizontal webapp-form dc-form"
+  "class": "dcx-top"
 };
 var _hoisted_5 = {
-  key: 0,
-  "class": "dc-card-head"
+  "class": "dcx-card dcx-head"
 };
 var _hoisted_6 = {
-  "class": "dc-card-title"
+  "class": "dcx-head-row"
 };
 var _hoisted_7 = {
-  "class": "dc-grid"
+  "class": "dcx-tools"
 };
 var _hoisted_8 = {
-  "class": "dc-statement-head"
+  "class": "dcx-toggle",
+  role: "group",
+  "aria-label": "Filter disclosures"
 };
 var _hoisted_9 = ["for"];
-var _hoisted_10 = {
-  key: 0,
-  "class": "dc-statement-actions"
-};
+var _hoisted_10 = ["id", "onChange", "onUpdate:modelValue"];
 var _hoisted_11 = {
-  "class": "dc-template-cta"
+  "class": "dcx-card dcx-summary"
 };
-var _hoisted_12 = ["id", "onChange", "onUpdate:modelValue"];
-var _hoisted_13 = ["for"];
-var _hoisted_14 = ["id", "onChange", "onUpdate:modelValue"];
+var _hoisted_12 = {
+  "class": "dcx-summary-row"
+};
+var _hoisted_13 = {
+  "class": "ok"
+};
+var _hoisted_14 = {
+  "class": "na"
+};
 var _hoisted_15 = {
-  "class": "dc-choice-row"
+  "class": "dcx-grid"
 };
 var _hoisted_16 = {
-  "class": "dc-choice-text"
+  "class": "dcx-tile-row"
 };
 var _hoisted_17 = {
-  "class": "dc-question"
+  "class": "dcx-q"
 };
 var _hoisted_18 = ["aria-label"];
 var _hoisted_19 = ["onClick"];
-var _hoisted_20 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_20 = {
+  "class": "dcx-ctl"
+};
 var _hoisted_21 = {
-  "class": "dc-choice-row"
+  "class": "dcx-ctl"
 };
-var _hoisted_22 = {
-  "class": "dc-choice-text"
+var _hoisted_22 = ["id", "onChange", "onUpdate:modelValue"];
+var _hoisted_23 = ["onUpdate:modelValue", "placeholder"];
+var _hoisted_24 = {
+  key: 0,
+  "class": "dcx-none"
 };
-var _hoisted_23 = {
-  "class": "dc-question"
-};
-var _hoisted_24 = ["name", "onChange", "onUpdate:modelValue"];
-var _hoisted_25 = ["value"];
-var _hoisted_26 = ["onUpdate:modelValue", "placeholder"];
-var _hoisted_27 = ["for"];
-var _hoisted_28 = ["id", "onChange", "onUpdate:modelValue"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  var _component_inventory_disclosure_template_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("inventory-disclosure-template-c-t-a");
+  var _component_zd_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("zd-select");
   var _component_inventory_disclosure_template = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("inventory-disclosure-template");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading: skeleton cards until the disclosures arrive "), $data.disclosures_loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(2, function (n) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
       key: 'dc_sk_' + n,
       "class": "dc-skeleton__card"
-    }, [_cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    }, [_cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": "dc-sk dc-sk--title"
     }, null, -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(4, function (r) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         key: 'dc_sk_row_' + n + '_' + r,
         "class": "dc-skeleton__row"
-      }, _toConsumableArray(_cache[1] || (_cache[1] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, _toConsumableArray(_cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "dc-sk dc-sk--label"
       }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "dc-sk dc-sk--box"
@@ -133975,135 +133960,139 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }), 64 /* STABLE_FRAGMENT */))]);
   }), 64 /* STABLE_FRAGMENT */))])) : !$data.disclosures.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 1
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loaded, but no disclosures "), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loaded, but no disclosures "), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "dc-empty"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-file-blank"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "dc-empty__title"
-  }, "No disclosures")], -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("form", _hoisted_4, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.sections, function (section, sIndex) {
+  }, "No disclosures")], -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("form", {
+    key: 2,
+    "class": "form webapp-form dcx",
+    onSubmit: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Top: header card + summary card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "dcx-head-text"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", null, "Vehicle Disclosure"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Record applicable disclosure details for this vehicle.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
+      on: $options.activeFilter === 'selected'
+    }),
+    onClick: _cache[0] || (_cache[0] = function ($event) {
+      return $data.dcFilter = 'selected';
+    })
+  }, "Show Selected (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stats.completed) + ")", 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
+      on: $options.activeFilter === 'all'
+    }),
+    onClick: _cache[1] || (_cache[1] = function ($event) {
+      return $data.dcFilter = 'all';
+    })
+  }, "Show All (" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stats.total) + ")", 3 /* TEXT, CLASS */)]), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "dcx-btn",
+    role: "button",
+    "data-toggle": "modal",
+    "data-target": '#disclosureTemplateModal_inventory_disclosure'
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Templates "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-chevron-down"
+  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "dcx-btn",
+    title: "Reset Disclosures",
+    onClick: _cache[2] || (_cache[2] = function () {
+      return $options.confirmResetAction && $options.confirmResetAction.apply($options, arguments);
+    })
+  }, _toConsumableArray(_cache[7] || (_cache[7] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-reset"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Reset ", -1 /* CACHED */)])))])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.textItems, function (_ref) {
+    var disclosure = _ref.disclosure,
+      index = _ref.index;
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-      "class": "dc-card",
-      key: "disclosure_section_".concat(sIndex)
-    }, [section.title ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dc-card-icon", "dc-card-icon--".concat(sIndex % 4)])
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $options.sectionIcon(section.title)])
-    }, null, 2 /* CLASS */)], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(section.title), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(section.items, function (_ref) {
-      var disclosure = _ref.disclosure,
-        index = _ref.index;
-      return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" textbox : START "), disclosure.type === "Textbox" ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        "class": "dc-item dc-item--full",
-        key: "disclosure_div_".concat(index)
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-        "class": "dc-label mb-0",
-        "for": "disclosure_".concat(index)
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 9 /* TEXT, PROPS */, _hoisted_9), disclosure.question === 'Complete Disclosure' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_disclosure_template_c_t_a, {
-        elementId: 'inventory_disclosure'
-      })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      key: "dcx_text_".concat(index),
+      "class": "dcx-complete"
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+      "for": "disclosure_".concat(index)
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 9 /* TEXT, PROPS */, _hoisted_9), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
+      id: "disclosure_".concat(index),
+      onChange: function onChange($event) {
+        return $options.checkForPrefilledTemplate($data.disclosures[index]);
+      },
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return $data.disclosures[index].answer = $event;
+      },
+      "class": "dcx-textarea",
+      rows: "3",
+      placeholder: "Add any additional disclosures, notes, or remarks..."
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_10), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].answer]])]);
+  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "dcx-summary-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-file"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Disclosure Summary")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_13, [_cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-check-circle"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stats.completed) + " Completed", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-block"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stats.na) + " Not Applicable", 1 /* TEXT */)])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Disclosure tiles "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.visibleItems, function (_ref2) {
+    var disclosure = _ref2.disclosure,
+      index = _ref2.index;
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      key: "dcx_".concat(index),
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dcx-tile", {
+        'dcx-tile--stack': disclosure.has_additional_information === '1' && $data.disclosures[index].answer === 'Yes'
+      }])
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_17, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Yes / No / N/A "), disclosure.type === 'YesNoQuestion' || disclosure.type === 'Switch' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      key: 0,
+      "class": "dcx-seg",
+      role: "group",
+      "aria-label": disclosure.question
+    }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(disclosure.options, function (option) {
+      return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
         type: "button",
-        "class": "dc-btn dc-btn-ghost dc-btn-sm",
-        title: "Reset Disclosures",
-        onClick: _cache[0] || (_cache[0] = function () {
-          return $options.confirmResetAction && $options.confirmResetAction.apply($options, arguments);
-        })
-      }, _toConsumableArray(_cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-        "class": "bx bx-reset"
-      }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Reset", -1 /* CACHED */)])))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
-        id: "disclosure_".concat(index),
-        onChange: function onChange($event) {
-          return $options.checkForPrefilledTemplate($data.disclosures[index]);
-        },
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].answer = $event;
-        },
-        "class": "form-control dc-textarea",
-        rows: "4"
-      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_12), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].answer]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" textbox : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" InputField : START "), disclosure.type === "InputField" ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        "class": "dc-item dc-item--half",
-        key: "disclosure_div_".concat(index)
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-        "class": "dc-label",
-        "for": "disclosure_".concat(index)
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 9 /* TEXT, PROPS */, _hoisted_13), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-        id: "disclosure_".concat(index),
-        type: "text",
-        onChange: function onChange($event) {
-          return $options.checkForPrefilledTemplate($data.disclosures[index]);
-        },
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].answer = $event;
-        },
-        "class": "form-control dc-input"
-      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].answer]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" InputField : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" button group / switch : START "), disclosure.type === "YesNoQuestion" || disclosure.type === "Switch" ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        "class": "dc-item dc-item--half dc-choice",
-        key: "disclosure_div_".concat(index)
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_17, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-        "class": "dc-segmented",
-        role: "group",
-        "aria-label": disclosure.question
-      }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(disclosure.options, function (option) {
-        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
-          onClick: function onClick($event) {
-            $data.disclosures[index].answer = option;
-            $options.checkForPrefilledTemplate($data.disclosures[index]);
-          },
-          type: "button",
-          "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dc-seg-btn", $options.segmentClass(option, $data.disclosures[index].answer)]),
-          key: "disclosure_div_".concat(index, "_").concat(option)
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.optionLabel(option)), 11 /* TEXT, CLASS, PROPS */, _hoisted_19);
-      }), 128 /* KEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_18)]), disclosure.has_additional_information === '1' && $data.disclosures[index].answer === 'Yes' ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
-        key: 0,
-        type: "text",
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].additional_information = $event;
-        },
-        placeholder: $data.disclosures[index].additional_information_placeholder,
-        "class": "form-control dc-input dc-additional"
-      }, null, 8 /* PROPS */, _hoisted_20)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].additional_information]]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" button group / switch : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dropdown : START "), disclosure.type === "Dropdown" ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        "class": "dc-item dc-item--half dc-choice",
-        key: "disclosure_div_".concat(index)
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_23, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-        name: disclosure.question,
-        "class": "form-control dc-select",
-        onChange: function onChange($event) {
-          return $options.checkForPrefilledTemplate($data.disclosures[index]);
-        },
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].answer = $event;
+        "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["dcx-seg-btn", $options.segmentClass(option, $data.disclosures[index].answer)]),
+        key: "dcx_".concat(index, "_").concat(option),
+        onClick: function onClick($event) {
+          $data.disclosures[index].answer = option;
+          $options.checkForPrefilledTemplate($data.disclosures[index]);
         }
-      }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(disclosure.options, function (option) {
-        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-          value: option,
-          key: "disclosure_div_".concat(index, "_").concat(option)
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(option == "" ? "Not Applicable" : option), 9 /* TEXT, PROPS */, _hoisted_25);
-      }), 128 /* KEYED_FRAGMENT */))], 40 /* PROPS, NEED_HYDRATION */, _hoisted_24), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.disclosures[index].answer]])]), disclosure.has_additional_information === '1' && $data.disclosures[index].answer === 'Yes' ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
-        key: 0,
-        type: "text",
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].additional_information = $event;
-        },
-        placeholder: $data.disclosures[index].additional_information_placeholder,
-        "class": "form-control dc-input dc-additional"
-      }, null, 8 /* PROPS */, _hoisted_26)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].additional_information]]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dropdown : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" DynamicInputField : START "), disclosure.type === "DynamicInputField" ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-        "class": "dc-item dc-item--half",
-        key: "disclosure_div_".concat(index)
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-        "class": "dc-label",
-        "for": "disclosure_".concat(index)
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(disclosure.question), 9 /* TEXT, PROPS */, _hoisted_27), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-        id: "disclosure_".concat(index),
-        type: "text",
-        onChange: function onChange($event) {
-          return $options.checkForPrefilledTemplate($data.disclosures[index]);
-        },
-        "onUpdate:modelValue": function onUpdateModelValue($event) {
-          return $data.disclosures[index].answer = $event;
-        },
-        "class": "form-control dc-input"
-      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_28), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].answer]])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" DynamicInputField : END ")], 64 /* STABLE_FRAGMENT */);
-    }), 256 /* UNKEYED_FRAGMENT */))])]);
-  }), 128 /* KEYED_FRAGMENT */))])), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_disclosure_template, {
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.optionLabel(option)), 11 /* TEXT, CLASS, PROPS */, _hoisted_19);
+    }), 128 /* KEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_18)) : disclosure.type === 'Dropdown' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 1
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
+      placeholder: "Select...",
+      "model-value": $data.disclosures[index].answer,
+      options: (disclosure.options || []).map(function (o) {
+        return {
+          value: o,
+          label: o == '' ? 'Not Applicable' : o
+        };
+      }),
+      "onUpdate:modelValue": function onUpdateModelValue(v) {
+        $data.disclosures[index].answer = v;
+        $options.checkForPrefilledTemplate($data.disclosures[index]);
+      }
+    }, null, 8 /* PROPS */, ["model-value", "options", "onUpdate:modelValue"])])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+      key: 2
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      type: "text",
+      "class": "dcx-input",
+      id: "disclosure_".concat(index),
+      placeholder: "Enter disclosure...",
+      onChange: function onChange($event) {
+        return $options.checkForPrefilledTemplate($data.disclosures[index]);
+      },
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return $data.disclosures[index].answer = $event;
+      }
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_22), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].answer]])])], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))]), disclosure.has_additional_information === '1' && $data.disclosures[index].answer === 'Yes' ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
+      key: 0,
+      type: "text",
+      "onUpdate:modelValue": function onUpdateModelValue($event) {
+        return $data.disclosures[index].additional_information = $event;
+      },
+      placeholder: $data.disclosures[index].additional_information_placeholder,
+      "class": "dcx-input dcx-additional"
+    }, null, 8 /* PROPS */, _hoisted_23)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.disclosures[index].additional_information]]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2 /* CLASS */);
+  }), 128 /* KEYED_FRAGMENT */)), !$options.visibleItems.length ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, "No selected disclosures yet. Use \"Show All\" to fill them in.")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 32 /* NEED_HYDRATION */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_disclosure_template, {
     elementId: 'inventory_disclosure'
   })])]);
 }
@@ -135025,69 +135014,70 @@ var _hoisted_48 = {
 };
 var _hoisted_49 = ["value"];
 var _hoisted_50 = {
-  "class": "zd-vi-box zd-vi-right zd-pf"
+  "class": "zd-vd-colours"
 };
 var _hoisted_51 = {
-  "class": "zd-pf-block"
+  "class": "zd-ctl zd-span-2",
+  title: "Exterior Colour"
 };
 var _hoisted_52 = {
-  "class": "zd-pf-pricerow"
+  "class": "zd-colour-opt"
 };
 var _hoisted_53 = {
-  "class": "zd-pf-money zd-pf-money--big"
+  "class": "zd-colour-opt"
 };
-var _hoisted_54 = ["value", "title"];
+var _hoisted_54 = {
+  "class": "zd-ctl zd-span-2",
+  title: "Interior Colour"
+};
 var _hoisted_55 = {
-  "class": "zd-pf-plus-wrap"
+  "class": "zd-colour-opt"
 };
 var _hoisted_56 = {
+  "class": "zd-colour-opt"
+};
+var _hoisted_57 = {
+  "class": "zd-g zd-g3"
+};
+var _hoisted_58 = {
+  "class": "zd-g zd-g3"
+};
+var _hoisted_59 = {
+  "class": "zd-location"
+};
+var _hoisted_60 = ["value"];
+var _hoisted_61 = {
+  "class": "zd-vi-box zd-vi-right zd-pf"
+};
+var _hoisted_62 = {
+  "class": "zd-pf-block"
+};
+var _hoisted_63 = {
+  "class": "zd-pf-pricerow"
+};
+var _hoisted_64 = {
+  "class": "zd-pf-money zd-pf-money--big"
+};
+var _hoisted_65 = ["value", "title"];
+var _hoisted_66 = {
+  "class": "zd-pf-plus-wrap"
+};
+var _hoisted_67 = {
   key: 0,
   "class": "zd-pf-caret"
 };
-var _hoisted_57 = {
+var _hoisted_68 = {
   "class": "zd-pf-carfax"
 };
-var _hoisted_58 = {
+var _hoisted_69 = {
   key: 0,
   "class": "zd-pf-history"
 };
-var _hoisted_59 = {
+var _hoisted_70 = {
   "class": "zd-pf-history-head"
 };
-var _hoisted_60 = {
-  "class": "zd-pf-switches"
-};
-var _hoisted_61 = {
-  "class": "zd-switch-line"
-};
-var _hoisted_62 = {
-  "class": "custom-control custom-switch"
-};
-var _hoisted_63 = {
-  "class": "zd-switch-line"
-};
-var _hoisted_64 = {
-  "class": "custom-control custom-switch"
-};
-var _hoisted_65 = {
-  key: 0,
-  "class": "zd-pf-two"
-};
-var _hoisted_66 = {
-  "class": "zd-pf-block"
-};
-var _hoisted_67 = {
-  "class": "zd-pf-money"
-};
-var _hoisted_68 = ["title", "value"];
-var _hoisted_69 = {
-  "class": "zd-pf-block"
-};
-var _hoisted_70 = {
-  "class": "zd-pf-money"
-};
 var _hoisted_71 = {
-  "class": "zd-pf-switches zd-pf-switches--fin"
+  "class": "zd-pf-switches"
 };
 var _hoisted_72 = {
   "class": "zd-switch-line"
@@ -135102,175 +135092,171 @@ var _hoisted_75 = {
   "class": "custom-control custom-switch"
 };
 var _hoisted_76 = {
+  key: 0,
   "class": "zd-pf-two"
 };
 var _hoisted_77 = {
   "class": "zd-pf-block"
 };
 var _hoisted_78 = {
-  "class": "zd-pf-money zd-pf-money--suffix"
+  "class": "zd-pf-money"
 };
-var _hoisted_79 = {
-  "class": "zd-pf-block"
-};
+var _hoisted_79 = ["title", "value"];
 var _hoisted_80 = {
-  "class": "zd-pf-money zd-pf-money--suffix"
+  "class": "zd-pf-block"
 };
 var _hoisted_81 = {
-  "class": "zd-pf-block"
+  "class": "zd-pf-money"
 };
-var _hoisted_82 = ["value"];
+var _hoisted_82 = {
+  "class": "zd-pf-switches zd-pf-switches--fin"
+};
 var _hoisted_83 = {
-  "class": "zd-pf-block"
+  "class": "zd-switch-line"
 };
 var _hoisted_84 = {
-  "class": "zd-pf-emi"
+  "class": "custom-control custom-switch"
 };
 var _hoisted_85 = {
-  "class": "zd-pf-emi-main"
+  "class": "zd-switch-line"
 };
 var _hoisted_86 = {
-  "class": "zd-pf-emi-value"
+  "class": "custom-control custom-switch"
 };
 var _hoisted_87 = {
-  "class": "zd-pf-emi-amount"
+  "class": "zd-pf-two"
 };
 var _hoisted_88 = {
+  "class": "zd-pf-block"
+};
+var _hoisted_89 = {
+  "class": "zd-pf-money"
+};
+var _hoisted_90 = {
+  "class": "zd-pf-block"
+};
+var _hoisted_91 = {
+  "class": "zd-pf-money zd-pf-money--suffix"
+};
+var _hoisted_92 = {
+  "class": "zd-pf-block"
+};
+var _hoisted_93 = ["value"];
+var _hoisted_94 = {
+  "class": "zd-pf-block"
+};
+var _hoisted_95 = {
+  "class": "zd-pf-emi"
+};
+var _hoisted_96 = {
+  "class": "zd-pf-emi-main"
+};
+var _hoisted_97 = {
+  "class": "zd-pf-emi-value"
+};
+var _hoisted_98 = {
+  "class": "zd-pf-emi-amount"
+};
+var _hoisted_99 = {
   key: 0,
   "class": "zd-pf-emi-freq"
 };
-var _hoisted_89 = {
-  "class": "zd-pf-emi-stat"
-};
-var _hoisted_90 = {
-  "class": "zd-pf-emi-stat"
-};
-var _hoisted_91 = {
-  "class": "zd-pf-emi-stat"
-};
-var _hoisted_92 = {
-  "class": "zd-vi-box zd-vi-wide"
-};
-var _hoisted_93 = {
-  "class": "zd-vd-colours"
-};
-var _hoisted_94 = {
-  "class": "zd-ctl zd-span-2",
-  title: "Exterior Colour"
-};
-var _hoisted_95 = {
-  "class": "zd-colour-opt"
-};
-var _hoisted_96 = {
-  "class": "zd-colour-opt"
-};
-var _hoisted_97 = {
-  "class": "zd-ctl zd-span-2",
-  title: "Interior Colour"
-};
-var _hoisted_98 = {
-  "class": "zd-colour-opt"
-};
-var _hoisted_99 = {
-  "class": "zd-colour-opt"
-};
 var _hoisted_100 = {
-  "class": "zd-g zd-g3"
+  "class": "zd-pf-emi-stat"
 };
 var _hoisted_101 = {
-  "class": "zd-g zd-g3"
+  "class": "zd-pf-emi-stat"
 };
 var _hoisted_102 = {
-  "class": "zd-location"
+  "class": "zd-pf-emi-stat"
 };
-var _hoisted_103 = ["value"];
-var _hoisted_104 = {
+var _hoisted_103 = {
   id: "description"
 };
-var _hoisted_105 = {
+var _hoisted_104 = {
   "class": "row match-height"
 };
-var _hoisted_106 = {
+var _hoisted_105 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_107 = {
+var _hoisted_106 = {
   "class": "card shadow-none mb-0"
 };
-var _hoisted_108 = {
+var _hoisted_107 = {
   "class": "card-content"
 };
-var _hoisted_109 = {
+var _hoisted_108 = {
   "class": "card-body"
 };
-var _hoisted_110 = {
+var _hoisted_109 = {
   "class": "form form-horizontal webapp-form",
   id: "vehicle-form-description"
 };
-var _hoisted_111 = {
+var _hoisted_110 = {
   "class": "form-body"
 };
-var _hoisted_112 = {
+var _hoisted_111 = {
   "class": "row"
 };
-var _hoisted_113 = {
+var _hoisted_112 = {
   "class": "col-md-12 col-12 form-group"
 };
-var _hoisted_114 = {
+var _hoisted_113 = {
   "class": "col-md-12 text-right"
 };
-var _hoisted_115 = {
+var _hoisted_114 = {
   id: "options"
 };
-var _hoisted_116 = {
+var _hoisted_115 = {
   "class": "row match-height"
 };
-var _hoisted_117 = {
+var _hoisted_116 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_118 = {
+var _hoisted_117 = {
   "class": "card shadow-none mb-0"
 };
-var _hoisted_119 = {
+var _hoisted_118 = {
   "class": "card-header border-line-bottom-title d-flex align-items-center justify-content-between flex-wrap"
 };
-var _hoisted_120 = {
+var _hoisted_119 = {
   "class": "zd-features-actions"
 };
-var _hoisted_121 = {
+var _hoisted_120 = {
   "class": "card-content"
 };
-var _hoisted_122 = {
+var _hoisted_121 = {
   "class": "card-body"
 };
-var _hoisted_123 = {
+var _hoisted_122 = {
   "class": "form-body"
 };
-var _hoisted_124 = {
+var _hoisted_123 = {
   key: 0,
   id: "features-data",
   "class": "collapsible collapse-icon accordion-icon-rotate"
 };
-var _hoisted_125 = {
+var _hoisted_124 = {
   "class": "card collapse-header"
 };
-var _hoisted_126 = {
+var _hoisted_125 = {
   id: "collapse5",
   role: "tabpanel",
   "aria-labelledby": "headingCollapse5",
   "class": "collapse",
   style: {}
 };
-var _hoisted_127 = {
+var _hoisted_126 = {
   "class": "card-content"
 };
-var _hoisted_128 = {
+var _hoisted_127 = {
   id: "v-standard",
   "class": "card-body"
 };
-var _hoisted_129 = {
+var _hoisted_128 = {
   "class": "list-unstyled mb-0 feactures-check"
 };
-var _hoisted_130 = {
+var _hoisted_129 = {
   "class": "card-header border-line-bottom-title mr-2 mb-1",
   style: {
     "width": "100%",
@@ -135279,37 +135265,37 @@ var _hoisted_130 = {
     "border-top": "0"
   }
 };
-var _hoisted_131 = {
+var _hoisted_130 = {
   "class": "checkbox checkbox-success"
 };
-var _hoisted_132 = ["id", "onUpdate:modelValue"];
-var _hoisted_133 = ["for"];
-var _hoisted_134 = {
+var _hoisted_131 = ["id", "onUpdate:modelValue"];
+var _hoisted_132 = ["for"];
+var _hoisted_133 = {
   key: 1,
   id: "features-generic",
   "class": "collapsible collapse-icon accordion-icon-rotate"
 };
-var _hoisted_135 = {
+var _hoisted_134 = {
   "class": "card collapse-header"
 };
-var _hoisted_136 = {
+var _hoisted_135 = {
   id: "genericEquipment",
   role: "tabpanel",
   "aria-labelledby": "headingCollapseGeneric",
   "class": "collapse",
   style: {}
 };
-var _hoisted_137 = {
+var _hoisted_136 = {
   "class": "card-content"
 };
-var _hoisted_138 = {
+var _hoisted_137 = {
   id: "v-standard",
   "class": "card-body"
 };
-var _hoisted_139 = {
+var _hoisted_138 = {
   "class": "list-unstyled mb-0"
 };
-var _hoisted_140 = {
+var _hoisted_139 = {
   "class": "card-header border-line-bottom-title mr-2 mb-1",
   style: {
     "width": "100%",
@@ -135318,49 +135304,49 @@ var _hoisted_140 = {
     "border-top": "0"
   }
 };
-var _hoisted_141 = {
+var _hoisted_140 = {
   "class": "card"
 };
-var _hoisted_142 = {
+var _hoisted_141 = {
   "class": "card-header",
   style: {
     "padding": "0.5em"
   }
 };
-var _hoisted_143 = {
+var _hoisted_142 = {
   "class": "list-group list-group-flush"
 };
-var _hoisted_144 = {
+var _hoisted_143 = {
   "class": "checkbox checkbox-success"
 };
-var _hoisted_145 = ["id", "onUpdate:modelValue"];
-var _hoisted_146 = ["for"];
-var _hoisted_147 = {
+var _hoisted_144 = ["id", "onUpdate:modelValue"];
+var _hoisted_145 = ["for"];
+var _hoisted_146 = {
   key: 2,
   id: "technical_specifications_1_collapsable",
   "class": "collapsible collapse-icon accordion-icon-rotate"
 };
-var _hoisted_148 = {
+var _hoisted_147 = {
   "class": "card collapse-header"
 };
-var _hoisted_149 = {
+var _hoisted_148 = {
   id: "technical_specifications_1_data",
   role: "tabpanel",
   "aria-labelledby": "technical_specifications_1_data",
   "class": "collapse",
   style: {}
 };
-var _hoisted_150 = {
+var _hoisted_149 = {
   "class": "card-content"
 };
-var _hoisted_151 = {
+var _hoisted_150 = {
   id: "v-standard",
   "class": "card-body"
 };
-var _hoisted_152 = {
+var _hoisted_151 = {
   "class": "list-unstyled mb-0"
 };
-var _hoisted_153 = {
+var _hoisted_152 = {
   "class": "card-header border-line-bottom-title mr-2 mb-1",
   style: {
     "width": "100%",
@@ -135369,46 +135355,46 @@ var _hoisted_153 = {
     "border-top": "0"
   }
 };
-var _hoisted_154 = {
+var _hoisted_153 = {
   "class": "card"
 };
-var _hoisted_155 = {
+var _hoisted_154 = {
   "class": "card-header",
   style: {
     "padding": "0.5em"
   }
 };
-var _hoisted_156 = {
+var _hoisted_155 = {
   "class": "list-group list-group-flush"
 };
-var _hoisted_157 = ["for"];
-var _hoisted_158 = ["id", "onUpdate:modelValue"];
-var _hoisted_159 = {
+var _hoisted_156 = ["for"];
+var _hoisted_157 = ["id", "onUpdate:modelValue"];
+var _hoisted_158 = {
   key: 3,
   id: "technical_specifications_2",
   "class": "collapsible collapse-icon accordion-icon-rotate"
 };
-var _hoisted_160 = {
+var _hoisted_159 = {
   "class": "card collapse-header"
 };
-var _hoisted_161 = {
+var _hoisted_160 = {
   id: "tehnical_specifications_2",
   role: "tabpanel",
   "aria-labelledby": "technical_specifications_2",
   "class": "collapse",
   style: {}
 };
-var _hoisted_162 = {
+var _hoisted_161 = {
   "class": "card-content"
 };
-var _hoisted_163 = {
+var _hoisted_162 = {
   id: "v-standard",
   "class": "card-body"
 };
-var _hoisted_164 = {
+var _hoisted_163 = {
   "class": "list-unstyled mb-0 feactures-check"
 };
-var _hoisted_165 = {
+var _hoisted_164 = {
   "class": "card-header border-line-bottom-title mr-2 mb-1",
   style: {
     "width": "100%",
@@ -135417,34 +135403,34 @@ var _hoisted_165 = {
     "border-top": "0"
   }
 };
-var _hoisted_166 = ["for"];
-var _hoisted_167 = ["id", "onUpdate:modelValue"];
-var _hoisted_168 = {
+var _hoisted_165 = ["for"];
+var _hoisted_166 = ["id", "onUpdate:modelValue"];
+var _hoisted_167 = {
   key: 4,
   id: "optional_data_collapsible",
   "class": "collapsible collapse-icon accordion-icon-rotate"
 };
-var _hoisted_169 = {
+var _hoisted_168 = {
   "class": "card collapse-header"
 };
-var _hoisted_170 = {
+var _hoisted_169 = {
   id: "optional_data",
   role: "tabpanel",
   "aria-labelledby": "optional_data",
   "class": "collapse",
   style: {}
 };
-var _hoisted_171 = {
+var _hoisted_170 = {
   "class": "card-content"
 };
-var _hoisted_172 = {
+var _hoisted_171 = {
   id: "v-standard",
   "class": "card-body"
 };
-var _hoisted_173 = {
+var _hoisted_172 = {
   "class": "list-unstyled mb-0 feactures-check"
 };
-var _hoisted_174 = {
+var _hoisted_173 = {
   "class": "card-header border-line-bottom-title mr-2 mb-1",
   style: {
     "width": "100%",
@@ -135453,98 +135439,98 @@ var _hoisted_174 = {
     "border-top": "0"
   }
 };
-var _hoisted_175 = {
+var _hoisted_174 = {
   "class": "checkbox checkbox-success"
 };
-var _hoisted_176 = ["id", "onUpdate:modelValue"];
-var _hoisted_177 = ["for"];
-var _hoisted_178 = {
+var _hoisted_175 = ["id", "onUpdate:modelValue"];
+var _hoisted_176 = ["for"];
+var _hoisted_177 = {
   key: 5,
   "class": "zd-cf"
 };
-var _hoisted_179 = {
+var _hoisted_178 = {
   "class": "zd-cf-grid",
   "data-repeater-list": "custom"
 };
-var _hoisted_180 = ["onUpdate:modelValue"];
-var _hoisted_181 = ["onClick"];
-var _hoisted_182 = {
+var _hoisted_179 = ["onUpdate:modelValue"];
+var _hoisted_180 = ["onClick"];
+var _hoisted_181 = {
   id: "dropzone-examples"
 };
-var _hoisted_183 = {
+var _hoisted_182 = {
   "class": "row"
 };
-var _hoisted_184 = {
+var _hoisted_183 = {
   "class": "col-12"
 };
-var _hoisted_185 = {
+var _hoisted_184 = {
   "class": "card shadow-none mb-0"
 };
-var _hoisted_186 = {
+var _hoisted_185 = {
   "class": "card-content"
 };
-var _hoisted_187 = {
+var _hoisted_186 = {
   "class": "card-body"
 };
-var _hoisted_188 = {
+var _hoisted_187 = {
   "class": "form form-horizontal webapp-form",
   id: "vehicle-form"
 };
-var _hoisted_189 = {
+var _hoisted_188 = {
   "class": "form-body"
 };
-var _hoisted_190 = {
+var _hoisted_189 = {
   "class": "row"
+};
+var _hoisted_190 = {
+  "class": "col-md-2"
 };
 var _hoisted_191 = {
-  "class": "col-md-2"
-};
-var _hoisted_192 = {
   "class": "col-md-4 form-group"
 };
-var _hoisted_193 = ["value"];
+var _hoisted_192 = ["value"];
+var _hoisted_193 = {
+  "class": "col-md-2"
+};
 var _hoisted_194 = {
-  "class": "col-md-2"
-};
-var _hoisted_195 = {
   "class": "col-md-4 form-group"
 };
-var _hoisted_196 = ["value"];
+var _hoisted_195 = ["value"];
+var _hoisted_196 = {
+  "class": "col-md-2"
+};
 var _hoisted_197 = {
-  "class": "col-md-2"
-};
-var _hoisted_198 = {
   "class": "col-md-4 form-group"
 };
-var _hoisted_199 = ["value"];
+var _hoisted_198 = ["value"];
+var _hoisted_199 = {
+  "class": "col-md-2"
+};
 var _hoisted_200 = {
-  "class": "col-md-2"
-};
-var _hoisted_201 = {
   "class": "col-md-4 form-group"
 };
-var _hoisted_202 = ["value"];
-var _hoisted_203 = {
+var _hoisted_201 = ["value"];
+var _hoisted_202 = {
   "class": "row"
 };
-var _hoisted_204 = {
+var _hoisted_203 = {
   "class": "col-md-12 col-12 form-group"
 };
-var _hoisted_205 = {
+var _hoisted_204 = {
   "class": "list-unstyled mt-0 mb-0 pb-0 border-0 zd-syn-grid"
 };
-var _hoisted_206 = {
+var _hoisted_205 = {
   "class": "checkbox"
 };
-var _hoisted_207 = ["id", "value"];
-var _hoisted_208 = ["for"];
-var _hoisted_209 = ["src", "alt"];
+var _hoisted_206 = ["id", "value"];
+var _hoisted_207 = ["for"];
+var _hoisted_208 = ["src", "alt"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_router_link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("router-link");
   var _component_date_picker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("date-picker");
   var _component_v_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("v-select");
-  var _component_carfax_valuation_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("carfax-valuation-c-t-a");
   var _component_text_editor = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("text-editor");
+  var _component_carfax_valuation_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("carfax-valuation-c-t-a");
   var _component_inventory_vehicle_description_re_writer_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("inventory-vehicle-description-re-writer-c-t-a");
   var _component_inventory_vehicle_description_template_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("inventory-vehicle-description-template-c-t-a");
   var _component_inventory_vehicle_description_re_writer = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("inventory-vehicle-description-re-writer");
@@ -135558,7 +135544,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     id: "general-block-list",
     "aria-labelledby": "information-tab",
     role: "tabpanel"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Two cards side by side: Vehicle Information (left) | Pricing & Financing (right) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Left card: Vehicle Information (label left of the input) ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[116] || (_cache[116] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Two cards side by side: Vehicle Information (left) | Pricing & Financing (right) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Left card: Vehicle Information (label left of the input) ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[123] || (_cache[123] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title"
@@ -135566,8 +135552,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-car zd-vi-title-icon"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Vehicle Details")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
     "class": "form webapp-form zd-vi zd-vi-body",
-    onSubmit: _cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Two columns: label left of the input, vertical divider between them "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [_cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    onSubmit: _cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Two columns: label left of the input, vertical divider between them "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [_cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "Vin-Number"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("VIN Number "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -135605,7 +135591,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.vindisplay]]), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.vindisplay]]), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "checkboxvin"
   }, "Display VIN On Website", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     tag: "a",
@@ -135616,7 +135602,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     exact: ""
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _toConsumableArray(_cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      return _toConsumableArray(_cache[73] || (_cache[73] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
         "class": "bx bx-link-external mr-50"
       }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Bulk Import from Third-Party using CSV ", -1 /* CACHED */)]));
     }),
@@ -135630,12 +135616,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     exact: ""
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _toConsumableArray(_cache[75] || (_cache[75] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      return _toConsumableArray(_cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
         "class": "bx bx-link-external mr-50"
       }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Import multiple inventories manually or from PDF ", -1 /* CACHED */)]));
     }),
     _: 1 /* STABLE */
-  })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.updateView]]), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.updateView]]), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "stock_no"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Stock # "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -135655,7 +135641,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.stock_no;
     }),
     title: $data.errors.hasOwnProperty('stock_no') ? $data.errors.stock_no : 'If not provided, it will be autogenerated.'
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_10), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.stock_no]]), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_10), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.stock_no]]), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "status"
   }, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135665,7 +135651,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.form.status = $event;
     }),
     name: "status"
-  }, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135674,7 +135660,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: status,
       key: status
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(status), 9 /* TEXT, PROPS */, _hoisted_11);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.status]]), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.status]]), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "sub_status"
   }, "Sub Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135684,7 +135670,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.form.sub_status = $event;
     }),
     name: "sub_status"
-  }, [_cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135693,7 +135679,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: sub_status,
       key: sub_status
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(sub_status), 9 /* TEXT, PROPS */, _hoisted_12);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.sub_status]]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.sub_status]]), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "vehicle_type"
   }, "Vehicle Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135703,7 +135689,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "vehicle_type",
     name: "vehicle_type"
-  }, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135712,9 +135698,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: vehicle_type,
       key: vehicle_type
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(vehicle_type), 9 /* TEXT, PROPS */, _hoisted_13);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.vehicle_type]]), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.vehicle_type]]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "zd-vd-sep"
-  }, null, -1 /* CACHED */)), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "year"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Year "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -135732,7 +135718,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "year",
     name: "year"
-  }, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135742,7 +135728,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: year,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year)
     }, null, 8 /* PROPS */, _hoisted_15);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.year]]), _cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.year]]), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "make"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Make "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -135760,7 +135746,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "make",
     name: "make"
-  }, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135770,7 +135756,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: make,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(make)
     }, null, 8 /* PROPS */, _hoisted_17);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_16), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.make]]), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_16), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.make]]), _cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "model"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Model "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -135790,7 +135776,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     id: "model",
     name: "model",
     placeholder: "Model"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.model]]), _cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.model]]), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "trim"
   }, "Trim", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -135808,7 +135794,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: trim,
       key: trim.key
     }, null, 8 /* PROPS */, _hoisted_21);
-  }), 128 /* KEYED_FRAGMENT */))])]), _cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))])]), _cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "odometer"
   }, "Odometer", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -135834,7 +135820,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
       return $data.form.km_miles = $event;
     })
-  }, _toConsumableArray(_cache[81] || (_cache[81] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, _toConsumableArray(_cache[80] || (_cache[80] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135851,7 +135837,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.feature_listing]]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.feature_listing]]), _cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "checkbox1"
   }, "Add To Feature List", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
@@ -135864,13 +135850,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "true-value": '1',
     "false-value": '0',
     checked: ""
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.visibility]]), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.visibility]]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "custom-control-label",
     "for": "customSwitch0"
-  }, null, -1 /* CACHED */))]), _cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */))]), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-switch-text",
     "for": "customSwitch0"
-  }, "Visibility (Show On Website)", -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "Visibility (Show On Website)", -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-l"
   }, "Stock Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
     modelValue: $data.form.stock_date,
@@ -135880,7 +135866,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     format: 'MM/DD/YYYY',
     "value-type": 'MM/DD/YYYY',
     clearable: false
-  }, null, 8 /* PROPS */, ["modelValue"])]), _cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue"])]), _cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "body_type"
   }, "Body Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135890,7 +135876,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "body_type",
     name: "body_type"
-  }, [_cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135900,7 +135886,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: body_type,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(body_type)
     }, null, 8 /* PROPS */, _hoisted_32);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.body_type]]), _cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.body_type]]), _cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "door"
   }, "Doors", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135910,7 +135896,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "door",
     name: "door"
-  }, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135920,7 +135906,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: door,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(door)
     }, null, 8 /* PROPS */, _hoisted_33);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.door]]), _cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.door]]), _cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l zd-l-nowrap",
     "for": "litres"
   }, "Displacement (L)", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -135933,14 +135919,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     name: "litres",
     placeholder: "Displacement (L)"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.litres]]), _cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.litres]]), _cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "zd-affix-text"
   }, "L", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("datalist", _hoisted_36, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.litres, function (litre) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: litre,
       key: litre.key
     }, null, 8 /* PROPS */, _hoisted_37);
-  }), 128 /* KEYED_FRAGMENT */))])]), _cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))])]), _cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l zd-l-nowrap",
     "for": "engine"
   }, "Cylinders", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135950,7 +135936,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
       return $data.form.engine = $event;
     })
-  }, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     disabled: ""
   }, "- Select Cylinders -", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.cylinders, function (cylinder) {
@@ -135959,7 +135945,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: cylinder,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(cylinder)
     }, null, 8 /* PROPS */, _hoisted_38);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.engine]]), _cache[109] || (_cache[109] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.engine]]), _cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "transmission"
   }, "Transmission", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135969,7 +135955,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.form.transmission = $event;
     }),
     name: "transmission"
-  }, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135979,7 +135965,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: transmission,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(transmission)
     }, null, 8 /* PROPS */, _hoisted_39);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.transmission]]), _cache[110] || (_cache[110] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.transmission]]), _cache[109] || (_cache[109] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "drivetrain"
   }, "Drivetrain", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -135989,7 +135975,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.form.drivetrain = $event;
     }),
     name: "drivetrain"
-  }, [_cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -135999,7 +135985,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: drivetrain,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(drivetrain)
     }, null, 8 /* PROPS */, _hoisted_40);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.drivetrain]]), _cache[111] || (_cache[111] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.drivetrain]]), _cache[110] || (_cache[110] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "passengers"
   }, "Passengers", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -136009,7 +135995,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "passengers",
     name: "passengers"
-  }, [_cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -136019,7 +136005,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: passenger,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(passenger)
     }, null, 8 /* PROPS */, _hoisted_41);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.passengers]]), _cache[112] || (_cache[112] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.passengers]]), _cache[111] || (_cache[111] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "fuel_type"
   }, "Fuel Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
@@ -136029,7 +136015,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     id: "fuel_type",
     name: "fuel_type"
-  }, [_cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -136039,7 +136025,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: fuel_type,
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(fuel_type)
     }, null, 8 /* PROPS */, _hoisted_42);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.fuel_type]]), _cache[113] || (_cache[113] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.fuel_type]]), _cache[112] || (_cache[112] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "fuel_city"
   }, "Fuel Consumption", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -136071,7 +136057,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: fuel_hwy,
       key: fuel_hwy.key
     }, null, 8 /* PROPS */, _hoisted_49);
-  }), 128 /* KEYED_FRAGMENT */))])])]), _cache[114] || (_cache[114] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))])])]), _cache[113] || (_cache[113] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l"
   }, "Vehicle Tags", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     modelValue: $data.form.vehicle_tags,
@@ -136085,7 +136071,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     clearable: "",
     multiple: "",
     options: $data.vehicle_tags
-  }, null, 8 /* PROPS */, ["modelValue", "options"]), _cache[115] || (_cache[115] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue", "options"]), _cache[114] || (_cache[114] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l"
   }, "Internal Tags", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     modelValue: $data.form.internal_tags,
@@ -136099,281 +136085,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     clearable: "",
     multiple: "",
     options: $data.internal_tag_options
-  }, null, 8 /* PROPS */, ["modelValue", "options"])])])], 32 /* NEED_HYDRATION */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Right card: Pricing & Financing ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "card-header border-line-bottom-title zd-pf-head",
-    onClick: _cache[36] || (_cache[36] = function ($event) {
-      return $data.pricingOpen = !$data.pricingOpen;
-    })
-  }, [_cache[117] || (_cache[117] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
-    "class": "card-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-layer zd-vi-title-icon"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Pricing & Financing")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx zd-pf-chev", $data.pricingOpen ? 'bx-chevron-up' : 'bx-chevron-down'])
-  }, null, 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    "class": "form webapp-form zd-vi zd-vi-body zd-pf-body",
-    onSubmit: _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[124] || (_cache[124] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "price"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-req"
-  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [_cache[118] || (_cache[118] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-cur"
-  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    id: "price",
-    value: $options.moneyDisplay('price'),
-    onFocus: _cache[37] || (_cache[37] = function ($event) {
-      return $data.moneyFocus.price = true;
-    }),
-    onBlur: _cache[38] || (_cache[38] = function ($event) {
-      return $data.moneyFocus.price = false;
-    }),
-    onInput: _cache[39] || (_cache[39] = function ($event) {
-      return $data.form.price = $event.target.value.replace(/,/g, '');
-    }),
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-      'is-invalid': $data.errors.hasOwnProperty('price')
-    }, "form-control"]),
-    onKeydown: _cache[40] || (_cache[40] = function ($event) {
-      return delete $data.errors.price;
-    }),
-    title: $data.errors.price,
-    "aria-label": "Price"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_54)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-pf-plus", {
-      'is-on': $data.showPriceHistory
-    }]),
-    title: "Price history",
-    onClick: _cache[41] || (_cache[41] = function ($event) {
-      return $data.showPriceHistory = !$data.showPriceHistory;
-    })
-  }, _toConsumableArray(_cache[119] || (_cache[119] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-plus"
-  }, null, -1 /* CACHED */)])), 2 /* CLASS */), $data.showPriceHistory ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_56)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CARFAX market value lookup (shown only when enabled in settings) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_valuation_c_t_a, {
-    app_metadata: $props.app_metadata,
-    pill: true
-  }, null, 8 /* PROPS */, ["app_metadata"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price history: PREVIEW data (no history in the backend yet) "), $data.showPriceHistory ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [_cache[121] || (_cache[121] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-history-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-trending-up"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Price History")], -1 /* CACHED */)), _cache[122] || (_cache[122] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-history-total"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Total Change: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "-$3,000 (-18.8%)")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
-    "class": "zd-pf-x",
-    onClick: _cache[42] || (_cache[42] = function ($event) {
-      return $data.showPriceHistory = false;
-    })
-  }, _toConsumableArray(_cache[120] || (_cache[120] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-x"
-  }, null, -1 /* CACHED */)])))]), _cache[123] || (_cache[123] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<table class=\"zd-pf-history-table\"><thead><tr><th></th><th>Date</th><th>Price</th><th>Change</th><th>By</th></tr></thead><tbody><tr class=\"is-current\"><td><span class=\"zd-pf-dot zd-pf-dot--green\"></span></td><td>Dec 02, 2026</td><td>$12,995</td><td class=\"is-green\">Current</td><td>Anup B.</td></tr><tr><td><span class=\"zd-pf-dot zd-pf-dot--blue\"></span></td><td>Oct 28, 2026</td><td>$14,495</td><td class=\"is-red\">-$1,500 (-10.3%)</td><td>Anup B.</td></tr><tr><td><span class=\"zd-pf-dot zd-pf-dot--grey\"></span></td><td>Oct 10, 2026</td><td>$15,995</td><td>Initial Price</td><td>System</td></tr></tbody></table>", 1))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Hide price / Special price switches "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "onUpdate:modelValue": _cache[43] || (_cache[43] = function ($event) {
-      return $data.form.hide_price = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0',
-    "class": "custom-control-input",
-    id: "checkbox2"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.hide_price]]), _cache[125] || (_cache[125] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-control-label",
-    "for": "checkbox2"
-  }, null, -1 /* CACHED */))]), _cache[126] || (_cache[126] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-switch-text",
-    "for": "checkbox2"
-  }, "Hide Price on Website", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "onUpdate:modelValue": _cache[44] || (_cache[44] = function ($event) {
-      return $data.form.special_price_on = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0',
-    "class": "custom-control-input",
-    id: "customSwitch13",
-    name: "Special Price"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.special_price_on]]), _cache[127] || (_cache[127] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-control-label",
-    "for": "customSwitch13",
-    id: "on-price-ss"
-  }, null, -1 /* CACHED */))]), _cache[128] || (_cache[128] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-switch-text",
-    "for": "customSwitch13"
-  }, "Special Price", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Special price + additional fees "), $data.form.special_price_on == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_cache[130] || (_cache[130] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "special_price_input"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Special Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-req"
-  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [_cache[129] || (_cache[129] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-cur"
-  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "text",
-    id: "special_price_input",
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-      'is-invalid': $data.errors.hasOwnProperty('special_price')
-    }, "form-control"]),
-    onKeydown: _cache[45] || (_cache[45] = function ($event) {
-      return delete $data.errors.special_price;
-    }),
-    title: $data.errors.special_price,
-    value: $options.moneyDisplay('special_price'),
-    onFocus: _cache[46] || (_cache[46] = function ($event) {
-      return $data.moneyFocus.special_price = true;
-    }),
-    onBlur: _cache[47] || (_cache[47] = function ($event) {
-      return $data.moneyFocus.special_price = false;
-    }),
-    onInput: _cache[48] || (_cache[48] = function ($event) {
-      return $data.form.special_price = $event.target.value.replace(/,/g, '');
-    }),
-    "aria-label": "Special Price",
-    placeholder: "Special Price"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_68)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [_cache[132] || (_cache[132] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "pf_fees"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Additional Fees "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-info-circle",
-    title: "Preview field, not saved yet"
-  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [_cache[131] || (_cache[131] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-cur"
-  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    id: "pf_fees",
-    type: "text",
-    "class": "form-control",
-    "onUpdate:modelValue": _cache[49] || (_cache[49] = function ($event) {
-      return $data.uiPricing.fees = $event;
-    })
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.uiPricing.fees]])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[148] || (_cache[148] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 8 /* PROPS */, ["modelValue", "options"])])]), _cache[121] || (_cache[121] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "zd-hr"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Financing "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "onUpdate:modelValue": _cache[50] || (_cache[50] = function ($event) {
-      return $data.form.financing_on = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0',
-    "class": "custom-control-input",
-    id: "customSwitch10",
-    name: "Financing"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.financing_on]]), _cache[133] || (_cache[133] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-control-label",
-    "for": "customSwitch10"
-  }, null, -1 /* CACHED */))]), _cache[134] || (_cache[134] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-switch-text zd-switch-text-bold",
-    "for": "customSwitch10"
-  }, "Financing", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    type: "checkbox",
-    "onUpdate:modelValue": _cache[51] || (_cache[51] = function ($event) {
-      return $data.form.financing_special = $event;
-    }),
-    "true-value": '1',
-    "false-value": '0',
-    "class": "custom-control-input",
-    name: "Financing-Special",
-    id: "customSwitch11"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.financing_special]]), _cache[135] || (_cache[135] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "custom-control-label",
-    "for": "customSwitch11"
-  }, null, -1 /* CACHED */))]), _cache[136] || (_cache[136] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-switch-text zd-switch-text-bold",
-    "for": "customSwitch11"
-  }, "Financing Special", -1 /* CACHED */))])]), $data.form.financing_special == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-    key: 1
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [_cache[138] || (_cache[138] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "pf_down"
-  }, "Downpayment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    id: "pf_down",
-    min: "0",
-    max: "100",
-    type: "number",
-    step: "0.01",
-    "aria-label": "Downpayment",
-    onKeyup: _cache[52] || (_cache[52] = function ($event) {
-      return $options.changeDownpayment();
-    }),
-    "onUpdate:modelValue": _cache[53] || (_cache[53] = function ($event) {
-      return $data.form.downpayment = $event;
-    }),
-    "class": "form-control"
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.downpayment]]), _cache[137] || (_cache[137] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-cur"
-  }, "%", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [_cache[140] || (_cache[140] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "pf_rate"
-  }, "Interest Rate", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    id: "pf_rate",
-    min: "0",
-    max: "100",
-    type: "number",
-    step: "0.01",
-    "aria-label": "Interest Rate",
-    onKeyup: _cache[54] || (_cache[54] = function ($event) {
-      return $options.changeInterestRate();
-    }),
-    "onUpdate:modelValue": _cache[55] || (_cache[55] = function ($event) {
-      return $data.form.interest_rate = $event;
-    }),
-    "class": "form-control"
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.interest_rate]]), _cache[139] || (_cache[139] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-cur"
-  }, "%", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [_cache[141] || (_cache[141] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "pf_term"
-  }, "Term", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    id: "pf_term",
-    "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[56] || (_cache[56] = function ($event) {
-      return $data.form.term = $event;
-    }),
-    onChange: _cache[57] || (_cache[57] = function ($event) {
-      return $options.changeTerm();
-    })
-  }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.termOptions, function (t) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      key: t,
-      value: t
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(t) + " Months", 9 /* TEXT, PROPS */, _hoisted_82);
-  }), 128 /* KEYED_FRAGMENT */))], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.term]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [_cache[143] || (_cache[143] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "class": "zd-pf-label",
-    "for": "PaymentFrequency"
-  }, "Payment Frequency", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "onUpdate:modelValue": _cache[58] || (_cache[58] = function ($event) {
-      return $data.form.payment_frequency = $event;
-    }),
-    "class": "custom-select form-control",
-    id: "PaymentFrequency",
-    name: "Payment Frequency"
-  }, _toConsumableArray(_cache[142] || (_cache[142] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "",
-    selected: "",
-    disabled: ""
-  }, "Select Payment", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Weekly"
-  }, "Weekly", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Bi-Weekly"
-  }, "Bi-Weekly", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Monthly"
-  }, "Monthly", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.payment_frequency]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_cache[144] || (_cache[144] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "zd-pf-emi-label"
-  }, "Estimated Payment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_86, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_87, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.emiParts.amount), 1 /* TEXT */), $options.emiParts.frequency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_88, "/ " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.emiParts.frequency), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.downpayment) + "%", 1 /* TEXT */), _cache[145] || (_cache[145] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Downpayment", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.interest_rate) + "%", 1 /* TEXT */), _cache[146] || (_cache[146] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Interest", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.term), 1 /* TEXT */), _cache[147] || (_cache[147] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Months", -1 /* CACHED */))])])], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.pricingOpen]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Colours, title and location: full width under both cards "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [_cache[156] || (_cache[156] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "card-header border-line-bottom-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
-    "class": "card-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-palette zd-vi-title-icon"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Colours, Title & Location")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    "class": "form webapp-form zd-vi zd-vi-body",
-    onSubmit: _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Colours "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Exterior & Interior Colour: separate labelled dropdowns with colour swatches "), _cache[149] || (_cache[149] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Colours, Title & Location (moved into Vehicle Details) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Colours "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Exterior & Interior Colour: separate labelled dropdowns with colour swatches "), _cache[115] || (_cache[115] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "exterior_color"
-  }, "Exterior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, "Exterior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "class": "zd-colour-select",
     modelValue: $data.form.exterior_color || null,
-    "onUpdate:modelValue": _cache[60] || (_cache[60] = function (v) {
+    "onUpdate:modelValue": _cache[35] || (_cache[35] = function (v) {
       return $data.form.exterior_color = v || '';
     }),
     options: $data.exterior_colour_options,
@@ -136384,7 +136104,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     option: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function (_ref) {
       var label = _ref.label;
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_95, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_52, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
         key: 0,
         "class": "zd-colour-swatch",
         style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
@@ -136394,7 +136114,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "selected-option": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function (_ref2) {
       var label = _ref2.label;
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_96, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_53, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
         key: 0,
         "class": "zd-colour-swatch",
         style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
@@ -136403,13 +136123,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, 4 /* STYLE */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(label), 1 /* TEXT */)])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["modelValue", "options"])]), _cache[150] || (_cache[150] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, 8 /* PROPS */, ["modelValue", "options"])]), _cache[116] || (_cache[116] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "interior_color"
-  }, "Interior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, "Interior Colour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     "class": "zd-colour-select",
     modelValue: $data.form.interior_color || null,
-    "onUpdate:modelValue": _cache[61] || (_cache[61] = function (v) {
+    "onUpdate:modelValue": _cache[36] || (_cache[36] = function (v) {
       return $data.form.interior_color = v || '';
     }),
     options: $data.interior_colour_options,
@@ -136420,7 +136140,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     option: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function (_ref3) {
       var label = _ref3.label;
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_98, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_55, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
         key: 0,
         "class": "zd-colour-swatch",
         style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
@@ -136430,7 +136150,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "selected-option": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function (_ref4) {
       var label = _ref4.label;
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_99, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_56, [$options.colourHex(label) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", {
         key: 0,
         "class": "zd-colour-swatch",
         style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
@@ -136439,31 +136159,31 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, 4 /* STYLE */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(label), 1 /* TEXT */)])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["modelValue", "options"])])]), _cache[155] || (_cache[155] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["modelValue", "options"])])]), _cache[122] || (_cache[122] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "zd-hr"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Group 3: Title "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [_cache[151] || (_cache[151] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Group 3: Title "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [_cache[117] || (_cache[117] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l zd-l-top"
   }, "Title", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_text_editor, {
     name: "description",
     elementId: 'text-editor-settings-1',
     modelValue: $data.form.title,
-    "onUpdate:modelValue": _cache[62] || (_cache[62] = function ($event) {
+    "onUpdate:modelValue": _cache[37] || (_cache[37] = function ($event) {
       return $data.form.title = $event;
     })
-  }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Location "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_101, [_cache[154] || (_cache[154] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Location "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [_cache[120] || (_cache[120] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "zd-l",
     "for": "location"
-  }, "Location", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_102, [_cache[153] || (_cache[153] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, "Location", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [_cache[119] || (_cache[119] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-map zd-location-icon",
     "aria-hidden": "true"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[63] || (_cache[63] = function ($event) {
+    "onUpdate:modelValue": _cache[38] || (_cache[38] = function ($event) {
       return $data.form.location = $event;
     }),
     id: "location",
     name: "location"
-  }, [_cache[152] || (_cache[152] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[118] || (_cache[118] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -136471,46 +136191,304 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: location,
       key: location.index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(location), 9 /* TEXT, PROPS */, _hoisted_103);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.location]])])])], 32 /* NEED_HYDRATION */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_104, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [_cache[157] || (_cache[157] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(location), 9 /* TEXT, PROPS */, _hoisted_60);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.location]])])])], 32 /* NEED_HYDRATION */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Right card: Pricing & Financing ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "card-header border-line-bottom-title zd-pf-head",
+    onClick: _cache[40] || (_cache[40] = function ($event) {
+      return $data.pricingOpen = !$data.pricingOpen;
+    })
+  }, [_cache[124] || (_cache[124] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+    "class": "card-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-layer zd-vi-title-icon"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Pricing & Financing")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx zd-pf-chev", $data.pricingOpen ? 'bx-chevron-up' : 'bx-chevron-down'])
+  }, null, 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+    "class": "form webapp-form zd-vi zd-vi-body zd-pf-body",
+    onSubmit: _cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[131] || (_cache[131] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "price"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-req"
+  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [_cache[125] || (_cache[125] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-cur"
+  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "text",
+    id: "price",
+    value: $options.moneyDisplay('price'),
+    onFocus: _cache[41] || (_cache[41] = function ($event) {
+      return $data.moneyFocus.price = true;
+    }),
+    onBlur: _cache[42] || (_cache[42] = function ($event) {
+      return $data.moneyFocus.price = false;
+    }),
+    onInput: _cache[43] || (_cache[43] = function ($event) {
+      return $data.form.price = $event.target.value.replace(/,/g, '');
+    }),
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
+      'is-invalid': $data.errors.hasOwnProperty('price')
+    }, "form-control"]),
+    onKeydown: _cache[44] || (_cache[44] = function ($event) {
+      return delete $data.errors.price;
+    }),
+    title: $data.errors.price,
+    "aria-label": "Price"
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_65)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-pf-plus", {
+      'is-on': $data.showPriceHistory
+    }]),
+    title: "Price history",
+    onClick: _cache[45] || (_cache[45] = function ($event) {
+      return $data.showPriceHistory = !$data.showPriceHistory;
+    })
+  }, _toConsumableArray(_cache[126] || (_cache[126] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-plus"
+  }, null, -1 /* CACHED */)])), 2 /* CLASS */), $data.showPriceHistory ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_67)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CARFAX market value lookup (shown only when enabled in settings) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_valuation_c_t_a, {
+    app_metadata: $props.app_metadata,
+    pill: true
+  }, null, 8 /* PROPS */, ["app_metadata"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Price history: PREVIEW data (no history in the backend yet) "), $data.showPriceHistory ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [_cache[128] || (_cache[128] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-history-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-trending-up"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Price History")], -1 /* CACHED */)), _cache[129] || (_cache[129] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-history-total"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Total Change: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "-$3,000 (-18.8%)")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-pf-x",
+    onClick: _cache[46] || (_cache[46] = function ($event) {
+      return $data.showPriceHistory = false;
+    })
+  }, _toConsumableArray(_cache[127] || (_cache[127] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-x"
+  }, null, -1 /* CACHED */)])))]), _cache[130] || (_cache[130] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<table class=\"zd-pf-history-table\"><thead><tr><th></th><th>Date</th><th>Price</th><th>Change</th><th>By</th></tr></thead><tbody><tr class=\"is-current\"><td><span class=\"zd-pf-dot zd-pf-dot--green\"></span></td><td>Dec 02, 2026</td><td>$12,995</td><td class=\"is-green\">Current</td><td>Anup B.</td></tr><tr><td><span class=\"zd-pf-dot zd-pf-dot--blue\"></span></td><td>Oct 28, 2026</td><td>$14,495</td><td class=\"is-red\">-$1,500 (-10.3%)</td><td>Anup B.</td></tr><tr><td><span class=\"zd-pf-dot zd-pf-dot--grey\"></span></td><td>Oct 10, 2026</td><td>$15,995</td><td>Initial Price</td><td>System</td></tr></tbody></table>", 1))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Hide price / Special price switches "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "checkbox",
+    "onUpdate:modelValue": _cache[47] || (_cache[47] = function ($event) {
+      return $data.form.hide_price = $event;
+    }),
+    "true-value": '1',
+    "false-value": '0',
+    "class": "custom-control-input",
+    id: "checkbox2"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.hide_price]]), _cache[132] || (_cache[132] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "custom-control-label",
+    "for": "checkbox2"
+  }, null, -1 /* CACHED */))]), _cache[133] || (_cache[133] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-switch-text",
+    "for": "checkbox2"
+  }, "Hide Price on Website", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "checkbox",
+    "onUpdate:modelValue": _cache[48] || (_cache[48] = function ($event) {
+      return $data.form.special_price_on = $event;
+    }),
+    "true-value": '1',
+    "false-value": '0',
+    "class": "custom-control-input",
+    id: "customSwitch13",
+    name: "Special Price"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.special_price_on]]), _cache[134] || (_cache[134] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "custom-control-label",
+    "for": "customSwitch13",
+    id: "on-price-ss"
+  }, null, -1 /* CACHED */))]), _cache[135] || (_cache[135] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-switch-text",
+    "for": "customSwitch13"
+  }, "Special Price", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Special price + additional fees "), $data.form.special_price_on == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [_cache[137] || (_cache[137] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "special_price_input"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Special Price "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-req"
+  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [_cache[136] || (_cache[136] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-cur"
+  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "text",
+    id: "special_price_input",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
+      'is-invalid': $data.errors.hasOwnProperty('special_price')
+    }, "form-control"]),
+    onKeydown: _cache[49] || (_cache[49] = function ($event) {
+      return delete $data.errors.special_price;
+    }),
+    title: $data.errors.special_price,
+    value: $options.moneyDisplay('special_price'),
+    onFocus: _cache[50] || (_cache[50] = function ($event) {
+      return $data.moneyFocus.special_price = true;
+    }),
+    onBlur: _cache[51] || (_cache[51] = function ($event) {
+      return $data.moneyFocus.special_price = false;
+    }),
+    onInput: _cache[52] || (_cache[52] = function ($event) {
+      return $data.form.special_price = $event.target.value.replace(/,/g, '');
+    }),
+    "aria-label": "Special Price",
+    placeholder: "Special Price"
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_79)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[139] || (_cache[139] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "pf_fees"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Additional Fees "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-info-circle",
+    title: "Preview field, not saved yet"
+  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [_cache[138] || (_cache[138] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-cur"
+  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    id: "pf_fees",
+    type: "text",
+    "class": "form-control",
+    "onUpdate:modelValue": _cache[53] || (_cache[53] = function ($event) {
+      return $data.uiPricing.fees = $event;
+    })
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.uiPricing.fees]])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[155] || (_cache[155] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-hr"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Financing "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "checkbox",
+    "onUpdate:modelValue": _cache[54] || (_cache[54] = function ($event) {
+      return $data.form.financing_on = $event;
+    }),
+    "true-value": '1',
+    "false-value": '0',
+    "class": "custom-control-input",
+    id: "customSwitch10",
+    name: "Financing"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.financing_on]]), _cache[140] || (_cache[140] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "custom-control-label",
+    "for": "customSwitch10"
+  }, null, -1 /* CACHED */))]), _cache[141] || (_cache[141] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-switch-text zd-switch-text-bold",
+    "for": "customSwitch10"
+  }, "Financing", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_86, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    type: "checkbox",
+    "onUpdate:modelValue": _cache[55] || (_cache[55] = function ($event) {
+      return $data.form.financing_special = $event;
+    }),
+    "true-value": '1',
+    "false-value": '0',
+    "class": "custom-control-input",
+    name: "Financing-Special",
+    id: "customSwitch11"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.financing_special]]), _cache[142] || (_cache[142] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "custom-control-label",
+    "for": "customSwitch11"
+  }, null, -1 /* CACHED */))]), _cache[143] || (_cache[143] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-switch-text zd-switch-text-bold",
+    "for": "customSwitch11"
+  }, "Financing Special", -1 /* CACHED */))])]), $data.form.financing_special == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_87, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [_cache[145] || (_cache[145] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "pf_down"
+  }, "Downpayment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [_cache[144] || (_cache[144] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-cur"
+  }, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    id: "pf_down",
+    min: "0",
+    type: "number",
+    step: "0.01",
+    "aria-label": "Downpayment",
+    onInput: _cache[56] || (_cache[56] = function ($event) {
+      return $options.changeDownpayment();
+    }),
+    "onUpdate:modelValue": _cache[57] || (_cache[57] = function ($event) {
+      return $data.form.downpayment = $event;
+    }),
+    "class": "form-control"
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.downpayment]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [_cache[147] || (_cache[147] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "pf_rate"
+  }, "Interest Rate", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    id: "pf_rate",
+    min: "0",
+    max: "100",
+    type: "number",
+    step: "0.01",
+    "aria-label": "Interest Rate",
+    onKeyup: _cache[58] || (_cache[58] = function ($event) {
+      return $options.changeInterestRate();
+    }),
+    "onUpdate:modelValue": _cache[59] || (_cache[59] = function ($event) {
+      return $data.form.interest_rate = $event;
+    }),
+    "class": "form-control"
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.interest_rate]]), _cache[146] || (_cache[146] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-cur"
+  }, "%", -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [_cache[148] || (_cache[148] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "pf_term"
+  }, "Term", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    id: "pf_term",
+    "class": "custom-select form-control",
+    "onUpdate:modelValue": _cache[60] || (_cache[60] = function ($event) {
+      return $data.form.term = $event;
+    }),
+    onChange: _cache[61] || (_cache[61] = function ($event) {
+      return $options.changeTerm();
+    })
+  }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.termOptions, function (t) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
+      key: t,
+      value: t
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(t) + " Months", 9 /* TEXT, PROPS */, _hoisted_93);
+  }), 128 /* KEYED_FRAGMENT */))], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.term]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_94, [_cache[150] || (_cache[150] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "zd-pf-label",
+    "for": "PaymentFrequency"
+  }, "Payment Frequency", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    "onUpdate:modelValue": _cache[62] || (_cache[62] = function ($event) {
+      return $data.form.payment_frequency = $event;
+    }),
+    "class": "custom-select form-control",
+    id: "PaymentFrequency",
+    name: "Payment Frequency"
+  }, _toConsumableArray(_cache[149] || (_cache[149] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "",
+    selected: "",
+    disabled: ""
+  }, "Select Payment", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Weekly"
+  }, "Weekly", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Bi-Weekly"
+  }, "Bi-Weekly", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+    value: "Monthly"
+  }, "Monthly", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.payment_frequency]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_96, [_cache[151] || (_cache[151] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-pf-emi-label"
+  }, "Estimated Payment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_98, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.emiParts.amount), 1 /* TEXT */), $options.emiParts.frequency ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_99, "/ " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.emiParts.frequency), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "$" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.downpayment), 1 /* TEXT */), _cache[152] || (_cache[152] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Downpayment", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_101, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.interest_rate) + "%", 1 /* TEXT */), _cache[153] || (_cache[153] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Interest", -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.term), 1 /* TEXT */), _cache[154] || (_cache[154] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Months", -1 /* CACHED */))])])], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.pricingOpen]])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_103, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_104, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [_cache[156] || (_cache[156] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title"
-  }, "Vehicle Description")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_110, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_111, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_112, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_113, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_text_editor, {
+  }, "Vehicle Description")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_111, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_112, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_text_editor, {
     name: "description",
     elementId: 'text-editor-1',
     ref: "myTextEditor",
     options: $data.editorOption,
     modelValue: $data.form.vehicle_description,
-    "onUpdate:modelValue": _cache[65] || (_cache[65] = function ($event) {
+    "onUpdate:modelValue": _cache[64] || (_cache[64] = function ($event) {
       return $data.form.vehicle_description = $event;
     }),
     editor_style: 'min-height:10em;'
-  }, null, 8 /* PROPS */, ["options", "modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_re_writer_c_t_a, null, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.vehicle_description]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_template_c_t_a)])])])])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_115, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_116, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[159] || (_cache[159] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+  }, null, 8 /* PROPS */, ["options", "modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_113, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_re_writer_c_t_a, null, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.vehicle_description]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_template_c_t_a)])])])])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_115, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_116, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [_cache[158] || (_cache[158] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title mb-0"
-  }, " Features ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_120, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, " Features ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": "btn btn-icon btn-primary zd-cf-add",
-    onClick: _cache[66] || (_cache[66] = function ($event) {
+    onClick: _cache[65] || (_cache[65] = function ($event) {
       return $data.custom_feature_count += 1;
     }),
     type: "button",
     "data-repeater-create": ""
-  }, _toConsumableArray(_cache[158] || (_cache[158] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[157] || (_cache[157] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-plus"
   }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Add New Custom Feature ", -1 /* CACHED */)]))), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": "btn btn-secondary",
     type: "button",
-    onClick: _cache[67] || (_cache[67] = function () {
+    onClick: _cache[66] || (_cache[66] = function () {
       return $options.populateDefaultOptions && $options.populateDefaultOptions.apply($options, arguments);
     })
-  }, " Populate Vehicle Options ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [_cache[166] || (_cache[166] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, " Populate Vehicle Options ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_120, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [_cache[165] || (_cache[165] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "hidden",
     name: "features",
     value: "",
     style: {
       "display": "none"
     }
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), $data.form.vin_company == '1' || $data.form.vin_company == '2' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_124, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [_cache[160] || (_cache[160] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), $data.form.vin_company == '1' || $data.form.vin_company == '2' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_123, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_124, [_cache[159] || (_cache[159] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     id: "headingCollapse5",
     "data-toggle": "collapse",
     role: "button",
@@ -136524,14 +136502,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-chalkboard align-middle"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "align-middle"
-  }, "Standard")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_128, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_129, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.standard, function (value, key) {
+  }, "Standard")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_128, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.standard, function (value, key) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: key
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_130, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_129, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
         "class": "d-inline-block mr-2",
         key: nested_key
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_131, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_130, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "checkbox",
         id: nested_key,
         "class": "checkbox-input",
@@ -136540,11 +136518,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         },
         "true-value": '1',
         "false-value": '0'
-      }, null, 8 /* PROPS */, _hoisted_132), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.standard[key][nested_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+      }, null, 8 /* PROPS */, _hoisted_131), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.standard[key][nested_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
         "for": nested_key
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_133)])]);
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_132)])]);
     }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Generic Equipments Collapsable Section : OPEN "), $data.form.vin_company == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_134, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_135, [_cache[161] || (_cache[161] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Generic Equipments Collapsable Section : OPEN "), $data.form.vin_company == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_133, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_134, [_cache[160] || (_cache[160] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     id: "headingCollapseGeneric",
     "data-toggle": "collapse",
     role: "button",
@@ -136558,18 +136536,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-chalkboard align-middle"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "align-middle"
-  }, "Generic Equipments")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" generic equipment open"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_139, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.generic_equipment, function (value, header) {
+  }, "Generic Equipments")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" generic equipment open"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_135, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_138, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.generic_equipment, function (value, header) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: header
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_140, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(header), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_139, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(header), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
         key: nested_key,
         "class": "d-inline-block mr-2"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_142, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_143, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(nested_value, function (attribute_value, attribute_key) {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_140, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_142, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(nested_value, function (attribute_value, attribute_key) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
           "class": "list-group-item",
           key: attribute_key
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_144, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_143, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           type: "checkbox",
           id: attribute_key,
           "class": "checkbox-input",
@@ -136578,12 +136556,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           },
           "true-value": '1',
           "false-value": '0'
-        }, null, 8 /* PROPS */, _hoisted_145), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.generic_equipment[header][nested_key][attribute_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+        }, null, 8 /* PROPS */, _hoisted_144), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.generic_equipment[header][nested_key][attribute_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
           "for": attribute_key
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(attribute_key), 9 /* TEXT, PROPS */, _hoisted_146)])]);
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(attribute_key), 9 /* TEXT, PROPS */, _hoisted_145)])]);
       }), 128 /* KEYED_FRAGMENT */))])])]);
     }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" generic equipment end")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Generic Equipments Collapsable Section : CLOSE "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Collapsable Section : OPEN "), $data.form.vin_company == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_147, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_148, [_cache[162] || (_cache[162] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" generic equipment end")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Generic Equipments Collapsable Section : CLOSE "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Collapsable Section : OPEN "), $data.form.vin_company == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_146, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_147, [_cache[161] || (_cache[161] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     id: "technical_specifications_1_header",
     "data-toggle": "collapse",
     role: "button",
@@ -136597,29 +136575,29 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-chalkboard align-middle"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "align-middle"
-  }, "Techincal Specifications")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications open"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_150, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_151, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_152, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.technical_specification, function (value, header) {
+  }, "Techincal Specifications")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications open"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_148, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_150, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_151, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.technical_specification, function (value, header) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: header
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_153, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(header), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_152, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(header), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
         key: nested_key,
         "class": "d-inline-block mr-2"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_155, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_156, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(nested_value, function (attribute_value, attribute_key) {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_153, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_155, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(nested_value, function (attribute_value, attribute_key) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [$options.showAttributeInFeatures(attribute_value[0]) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
           "class": "list-group-item",
           key: attribute_key
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
           "for": attribute_key
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(attribute_key), 9 /* TEXT, PROPS */, _hoisted_157)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(attribute_key), 9 /* TEXT, PROPS */, _hoisted_156)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           type: "input",
           id: attribute_key,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return $data.technical_specification[header][nested_key][attribute_key][0] = $event;
           }
-        }, null, 8 /* PROPS */, _hoisted_158), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.technical_specification[header][nested_key][attribute_key][0]]])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+        }, null, 8 /* PROPS */, _hoisted_157), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.technical_specification[header][nested_key][attribute_key][0]]])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
       }), 256 /* UNKEYED_FRAGMENT */))])])]);
     }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications end")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : CLOSE "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : OPEN "), $data.form.vin_company == '2' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_159, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [_cache[163] || (_cache[163] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications end")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : CLOSE "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : OPEN "), $data.form.vin_company == '2' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_158, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_159, [_cache[162] || (_cache[162] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     id: "technical_specifications_2",
     "data-toggle": "collapse",
     role: "button",
@@ -136633,24 +136611,24 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-chalkboard align-middle"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "align-middle"
-  }, "Technical Specifications")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_163, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_164, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.technical_specification, function (value, key) {
+  }, "Technical Specifications")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_163, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.technical_specification, function (value, key) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: key
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_165, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_164, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
         "class": "d-inline-block mr-2",
         key: nested_key
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
         "for": nested_key
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_166)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_165)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "text",
         id: nested_key,
         "onUpdate:modelValue": function onUpdateModelValue($event) {
           return $data.technical_specification[key][nested_key] = $event;
         }
-      }, null, 8 /* PROPS */, _hoisted_167), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.technical_specification[key][nested_key]]])])]);
+      }, null, 8 /* PROPS */, _hoisted_166), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.technical_specification[key][nested_key]]])])]);
     }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), $data.form.vin_company == '2' || Object.keys($data.optional).length !== 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [_cache[164] || (_cache[164] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Technical Specifications Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), $data.form.vin_company == '2' || Object.keys($data.optional).length !== 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [_cache[163] || (_cache[163] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     id: "optional_header",
     "data-toggle": "collapse",
     role: "button",
@@ -136664,14 +136642,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bx bx-chalkboard align-middle"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "align-middle"
-  }, "Vehicle Options")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_171, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_173, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.optional, function (value, key) {
+  }, "Vehicle Options")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_171, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_172, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.optional, function (value, key) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: key
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_174, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_173, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(key), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(value, function (nested_value, nested_key) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
         "class": "d-inline-block mr-2",
         key: 'optional_' + nested_key
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_175, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "checkbox",
         id: 'optional_' + nested_key,
         "class": "checkbox-input",
@@ -136680,11 +136658,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         },
         "true-value": '1',
         "false-value": '0'
-      }, null, 8 /* PROPS */, _hoisted_176), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.optional[key][nested_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+      }, null, 8 /* PROPS */, _hoisted_175), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.optional[key][nested_key]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
         "for": 'optional_' + nested_key
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_177)])]);
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(nested_key), 9 /* TEXT, PROPS */, _hoisted_176)])]);
     }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Custom Feature Collapsable Section : OPEN "), $data.custom_feature_count > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_178, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_179, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.custom_feature_count, function (n) {
+  }), 128 /* KEYED_FRAGMENT */))])])])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Standard Collapsable Section : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Custom Feature Collapsable Section : OPEN "), $data.custom_feature_count > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_177, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_178, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(this.custom_feature_count, function (n) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       "class": "zd-cf-item",
       "data-repeater-item": "features",
@@ -136696,7 +136674,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $data.form.custom_features[n - 1] = $event;
       },
       name: "custom[0][features]"
-    }, null, 8 /* PROPS */, _hoisted_180), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.custom_features[n - 1]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, 8 /* PROPS */, _hoisted_179), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.custom_features[n - 1]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       "class": "btn btn-danger zd-cf-remove",
       onClick: function onClick($event) {
         $data.form.custom_features.splice(n - 1, 1);
@@ -136705,92 +136683,92 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "data-repeater-delete": "",
       type: "button",
       title: "Remove feature"
-    }, _toConsumableArray(_cache[165] || (_cache[165] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, _toConsumableArray(_cache[164] || (_cache[164] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-x"
-    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_181)]);
-  }), 128 /* KEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Custom Feature Collapsable Section : CLOSE ")])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Syndication  form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_182, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_183, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_184, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_185, [_cache[175] || (_cache[175] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_180)]);
+  }), 128 /* KEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Custom Feature Collapsable Section : CLOSE ")])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Syndication  form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_181, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_182, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_183, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_184, [_cache[174] || (_cache[174] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title"
-  }, "Syndication")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_186, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_187, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_188, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_189, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_190, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" kijiji category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_191, _toConsumableArray(_cache[167] || (_cache[167] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Kijiji Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_192, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Syndication")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_185, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_186, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_187, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_188, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_189, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" kijiji category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_190, _toConsumableArray(_cache[166] || (_cache[166] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Kijiji Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_191, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[68] || (_cache[68] = function ($event) {
+    "onUpdate:modelValue": _cache[67] || (_cache[67] = function ($event) {
       return $data.form.kijiji_category = $event;
     }),
     id: "kijiji_category",
     name: "Kijiji Category"
-  }, [_cache[168] || (_cache[168] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[167] || (_cache[167] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: ""
   }, " Select Kijiji Category ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_kijiji_categories, function (category) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: category.value,
       key: category.index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_193);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.kijiji_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : kijiji category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" kijijinpv category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_194, _toConsumableArray(_cache[169] || (_cache[169] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Kijiji Commercial Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiNpvCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_195, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_192);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.kijiji_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : kijiji category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" kijijinpv category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_193, _toConsumableArray(_cache[168] || (_cache[168] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Kijiji Commercial Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiNpvCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_194, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[69] || (_cache[69] = function ($event) {
+    "onUpdate:modelValue": _cache[68] || (_cache[68] = function ($event) {
       return $data.form.kijijinpv_category = $event;
     }),
     id: "kijijinpv_category",
     name: "Kijiji Commercial Category"
-  }, [_cache[170] || (_cache[170] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[169] || (_cache[169] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: ""
   }, " Select Kijiji Commercial Category ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_kijijinpv_categories, function (category) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: category.value,
       key: category.index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_196);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.kijijinpv_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiNpvCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : kijijinpv category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" autotrader category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_197, _toConsumableArray(_cache[171] || (_cache[171] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Autotrader Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showAutoTraderCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_198, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_195);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.kijijinpv_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showKijijiNpvCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : kijijinpv category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" autotrader category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_196, _toConsumableArray(_cache[170] || (_cache[170] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Autotrader Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showAutoTraderCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_197, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[70] || (_cache[70] = function ($event) {
+    "onUpdate:modelValue": _cache[69] || (_cache[69] = function ($event) {
       return $data.form.autotrader_category = $event;
     }),
     id: "autotrader_category",
     name: "Autotrader Category"
-  }, [_cache[172] || (_cache[172] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[171] || (_cache[171] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: ""
   }, " Select Autotrader Category ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_autotrader_categories, function (category) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: category.value,
       key: category.index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_199);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.autotrader_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showAutoTraderCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : autotrader category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" facebook category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_200, _toConsumableArray(_cache[173] || (_cache[173] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Facebook Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showFacebookCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_201, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_198);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.autotrader_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showAutoTraderCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : autotrader category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" facebook category "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_199, _toConsumableArray(_cache[172] || (_cache[172] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Facebook Category", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showFacebookCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_200, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control",
-    "onUpdate:modelValue": _cache[71] || (_cache[71] = function ($event) {
+    "onUpdate:modelValue": _cache[70] || (_cache[70] = function ($event) {
       return $data.form.facebook_category = $event;
     }),
     id: "facebook_category",
     name: "Facebook Category"
-  }, [_cache[174] || (_cache[174] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[173] || (_cache[173] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: ""
   }, " Select Facebook Category ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_facebook_categories, function (category) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: category.value,
       key: category.index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_202);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.facebook_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showFacebookCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : facebook category ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_203, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_204, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_205, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.active_syndication, function (syndication_company) {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(category.name), 9 /* TEXT, PROPS */, _hoisted_201);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.facebook_category]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.showFacebookCategory]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end : facebook category ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_202, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_203, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_204, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.active_syndication, function (syndication_company) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
       "class": "main-syndi-cation zd-syn-item",
       key: syndication_company.slug
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_206, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_205, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "checkbox",
       "class": "checkbox-input",
       id: syndication_company.slug + '_syndication',
-      "onUpdate:modelValue": _cache[72] || (_cache[72] = function ($event) {
+      "onUpdate:modelValue": _cache[71] || (_cache[71] = function ($event) {
         return $data.form.syndication = $event;
       }),
       value: syndication_company.slug
-    }, null, 8 /* PROPS */, _hoisted_207), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.syndication]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }, null, 8 /* PROPS */, _hoisted_206), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.syndication]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
       "for": syndication_company.slug + '_syndication'
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
       src: $options.checkForImageUrlOfSyndication(syndication_company.slug),
       alt: syndication_company.label,
       "class": "syndi-cation-icon"
-    }, null, 8 /* PROPS */, _hoisted_209)], 8 /* PROPS */, _hoisted_208)])])]);
+    }, null, 8 /* PROPS */, _hoisted_208)], 8 /* PROPS */, _hoisted_207)])])]);
   }), 128 /* KEYED_FRAGMENT */))])])])])])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_re_writer, {
     vehicle_description: $data.form.vehicle_description
   }, null, 8 /* PROPS */, ["vehicle_description"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" // Syndication  form layout section end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_inventory_vehicle_description_template), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_i_n_decoder, {
@@ -139921,8 +139899,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Created " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.displayCreatedAt), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Modified " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.displayLastSync), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" 3. Primary Action Buttons "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     to: {
       name: 'deal-create',
-      params: {
-        preselected_stock_no: $options.displayStockNo !== '—' ? $options.displayStockNo : ''
+      query: {
+        stock_no: $options.displayStockNo !== '—' ? $options.displayStockNo : ''
       }
     },
     "class": "zd-pv-btn zd-pv-btn--primary"
@@ -147999,7 +147977,7 @@ var _hoisted_54 = {
 };
 var _hoisted_55 = ["disabled"];
 var _hoisted_56 = {
-  "class": "modal fade",
+  "class": "modal fade zd-cfx-modal",
   id: "carfaxRequestModal",
   tabindex: "-1",
   role: "dialog",
@@ -148664,9 +148642,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-label": "Close"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "aria-hidden": "true"
-  }, "×")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Header : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Body : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Logos Row "), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"text-center w-100 my-50\"><img src=\"https://zopsoftware.com/dist/app-assets/images/logo/zop-logo.png\" alt=\"Zop\" style=\"height:40px;\"><div class=\"integration-connector mx-1 d-inline\"><span class=\"connector-line\"></span><span class=\"connector-icon\">↔</span><span class=\"connector-line\"></span></div><img src=\"https://zopsoftware-asset.b-cdn.net/phaeton/themes/theme-1/images/CFC-Logo_small.png\" alt=\"Carfax Canada\" style=\"height:40px;\"></div><h6 class=\"form-group col-md-12 font-italic\"> Get started with the integration by filling out the form below. </h6>", 2)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, "×")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Header : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Body : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Logos Row "), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"text-center w-100 my-50\"><img src=\"https://zopsoftware.com/dist/app-assets/images/logo/zop-logo.png\" alt=\"Zop\" style=\"height:40px;\"><div class=\"integration-connector mx-1 d-inline\"><span class=\"connector-line\"></span><span class=\"connector-icon\">↔</span><span class=\"connector-line\"></span></div><img src=\"https://zopsoftware-asset.b-cdn.net/phaeton/themes/theme-1/images/CFC-Logo_small.png\" alt=\"Carfax Canada\" style=\"height:40px;\"></div><p class=\"form-group col-md-12 zd-cfx-intro\"> Get started with the integration by filling out the form below. </p>", 2)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_integration_request_name"
-  }, "Name: ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["form-control", {
       'is-invalid': $data.carfax_integration_request_errors.hasOwnProperty('name')
@@ -148682,7 +148660,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Name"
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_62), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.carfax_integration_request_form.name]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Name : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Email : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [_cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_integration_request_email"
-  }, "Email: ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Email", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "email",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["form-control", {
       'is-invalid': $data.carfax_integration_request_errors.hasOwnProperty('email')
@@ -148698,7 +148676,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Email"
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_64), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.carfax_integration_request_form.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Email : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Phone : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [_cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_integration_request_phone"
-  }, "Phone: ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Phone", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "tel",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["form-control", {
       'is-invalid': $data.carfax_integration_request_errors.hasOwnProperty('phone')
@@ -148714,7 +148692,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Phone"
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_66), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.carfax_integration_request_form.phone]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Phone : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_integration_request_carfax_dealer_id"
-  }, "Carfax Dealer Id: ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Carfax Dealer ID ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["form-control", {
       'is-invalid': $data.carfax_integration_request_errors.hasOwnProperty('carfax_dealer_id')
@@ -148730,11 +148708,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     placeholder: "Carfax Dealer Id"
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_68), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.carfax_integration_request_form.carfax_dealer_id]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Name : END ")])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Body : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Footer : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": "btn btn-secondary",
+    "class": "btn zd-cfx-close",
     "data-dismiss": "modal"
   }, " Close ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": "btn btn-primary",
+    "class": "btn zd-cfx-send",
     onClick: _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.requestCarfaxIntegration && $options.requestCarfaxIntegration.apply($options, arguments);
     }, ["prevent"])),
@@ -193093,6 +193071,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.mjs");
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
 
 var routes = [{
   path: "/",
@@ -193264,7 +193248,13 @@ var routes = [{
   path: "/deal/create",
   name: "deal-create",
   component: (__webpack_require__(/*! ./components/Deal/View/DealManage */ "./public/src/components/Deal/View/DealManage.vue")["default"]),
-  props: true
+  // vue-router 4 drops non-path params, so the preselected stock / customer travel in the query
+  props: function props(route) {
+    return _objectSpread(_objectSpread({}, route.params), {}, {
+      preselected_stock_no: String(route.query.stock_no || route.params.preselected_stock_no || ""),
+      preselected_customer_id: route.query.customer_id || route.params.preselected_customer_id || ""
+    });
+  }
 }, {
   path: "/deal/update/:id",
   name: "deal-update",
@@ -219916,7 +219906,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Attachments tab. Scoped to #attachments-block-list.\n   ========================================================================== */\n#attachments-block-list {\n  /* No extra gap above and between the rows */\n  /* Carfax order card: smaller header and a one-line message */\n}\n#attachments-block-list .at-page {\n  padding: 8px 20px 12px;\n  color: #0f172a;\n}\n#attachments-block-list .at-card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  margin-bottom: 10px;\n  overflow: visible;\n}\n#attachments-block-list .at-card-head {\n  padding: 10px 18px;\n  margin-bottom: 0;\n  border-bottom: 1px solid #e2e8f0;\n}\n#attachments-block-list .at-title {\n  margin: 0;\n  font-size: 17.16px;\n  font-weight: 600;\n  color: #0f172a;\n}\n#attachments-block-list .at-list {\n  display: flex;\n  flex-direction: column;\n}\n#attachments-block-list .at-row {\n  display: grid;\n  grid-template-columns: minmax(200px, 260px) 1fr;\n  align-items: center;\n  gap: 16px;\n  padding: 7px 18px;\n  border-bottom: 1px solid #f1f5f9;\n  transition: background 0.15s;\n}\n#attachments-block-list .at-row:last-child {\n  border-bottom: 0;\n}\n#attachments-block-list .at-row:hover {\n  background: #f8fafc;\n}\n#attachments-block-list .at-row-label {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n#attachments-block-list .at-row-label label {\n  margin: 0;\n  font-size: 15.14px;\n  font-weight: 500;\n  color: #1e293b;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#attachments-block-list .at-icon {\n  width: 36px;\n  height: 36px;\n  flex-shrink: 0;\n  border-radius: 9px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 19.18px;\n}\n#attachments-block-list .at-icon--0 {\n  background: #eff6ff;\n  color: #2563eb;\n}\n#attachments-block-list .at-icon--1 {\n  background: #fff7ed;\n  color: #ea580c;\n}\n#attachments-block-list .at-icon--2 {\n  background: #ecfdf5;\n  color: #059669;\n}\n#attachments-block-list .at-icon--3 {\n  background: #f1f5f9;\n  color: #475569;\n}\n#attachments-block-list .at-icon--4 {\n  background: #f5f3ff;\n  color: #7c3aed;\n}\n#attachments-block-list .at-row-controls {\n  display: grid;\n  grid-template-columns: 170px minmax(0, 1fr) 132px;\n  align-items: center;\n  gap: 12px;\n}\n#attachments-block-list .at-check .form-check {\n  padding-left: 0;\n}\n#attachments-block-list .at-check .checkbox label {\n  font-size: 14.13px;\n  color: #475569;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#attachments-block-list .at-input {\n  min-width: 0;\n}\n#attachments-block-list .at-url {\n  display: flex;\n  gap: 8px;\n}\n#attachments-block-list .at-url .form-control {\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 36px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  font-size: 14.13px;\n  color: #0f172a;\n  box-shadow: none;\n}\n#attachments-block-list .at-url .form-control:focus {\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#attachments-block-list .at-file {\n  height: 36px;\n}\n#attachments-block-list .at-file .custom-file-input {\n  height: 36px;\n  cursor: pointer;\n}\n#attachments-block-list .at-file .custom-file-label {\n  height: 36px;\n  line-height: 34px;\n  padding: 0 12px;\n  border: 1px dashed #cbd5e1;\n  border-radius: 8px;\n  background: #f8fafc;\n  color: #475569;\n  font-size: 14.13px;\n  text-transform: none;\n  letter-spacing: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  box-shadow: none;\n}\n#attachments-block-list .at-file .custom-file-label::after {\n  height: 34px;\n  line-height: 34px;\n  padding: 0 12px;\n  border-left: 1px solid #e2e8f0;\n  border-radius: 0 8px 8px 0;\n  background: #ffffff;\n  color: #2563eb;\n  font-weight: 500;\n}\n#attachments-block-list .at-file:hover .custom-file-label {\n  border-color: #2563eb;\n  background: #eff6ff;\n}\n#attachments-block-list .at-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n  min-width: 110px;\n}\n#attachments-block-list .at-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  height: 36px;\n  padding: 0 12px;\n  border-radius: 8px;\n  font-size: 14.13px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  box-shadow: none !important;\n}\n#attachments-block-list .at-btn i {\n  font-size: 17.16px;\n  position: static;\n  top: 0;\n  line-height: 1;\n}\n#attachments-block-list .at-btn-primary {\n  background: #2563eb !important;\n  border: 1px solid #2563eb !important;\n  color: #ffffff !important;\n}\n#attachments-block-list .at-btn-primary:hover {\n  background: #1d4ed8 !important;\n}\n#attachments-block-list .at-btn-ghost {\n  background: #ffffff !important;\n  border: 1px solid #e2e8f0 !important;\n  color: #2563eb !important;\n}\n#attachments-block-list .at-btn-ghost:hover {\n  background: #eff6ff !important;\n  border-color: #bfdbfe !important;\n}\n#attachments-block-list .at-btn-danger {\n  width: 36px;\n  padding: 0;\n  background: #ffffff !important;\n  border: 1px solid #fecaca !important;\n  color: #dc2626 !important;\n}\n#attachments-block-list .at-btn-danger:hover {\n  background: #fef2f2 !important;\n}\n#attachments-block-list .at-card > form,\n#attachments-block-list .at-card .form-body {\n  margin: 0;\n  padding: 0;\n}\n#attachments-block-list .at-carfax {\n  margin-top: 0;\n}\n#attachments-block-list .at-carfax .card {\n  margin-top: 0 !important;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  overflow: hidden;\n}\n#attachments-block-list .at-carfax .card-header {\n  padding: 10px 18px !important;\n  margin-bottom: 0;\n}\n#attachments-block-list .at-carfax .card-title {\n  margin: 0;\n  font-size: 17.16px;\n  font-weight: 600;\n}\n#attachments-block-list .at-carfax .alert {\n  margin: 10px 18px;\n  padding: 8px 12px;\n  font-size: 14.13px;\n  line-height: 1.4;\n}\n#attachments-block-list .at-carfax .card-body {\n  padding: 0 18px 10px !important;\n}\n@media (max-width: 1199px) {\n#attachments-block-list .at-row {\n    grid-template-columns: 1fr;\n    gap: 10px;\n}\n}\n@media (max-width: 767px) {\n#attachments-block-list .at-row-controls {\n    grid-template-columns: 1fr;\n}\n#attachments-block-list .at-actions {\n    justify-content: flex-start;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Attachments tab. Scoped to #attachments-block-list.\n   ========================================================================== */\n#attachments-block-list {\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  color: #0f172a;\n  /* Carfax side card */\n  /* Carfax order card (history table) under the two columns */\n}\n#attachments-block-list .at-page {\n  padding: 8px 20px 14px;\n}\n#attachments-block-list .at-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 340px;\n  gap: 14px;\n  align-items: start;\n  margin-bottom: 10px;\n}\n#attachments-block-list .at-card {\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 14px;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);\n}\n#attachments-block-list .at-head {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 16px 20px;\n  border-bottom: 1px solid #eef2f6;\n}\n#attachments-block-list .at-head-icon {\n  color: #2563eb;\n  display: inline-flex;\n  width: 34px;\n  justify-content: center;\n}\n#attachments-block-list .at-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 700;\n}\n#attachments-block-list .at-sub {\n  margin: 1px 0 0;\n  font-size: 13.12px;\n  color: #64748b;\n}\n#attachments-block-list .at-list {\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n#attachments-block-list .at-item {\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#attachments-block-list .at-row {\n  display: grid;\n  grid-template-columns: minmax(200px, 1.1fr) minmax(0, 1.2fr) auto auto;\n  align-items: center;\n  gap: 14px;\n  padding: 10px 14px;\n  min-height: 64px;\n}\n#attachments-block-list .at-name {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n#attachments-block-list .at-ico {\n  flex: 0 0 auto;\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 26px;\n  color: #334155;\n}\n#attachments-block-list .at-ico--carfax {\n  background: #0b0f1a;\n  color: #fff;\n  border-radius: 8px;\n  font-size: 18px;\n  font-weight: 800;\n}\n#attachments-block-list .at-label {\n  font-weight: 700;\n  font-size: 14.13px;\n}\n#attachments-block-list .at-req {\n  background: #dbeafe;\n  color: #1d4ed8;\n  border-radius: 6px;\n  padding: 2px 9px;\n  font-size: 12.11px;\n  font-weight: 600;\n}\n#attachments-block-list .at-status {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n#attachments-block-list .at-ok {\n  color: #16a34a;\n  font-size: 20px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-none {\n  color: #94a3b8;\n  font-size: 18px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-file {\n  color: #1d4ed8;\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n#attachments-block-list .at-file:hover {\n  text-decoration: underline;\n}\n#attachments-block-list .at-nofile {\n  color: #64748b;\n}\n#attachments-block-list .at-btns {\n  display: flex;\n  gap: 10px;\n}\n#attachments-block-list .at-hidden {\n  display: none;\n}\n#attachments-block-list .at-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  font-weight: 600;\n  cursor: pointer;\n  border: 1px solid transparent;\n  white-space: nowrap;\n}\n#attachments-block-list .at-btn i {\n  font-size: 16px;\n}\n#attachments-block-list .at-btn--ghost {\n  background: #fff;\n  border-color: #dbe3ec;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-btn--ghost:hover {\n  background: #f1f5f9;\n}\n#attachments-block-list .at-btn--primary {\n  background: #2563eb;\n  color: #fff;\n}\n#attachments-block-list .at-btn--primary:hover {\n  background: #1d4ed8;\n}\n#attachments-block-list .at-tools {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding-left: 12px;\n  border-left: 1px solid #e2e8f0;\n  min-width: 118px;\n  justify-content: flex-end;\n}\n#attachments-block-list .at-tools-gap {\n  flex: 1;\n}\n#attachments-block-list .at-icon-btn {\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 0;\n  background: transparent;\n  border-radius: 8px;\n  font-size: 22px;\n  color: #1e293b;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-icon-btn:hover {\n  background: #e8eef7;\n  color: #0f172a;\n}\n#attachments-block-list .at-menu-wrap {\n  position: relative;\n}\n#attachments-block-list .at-menu {\n  position: absolute;\n  right: 0;\n  top: 38px;\n  z-index: 20;\n  min-width: 150px;\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);\n  padding: 4px;\n}\n#attachments-block-list .at-menu-item {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border: 0;\n  background: transparent;\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  color: #b91c1c;\n  cursor: pointer;\n  text-align: left;\n}\n#attachments-block-list .at-menu-item:hover:not(:disabled) {\n  background: #fef2f2;\n}\n#attachments-block-list .at-menu-item:disabled {\n  color: #94a3b8;\n  cursor: not-allowed;\n}\n#attachments-block-list .at-urlrow {\n  display: flex;\n  gap: 10px;\n  align-items: center;\n  padding: 0 14px 12px;\n}\n#attachments-block-list .at-urlinput {\n  flex: 1;\n  height: 36px;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 0 12px;\n  font-size: 13.5px;\n  background: #fff;\n}\n#attachments-block-list .at-urlinput:focus {\n  outline: 0;\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#attachments-block-list .at-side {\n  padding: 18px;\n}\n#attachments-block-list .at-side-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-bottom: 14px;\n}\n#attachments-block-list .at-side-head h4 {\n  margin: 0;\n  font-size: 17px;\n  font-weight: 700;\n}\n#attachments-block-list .at-conn {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  background: #dcfce7;\n  color: #166534;\n  border-radius: 8px;\n  padding: 9px 12px;\n  font-weight: 600;\n  font-size: 13.12px;\n}\n#attachments-block-list .at-conn i {\n  font-size: 20px;\n  color: #16a34a;\n}\n#attachments-block-list .at-conn--off {\n  background: #f1f5f9;\n  color: #475569;\n}\n#attachments-block-list .at-conn--off i {\n  color: #94a3b8;\n}\n#attachments-block-list .at-points {\n  list-style: none;\n  margin: 16px 2px 18px;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#attachments-block-list .at-points li {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 13.5px;\n}\n#attachments-block-list .at-points i {\n  color: #16a34a;\n  font-size: 20px;\n}\n#attachments-block-list .at-request {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  height: 40px;\n  border: 1px solid #93c5fd;\n  border-radius: 8px;\n  color: #1d4ed8;\n  font-weight: 600;\n  background: #fff;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-request:hover {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-carfax .card {\n  margin-top: 0 !important;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  overflow: hidden;\n}\n#attachments-block-list .at-carfax .card-header {\n  padding: 10px 18px !important;\n  margin-bottom: 0;\n}\n#attachments-block-list .at-carfax .card-title {\n  margin: 0;\n  font-size: 17.16px;\n  font-weight: 600;\n}\n#attachments-block-list .at-carfax .alert {\n  margin: 10px 18px;\n  padding: 8px 12px;\n  font-size: 14.13px;\n  line-height: 1.4;\n}\n#attachments-block-list .at-carfax .card-body {\n  padding: 0 18px 10px !important;\n}\n@media (max-width: 1199px) {\n#attachments-block-list .at-layout {\n    grid-template-columns: 1fr;\n}\n}\n@media (max-width: 991px) {\n#attachments-block-list .at-row {\n    grid-template-columns: 1fr;\n    gap: 10px;\n}\n#attachments-block-list .at-tools {\n    border-left: 0;\n    padding-left: 0;\n    justify-content: flex-start;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -220012,7 +220002,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Disclosures tab. Scoped to #disclosure-block-list.\n   Shared checklist design lives in assets/scss/_checklist-form.scss.\n   ========================================================================== */\n#disclosure-block-list .dc-page {\n  padding: 8px 20px 96px;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-header {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 16px;\n  flex-wrap: wrap;\n  margin-bottom: 16px;\n}\n#disclosure-block-list .dc-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 14px;\n  border-radius: 8px;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n}\n#disclosure-block-list .dc-btn i {\n  font-size: 16px;\n  position: static;\n  top: 0;\n}\n#disclosure-block-list .dc-btn-ghost {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  color: #475569;\n}\n#disclosure-block-list .dc-btn-ghost:hover {\n  background: #f8fafc;\n  color: #0f172a;\n  border-color: #cbd5e1;\n}\n#disclosure-block-list .dc-card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  padding: 16px 18px 18px;\n  margin-bottom: 16px;\n}\n#disclosure-block-list .dc-card-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 14px;\n  padding-bottom: 12px;\n  border-bottom: 1px solid #f1f5f9;\n}\n#disclosure-block-list .dc-card-icon {\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 17px;\n}\n#disclosure-block-list .dc-card-icon--0 {\n  background: #eff6ff;\n  color: #2563eb;\n}\n#disclosure-block-list .dc-card-icon--1 {\n  background: #f5f3ff;\n  color: #7c3aed;\n}\n#disclosure-block-list .dc-card-icon--2 {\n  background: #ecfdf5;\n  color: #059669;\n}\n#disclosure-block-list .dc-card-icon--3 {\n  background: #fff7ed;\n  color: #ea580c;\n}\n#disclosure-block-list .dc-card-title {\n  font-size: 15px;\n  font-weight: 600;\n  margin: 0;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-grid {\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  gap: 12px 16px;\n  align-items: start;\n}\n#disclosure-block-list .dc-item {\n  min-width: 0;\n  width: 100%;\n  max-width: 100%;\n  flex: none;\n  margin: 0 !important;\n  padding-left: 0;\n  padding-right: 0;\n  overflow: hidden;\n}\n#disclosure-block-list .dc-item--full {\n  grid-column: span 12;\n}\n#disclosure-block-list .dc-item--half {\n  grid-column: span 6;\n}\n#disclosure-block-list .dc-item--quarter {\n  grid-column: span 3;\n}\n@media (max-width: 1199px) {\n#disclosure-block-list .dc-item--quarter {\n    grid-column: span 6;\n}\n}\n@media (max-width: 767px) {\n#disclosure-block-list .dc-item--half,\n#disclosure-block-list .dc-item--quarter {\n    grid-column: span 12;\n}\n}\n#disclosure-block-list .dc-label {\n  display: block;\n  font-size: 12px;\n  font-weight: 500;\n  color: #475569;\n  margin-bottom: 6px;\n}\n#disclosure-block-list .dc-input,\n#disclosure-block-list .dc-select,\n#disclosure-block-list .dc-textarea {\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  box-sizing: border-box;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  font-size: 13px;\n  color: #0f172a;\n  background: #ffffff;\n  box-shadow: none;\n}\n#disclosure-block-list .dc-input:focus,\n#disclosure-block-list .dc-select:focus,\n#disclosure-block-list .dc-textarea:focus {\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#disclosure-block-list .dc-input,\n#disclosure-block-list .dc-select {\n  height: 36px;\n}\n#disclosure-block-list .dc-textarea {\n  min-height: 104px;\n  line-height: 1.55;\n  padding: 10px 12px;\n  resize: vertical;\n}\n#disclosure-block-list .dc-statement-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n}\n#disclosure-block-list .dc-statement-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dc-btn-sm {\n  height: 32px;\n  padding: 0 12px;\n  font-size: 12px;\n}\n#disclosure-block-list .dc-btn-sm i {\n  font-size: 15px;\n}\n#disclosure-block-list .dc-template-cta .btn {\n  height: 32px;\n  padding: 0 12px;\n  display: inline-flex;\n  align-items: center;\n  font-size: 12px;\n  border-radius: 8px;\n  background: #eff6ff !important;\n  border: 1px solid #bfdbfe !important;\n  color: #2563eb !important;\n  box-shadow: none !important;\n}\n#disclosure-block-list .dc-template-cta .btn i {\n  position: static;\n  top: 0;\n  font-size: 16px;\n}\n#disclosure-block-list .dc-template-cta .btn:hover {\n  background: #dbeafe !important;\n}\n#disclosure-block-list .dc-choice {\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: #f8fafc;\n  transition: border-color 0.15s, background 0.15s;\n}\n#disclosure-block-list .dc-choice-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dc-choice-text {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 180px;\n  min-width: 0;\n}\n#disclosure-block-list .dc-question {\n  font-size: 13px;\n  font-weight: 500;\n  color: #1e293b;\n}\n#disclosure-block-list .dc-choice .dc-select {\n  width: 180px;\n  flex-shrink: 0;\n}\n#disclosure-block-list .dc-segmented {\n  display: inline-flex;\n  flex-shrink: 0;\n  padding: 3px;\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  gap: 2px;\n}\n#disclosure-block-list .dc-seg-btn {\n  min-width: 46px;\n  height: 28px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s;\n}\n#disclosure-block-list .dc-seg-btn:hover {\n  background: #f1f5f9;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-seg-btn:focus {\n  outline: none;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);\n}\n#disclosure-block-list .dc-seg-btn.is-active {\n  color: #ffffff;\n}\n#disclosure-block-list .dc-seg-btn.is-yes {\n  background: #2563eb;\n}\n#disclosure-block-list .dc-seg-btn.is-no {\n  background: #334155;\n}\n#disclosure-block-list .dc-seg-btn.is-na {\n  background: #94a3b8;\n}\n#disclosure-block-list .dc-additional {\n  margin-top: 10px;\n  background: #ffffff;\n}\n#disclosure-block-list .dc-btn-primary {\n  background: #2563eb;\n  border: 1px solid #2563eb;\n  color: #ffffff;\n}\n#disclosure-block-list .dc-btn-primary:hover {\n  background: #1d4ed8;\n  border-color: #1d4ed8;\n  color: #ffffff;\n}\n#disclosure-block-list .dc-header--split {\n  justify-content: space-between;\n  align-items: flex-start;\n}\n#disclosure-block-list .dc-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-shrink: 0;\n}\n#disclosure-block-list .dc-notice {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  padding: 10px 14px;\n  border: 1px solid #fecaca;\n  border-radius: 10px;\n  background: #fef2f2;\n  color: #b91c1c;\n  font-size: 13px;\n  line-height: 1.5;\n}\n#disclosure-block-list .dc-notice i {\n  font-size: 17px;\n  margin-top: 1px;\n}\n#disclosure-block-list .dc-notice strong {\n  font-weight: 500;\n}\n#disclosure-block-list .dc-choice-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* Loading skeleton and empty state */\n#disclosures .dc-skeleton__card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  padding: 14px 16px;\n  margin-bottom: 12px;\n}\n#disclosures .dc-skeleton__row {\n  display: grid;\n  grid-template-columns: 180px minmax(0, 1fr);\n  gap: 16px;\n  align-items: center;\n  margin-top: 12px;\n}\n#disclosures .dc-sk {\n  display: block;\n  border-radius: 6px;\n  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);\n  background-size: 400% 100%;\n  animation: dc-shimmer 1.4s ease infinite;\n}\n#disclosures .dc-sk--title {\n  width: 200px;\n  height: 14px;\n}\n#disclosures .dc-sk--label {\n  width: 140px;\n  height: 12px;\n}\n#disclosures .dc-sk--box {\n  width: 100%;\n  height: 36px;\n}\n#disclosures .dc-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 220px;\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  color: #64748b;\n}\n#disclosures .dc-empty i {\n  font-size: 35.34px;\n  color: #cbd5e1;\n  margin-bottom: 6px;\n}\n#disclosures .dc-empty__title {\n  font-size: 16.15px;\n  font-weight: 600;\n  color: #0f172a;\n}\n@keyframes dc-shimmer {\n0% {\n    background-position: 100% 0;\n}\n100% {\n    background-position: 0 0;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Disclosures tab. Scoped to #disclosure-block-list.\n   Shared checklist design lives in assets/scss/_checklist-form.scss.\n   ========================================================================== */\n#disclosure-block-list .dc-page {\n  padding: 8px 20px 96px;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-header {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 16px;\n  flex-wrap: wrap;\n  margin-bottom: 16px;\n}\n#disclosure-block-list .dc-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 14px;\n  border-radius: 8px;\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n}\n#disclosure-block-list .dc-btn i {\n  font-size: 16px;\n  position: static;\n  top: 0;\n}\n#disclosure-block-list .dc-btn-ghost {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  color: #475569;\n}\n#disclosure-block-list .dc-btn-ghost:hover {\n  background: #f8fafc;\n  color: #0f172a;\n  border-color: #cbd5e1;\n}\n#disclosure-block-list .dc-card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  padding: 16px 18px 18px;\n  margin-bottom: 16px;\n}\n#disclosure-block-list .dc-card-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 14px;\n  padding-bottom: 12px;\n  border-bottom: 1px solid #f1f5f9;\n}\n#disclosure-block-list .dc-card-icon {\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 17px;\n}\n#disclosure-block-list .dc-card-icon--0 {\n  background: #eff6ff;\n  color: #2563eb;\n}\n#disclosure-block-list .dc-card-icon--1 {\n  background: #f5f3ff;\n  color: #7c3aed;\n}\n#disclosure-block-list .dc-card-icon--2 {\n  background: #ecfdf5;\n  color: #059669;\n}\n#disclosure-block-list .dc-card-icon--3 {\n  background: #fff7ed;\n  color: #ea580c;\n}\n#disclosure-block-list .dc-card-title {\n  font-size: 15px;\n  font-weight: 600;\n  margin: 0;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-grid {\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  gap: 12px 16px;\n  align-items: start;\n}\n#disclosure-block-list .dc-item {\n  min-width: 0;\n  width: 100%;\n  max-width: 100%;\n  flex: none;\n  margin: 0 !important;\n  padding-left: 0;\n  padding-right: 0;\n  overflow: hidden;\n}\n#disclosure-block-list .dc-item--full {\n  grid-column: span 12;\n}\n#disclosure-block-list .dc-item--half {\n  grid-column: span 6;\n}\n#disclosure-block-list .dc-item--quarter {\n  grid-column: span 3;\n}\n@media (max-width: 1199px) {\n#disclosure-block-list .dc-item--quarter {\n    grid-column: span 6;\n}\n}\n@media (max-width: 767px) {\n#disclosure-block-list .dc-item--half,\n#disclosure-block-list .dc-item--quarter {\n    grid-column: span 12;\n}\n}\n#disclosure-block-list .dc-label {\n  display: block;\n  font-size: 12px;\n  font-weight: 500;\n  color: #475569;\n  margin-bottom: 6px;\n}\n#disclosure-block-list .dc-input,\n#disclosure-block-list .dc-select,\n#disclosure-block-list .dc-textarea {\n  width: 100%;\n  min-width: 0;\n  max-width: 100%;\n  box-sizing: border-box;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  font-size: 13px;\n  color: #0f172a;\n  background: #ffffff;\n  box-shadow: none;\n}\n#disclosure-block-list .dc-input:focus,\n#disclosure-block-list .dc-select:focus,\n#disclosure-block-list .dc-textarea:focus {\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#disclosure-block-list .dc-input,\n#disclosure-block-list .dc-select {\n  height: 36px;\n}\n#disclosure-block-list .dc-textarea {\n  min-height: 104px;\n  line-height: 1.55;\n  padding: 10px 12px;\n  resize: vertical;\n}\n#disclosure-block-list .dc-statement-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  margin-bottom: 8px;\n}\n#disclosure-block-list .dc-statement-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dc-btn-sm {\n  height: 32px;\n  padding: 0 12px;\n  font-size: 12px;\n}\n#disclosure-block-list .dc-btn-sm i {\n  font-size: 15px;\n}\n#disclosure-block-list .dc-template-cta .btn {\n  height: 32px;\n  padding: 0 12px;\n  display: inline-flex;\n  align-items: center;\n  font-size: 12px;\n  border-radius: 8px;\n  background: #eff6ff !important;\n  border: 1px solid #bfdbfe !important;\n  color: #2563eb !important;\n  box-shadow: none !important;\n}\n#disclosure-block-list .dc-template-cta .btn i {\n  position: static;\n  top: 0;\n  font-size: 16px;\n}\n#disclosure-block-list .dc-template-cta .btn:hover {\n  background: #dbeafe !important;\n}\n#disclosure-block-list .dc-choice {\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  padding: 10px 12px;\n  background: #f8fafc;\n  transition: border-color 0.15s, background 0.15s;\n}\n#disclosure-block-list .dc-choice-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dc-choice-text {\n  display: flex;\n  flex-direction: column;\n  flex: 1 1 180px;\n  min-width: 0;\n}\n#disclosure-block-list .dc-question {\n  font-size: 13px;\n  font-weight: 500;\n  color: #1e293b;\n}\n#disclosure-block-list .dc-choice .dc-select {\n  width: 180px;\n  flex-shrink: 0;\n}\n#disclosure-block-list .dc-segmented {\n  display: inline-flex;\n  flex-shrink: 0;\n  padding: 3px;\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  gap: 2px;\n}\n#disclosure-block-list .dc-seg-btn {\n  min-width: 46px;\n  height: 28px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s;\n}\n#disclosure-block-list .dc-seg-btn:hover {\n  background: #f1f5f9;\n  color: #0f172a;\n}\n#disclosure-block-list .dc-seg-btn:focus {\n  outline: none;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);\n}\n#disclosure-block-list .dc-seg-btn.is-active {\n  color: #ffffff;\n}\n#disclosure-block-list .dc-seg-btn.is-yes {\n  background: #2563eb;\n}\n#disclosure-block-list .dc-seg-btn.is-no {\n  background: #334155;\n}\n#disclosure-block-list .dc-seg-btn.is-na {\n  background: #94a3b8;\n}\n#disclosure-block-list .dc-additional {\n  margin-top: 10px;\n  background: #ffffff;\n}\n#disclosure-block-list .dc-btn-primary {\n  background: #2563eb;\n  border: 1px solid #2563eb;\n  color: #ffffff;\n}\n#disclosure-block-list .dc-btn-primary:hover {\n  background: #1d4ed8;\n  border-color: #1d4ed8;\n  color: #ffffff;\n}\n#disclosure-block-list .dc-header--split {\n  justify-content: space-between;\n  align-items: flex-start;\n}\n#disclosure-block-list .dc-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-shrink: 0;\n}\n#disclosure-block-list .dc-notice {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  padding: 10px 14px;\n  border: 1px solid #fecaca;\n  border-radius: 10px;\n  background: #fef2f2;\n  color: #b91c1c;\n  font-size: 13px;\n  line-height: 1.5;\n}\n#disclosure-block-list .dc-notice i {\n  font-size: 17px;\n  margin-top: 1px;\n}\n#disclosure-block-list .dc-notice strong {\n  font-weight: 500;\n}\n#disclosure-block-list .dc-choice-stack {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* Loading skeleton and empty state */\n#disclosures .dc-skeleton__card {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  padding: 14px 16px;\n  margin-bottom: 12px;\n}\n#disclosures .dc-skeleton__row {\n  display: grid;\n  grid-template-columns: 180px minmax(0, 1fr);\n  gap: 16px;\n  align-items: center;\n  margin-top: 12px;\n}\n#disclosures .dc-sk {\n  display: block;\n  border-radius: 6px;\n  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);\n  background-size: 400% 100%;\n  animation: dc-shimmer 1.4s ease infinite;\n}\n#disclosures .dc-sk--title {\n  width: 200px;\n  height: 14px;\n}\n#disclosures .dc-sk--label {\n  width: 140px;\n  height: 12px;\n}\n#disclosures .dc-sk--box {\n  width: 100%;\n  height: 36px;\n}\n#disclosures .dc-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 220px;\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  color: #64748b;\n}\n#disclosures .dc-empty i {\n  font-size: 35.34px;\n  color: #cbd5e1;\n  margin-bottom: 6px;\n}\n#disclosures .dc-empty__title {\n  font-size: 16.15px;\n  font-weight: 600;\n  color: #0f172a;\n}\n\n/* ===== Disclosures tab: compact tile layout ===== */\n#disclosure-block-list .dcx {\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  color: #0f172a;\n  --dc-border: #e2e8f0;\n  --dc-muted: #64748b;\n  --dc-blue: #2563eb;\n}\n#disclosure-block-list .dcx .dcx-top {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 300px;\n  gap: 12px;\n  margin-bottom: 12px;\n  align-items: stretch;\n}\n#disclosure-block-list .dcx .dcx-card {\n  background: #fff;\n  border: 1px solid var(--dc-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#disclosure-block-list .dcx .dcx-head {\n  padding: 16px 18px;\n}\n#disclosure-block-list .dcx .dcx-head-row {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 14px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dcx .dcx-head-text h3 {\n  margin: 0;\n  font-size: 20px;\n  font-weight: 700;\n}\n#disclosure-block-list .dcx .dcx-head-text p {\n  margin: 2px 0 0;\n  color: var(--dc-muted);\n  font-size: 13.12px;\n}\n#disclosure-block-list .dcx .dcx-tools {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n}\n#disclosure-block-list .dcx .dcx-toggle {\n  display: inline-flex;\n  background: #f1f5f9;\n  border-radius: 999px;\n  padding: 3px;\n  border: 1px solid var(--dc-border);\n}\n#disclosure-block-list .dcx .dcx-toggle button {\n  border: 0;\n  background: transparent;\n  border-radius: 999px;\n  padding: 6px 16px;\n  font-weight: 600;\n  font-size: 13.12px;\n  color: #334155;\n  cursor: pointer;\n}\n#disclosure-block-list .dcx .dcx-toggle button.on {\n  background: var(--dc-blue);\n  color: #fff;\n}\n#disclosure-block-list .dcx .dcx-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border: 1px solid var(--dc-border);\n  border-radius: 8px;\n  background: #fff;\n  color: #1d4ed8;\n  font-weight: 600;\n  font-size: 13.12px;\n  cursor: pointer;\n  text-decoration: none;\n}\n#disclosure-block-list .dcx .dcx-btn i {\n  font-size: 16px;\n}\n#disclosure-block-list .dcx .dcx-btn:hover {\n  background: #f1f5f9;\n  color: #1d4ed8;\n}\n#disclosure-block-list .dcx .dcx-complete {\n  margin-top: 14px;\n  border-top: 1px solid #eef2f6;\n  padding-top: 12px;\n}\n#disclosure-block-list .dcx .dcx-complete label {\n  display: block;\n  font-weight: 700;\n  margin-bottom: 6px;\n}\n#disclosure-block-list .dcx .dcx-textarea {\n  width: 100%;\n  min-height: 84px;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 10px 12px;\n  font-size: 14.13px;\n  resize: vertical;\n  background: #fff;\n}\n#disclosure-block-list .dcx .dcx-textarea:focus {\n  outline: 0;\n  border-color: var(--dc-blue);\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#disclosure-block-list .dcx .dcx-summary {\n  padding: 14px;\n  background: #f8fafc;\n}\n#disclosure-block-list .dcx .dcx-summary-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-weight: 700;\n  font-size: 15px;\n  padding: 10px 12px;\n  background: #f1f5f9;\n  border-radius: 10px;\n}\n#disclosure-block-list .dcx .dcx-summary-title i {\n  color: var(--dc-blue);\n  font-size: 20px;\n}\n#disclosure-block-list .dcx .dcx-summary-row {\n  display: flex;\n  gap: 18px;\n  padding: 14px 6px 4px;\n  font-size: 13.12px;\n  font-weight: 600;\n}\n#disclosure-block-list .dcx .dcx-summary-row span {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n#disclosure-block-list .dcx .dcx-summary-row .ok i {\n  color: #16a34a;\n  font-size: 20px;\n}\n#disclosure-block-list .dcx .dcx-summary-row .na {\n  color: var(--dc-muted);\n}\n#disclosure-block-list .dcx .dcx-summary-row .na i {\n  font-size: 20px;\n}\n#disclosure-block-list .dcx .dcx-grid {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(0, 1fr));\n  gap: 10px;\n}\n#disclosure-block-list .dcx .dcx-tile {\n  background: #f8fafc;\n  border: 1px solid var(--dc-border);\n  border-radius: 12px;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);\n  padding: 8px 14px;\n  min-height: 66px;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 6px;\n}\n#disclosure-block-list .dcx .dcx-tile-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n}\n#disclosure-block-list .dcx .dcx-q {\n  font-weight: 700;\n  font-size: 14.13px;\n  color: #0f172a;\n  line-height: 1.25;\n  min-width: 0;\n}\n#disclosure-block-list .dcx .dcx-seg {\n  display: inline-flex;\n  flex: 0 0 auto;\n  border: 1px solid var(--dc-border);\n  border-radius: 999px;\n  background: #fff;\n  padding: 2px;\n  gap: 3px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);\n}\n#disclosure-block-list .dcx .dcx-seg-btn {\n  border: 1.5px solid transparent;\n  background: transparent;\n  border-radius: 999px;\n  padding: 5px 14px;\n  font-size: 13.12px;\n  font-weight: 500;\n  color: #475569;\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s;\n  position: relative;\n}\n#disclosure-block-list .dcx .dcx-seg-btn:not(:first-child):not(.is-active):not(.is-active + .dcx-seg-btn)::before {\n  content: \"\";\n  position: absolute;\n  left: -2px;\n  top: 22%;\n  height: 56%;\n  width: 1px;\n  background: #dbe3ec;\n}\n#disclosure-block-list .dcx .dcx-seg-btn:hover:not(.is-active) {\n  background: #f1f5f9;\n}\n#disclosure-block-list .dcx .dcx-seg-btn:focus, #disclosure-block-list .dcx .dcx-seg-btn:focus-visible, #disclosure-block-list .dcx .dcx-seg-btn:active {\n  outline: none !important;\n  box-shadow: none !important;\n}\n#disclosure-block-list .dcx .dcx-seg-btn.is-active {\n  font-weight: 700;\n}\n#disclosure-block-list .dcx .dcx-seg-btn.is-active.is-yes {\n  background: #dcfce7 !important;\n  border: 1.5px solid #22c55e !important;\n  color: #15803d !important;\n}\n#disclosure-block-list .dcx .dcx-seg-btn.is-active.is-no {\n  background: #fee2e2 !important;\n  border: 1.5px solid #ef4444 !important;\n  color: #b91c1c !important;\n}\n#disclosure-block-list .dcx .dcx-seg-btn.is-active.is-na {\n  background: #eaf1ff !important;\n  border: 1.5px solid #3b82f6 !important;\n  color: #1d4ed8 !important;\n}\n#disclosure-block-list .dcx .dcx-ctl {\n  flex: 0 1 200px;\n  min-width: 120px;\n}\n#disclosure-block-list .dcx .dcx-input {\n  width: 100%;\n  height: 36px;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 0 10px;\n  font-size: 13.5px;\n  background: #fff;\n}\n#disclosure-block-list .dcx .dcx-input:focus {\n  outline: 0;\n  border-color: var(--dc-blue);\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#disclosure-block-list .dcx .dcx-additional {\n  height: 34px;\n}\n#disclosure-block-list .dcx .dcx-none {\n  grid-column: 1/-1;\n  text-align: center;\n  color: var(--dc-muted);\n  padding: 28px 0;\n  background: #fff;\n  border: 1px dashed var(--dc-border);\n  border-radius: 12px;\n}\n@media (max-width: 1399.98px) {\n#disclosure-block-list .dcx .dcx-grid {\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n}\n@media (max-width: 1099.98px) {\n#disclosure-block-list .dcx .dcx-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n}\n#disclosure-block-list .dcx .dcx-top {\n    grid-template-columns: 1fr;\n}\n}\n@media (max-width: 699.98px) {\n#disclosure-block-list .dcx .dcx-grid {\n    grid-template-columns: 1fr;\n}\n}\n@keyframes dc-shimmer {\n0% {\n    background-position: 100% 0;\n}\n100% {\n    background-position: 0 0;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -220108,7 +220098,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, ":root {\n  --vs-colors--lightest: rgba(60, 60, 60, 0.26);\n  --vs-colors--light: rgba(60, 60, 60, 0.5);\n  --vs-colors--dark: #333;\n  --vs-colors--darkest: rgba(0, 0, 0, 0.15);\n  --vs-search-input-color: inherit;\n  --vs-search-input-placeholder-color: inherit;\n  --vs-font-size: 1rem;\n  --vs-line-height: 1.4;\n  --vs-state-disabled-bg: rgb(248, 248, 248);\n  --vs-state-disabled-color: var(--vs-colors--light);\n  --vs-state-disabled-controls-color: var(--vs-colors--light);\n  --vs-state-disabled-cursor: not-allowed;\n  --vs-border-color: var(--vs-colors--lightest);\n  --vs-border-width: 1px;\n  --vs-border-style: solid;\n  --vs-border-radius: 4px;\n  --vs-actions-padding: 4px 6px 0 3px;\n  --vs-controls-color: var(--vs-colors--light);\n  --vs-controls-size: 1;\n  --vs-controls--deselect-text-shadow: 0 1px 0 #fff;\n  --vs-selected-bg: #f0f0f0;\n  --vs-selected-color: var(--vs-colors--dark);\n  --vs-selected-border-color: var(--vs-border-color);\n  --vs-selected-border-style: var(--vs-border-style);\n  --vs-selected-border-width: var(--vs-border-width);\n  --vs-dropdown-bg: #fff;\n  --vs-dropdown-color: inherit;\n  --vs-dropdown-z-index: 1000;\n  --vs-dropdown-min-width: 160px;\n  --vs-dropdown-max-height: 350px;\n  --vs-dropdown-box-shadow: 0px 3px 6px 0px var(--vs-colors--darkest);\n  --vs-dropdown-option-bg: #000;\n  --vs-dropdown-option-color: var(--vs-dropdown-color);\n  --vs-dropdown-option-padding: 3px 20px;\n  --vs-dropdown-option--active-bg: #5897fb;\n  --vs-dropdown-option--active-color: #fff;\n  --vs-dropdown-option--deselect-bg: #fb5858;\n  --vs-dropdown-option--deselect-color: #fff;\n  --vs-transition-timing-function: cubic-bezier(1, -0.115, 0.975, 0.855);\n  --vs-transition-duration: 0.15s;\n}\n.v-select {\n  position: relative;\n  font-family: inherit;\n}\n.v-select,\n.v-select * {\n  box-sizing: border-box;\n}\n:root {\n  --vs-transition-timing-function: cubic-bezier(1, 0.5, 0.8, 1);\n  --vs-transition-duration: 0.15s;\n}\n@keyframes vSelectSpinner {\n0% {\n    transform: rotate(0);\n}\nto {\n    transform: rotate(360deg);\n}\n}\n.vs__fade-enter-active,\n.vs__fade-leave-active {\n  pointer-events: none;\n  transition: opacity var(--vs-transition-duration) var(--vs-transition-timing-function);\n}\n.vs__fade-enter,\n.vs__fade-leave-to {\n  opacity: 0;\n}\n:root {\n  --vs-disabled-bg: var(--vs-state-disabled-bg);\n  --vs-disabled-color: var(--vs-state-disabled-color);\n  --vs-disabled-cursor: var(--vs-state-disabled-cursor);\n}\n.vs--disabled .vs__dropdown-toggle,\n.vs--disabled .vs__clear,\n.vs--disabled .vs__search,\n.vs--disabled .vs__selected,\n.vs--disabled .vs__open-indicator {\n  cursor: var(--vs-disabled-cursor);\n  background-color: var(--vs-disabled-bg);\n}\n.v-select[dir=rtl] .vs__actions {\n  padding: 0 3px 0 6px;\n}\n.v-select[dir=rtl] .vs__clear {\n  margin-left: 6px;\n  margin-right: 0;\n}\n.v-select[dir=rtl] .vs__deselect {\n  margin-left: 0;\n  margin-right: 2px;\n}\n.v-select[dir=rtl] .vs__dropdown-menu {\n  text-align: right;\n}\n.vs__dropdown-toggle {\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  display: flex;\n  padding: 0 0 4px;\n  background: none;\n  border: var(--vs-border-width) var(--vs-border-style) var(--vs-border-color);\n  border-radius: var(--vs-border-radius);\n  white-space: normal;\n}\n.vs__selected-options {\n  display: flex;\n  flex-basis: 100%;\n  flex-grow: 1;\n  flex-wrap: wrap;\n  padding: 0 2px;\n  position: relative;\n}\n.vs__actions {\n  display: flex;\n  align-items: center;\n  padding: var(--vs-actions-padding);\n}\n.vs--searchable .vs__dropdown-toggle {\n  cursor: text;\n}\n.vs--unsearchable .vs__dropdown-toggle {\n  cursor: pointer;\n}\n.vs--open .vs__dropdown-toggle {\n  border-bottom-color: transparent;\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.vs__open-indicator {\n  fill: var(--vs-controls-color);\n  transform: scale(var(--vs-controls-size));\n  transition: transform var(--vs-transition-duration) var(--vs-transition-timing-function);\n  transition-timing-function: var(--vs-transition-timing-function);\n}\n.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(var(--vs-controls-size));\n}\n.vs--loading .vs__open-indicator {\n  opacity: 0;\n}\n.vs__clear {\n  fill: var(--vs-controls-color);\n  padding: 0;\n  border: 0;\n  background-color: transparent;\n  cursor: pointer;\n  margin-right: 8px;\n}\n.vs__dropdown-menu {\n  display: block;\n  box-sizing: border-box;\n  position: absolute;\n  top: calc(100% - var(--vs-border-width));\n  left: 0;\n  z-index: var(--vs-dropdown-z-index);\n  padding: 5px 0;\n  margin: 0;\n  width: 100%;\n  max-height: var(--vs-dropdown-max-height);\n  min-width: var(--vs-dropdown-min-width);\n  overflow-y: auto;\n  box-shadow: var(--vs-dropdown-box-shadow);\n  border: var(--vs-border-width) var(--vs-border-style) var(--vs-border-color);\n  border-top-style: none;\n  border-radius: 0 0 var(--vs-border-radius) var(--vs-border-radius);\n  text-align: left;\n  list-style: none;\n  background: var(--vs-dropdown-bg);\n  color: var(--vs-dropdown-color);\n}\n.vs__no-options {\n  text-align: center;\n}\n.vs__dropdown-option {\n  line-height: 1.42857143;\n  display: block;\n  padding: var(--vs-dropdown-option-padding);\n  clear: both;\n  color: var(--vs-dropdown-option-color);\n  white-space: nowrap;\n  cursor: pointer;\n}\n.vs__dropdown-option--highlight {\n  background: var(--vs-dropdown-option--active-bg);\n  color: var(--vs-dropdown-option--active-color);\n}\n.vs__dropdown-option--deselect {\n  background: var(--vs-dropdown-option--deselect-bg);\n  color: var(--vs-dropdown-option--deselect-color);\n}\n.vs__dropdown-option--disabled {\n  background: var(--vs-state-disabled-bg);\n  color: var(--vs-state-disabled-color);\n  cursor: var(--vs-state-disabled-cursor);\n}\n.vs__selected {\n  display: flex;\n  align-items: center;\n  background-color: var(--vs-selected-bg);\n  border: var(--vs-selected-border-width) var(--vs-selected-border-style) var(--vs-selected-border-color);\n  border-radius: var(--vs-border-radius);\n  color: var(--vs-selected-color);\n  line-height: var(--vs-line-height);\n  margin: 4px 2px 0;\n  padding: 0 0.25em;\n  z-index: 0;\n}\n.vs__deselect {\n  display: inline-flex;\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  margin-left: 4px;\n  padding: 0;\n  border: 0;\n  cursor: pointer;\n  background: none;\n  fill: var(--vs-controls-color);\n  text-shadow: var(--vs-controls--deselect-text-shadow);\n}\n.vs--single .vs__selected {\n  background-color: transparent;\n  border-color: transparent;\n}\n.vs--single.vs--open .vs__selected,\n.vs--single.vs--loading .vs__selected {\n  position: absolute;\n  opacity: 0.4;\n}\n.vs--single.vs--searching .vs__selected {\n  display: none;\n}\n.vs__search::-webkit-search-cancel-button {\n  display: none;\n}\n.vs__search::-webkit-search-decoration,\n.vs__search::-webkit-search-results-button,\n.vs__search::-webkit-search-results-decoration,\n.vs__search::-ms-clear {\n  display: none;\n}\n.vs__search,\n.vs__search:focus {\n  color: var(--vs-search-input-color);\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  line-height: var(--vs-line-height);\n  font-size: var(--vs-font-size);\n  border: 1px solid transparent;\n  border-left: none;\n  outline: none;\n  margin: 4px 0 0;\n  padding: 0 7px;\n  background: none;\n  box-shadow: none;\n  width: 0;\n  max-width: 100%;\n  flex-grow: 1;\n  z-index: 1;\n}\n.vs__search::-moz-placeholder {\n  color: var(--vs-search-input-placeholder-color);\n}\n.vs__search::placeholder {\n  color: var(--vs-search-input-placeholder-color);\n}\n.vs--unsearchable .vs__search {\n  opacity: 1;\n}\n.vs--unsearchable:not(.vs--disabled) .vs__search {\n  cursor: pointer;\n}\n.vs--single.vs--searching:not(.vs--open):not(.vs--loading) .vs__search {\n  opacity: 0.2;\n}\n.vs__spinner {\n  align-self: center;\n  opacity: 0;\n  font-size: 5px;\n  text-indent: -9999em;\n  overflow: hidden;\n  border-top: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-right: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-bottom: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-left: 0.9em solid rgba(60, 60, 60, 0.45);\n  transform: translateZ(0) scale(var(--vs-controls--spinner-size, var(--vs-controls-size)));\n  animation: vSelectSpinner 1.1s infinite linear;\n  transition: opacity 0.1s;\n}\n.vs__spinner,\n.vs__spinner:after {\n  border-radius: 50%;\n  width: 5em;\n  height: 5em;\n  transform: scale(var(--vs-controls--spinner-size, var(--vs-controls-size)));\n}\n.vs--loading .vs__spinner {\n  opacity: 1;\n}\n\n/* component style */\n.vue-slider-disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n/* rail style */\n.vue-slider-rail {\n  background-color: #ccc;\n  border-radius: 15px;\n}\n\n/* process style */\n.vue-slider-process {\n  background-color: #3498db;\n  border-radius: 15px;\n}\n\n/* mark style */\n.vue-slider-mark {\n  z-index: 4;\n}\n.vue-slider-mark:first-child .vue-slider-mark-step, .vue-slider-mark:last-child .vue-slider-mark-step {\n  display: none;\n}\n.vue-slider-mark-step {\n  width: 100%;\n  height: 100%;\n  border-radius: 50%;\n  background-color: rgba(0, 0, 0, 0.16);\n}\n.vue-slider-mark-label {\n  font-size: 14px;\n  white-space: nowrap;\n}\n/* dot style */\n.vue-slider-dot-handle {\n  cursor: pointer;\n  width: 100%;\n  height: 100%;\n  border-radius: 50%;\n  background-color: #fff;\n  box-sizing: border-box;\n  box-shadow: 0.5px 0.5px 2px 1px rgba(0, 0, 0, 0.32);\n}\n.vue-slider-dot-handle-focus {\n  box-shadow: 0px 0px 1px 2px rgba(52, 152, 219, 0.36);\n}\n.vue-slider-dot-handle-disabled {\n  cursor: not-allowed;\n  background-color: #ccc;\n}\n.vue-slider-dot-tooltip-inner {\n  font-size: 14px;\n  white-space: nowrap;\n  padding: 2px 5px;\n  min-width: 20px;\n  text-align: center;\n  color: #fff;\n  border-radius: 5px;\n  border-color: #3498db;\n  background-color: #3498db;\n  box-sizing: content-box;\n}\n.vue-slider-dot-tooltip-inner::after {\n  content: \"\";\n  position: absolute;\n}\n.vue-slider-dot-tooltip-inner-top::after {\n  top: 100%;\n  left: 50%;\n  transform: translate(-50%, 0);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-top-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-bottom::after {\n  bottom: 100%;\n  left: 50%;\n  transform: translate(-50%, 0);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-bottom-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-left::after {\n  left: 100%;\n  top: 50%;\n  transform: translate(0, -50%);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-left-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-right::after {\n  right: 100%;\n  top: 50%;\n  transform: translate(0, -50%);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-right-color: inherit;\n}\n.vue-slider-dot-tooltip-wrapper {\n  opacity: 0;\n  transition: all 0.3s;\n}\n.vue-slider-dot-tooltip-wrapper-show {\n  opacity: 1;\n}\n#general-block-list .vs__selected {\n  background-color: #5a8dee !important;\n  border-color: transparent !important;\n  color: #ffffff !important;\n  padding: 0.2rem 0.6rem 0.2rem 0.6rem !important;\n  height: 2em;\n}\n#general-block-list .vs__deselect {\n  fill: #000000 !important;\n  color: #000000 !important;\n}\n#general-block-list .vs__dropdown-option--selected {\n  color: #727e8c;\n  background: #ddd;\n}\n#general-block-list .vs__dropdown-menu {\n  height: 200px;\n}\n\n/* Tag pickers (Vehicle Tags, Internal Tags): same box as the Vehicle Type dropdown\n   (36px high, same border, corners, text size and a small arrow) */\n#general-block-list.tab-pane .v-select {\n  /* Small grey arrow like the dropdowns */\n}\n#general-block-list.tab-pane .v-select .vs__dropdown-toggle {\n  min-height: 36px !important;\n  padding: 2px 8px 2px 4px !important;\n  border: 1px solid #dfe3e7 !important;\n  border-radius: 0.267rem !important;\n  background: #ffffff !important;\n}\n#general-block-list.tab-pane .v-select.vs--open .vs__dropdown-toggle {\n  border-color: #5a8dee !important;\n  box-shadow: 0 3px 8px 0 rgba(0, 0, 0, 0.1);\n}\n#general-block-list.tab-pane .v-select .vs__selected-options {\n  padding: 0 !important;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n#general-block-list.tab-pane .v-select .vs__search::-moz-placeholder {\n  margin: 0 !important;\n  padding: 0 8px !important;\n  border: 0 !important;\n  font-size: 15.14px !important;\n  line-height: 30px !important;\n  height: 30px !important;\n}\n#general-block-list.tab-pane .v-select .vs__search,\n#general-block-list.tab-pane .v-select .vs__search::placeholder {\n  margin: 0 !important;\n  padding: 0 8px !important;\n  border: 0 !important;\n  font-size: 15.14px !important;\n  line-height: 30px !important;\n  height: 30px !important;\n}\n#general-block-list.tab-pane .v-select .vs__search::-moz-placeholder {\n  color: #94a3b8;\n}\n#general-block-list.tab-pane .v-select .vs__search::placeholder {\n  color: #94a3b8;\n}\n#general-block-list.tab-pane .v-select .vs__selected {\n  margin: 0 !important;\n  height: 24px !important;\n  padding: 0 8px !important;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .v-select .vs__actions {\n  padding: 0 4px 0 0 !important;\n}\n#general-block-list.tab-pane .v-select .vs__open-indicator {\n  transform: scale(0.7);\n  fill: #6b7280;\n}\n#general-block-list.tab-pane .v-select.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(0.7);\n}\n#general-block-list.tab-pane .v-select .vs__clear {\n  transform: scale(0.85);\n  fill: #94a3b8;\n}\n#general-block-list .webapp-form .form-group .vdpComponent input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #475f7b;\n  background-color: #ffffff;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n}\n#general-block-list .vdpArrowPrev:after {\n  border-right-color: green;\n}\n#general-block-list .vdpArrowNext:after {\n  border-left-color: green;\n}\n#general-block-list .vdpCell.selectable:hover .vdpCellContent,\n#general-block-list .vdpCell.selected .vdpCellContent {\n  background: green;\n}\n#general-block-list .vdpCell.today {\n  color: green;\n}\n#general-block-list .vdpTimeUnit > input:hover,\n#general-block-list .vdpTimeUnit > input:focus {\n  border-bottom-color: green;\n}\n#general-block-list .checkbox {\n  margin-bottom: 0.2em;\n}\n#general-block-list .checkbox label {\n  color: #212529;\n  font-size: 15.14px;\n  text-transform: capitalize;\n  line-height: 1.5;\n}\n#general-block-list .collapsible .card.open,\n.accordion .card.open {\n  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.1) !important;\n  border-radius: 0.267rem !important;\n}\n#text-editor-settings-1 .ql-picker-options,\n#text-editor-1 .ql-picker-options {\n  max-height: 350px;\n}\n#general-block-list .zd-slider-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  width: 100%;\n  padding-top: 24px;\n}\n#general-block-list .zd-slider-track {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list .zd-slider-input-wrap {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex: 0 0 auto;\n}\n#general-block-list .zd-slider-number-input {\n  width: 96px;\n  min-width: 96px;\n  height: 36px;\n  text-align: right;\n}\n#general-block-list .zd-slider-unit {\n  font-size: 14.13px;\n  font-weight: 500;\n  color: #475569;\n  white-space: nowrap;\n  min-width: 46px;\n}\n\n/* ---------- Vehicle Information: two cards side by side ----------\n   Left \"Vehicle Information\" (label left of the input), right \"Pricing & Financing\" (label above).\n   \"#general-block-list.tab-pane\" so these win over the app-wide !important form rules in app.scss. */\n/* ---- shimmer while the vehicle is loading ---- */\n#general-block-list.zd-gen-loading {\n  pointer-events: none;\n  /* checkboxes, toggles, labels, \"$\" / \"%\" / \"L\" adornments become grey bars too */\n  /* field labels, card titles, checkbox, adornments */\n}\n#general-block-list.zd-gen-loading input, #general-block-list.zd-gen-loading select, #general-block-list.zd-gen-loading textarea, #general-block-list.zd-gen-loading .vs__dropdown-toggle, #general-block-list.zd-gen-loading .form-control, #general-block-list.zd-gen-loading .custom-select, #general-block-list.zd-gen-loading .btn {\n  color: transparent !important;\n  border-color: transparent !important;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;\n  background-size: 400% 100% !important;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n  border-radius: 8px;\n  text-shadow: none !important;\n}\n#general-block-list.zd-gen-loading input::-moz-placeholder, #general-block-list.zd-gen-loading select::-moz-placeholder, #general-block-list.zd-gen-loading textarea::-moz-placeholder, #general-block-list.zd-gen-loading .vs__dropdown-toggle::-moz-placeholder, #general-block-list.zd-gen-loading .form-control::-moz-placeholder, #general-block-list.zd-gen-loading .custom-select::-moz-placeholder, #general-block-list.zd-gen-loading .btn::-moz-placeholder {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading input::placeholder, #general-block-list.zd-gen-loading select::placeholder, #general-block-list.zd-gen-loading textarea::placeholder, #general-block-list.zd-gen-loading .vs__dropdown-toggle::placeholder, #general-block-list.zd-gen-loading .form-control::placeholder, #general-block-list.zd-gen-loading .custom-select::placeholder, #general-block-list.zd-gen-loading .btn::placeholder {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading .vs__selected, #general-block-list.zd-gen-loading .vs__actions, #general-block-list.zd-gen-loading .vs__search, #general-block-list.zd-gen-loading .input-group-text {\n  visibility: hidden;\n}\n#general-block-list.zd-gen-loading select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n}\n#general-block-list.zd-gen-loading .custom-control-label::before, #general-block-list.zd-gen-loading .custom-control-label::after, #general-block-list.zd-gen-loading .custom-control-input ~ .custom-control-label::before {\n  background: #e2e8f0 !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n  background-image: none !important;\n}\n#general-block-list.zd-gen-loading .custom-control-label::after {\n  opacity: 0;\n}\n#general-block-list.zd-gen-loading .zd-switch-text, #general-block-list.zd-gen-loading .form-check label {\n  color: transparent !important;\n  border-radius: 6px;\n  width: -moz-fit-content;\n  width: fit-content;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n}\n#general-block-list.zd-gen-loading [class*=input-group] span, #general-block-list.zd-gen-loading [class*=suffix], #general-block-list.zd-gen-loading [class*=prefix], #general-block-list.zd-gen-loading .zd-cur, #general-block-list.zd-gen-loading .zd-unit {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading svg, #general-block-list.zd-gen-loading .bx {\n  opacity: 0.25;\n}\n#general-block-list.zd-gen-loading label, #general-block-list.zd-gen-loading .card-title, #general-block-list.zd-gen-loading .zd-check, #general-block-list.zd-gen-loading .zd-affix-text, #general-block-list.zd-gen-loading .zd-pf-cur, #general-block-list.zd-gen-loading .zd-vi-label {\n  color: transparent !important;\n  border-radius: 6px;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n}\n#general-block-list.zd-gen-loading label, #general-block-list.zd-gen-loading .card-title, #general-block-list.zd-gen-loading .zd-check label {\n  width: -moz-fit-content;\n  width: fit-content;\n  max-width: 100%;\n}\n#general-block-list.zd-gen-loading .card-title {\n  background: none;\n  animation: none;\n}\n#general-block-list.zd-gen-loading .card-title > i {\n  opacity: 0.25;\n}\n#general-block-list.zd-gen-loading .zd-check {\n  background: none;\n  animation: none;\n}\n#general-block-list.zd-gen-loading .zd-check input {\n  opacity: 0;\n}\n#general-block-list.zd-gen-loading .zd-check label::before, #general-block-list.zd-gen-loading .zd-check label::after {\n  background: #e2e8f0 !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n}\n#general-block-list.zd-gen-loading .zd-check label::after {\n  opacity: 0 !important;\n}\n#general-block-list.zd-gen-loading .zd-affix-text, #general-block-list.zd-gen-loading .zd-pf-cur {\n  background: transparent;\n  animation: none;\n}\n\n/* hide every piece of text while loading (text fill beats any colour rule elsewhere) */\n#general-block-list.zd-gen-loading,\n#general-block-list.zd-gen-loading * {\n  -webkit-text-fill-color: transparent !important;\n  text-shadow: none !important;\n}\n#general-block-list.zd-gen-loading label,\n#general-block-list.zd-gen-loading label *,\n#general-block-list.zd-gen-loading .card-title,\n#general-block-list.zd-gen-loading .zd-switch-text,\n#general-block-list.zd-gen-loading .text-danger,\n#general-block-list.zd-gen-loading .required {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading .card-title,\n#general-block-list.zd-gen-loading .zd-switch-text,\n#general-block-list.zd-gen-loading label:not(.custom-control-label) {\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;\n  background-size: 400% 100% !important;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n  border-radius: 6px;\n}\n@keyframes zd-gen-shimmer {\n0% {\n    background-position: 100% 0;\n}\n100% {\n    background-position: 0 0;\n}\n}\n#general-block-list.tab-pane .zd-vi-row {\n  display: flex;\n  gap: 16px;\n  /* Both cards as tall as the taller one (white space at the bottom of the shorter) */\n  align-items: stretch;\n  margin-bottom: 0.85rem;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-left {\n  flex: 1.7 1 640px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-right {\n  flex: 1 1 400px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-side {\n  flex: 1 1 400px;\n  min-width: 0;\n  align-self: flex-start;\n}\n@media (max-width: 1399.98px) {\n#general-block-list.tab-pane .zd-vd-cols {\n    grid-template-columns: minmax(0, 1fr);\n}\n#general-block-list.tab-pane .zd-vd-col--a {\n    padding-right: 0;\n    border-right: 0;\n    margin-bottom: 12px;\n}\n#general-block-list.tab-pane .zd-vd-col--b {\n    padding-left: 0;\n}\n}\n@media (max-width: 1099.98px) {\n#general-block-list.tab-pane .zd-vi-row {\n    flex-direction: column;\n    align-items: stretch;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-left,\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-side,\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-right {\n    flex: none;\n    width: 100%;\n}\n}\n#general-block-list.tab-pane .zd-vi-wide {\n  margin-bottom: 0.85rem;\n}\n#general-block-list.tab-pane .zd-vi-box > .card-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n#general-block-list.tab-pane .zd-vi-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 12px;\n  border: 0;\n  border-radius: 8px;\n  background: #eaf1ff;\n  color: #2563eb;\n  font-size: 14.13px;\n  font-weight: 600;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi-edit:hover {\n  background: #dbe8ff;\n}\n#general-block-list.tab-pane .zd-vi-title-icon {\n  margin-right: 8px;\n  font-size: 1.35em;\n  color: #2563eb;\n  vertical-align: -3px;\n}\n#general-block-list.tab-pane .zd-vi-box {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n}\n#general-block-list.tab-pane .zd-vi {\n  /* Space between groups / fields */\n  /* Line between groups */\n  /* ----- Vehicle Details: two label-left columns with a divider ----- */\n  /* Labels: left of the input (.zd-l) or above it (.zd-la); long labels wrap */\n  /* Inputs, selects, date picker: 34px, 8px corners, light border, 13px text */\n  /* ----- Left card grids ----- */\n  /* VIN: input + Decode in one cell */\n  /* Third column of group 2 (Feature List, Visibility) */\n  /* Odometer: KM/Miles select inside the right end of the input */\n  /* Fuel Consumption: City and HWY side by side */\n  /* \"$\" prefix / \"L\" suffix inside the input */\n  /* Checkboxes: text centred on the 18px box */\n  /* Switch with its label on the right */\n  /* Switches: one size, 34 x 20 */\n  /* ----- Right card ----- */\n  /* ----- Pricing & Financing (client design) ----- */\n  /* Every field in this card is the same size */\n  /* ----- Pricing card rows: label | $ | input ----- */\n  /* Colour: 20px swatches on the left (wrap inside their area), name box on the right */\n  /* Price: 40px box, big value, optional Special Price + CARFAX on the right */\n  /* Sliders: slider + value box with its unit inside the right end */\n  /* Payment summary box */\n  /* Location: pin icon before the value */\n}\n#general-block-list.tab-pane .zd-vi.zd-vi-body {\n  padding: 16px 18px;\n}\n#general-block-list.tab-pane .zd-vi.zd-vi-body > * + * {\n  margin-top: 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-hr {\n  height: 1px;\n  margin: 14px 0 !important;\n  background: #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-cols {\n  display: grid;\n  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);\n  align-items: start;\n  padding: 0 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col {\n  display: grid;\n  grid-template-columns: 104px minmax(0, 1fr);\n  gap: 12px 12px;\n  align-items: center;\n  align-content: start;\n  min-width: 0;\n  /* anything without its own label sits in the input column */\n  /* VIN: the full 17 characters always show; Decode drops below only if there is no room */\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-nolabel,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-2,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-3,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-5,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-6,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-links,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vd-flags,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vd-sep {\n  grid-column: 2/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row {\n  flex-wrap: nowrap;\n  gap: 6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row .form-control {\n  flex: 1 1 150px;\n  min-width: 150px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row .zd-vin-decode {\n  padding: 0 8px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col--a {\n  padding-right: 22px;\n  border-right: 1px solid #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col--b {\n  padding-left: 22px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-sep {\n  grid-column: 1/-1 !important;\n  height: 1px;\n  background: #eef2f6;\n  margin: 2px 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-flags {\n  grid-column: 1/-1 !important;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px 22px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-flags .zd-side {\n  padding-left: 0;\n  border-left: 0;\n  align-self: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-fuel {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-g4-2col {\n  display: contents;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-colours {\n  display: grid;\n  grid-template-columns: 118px minmax(0, 1fr) 118px minmax(0, 1fr);\n  gap: 12px 14px;\n  align-items: center;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-colours .zd-span-2 {\n  grid-column: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-l,\n#general-block-list.tab-pane .zd-vi .zd-la {\n  display: block !important;\n  margin: 0 !important;\n  font-size: 13.12px !important;\n  font-weight: 700 !important;\n  line-height: 1.3 !important;\n  letter-spacing: 0 !important;\n  color: #334155 !important;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n#general-block-list.tab-pane .zd-vi .zd-la {\n  margin-bottom: 6px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-l-top {\n  align-self: start;\n  padding-top: 9px;\n}\n#general-block-list.tab-pane .zd-vi .zd-l-nowrap {\n  white-space: nowrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-req {\n  color: #ef4444;\n  font-weight: 700;\n  margin-left: 2px;\n}\n#general-block-list.tab-pane .zd-vi .form-control,\n#general-block-list.tab-pane .zd-vi .custom-select {\n  height: 34px !important;\n  min-height: 34px;\n  margin: 0 !important;\n  padding: 0 10px !important;\n  border: 1px solid #e2e8f0 !important;\n  border-radius: 8px !important;\n  font-size: 14.13px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-select {\n  padding-right: 26px !important;\n}\n#general-block-list.tab-pane .zd-vi .form-control.is-invalid,\n#general-block-list.tab-pane .zd-vi .custom-select.is-invalid {\n  border-color: #ef4444 !important;\n}\n#general-block-list.tab-pane .zd-vi .form-control:focus,\n#general-block-list.tab-pane .zd-vi .custom-select:focus {\n  border-color: #3b82f6 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-ctl {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-date {\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-date .mx-datepicker {\n  width: 100%;\n}\n#general-block-list.tab-pane .zd-vi .zd-date .mx-input {\n  height: 34px;\n  padding: 0 10px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  box-shadow: none;\n  font-size: 14.13px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__dropdown-toggle {\n  min-height: 34px !important;\n  border: 1px solid #e2e8f0 !important;\n  border-radius: 8px !important;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__search::-moz-placeholder {\n  font-size: 14.13px !important;\n  line-height: 28px !important;\n  height: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__search,\n#general-block-list.tab-pane .zd-vi .v-select .vs__search::placeholder {\n  font-size: 14.13px !important;\n  line-height: 28px !important;\n  height: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-g {\n  display: grid;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g1 {\n  grid-template-columns: 112px minmax(0, 1fr) 104px minmax(0, 1fr);\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g2 {\n  grid-template-columns: 112px minmax(0, 1fr) 220px;\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g3 {\n  grid-template-columns: 112px minmax(0, 1fr);\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4 {\n  grid-template-columns: 116px minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(0, 1fr);\n  gap: 14px 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-2col {\n  display: grid;\n  grid-template-columns: 116px minmax(0, 1.15fr) 88px minmax(0, 1.15fr) minmax(0, 0.7fr);\n  gap: 14px 14px;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-2col > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-odo {\n  display: grid;\n  grid-template-columns: 116px minmax(0, 1.45fr) 88px minmax(0, 2.55fr);\n  gap: 14px 14px;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-odo > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-2 {\n  grid-column: span 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-3 {\n  grid-column: span 3;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-6 {\n  grid-column: 1/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-5 {\n  grid-column: span 5;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-row .form-control {\n  flex: 1 1 auto;\n  /* Room for all 17 VIN characters (monospace + letter spacing) */\n  min-width: 24ch;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-links {\n  grid-column: 2/-1;\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 16px;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-links i {\n  vertical-align: middle;\n}\n#general-block-list.tab-pane .zd-vi .zd-side {\n  align-self: stretch;\n  display: flex;\n  align-items: center;\n  padding-left: 14px;\n  border-left: 1px solid #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo {\n  position: relative;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo > .form-control {\n  width: 100%;\n  padding-right: 68px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo .zd-odo-unit {\n  position: absolute;\n  top: 1px;\n  right: 1px;\n  width: 62px;\n  height: 32px !important;\n  min-height: 32px;\n  padding: 0 20px 0 8px !important;\n  border: 0 !important;\n  border-left: 1px solid #e2e8f0 !important;\n  border-radius: 0 7px 7px 0 !important;\n  background-color: #f8fafc !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-fuel {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix {\n  position: relative;\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix .zd-affix-text {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  display: flex;\n  align-items: center;\n  font-size: 14.13px;\n  color: #64748b;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-prefix .zd-affix-text {\n  left: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-prefix .form-control {\n  padding-left: 24px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-suffix .zd-affix-text {\n  right: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-suffix .form-control {\n  padding-right: 26px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check {\n  display: flex !important;\n  align-items: center !important;\n  gap: 8px;\n  min-height: 0 !important;\n  margin: 0 !important;\n  white-space: normal !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check .checkbox-input {\n  margin: 0 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check label {\n  display: flex !important;\n  align-items: center !important;\n  min-height: 18px;\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  line-height: 18px !important;\n  white-space: normal !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-text {\n  display: inline !important;\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  line-height: 1.35 !important;\n  letter-spacing: 0 !important;\n  color: #334155 !important;\n  white-space: normal;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-text.zd-switch-text-bold {\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch {\n  min-height: 20px !important;\n  flex: 0 0 auto;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-input {\n  width: 34px !important;\n  height: 20px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label {\n  width: 34px !important;\n  height: 20px !important;\n  min-height: 20px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label::before {\n  width: 34px !important;\n  height: 20px !important;\n  border-radius: 10px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label::after {\n  top: 2px !important;\n  left: 2px !important;\n  width: 16px !important;\n  height: 16px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-input:checked ~ .custom-control-label::after {\n  transform: translateX(14px) !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-f {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-f-inline {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);\n  align-items: center;\n  gap: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-f-inline .zd-la {\n  margin-bottom: 0 !important;\n  font-weight: 500 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-block {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .form-control,\n#general-block-list.tab-pane .zd-vi .zd-pf-body .custom-select {\n  height: 43px !important;\n  min-height: 43px;\n  border-radius: 9px !important;\n  font-size: 14.6px !important;\n  font-weight: 600 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money--big .form-control {\n  font-size: 18.2px !important;\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money .zd-pf-cur {\n  font-size: 14.6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money--big .zd-pf-cur {\n  font-size: 17.2px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .custom-select {\n  padding-right: 30px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-two {\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-label {\n  display: block;\n  margin: 0 0 6px !important;\n  font-size: 13.12px !important;\n  font-weight: 500 !important;\n  color: #0f172a !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-pricerow {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money {\n  position: relative;\n  flex: 1 1 110px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money .zd-pf-cur {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: #475569;\n  font-size: 15.15px;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money .form-control {\n  padding-left: 28px !important;\n  font-weight: 600 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--big .form-control {\n  height: 43px !important;\n  font-size: 18.2px !important;\n  font-weight: 700 !important;\n  padding-left: 34px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--big .zd-pf-cur {\n  font-size: 19.19px;\n  font-weight: 700;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--suffix .form-control {\n  padding-left: 10px !important;\n  padding-right: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--suffix .zd-pf-cur {\n  left: auto;\n  right: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus-wrap {\n  position: relative;\n  flex: 0 0 43px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-caret {\n  position: absolute;\n  left: 50%;\n  bottom: -19px;\n  width: 14px;\n  height: 14px;\n  background: #ffffff;\n  border-left: 1px solid #e2e8f0;\n  border-top: 1px solid #e2e8f0;\n  transform: translateX(-50%) rotate(45deg);\n  z-index: 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus {\n  flex: 0 0 43px;\n  width: 43px;\n  height: 43px;\n  border: 1px solid #bfd4f6;\n  border-radius: 10px;\n  background: #eef4ff;\n  color: #2563eb;\n  font-size: 24px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus.is-on {\n  background: #dbe8ff;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-carfax {\n  flex: 1 1 150px;\n  min-width: 0;\n  display: inline-flex;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-carfax .btn-link {\n  flex: 1 1 auto;\n  height: 43px !important;\n  padding: 0 8px !important;\n  min-width: 0;\n  margin: 0 !important;\n  border: 1px solid #93b4ee !important;\n  border-radius: 10px !important;\n  background: #f1f6ff !important;\n  text-decoration: none !important;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history {\n  margin-top: 18px;\n  padding: 12px 14px;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  background: #ffffff;\n  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  margin-bottom: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-title {\n  flex: 1 1 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 16.15px;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-title i {\n  font-size: 20px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-total {\n  font-size: 13.12px;\n  color: #334155;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-total b {\n  color: #dc2626;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-x {\n  border: 0;\n  background: transparent;\n  font-size: 22px;\n  line-height: 1;\n  cursor: pointer;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table {\n  width: 100%;\n  font-size: 13.12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table th {\n  padding: 6px 6px;\n  font-weight: 500;\n  color: #64748b;\n  background: #f8fafc;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table td {\n  padding: 6px 6px;\n  color: #0f172a;\n  white-space: nowrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table tr.is-current td {\n  background: #eaf8ea;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table .is-green {\n  color: #16a34a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table .is-red {\n  color: #dc2626;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot {\n  display: inline-block;\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--green {\n  background: #16a34a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--blue {\n  background: #2563eb;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--grey {\n  background: #94a3b8;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-switches {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px 16px;\n  align-items: center;\n  margin-top: 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-switches--fin {\n  margin-top: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-two {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 12px 16px;\n  margin-top: 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-head {\n  cursor: pointer;\n  background: linear-gradient(180deg, #eef3fb, #f6f8fc);\n  border-radius: 12px 12px 0 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-chev {\n  font-size: 24px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi {\n  display: grid;\n  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));\n  gap: 6px;\n  align-items: center;\n  margin-top: 16px;\n  padding: 14px;\n  border-radius: 12px;\n  background: #e6edf9;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-label {\n  display: block;\n  font-size: 13.12px;\n  font-weight: 600;\n  color: #334155;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-amount {\n  font-size: 25.25px;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-freq {\n  margin-left: 4px;\n  font-size: 14.13px;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding-left: 6px;\n  border-left: 1px solid #cbd5e1;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat b {\n  font-size: 16.15px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat span {\n  font-size: 12.11px;\n  color: #64748b;\n}\n@media (max-width: 1100px) {\n#general-block-list.tab-pane .zd-vi .zd-pf-two,\n#general-block-list.tab-pane .zd-vi .zd-pf-switches {\n    grid-template-columns: 1fr;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi {\n    grid-template-columns: repeat(3, minmax(0, 1fr));\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-main {\n    grid-column: 1/-1;\n}\n}\n#general-block-list.tab-pane .zd-vi .zd-pr {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.25fr);\n  align-items: center;\n  gap: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-l {\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  color: #1e293b !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-cur {\n  text-align: center;\n  color: #64748b;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.25fr);\n  align-items: center;\n  gap: 8px;\n  padding: 9px 10px;\n  border-radius: 8px;\n  background: #e8eefc;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total .zd-pr-total-l {\n  font-weight: 700;\n  font-size: 14.13px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total .zd-pr-total-v {\n  font-size: 16.15px;\n  font-weight: 700;\n  color: #0f172a;\n  padding-left: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-title {\n  margin: 0 0 10px;\n  font-size: 17.17px;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-position {\n  font-weight: 600 !important;\n  color: #15803d !important;\n  background-color: #dcfce7 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-carfax {\n  display: flex;\n  justify-content: flex-end;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-carfax img {\n  width: 92px !important;\n  height: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-2col {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px 16px;\n  align-items: start;\n}\n#general-block-list.tab-pane .zd-vi .zd-col-span-2 {\n  grid-column: 1/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row {\n  display: flex;\n  flex-wrap: nowrap;\n  align-items: flex-start;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .none-color {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  align-content: center;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-width: 0;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1 {\n  float: none;\n  width: 20px;\n  height: 20px;\n  margin: 0;\n  top: 0;\n  border-radius: 5px;\n  /* No colour name inside the selected square (the name box shows it) */\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box::after,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1::after {\n  display: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box.active-color-c,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1.active-color-s {\n  width: 20px;\n  height: 20px;\n  top: 0;\n  outline: 2px solid #2563eb;\n  outline-offset: 1px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .zd-colour-name {\n  flex: 0 0 110px;\n  width: 110px;\n  margin-left: auto !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-labels {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-labels .zd-la {\n  flex: 1 1 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input .form-control {\n  height: 40px !important;\n  font-size: 19.18px !important;\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input .zd-affix-text {\n  font-size: 17.16px;\n  font-weight: 700;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax {\n  display: inline-flex;\n  align-items: center;\n  flex: 0 0 auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax .btn-link {\n  height: auto !important;\n  padding: 0 !important;\n  margin: 0 !important;\n  border: 0 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax img {\n  width: 92px !important;\n  height: auto;\n  display: block;\n  border-radius: 4px;\n}\n#general-block-list.tab-pane .zd-vi .zd-hide-price {\n  min-height: 34px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-special-price {\n  margin-top: 6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-slider-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 0;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-slider-track {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input {\n  position: relative;\n  flex: 0 0 110px;\n  width: 110px;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input .zd-slider-number-input {\n  width: 100%;\n  min-width: 0;\n  height: 34px !important;\n  padding-right: 28px !important;\n  text-align: left;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input .zd-unit {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: 10px;\n  display: flex;\n  align-items: center;\n  font-size: 13.12px;\n  color: #64748b;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input.zd-unit-input-wide {\n  flex-basis: 130px;\n  width: 130px;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input.zd-unit-input-wide .zd-slider-number-input {\n  padding-right: 62px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 6px 16px;\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: #eff6ff;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-left {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-label {\n  font-size: 12.11px;\n  font-weight: 700;\n  color: #64748b;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-value {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-amount {\n  font-size: 21.2px;\n  font-weight: 700;\n  line-height: 1.2;\n  color: #1d4ed8;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-freq {\n  font-size: 14.13px;\n  font-weight: 500;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-down {\n  font-size: 14.13px;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-location {\n  position: relative;\n}\n#general-block-list.tab-pane .zd-vi .zd-location .zd-location-icon {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 10px;\n  display: flex;\n  align-items: center;\n  font-size: 17.16px;\n  color: #64748b;\n  pointer-events: none;\n  z-index: 1;\n}\n#general-block-list.tab-pane .zd-vi .zd-location .custom-select {\n  padding-left: 32px !important;\n}\n\n/* Narrow left card: one label + input per line */\n@media (max-width: 639.98px) {\n#general-block-list.tab-pane .zd-vi .zd-g1,\n#general-block-list.tab-pane .zd-vi .zd-g2,\n#general-block-list.tab-pane .zd-vi .zd-g4,\n#general-block-list.tab-pane .zd-vi .zd-g4-2col,\n#general-block-list.tab-pane .zd-vi .zd-g4-odo {\n    grid-template-columns: 96px minmax(0, 1fr);\n}\n#general-block-list.tab-pane .zd-vi .zd-span-2,\n#general-block-list.tab-pane .zd-vi .zd-span-3,\n#general-block-list.tab-pane .zd-vi .zd-span-5,\n#general-block-list.tab-pane .zd-vi .zd-span-6 {\n    grid-column: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-nolabel,\n#general-block-list.tab-pane .zd-vi .zd-vin-links {\n    grid-column: 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-empty {\n    display: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-side {\n    padding-left: 0;\n    border-left: 0;\n}\n}\n@media (max-width: 479.98px) {\n#general-block-list.tab-pane .zd-vi .zd-2col {\n    grid-template-columns: minmax(0, 1fr);\n}\n}\n/* ---------- Compact spacing for the whole General tab (less scrolling) ----------\n   Same fonts and fields; only padding, gaps and box heights are smaller.\n   (\"#general-block-list.tab-pane\" so these win over the app-wide !important rules in app.scss) */\n#general-block-list.tab-pane {\n  /* No 25px gap under the card title (theme .border-line-bottom-title); the first field starts 12px below the line */\n}\n#general-block-list.tab-pane .card {\n  margin-bottom: 0.85rem !important;\n}\n#general-block-list.tab-pane .card-header.border-line-bottom-title {\n  padding: 0.6rem 16px !important;\n  margin-bottom: 0 !important;\n  min-height: 40px;\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n}\n#general-block-list.tab-pane .card-body {\n  padding: 12px 16px 0.25rem !important;\n}\n#general-block-list.tab-pane .m-width-s > .row:first-child {\n  padding-top: 0 !important;\n}\n#general-block-list.tab-pane #general .m-width-s {\n  padding-bottom: 0.15rem;\n  margin-bottom: 0.7rem;\n}\n#general-block-list.tab-pane .card .form-group:not([style*=\"display: none\"]):not([style*=\"display:none\"]) {\n  margin-bottom: 0.55rem !important;\n  min-height: 36px !important;\n}\n#general-block-list.tab-pane .form-control,\n#general-block-list.tab-pane .custom-select {\n  height: 36px !important;\n  padding-top: 0.35rem !important;\n  padding-bottom: 0.35rem !important;\n}\n#general-block-list.tab-pane .input-group-append .input-group-text,\n#general-block-list.tab-pane .input-group-prepend .input-group-text,\n#general-block-list.tab-pane .input-group-text.s-color-box {\n  height: 36px !important;\n}\n#general-block-list.tab-pane .input-group-append .btn,\n#general-block-list.tab-pane .input-group > .btn {\n  height: 36px;\n}\n#general-block-list.tab-pane .col-md-4 > label {\n  min-height: 36px !important;\n}\n#general-block-list.tab-pane .checkbox {\n  min-height: 30px !important;\n}\n\n/* ---------- Features header: Add New Custom Feature + Populate Vehicle Options together on the right ---------- */\n#general-block-list .zd-features-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n#general-block-list .zd-features-actions .btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 38px;\n  white-space: nowrap;\n}\n#general-block-list .zd-features-actions .zd-cf-add i {\n  font-size: 19.18px;\n  position: static;\n  top: 0;\n}\n\n/* ---------- Custom features: full width, 2 per line ---------- */\n#general-block-list .zd-cf {\n  margin-bottom: 0.55rem;\n}\n#general-block-list .zd-cf .zd-cf-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 10px 24px;\n}\n#general-block-list .zd-cf .zd-cf-item {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n#general-block-list .zd-cf .zd-cf-item .form-control {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list .zd-cf .zd-cf-remove {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#general-block-list .zd-cf .zd-cf-remove i {\n  font-size: 19.18px;\n  position: static;\n  top: 0;\n}\n@media (max-width: 575.98px) {\n#general-block-list .zd-cf .zd-cf-grid {\n    grid-template-columns: 1fr;\n}\n}\n\n/* ---------- Syndication: same-size logo boxes that fill the whole card width ---------- */\n#general-block-list .zd-syn-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));\n  gap: 10px;\n  max-width: none;\n  /* The parent .form-group is display:flex (app.scss), so take the full width */\n  flex: 1 1 auto;\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list .zd-syn-grid .zd-syn-item {\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 10px;\n  margin: 0;\n  border: 1px solid #e5e9f0;\n  border-radius: 8px;\n  background: #fff;\n  min-width: 0;\n  /* Checkbox square sits in the middle of the box height */\n}\n#general-block-list .zd-syn-grid .zd-syn-item fieldset,\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox {\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox {\n  position: relative;\n  display: flex;\n  align-items: center;\n  height: 44px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label:before,\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label:after {\n  top: 12px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox input:checked ~ label:after {\n  top: 18px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 44px;\n  margin-left: 1.75rem;\n  cursor: pointer;\n}\n#general-block-list .zd-syn-grid img.syndi-cation-icon {\n  max-width: 100%;\n  max-height: 40px;\n  -o-object-fit: contain;\n     object-fit: contain;\n  box-shadow: none;\n}\n\n/* Colour dropdowns: colour dot before the name (also in the list, which is appended to body) */\n.zd-colour-opt {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n.zd-colour-swatch {\n  display: inline-block;\n  flex: 0 0 auto;\n  width: 16px;\n  height: 16px;\n  border-radius: 4px;\n  border: 1px solid #cbd5e1;\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, ":root {\n  --vs-colors--lightest: rgba(60, 60, 60, 0.26);\n  --vs-colors--light: rgba(60, 60, 60, 0.5);\n  --vs-colors--dark: #333;\n  --vs-colors--darkest: rgba(0, 0, 0, 0.15);\n  --vs-search-input-color: inherit;\n  --vs-search-input-placeholder-color: inherit;\n  --vs-font-size: 1rem;\n  --vs-line-height: 1.4;\n  --vs-state-disabled-bg: rgb(248, 248, 248);\n  --vs-state-disabled-color: var(--vs-colors--light);\n  --vs-state-disabled-controls-color: var(--vs-colors--light);\n  --vs-state-disabled-cursor: not-allowed;\n  --vs-border-color: var(--vs-colors--lightest);\n  --vs-border-width: 1px;\n  --vs-border-style: solid;\n  --vs-border-radius: 4px;\n  --vs-actions-padding: 4px 6px 0 3px;\n  --vs-controls-color: var(--vs-colors--light);\n  --vs-controls-size: 1;\n  --vs-controls--deselect-text-shadow: 0 1px 0 #fff;\n  --vs-selected-bg: #f0f0f0;\n  --vs-selected-color: var(--vs-colors--dark);\n  --vs-selected-border-color: var(--vs-border-color);\n  --vs-selected-border-style: var(--vs-border-style);\n  --vs-selected-border-width: var(--vs-border-width);\n  --vs-dropdown-bg: #fff;\n  --vs-dropdown-color: inherit;\n  --vs-dropdown-z-index: 1000;\n  --vs-dropdown-min-width: 160px;\n  --vs-dropdown-max-height: 350px;\n  --vs-dropdown-box-shadow: 0px 3px 6px 0px var(--vs-colors--darkest);\n  --vs-dropdown-option-bg: #000;\n  --vs-dropdown-option-color: var(--vs-dropdown-color);\n  --vs-dropdown-option-padding: 3px 20px;\n  --vs-dropdown-option--active-bg: #5897fb;\n  --vs-dropdown-option--active-color: #fff;\n  --vs-dropdown-option--deselect-bg: #fb5858;\n  --vs-dropdown-option--deselect-color: #fff;\n  --vs-transition-timing-function: cubic-bezier(1, -0.115, 0.975, 0.855);\n  --vs-transition-duration: 0.15s;\n}\n.v-select {\n  position: relative;\n  font-family: inherit;\n}\n.v-select,\n.v-select * {\n  box-sizing: border-box;\n}\n:root {\n  --vs-transition-timing-function: cubic-bezier(1, 0.5, 0.8, 1);\n  --vs-transition-duration: 0.15s;\n}\n@keyframes vSelectSpinner {\n0% {\n    transform: rotate(0);\n}\nto {\n    transform: rotate(360deg);\n}\n}\n.vs__fade-enter-active,\n.vs__fade-leave-active {\n  pointer-events: none;\n  transition: opacity var(--vs-transition-duration) var(--vs-transition-timing-function);\n}\n.vs__fade-enter,\n.vs__fade-leave-to {\n  opacity: 0;\n}\n:root {\n  --vs-disabled-bg: var(--vs-state-disabled-bg);\n  --vs-disabled-color: var(--vs-state-disabled-color);\n  --vs-disabled-cursor: var(--vs-state-disabled-cursor);\n}\n.vs--disabled .vs__dropdown-toggle,\n.vs--disabled .vs__clear,\n.vs--disabled .vs__search,\n.vs--disabled .vs__selected,\n.vs--disabled .vs__open-indicator {\n  cursor: var(--vs-disabled-cursor);\n  background-color: var(--vs-disabled-bg);\n}\n.v-select[dir=rtl] .vs__actions {\n  padding: 0 3px 0 6px;\n}\n.v-select[dir=rtl] .vs__clear {\n  margin-left: 6px;\n  margin-right: 0;\n}\n.v-select[dir=rtl] .vs__deselect {\n  margin-left: 0;\n  margin-right: 2px;\n}\n.v-select[dir=rtl] .vs__dropdown-menu {\n  text-align: right;\n}\n.vs__dropdown-toggle {\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  display: flex;\n  padding: 0 0 4px;\n  background: none;\n  border: var(--vs-border-width) var(--vs-border-style) var(--vs-border-color);\n  border-radius: var(--vs-border-radius);\n  white-space: normal;\n}\n.vs__selected-options {\n  display: flex;\n  flex-basis: 100%;\n  flex-grow: 1;\n  flex-wrap: wrap;\n  padding: 0 2px;\n  position: relative;\n}\n.vs__actions {\n  display: flex;\n  align-items: center;\n  padding: var(--vs-actions-padding);\n}\n.vs--searchable .vs__dropdown-toggle {\n  cursor: text;\n}\n.vs--unsearchable .vs__dropdown-toggle {\n  cursor: pointer;\n}\n.vs--open .vs__dropdown-toggle {\n  border-bottom-color: transparent;\n  border-bottom-left-radius: 0;\n  border-bottom-right-radius: 0;\n}\n.vs__open-indicator {\n  fill: var(--vs-controls-color);\n  transform: scale(var(--vs-controls-size));\n  transition: transform var(--vs-transition-duration) var(--vs-transition-timing-function);\n  transition-timing-function: var(--vs-transition-timing-function);\n}\n.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(var(--vs-controls-size));\n}\n.vs--loading .vs__open-indicator {\n  opacity: 0;\n}\n.vs__clear {\n  fill: var(--vs-controls-color);\n  padding: 0;\n  border: 0;\n  background-color: transparent;\n  cursor: pointer;\n  margin-right: 8px;\n}\n.vs__dropdown-menu {\n  display: block;\n  box-sizing: border-box;\n  position: absolute;\n  top: calc(100% - var(--vs-border-width));\n  left: 0;\n  z-index: var(--vs-dropdown-z-index);\n  padding: 5px 0;\n  margin: 0;\n  width: 100%;\n  max-height: var(--vs-dropdown-max-height);\n  min-width: var(--vs-dropdown-min-width);\n  overflow-y: auto;\n  box-shadow: var(--vs-dropdown-box-shadow);\n  border: var(--vs-border-width) var(--vs-border-style) var(--vs-border-color);\n  border-top-style: none;\n  border-radius: 0 0 var(--vs-border-radius) var(--vs-border-radius);\n  text-align: left;\n  list-style: none;\n  background: var(--vs-dropdown-bg);\n  color: var(--vs-dropdown-color);\n}\n.vs__no-options {\n  text-align: center;\n}\n.vs__dropdown-option {\n  line-height: 1.42857143;\n  display: block;\n  padding: var(--vs-dropdown-option-padding);\n  clear: both;\n  color: var(--vs-dropdown-option-color);\n  white-space: nowrap;\n  cursor: pointer;\n}\n.vs__dropdown-option--highlight {\n  background: var(--vs-dropdown-option--active-bg);\n  color: var(--vs-dropdown-option--active-color);\n}\n.vs__dropdown-option--deselect {\n  background: var(--vs-dropdown-option--deselect-bg);\n  color: var(--vs-dropdown-option--deselect-color);\n}\n.vs__dropdown-option--disabled {\n  background: var(--vs-state-disabled-bg);\n  color: var(--vs-state-disabled-color);\n  cursor: var(--vs-state-disabled-cursor);\n}\n.vs__selected {\n  display: flex;\n  align-items: center;\n  background-color: var(--vs-selected-bg);\n  border: var(--vs-selected-border-width) var(--vs-selected-border-style) var(--vs-selected-border-color);\n  border-radius: var(--vs-border-radius);\n  color: var(--vs-selected-color);\n  line-height: var(--vs-line-height);\n  margin: 4px 2px 0;\n  padding: 0 0.25em;\n  z-index: 0;\n}\n.vs__deselect {\n  display: inline-flex;\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  margin-left: 4px;\n  padding: 0;\n  border: 0;\n  cursor: pointer;\n  background: none;\n  fill: var(--vs-controls-color);\n  text-shadow: var(--vs-controls--deselect-text-shadow);\n}\n.vs--single .vs__selected {\n  background-color: transparent;\n  border-color: transparent;\n}\n.vs--single.vs--open .vs__selected,\n.vs--single.vs--loading .vs__selected {\n  position: absolute;\n  opacity: 0.4;\n}\n.vs--single.vs--searching .vs__selected {\n  display: none;\n}\n.vs__search::-webkit-search-cancel-button {\n  display: none;\n}\n.vs__search::-webkit-search-decoration,\n.vs__search::-webkit-search-results-button,\n.vs__search::-webkit-search-results-decoration,\n.vs__search::-ms-clear {\n  display: none;\n}\n.vs__search,\n.vs__search:focus {\n  color: var(--vs-search-input-color);\n  -webkit-appearance: none;\n  -moz-appearance: none;\n  appearance: none;\n  line-height: var(--vs-line-height);\n  font-size: var(--vs-font-size);\n  border: 1px solid transparent;\n  border-left: none;\n  outline: none;\n  margin: 4px 0 0;\n  padding: 0 7px;\n  background: none;\n  box-shadow: none;\n  width: 0;\n  max-width: 100%;\n  flex-grow: 1;\n  z-index: 1;\n}\n.vs__search::-moz-placeholder {\n  color: var(--vs-search-input-placeholder-color);\n}\n.vs__search::placeholder {\n  color: var(--vs-search-input-placeholder-color);\n}\n.vs--unsearchable .vs__search {\n  opacity: 1;\n}\n.vs--unsearchable:not(.vs--disabled) .vs__search {\n  cursor: pointer;\n}\n.vs--single.vs--searching:not(.vs--open):not(.vs--loading) .vs__search {\n  opacity: 0.2;\n}\n.vs__spinner {\n  align-self: center;\n  opacity: 0;\n  font-size: 5px;\n  text-indent: -9999em;\n  overflow: hidden;\n  border-top: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-right: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-bottom: 0.9em solid rgba(100, 100, 100, 0.1);\n  border-left: 0.9em solid rgba(60, 60, 60, 0.45);\n  transform: translateZ(0) scale(var(--vs-controls--spinner-size, var(--vs-controls-size)));\n  animation: vSelectSpinner 1.1s infinite linear;\n  transition: opacity 0.1s;\n}\n.vs__spinner,\n.vs__spinner:after {\n  border-radius: 50%;\n  width: 5em;\n  height: 5em;\n  transform: scale(var(--vs-controls--spinner-size, var(--vs-controls-size)));\n}\n.vs--loading .vs__spinner {\n  opacity: 1;\n}\n\n/* component style */\n.vue-slider-disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n/* rail style */\n.vue-slider-rail {\n  background-color: #ccc;\n  border-radius: 15px;\n}\n\n/* process style */\n.vue-slider-process {\n  background-color: #3498db;\n  border-radius: 15px;\n}\n\n/* mark style */\n.vue-slider-mark {\n  z-index: 4;\n}\n.vue-slider-mark:first-child .vue-slider-mark-step, .vue-slider-mark:last-child .vue-slider-mark-step {\n  display: none;\n}\n.vue-slider-mark-step {\n  width: 100%;\n  height: 100%;\n  border-radius: 50%;\n  background-color: rgba(0, 0, 0, 0.16);\n}\n.vue-slider-mark-label {\n  font-size: 14px;\n  white-space: nowrap;\n}\n/* dot style */\n.vue-slider-dot-handle {\n  cursor: pointer;\n  width: 100%;\n  height: 100%;\n  border-radius: 50%;\n  background-color: #fff;\n  box-sizing: border-box;\n  box-shadow: 0.5px 0.5px 2px 1px rgba(0, 0, 0, 0.32);\n}\n.vue-slider-dot-handle-focus {\n  box-shadow: 0px 0px 1px 2px rgba(52, 152, 219, 0.36);\n}\n.vue-slider-dot-handle-disabled {\n  cursor: not-allowed;\n  background-color: #ccc;\n}\n.vue-slider-dot-tooltip-inner {\n  font-size: 14px;\n  white-space: nowrap;\n  padding: 2px 5px;\n  min-width: 20px;\n  text-align: center;\n  color: #fff;\n  border-radius: 5px;\n  border-color: #3498db;\n  background-color: #3498db;\n  box-sizing: content-box;\n}\n.vue-slider-dot-tooltip-inner::after {\n  content: \"\";\n  position: absolute;\n}\n.vue-slider-dot-tooltip-inner-top::after {\n  top: 100%;\n  left: 50%;\n  transform: translate(-50%, 0);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-top-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-bottom::after {\n  bottom: 100%;\n  left: 50%;\n  transform: translate(-50%, 0);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-bottom-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-left::after {\n  left: 100%;\n  top: 50%;\n  transform: translate(0, -50%);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-left-color: inherit;\n}\n.vue-slider-dot-tooltip-inner-right::after {\n  right: 100%;\n  top: 50%;\n  transform: translate(0, -50%);\n  height: 0;\n  width: 0;\n  border-color: transparent;\n  border-style: solid;\n  border-width: 5px;\n  border-right-color: inherit;\n}\n.vue-slider-dot-tooltip-wrapper {\n  opacity: 0;\n  transition: all 0.3s;\n}\n.vue-slider-dot-tooltip-wrapper-show {\n  opacity: 1;\n}\n#general-block-list .vs__selected {\n  background-color: #5a8dee !important;\n  border-color: transparent !important;\n  color: #ffffff !important;\n  padding: 0.2rem 0.6rem 0.2rem 0.6rem !important;\n  height: 2em;\n}\n#general-block-list .vs__deselect {\n  fill: #000000 !important;\n  color: #000000 !important;\n}\n#general-block-list .vs__dropdown-option--selected {\n  color: #727e8c;\n  background: #ddd;\n}\n#general-block-list .vs__dropdown-menu {\n  height: 200px;\n}\n\n/* Tag pickers (Vehicle Tags, Internal Tags): same box as the Vehicle Type dropdown\n   (36px high, same border, corners, text size and a small arrow) */\n#general-block-list.tab-pane .v-select {\n  /* Small grey arrow like the dropdowns */\n}\n#general-block-list.tab-pane .v-select .vs__dropdown-toggle {\n  min-height: 36px !important;\n  padding: 2px 8px 2px 4px !important;\n  border: 1px solid #dfe3e7 !important;\n  border-radius: 0.267rem !important;\n  background: #ffffff !important;\n}\n#general-block-list.tab-pane .v-select.vs--open .vs__dropdown-toggle {\n  border-color: #5a8dee !important;\n  box-shadow: 0 3px 8px 0 rgba(0, 0, 0, 0.1);\n}\n#general-block-list.tab-pane .v-select .vs__selected-options {\n  padding: 0 !important;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n#general-block-list.tab-pane .v-select .vs__search::-moz-placeholder {\n  margin: 0 !important;\n  padding: 0 8px !important;\n  border: 0 !important;\n  font-size: 15.14px !important;\n  line-height: 30px !important;\n  height: 30px !important;\n}\n#general-block-list.tab-pane .v-select .vs__search,\n#general-block-list.tab-pane .v-select .vs__search::placeholder {\n  margin: 0 !important;\n  padding: 0 8px !important;\n  border: 0 !important;\n  font-size: 15.14px !important;\n  line-height: 30px !important;\n  height: 30px !important;\n}\n#general-block-list.tab-pane .v-select .vs__search::-moz-placeholder {\n  color: #94a3b8;\n}\n#general-block-list.tab-pane .v-select .vs__search::placeholder {\n  color: #94a3b8;\n}\n#general-block-list.tab-pane .v-select .vs__selected {\n  margin: 0 !important;\n  height: 24px !important;\n  padding: 0 8px !important;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .v-select .vs__actions {\n  padding: 0 4px 0 0 !important;\n}\n#general-block-list.tab-pane .v-select .vs__open-indicator {\n  transform: scale(0.7);\n  fill: #6b7280;\n}\n#general-block-list.tab-pane .v-select.vs--open .vs__open-indicator {\n  transform: rotate(180deg) scale(0.7);\n}\n#general-block-list.tab-pane .v-select .vs__clear {\n  transform: scale(0.85);\n  fill: #94a3b8;\n}\n#general-block-list .webapp-form .form-group .vdpComponent input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #475f7b;\n  background-color: #ffffff;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n}\n#general-block-list .vdpArrowPrev:after {\n  border-right-color: green;\n}\n#general-block-list .vdpArrowNext:after {\n  border-left-color: green;\n}\n#general-block-list .vdpCell.selectable:hover .vdpCellContent,\n#general-block-list .vdpCell.selected .vdpCellContent {\n  background: green;\n}\n#general-block-list .vdpCell.today {\n  color: green;\n}\n#general-block-list .vdpTimeUnit > input:hover,\n#general-block-list .vdpTimeUnit > input:focus {\n  border-bottom-color: green;\n}\n#general-block-list .checkbox {\n  margin-bottom: 0.2em;\n}\n#general-block-list .checkbox label {\n  color: #212529;\n  font-size: 15.14px;\n  text-transform: capitalize;\n  line-height: 1.5;\n}\n#general-block-list .collapsible .card.open,\n.accordion .card.open {\n  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.1) !important;\n  border-radius: 0.267rem !important;\n}\n#text-editor-settings-1 .ql-picker-options,\n#text-editor-1 .ql-picker-options {\n  max-height: 350px;\n}\n#general-block-list .zd-slider-row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  width: 100%;\n  padding-top: 24px;\n}\n#general-block-list .zd-slider-track {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list .zd-slider-input-wrap {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex: 0 0 auto;\n}\n#general-block-list .zd-slider-number-input {\n  width: 96px;\n  min-width: 96px;\n  height: 36px;\n  text-align: right;\n}\n#general-block-list .zd-slider-unit {\n  font-size: 14.13px;\n  font-weight: 500;\n  color: #475569;\n  white-space: nowrap;\n  min-width: 46px;\n}\n\n/* ---------- Vehicle Information: two cards side by side ----------\n   Left \"Vehicle Information\" (label left of the input), right \"Pricing & Financing\" (label above).\n   \"#general-block-list.tab-pane\" so these win over the app-wide !important form rules in app.scss. */\n/* ---- shimmer while the vehicle is loading ---- */\n#general-block-list.zd-gen-loading {\n  pointer-events: none;\n  /* checkboxes, toggles, labels, \"$\" / \"%\" / \"L\" adornments become grey bars too */\n  /* field labels, card titles, checkbox, adornments */\n}\n#general-block-list.zd-gen-loading input, #general-block-list.zd-gen-loading select, #general-block-list.zd-gen-loading textarea, #general-block-list.zd-gen-loading .vs__dropdown-toggle, #general-block-list.zd-gen-loading .form-control, #general-block-list.zd-gen-loading .custom-select, #general-block-list.zd-gen-loading .btn {\n  color: transparent !important;\n  border-color: transparent !important;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;\n  background-size: 400% 100% !important;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n  border-radius: 8px;\n  text-shadow: none !important;\n}\n#general-block-list.zd-gen-loading input::-moz-placeholder, #general-block-list.zd-gen-loading select::-moz-placeholder, #general-block-list.zd-gen-loading textarea::-moz-placeholder, #general-block-list.zd-gen-loading .vs__dropdown-toggle::-moz-placeholder, #general-block-list.zd-gen-loading .form-control::-moz-placeholder, #general-block-list.zd-gen-loading .custom-select::-moz-placeholder, #general-block-list.zd-gen-loading .btn::-moz-placeholder {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading input::placeholder, #general-block-list.zd-gen-loading select::placeholder, #general-block-list.zd-gen-loading textarea::placeholder, #general-block-list.zd-gen-loading .vs__dropdown-toggle::placeholder, #general-block-list.zd-gen-loading .form-control::placeholder, #general-block-list.zd-gen-loading .custom-select::placeholder, #general-block-list.zd-gen-loading .btn::placeholder {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading .vs__selected, #general-block-list.zd-gen-loading .vs__actions, #general-block-list.zd-gen-loading .vs__search, #general-block-list.zd-gen-loading .input-group-text {\n  visibility: hidden;\n}\n#general-block-list.zd-gen-loading select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n}\n#general-block-list.zd-gen-loading .custom-control-label::before, #general-block-list.zd-gen-loading .custom-control-label::after, #general-block-list.zd-gen-loading .custom-control-input ~ .custom-control-label::before {\n  background: #e2e8f0 !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n  background-image: none !important;\n}\n#general-block-list.zd-gen-loading .custom-control-label::after {\n  opacity: 0;\n}\n#general-block-list.zd-gen-loading .zd-switch-text, #general-block-list.zd-gen-loading .form-check label {\n  color: transparent !important;\n  border-radius: 6px;\n  width: -moz-fit-content;\n  width: fit-content;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n}\n#general-block-list.zd-gen-loading [class*=input-group] span, #general-block-list.zd-gen-loading [class*=suffix], #general-block-list.zd-gen-loading [class*=prefix], #general-block-list.zd-gen-loading .zd-cur, #general-block-list.zd-gen-loading .zd-unit {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading svg, #general-block-list.zd-gen-loading .bx {\n  opacity: 0.25;\n}\n#general-block-list.zd-gen-loading label, #general-block-list.zd-gen-loading .card-title, #general-block-list.zd-gen-loading .zd-check, #general-block-list.zd-gen-loading .zd-affix-text, #general-block-list.zd-gen-loading .zd-pf-cur, #general-block-list.zd-gen-loading .zd-vi-label {\n  color: transparent !important;\n  border-radius: 6px;\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n}\n#general-block-list.zd-gen-loading label, #general-block-list.zd-gen-loading .card-title, #general-block-list.zd-gen-loading .zd-check label {\n  width: -moz-fit-content;\n  width: fit-content;\n  max-width: 100%;\n}\n#general-block-list.zd-gen-loading .card-title {\n  background: none;\n  animation: none;\n}\n#general-block-list.zd-gen-loading .card-title > i {\n  opacity: 0.25;\n}\n#general-block-list.zd-gen-loading .zd-check {\n  background: none;\n  animation: none;\n}\n#general-block-list.zd-gen-loading .zd-check input {\n  opacity: 0;\n}\n#general-block-list.zd-gen-loading .zd-check label::before, #general-block-list.zd-gen-loading .zd-check label::after {\n  background: #e2e8f0 !important;\n  border-color: transparent !important;\n  box-shadow: none !important;\n}\n#general-block-list.zd-gen-loading .zd-check label::after {\n  opacity: 0 !important;\n}\n#general-block-list.zd-gen-loading .zd-affix-text, #general-block-list.zd-gen-loading .zd-pf-cur {\n  background: transparent;\n  animation: none;\n}\n\n/* hide every piece of text while loading (text fill beats any colour rule elsewhere) */\n#general-block-list.zd-gen-loading,\n#general-block-list.zd-gen-loading * {\n  -webkit-text-fill-color: transparent !important;\n  text-shadow: none !important;\n}\n#general-block-list.zd-gen-loading label,\n#general-block-list.zd-gen-loading label *,\n#general-block-list.zd-gen-loading .card-title,\n#general-block-list.zd-gen-loading .zd-switch-text,\n#general-block-list.zd-gen-loading .text-danger,\n#general-block-list.zd-gen-loading .required {\n  color: transparent !important;\n}\n#general-block-list.zd-gen-loading .card-title,\n#general-block-list.zd-gen-loading .zd-switch-text,\n#general-block-list.zd-gen-loading label:not(.custom-control-label) {\n  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;\n  background-size: 400% 100% !important;\n  animation: zd-gen-shimmer 1.3s ease infinite;\n  border-radius: 6px;\n}\n@keyframes zd-gen-shimmer {\n0% {\n    background-position: 100% 0;\n}\n100% {\n    background-position: 0 0;\n}\n}\n#general-block-list.tab-pane .zd-vi-row {\n  display: flex;\n  gap: 16px;\n  /* Both cards as tall as the taller one (white space at the bottom of the shorter) */\n  align-items: stretch;\n  margin-bottom: 0.85rem;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-left {\n  flex: 1.7 1 640px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-right {\n  flex: 1 1 400px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-side {\n  flex: 1 1 400px;\n  min-width: 0;\n  align-self: flex-start;\n}\n@media (max-width: 1399.98px) {\n#general-block-list.tab-pane .zd-vd-cols {\n    grid-template-columns: minmax(0, 1fr);\n}\n#general-block-list.tab-pane .zd-vd-col--a {\n    padding-right: 0;\n    border-right: 0;\n    margin-bottom: 12px;\n}\n#general-block-list.tab-pane .zd-vd-col--b {\n    padding-left: 0;\n}\n}\n@media (max-width: 1099.98px) {\n#general-block-list.tab-pane .zd-vi-row {\n    flex-direction: column;\n    align-items: stretch;\n}\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-left,\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-side,\n#general-block-list.tab-pane .zd-vi-row > .zd-vi-right {\n    flex: none;\n    width: 100%;\n}\n}\n#general-block-list.tab-pane .zd-vi-wide {\n  margin-bottom: 0.85rem;\n}\n#general-block-list.tab-pane .zd-vi-box > .card-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n#general-block-list.tab-pane .zd-vi-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 12px;\n  border: 0;\n  border-radius: 8px;\n  background: #eaf1ff;\n  color: #2563eb;\n  font-size: 14.13px;\n  font-weight: 600;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi-edit:hover {\n  background: #dbe8ff;\n}\n#general-block-list.tab-pane .zd-vi-title-icon {\n  margin-right: 8px;\n  font-size: 1.35em;\n  color: #2563eb;\n  vertical-align: -3px;\n}\n#general-block-list.tab-pane .zd-vi-box {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n}\n#general-block-list.tab-pane .zd-vi {\n  /* Space between groups / fields */\n  /* Line between groups */\n  /* ----- Vehicle Details: two label-left columns with a divider ----- */\n  /* Labels: left of the input (.zd-l) or above it (.zd-la); long labels wrap */\n  /* Inputs, selects, date picker: 34px, 8px corners, light border, 13px text */\n  /* ----- Left card grids ----- */\n  /* VIN: input + Decode in one cell */\n  /* Third column of group 2 (Feature List, Visibility) */\n  /* Odometer: KM/Miles select inside the right end of the input */\n  /* Fuel Consumption: City and HWY side by side */\n  /* \"$\" prefix / \"L\" suffix inside the input */\n  /* Checkboxes: text centred on the 18px box */\n  /* Switch with its label on the right */\n  /* Switches: one size, 34 x 20 */\n  /* ----- Right card ----- */\n  /* ----- Pricing & Financing (client design) ----- */\n  /* Every field in this card is the same size */\n  /* ----- Pricing card rows: label | $ | input ----- */\n  /* Colour: 20px swatches on the left (wrap inside their area), name box on the right */\n  /* Price: 40px box, big value, optional Special Price + CARFAX on the right */\n  /* Sliders: slider + value box with its unit inside the right end */\n  /* Payment summary box */\n  /* Location: pin icon before the value */\n}\n#general-block-list.tab-pane .zd-vi.zd-vi-body {\n  padding: 16px 18px;\n}\n#general-block-list.tab-pane .zd-vi.zd-vi-body > * + * {\n  margin-top: 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-hr {\n  height: 1px;\n  margin: 14px 0 !important;\n  background: #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-cols {\n  display: grid;\n  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);\n  align-items: start;\n  padding: 0 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col {\n  display: grid;\n  grid-template-columns: 104px minmax(0, 1fr);\n  gap: 12px 12px;\n  align-items: center;\n  align-content: start;\n  min-width: 0;\n  /* anything without its own label sits in the input column */\n  /* VIN: the full 17 characters always show; Decode drops below only if there is no room */\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-nolabel,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-2,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-3,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-5,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-span-6,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-links,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vd-flags,\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vd-sep {\n  grid-column: 2/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row {\n  flex-wrap: nowrap;\n  gap: 6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row .form-control {\n  flex: 1 1 150px;\n  min-width: 150px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-vin-row .zd-vin-decode {\n  padding: 0 8px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col--a {\n  padding-right: 22px;\n  border-right: 1px solid #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col--b {\n  padding-left: 22px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-sep {\n  grid-column: 1/-1 !important;\n  height: 1px;\n  background: #eef2f6;\n  margin: 2px 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-flags {\n  grid-column: 1/-1 !important;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px 22px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-flags .zd-side {\n  padding-left: 0;\n  border-left: 0;\n  align-self: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-fuel {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-col .zd-g4-2col {\n  display: contents;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-colours {\n  display: grid;\n  grid-template-columns: 118px minmax(0, 1fr) 118px minmax(0, 1fr);\n  gap: 12px 14px;\n  align-items: center;\n}\n#general-block-list.tab-pane .zd-vi .zd-vd-colours .zd-span-2 {\n  grid-column: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-l,\n#general-block-list.tab-pane .zd-vi .zd-la {\n  display: block !important;\n  margin: 0 !important;\n  font-size: 13.12px !important;\n  font-weight: 700 !important;\n  line-height: 1.3 !important;\n  letter-spacing: 0 !important;\n  color: #334155 !important;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n#general-block-list.tab-pane .zd-vi .zd-la {\n  margin-bottom: 6px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-l-top {\n  align-self: start;\n  padding-top: 9px;\n}\n#general-block-list.tab-pane .zd-vi .zd-l-nowrap {\n  white-space: nowrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-req {\n  color: #ef4444;\n  font-weight: 700;\n  margin-left: 2px;\n}\n#general-block-list.tab-pane .zd-vi .form-control,\n#general-block-list.tab-pane .zd-vi .custom-select {\n  height: 34px !important;\n  min-height: 34px;\n  margin: 0 !important;\n  padding: 0 10px !important;\n  border: 1px solid #e2e8f0 !important;\n  border-radius: 8px !important;\n  font-size: 14.13px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-select {\n  padding-right: 26px !important;\n}\n#general-block-list.tab-pane .zd-vi .form-control.is-invalid,\n#general-block-list.tab-pane .zd-vi .custom-select.is-invalid {\n  border-color: #ef4444 !important;\n}\n#general-block-list.tab-pane .zd-vi .form-control:focus,\n#general-block-list.tab-pane .zd-vi .custom-select:focus {\n  border-color: #3b82f6 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-ctl {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-date {\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-date .mx-datepicker {\n  width: 100%;\n}\n#general-block-list.tab-pane .zd-vi .zd-date .mx-input {\n  height: 34px;\n  padding: 0 10px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  box-shadow: none;\n  font-size: 14.13px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__dropdown-toggle {\n  min-height: 34px !important;\n  border: 1px solid #e2e8f0 !important;\n  border-radius: 8px !important;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__search::-moz-placeholder {\n  font-size: 14.13px !important;\n  line-height: 28px !important;\n  height: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .v-select .vs__search,\n#general-block-list.tab-pane .zd-vi .v-select .vs__search::placeholder {\n  font-size: 14.13px !important;\n  line-height: 28px !important;\n  height: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-g {\n  display: grid;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g1 {\n  grid-template-columns: 112px minmax(0, 1fr) 104px minmax(0, 1fr);\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g2 {\n  grid-template-columns: 112px minmax(0, 1fr) 220px;\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g3 {\n  grid-template-columns: 112px minmax(0, 1fr);\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4 {\n  grid-template-columns: 116px minmax(0, 1fr) 88px minmax(0, 1fr) 88px minmax(0, 1fr);\n  gap: 14px 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-2col {\n  display: grid;\n  grid-template-columns: 116px minmax(0, 1.15fr) 88px minmax(0, 1.15fr) minmax(0, 0.7fr);\n  gap: 14px 14px;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-2col > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-odo {\n  display: grid;\n  grid-template-columns: 116px minmax(0, 1.45fr) 88px minmax(0, 2.55fr);\n  gap: 14px 14px;\n  align-items: center;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-g4-odo > * {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-2 {\n  grid-column: span 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-3 {\n  grid-column: span 3;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-6 {\n  grid-column: 1/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-span-5 {\n  grid-column: span 5;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-row {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-row .form-control {\n  flex: 1 1 auto;\n  /* Room for all 17 VIN characters (monospace + letter spacing) */\n  min-width: 24ch;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-links {\n  grid-column: 2/-1;\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 16px;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .zd-vi .zd-vin-links i {\n  vertical-align: middle;\n}\n#general-block-list.tab-pane .zd-vi .zd-side {\n  align-self: stretch;\n  display: flex;\n  align-items: center;\n  padding-left: 14px;\n  border-left: 1px solid #eef2f6;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo {\n  position: relative;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo > .form-control {\n  width: 100%;\n  padding-right: 68px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-odo .zd-odo-unit {\n  position: absolute;\n  top: 1px;\n  right: 1px;\n  width: 62px;\n  height: 32px !important;\n  min-height: 32px;\n  padding: 0 20px 0 8px !important;\n  border: 0 !important;\n  border-left: 1px solid #e2e8f0 !important;\n  border-radius: 0 7px 7px 0 !important;\n  background-color: #f8fafc !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-fuel {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix {\n  position: relative;\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix .zd-affix-text {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  display: flex;\n  align-items: center;\n  font-size: 14.13px;\n  color: #64748b;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-prefix .zd-affix-text {\n  left: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-prefix .form-control {\n  padding-left: 24px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-suffix .zd-affix-text {\n  right: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-affix.zd-affix-suffix .form-control {\n  padding-right: 26px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check {\n  display: flex !important;\n  align-items: center !important;\n  gap: 8px;\n  min-height: 0 !important;\n  margin: 0 !important;\n  white-space: normal !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check .checkbox-input {\n  margin: 0 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-check label {\n  display: flex !important;\n  align-items: center !important;\n  min-height: 18px;\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  line-height: 18px !important;\n  white-space: normal !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-line {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-text {\n  display: inline !important;\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  line-height: 1.35 !important;\n  letter-spacing: 0 !important;\n  color: #334155 !important;\n  white-space: normal;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi .zd-switch-text.zd-switch-text-bold {\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch {\n  min-height: 20px !important;\n  flex: 0 0 auto;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-input {\n  width: 34px !important;\n  height: 20px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label {\n  width: 34px !important;\n  height: 20px !important;\n  min-height: 20px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label::before {\n  width: 34px !important;\n  height: 20px !important;\n  border-radius: 10px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-label::after {\n  top: 2px !important;\n  left: 2px !important;\n  width: 16px !important;\n  height: 16px !important;\n}\n#general-block-list.tab-pane .zd-vi .custom-switch .custom-control-input:checked ~ .custom-control-label::after {\n  transform: translateX(14px) !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-f {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-f-inline {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);\n  align-items: center;\n  gap: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-f-inline .zd-la {\n  margin-bottom: 0 !important;\n  font-weight: 500 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-block {\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .form-control,\n#general-block-list.tab-pane .zd-vi .zd-pf-body .custom-select {\n  height: 43px !important;\n  min-height: 43px;\n  border-radius: 9px !important;\n  font-size: 14.6px !important;\n  font-weight: 600 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money--big .form-control {\n  font-size: 18.2px !important;\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money .zd-pf-cur {\n  font-size: 14.6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .zd-pf-money--big .zd-pf-cur {\n  font-size: 17.2px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-body .custom-select {\n  padding-right: 30px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-two {\n  gap: 14px 16px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-label {\n  display: block;\n  margin: 0 0 6px !important;\n  font-size: 13.12px !important;\n  font-weight: 500 !important;\n  color: #0f172a !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-pricerow {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money {\n  position: relative;\n  flex: 1 1 110px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money .zd-pf-cur {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: #475569;\n  font-size: 15.15px;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money .form-control {\n  padding-left: 28px !important;\n  font-weight: 600 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--big .form-control {\n  height: 43px !important;\n  font-size: 18.2px !important;\n  font-weight: 700 !important;\n  padding-left: 34px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--big .zd-pf-cur {\n  font-size: 19.19px;\n  font-weight: 700;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--suffix .form-control {\n  padding-left: 10px !important;\n  padding-right: 28px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-money.zd-pf-money--suffix .zd-pf-cur {\n  left: auto;\n  right: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus-wrap {\n  position: relative;\n  flex: 0 0 43px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-caret {\n  position: absolute;\n  left: 50%;\n  bottom: -19px;\n  width: 14px;\n  height: 14px;\n  background: #ffffff;\n  border-left: 1px solid #e2e8f0;\n  border-top: 1px solid #e2e8f0;\n  transform: translateX(-50%) rotate(45deg);\n  z-index: 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus {\n  flex: 0 0 43px;\n  width: 43px;\n  height: 43px;\n  border: 1px solid #bfd4f6;\n  border-radius: 10px;\n  background: #eef4ff;\n  color: #2563eb;\n  font-size: 24px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-plus.is-on {\n  background: #dbe8ff;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-carfax {\n  flex: 1 1 150px;\n  min-width: 0;\n  display: inline-flex;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-carfax .btn-link {\n  flex: 1 1 auto;\n  height: 43px !important;\n  padding: 0 8px !important;\n  min-width: 0;\n  margin: 0 !important;\n  border: 1px solid #93b4ee !important;\n  border-radius: 10px !important;\n  background: #f1f6ff !important;\n  text-decoration: none !important;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history {\n  margin-top: 18px;\n  padding: 12px 14px;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  background: #ffffff;\n  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  flex-wrap: wrap;\n  margin-bottom: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-title {\n  flex: 1 1 auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 16.15px;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-title i {\n  font-size: 20px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-total {\n  font-size: 13.12px;\n  color: #334155;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-total b {\n  color: #dc2626;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-x {\n  border: 0;\n  background: transparent;\n  font-size: 22px;\n  line-height: 1;\n  cursor: pointer;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table {\n  width: 100%;\n  font-size: 13.12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table th {\n  padding: 6px 6px;\n  font-weight: 500;\n  color: #64748b;\n  background: #f8fafc;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table td {\n  padding: 6px 6px;\n  color: #0f172a;\n  white-space: nowrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table tr.is-current td {\n  background: #eaf8ea;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table .is-green {\n  color: #16a34a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-history-table .is-red {\n  color: #dc2626;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot {\n  display: inline-block;\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--green {\n  background: #16a34a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--blue {\n  background: #2563eb;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-dot.zd-pf-dot--grey {\n  background: #94a3b8;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-switches {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px 16px;\n  align-items: center;\n  margin-top: 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-switches--fin {\n  margin-top: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-two {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 12px 16px;\n  margin-top: 14px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-head {\n  cursor: pointer;\n  background: linear-gradient(180deg, #eef3fb, #f6f8fc);\n  border-radius: 12px 12px 0 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-chev {\n  font-size: 24px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi {\n  display: grid;\n  /* amount on its own row, the three stats under it */\n  grid-template-columns: repeat(3, minmax(0, 1fr));\n  gap: 10px 6px;\n  align-items: center;\n  margin-top: 16px;\n  padding: 14px;\n  border-radius: 12px;\n  background: #e6edf9;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-main {\n  grid-column: 1/-1;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-value {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 2px 6px;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-label {\n  display: block;\n  font-size: 13.12px;\n  font-weight: 600;\n  color: #334155;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-amount {\n  font-size: 25.25px;\n  white-space: nowrap;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-freq {\n  margin-left: 4px;\n  font-size: 14.13px;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  min-width: 0;\n  text-align: center;\n  padding-left: 6px;\n  border-left: 1px solid #cbd5e1;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat b {\n  font-size: 16.15px;\n  color: #0f172a;\n  max-width: 100%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#general-block-list.tab-pane .zd-vi .zd-pf-emi-stat span {\n  font-size: 12.11px;\n  color: #64748b;\n}\n@media (max-width: 1100px) {\n#general-block-list.tab-pane .zd-vi .zd-pf-two,\n#general-block-list.tab-pane .zd-vi .zd-pf-switches {\n    grid-template-columns: 1fr;\n}\n}\n#general-block-list.tab-pane .zd-vi .zd-pr {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.25fr);\n  align-items: center;\n  gap: 8px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-l {\n  margin: 0 !important;\n  font-size: 14.13px !important;\n  font-weight: 500 !important;\n  color: #1e293b !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-cur {\n  text-align: center;\n  color: #64748b;\n  font-size: 14.13px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.25fr);\n  align-items: center;\n  gap: 8px;\n  padding: 9px 10px;\n  border-radius: 8px;\n  background: #e8eefc;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total .zd-pr-total-l {\n  font-weight: 700;\n  font-size: 14.13px;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-total .zd-pr-total-v {\n  font-size: 16.15px;\n  font-weight: 700;\n  color: #0f172a;\n  padding-left: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-title {\n  margin: 0 0 10px;\n  font-size: 17.17px;\n  font-weight: 700;\n  color: #0f172a;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-position {\n  font-weight: 600 !important;\n  color: #15803d !important;\n  background-color: #dcfce7 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-carfax {\n  display: flex;\n  justify-content: flex-end;\n}\n#general-block-list.tab-pane .zd-vi .zd-pr-carfax img {\n  width: 92px !important;\n  height: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-2col {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 12px 16px;\n  align-items: start;\n}\n#general-block-list.tab-pane .zd-vi .zd-col-span-2 {\n  grid-column: 1/-1;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row {\n  display: flex;\n  flex-wrap: nowrap;\n  align-items: flex-start;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .none-color {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  align-content: center;\n  gap: 6px;\n  flex: 1 1 auto;\n  min-width: 0;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1 {\n  float: none;\n  width: 20px;\n  height: 20px;\n  margin: 0;\n  top: 0;\n  border-radius: 5px;\n  /* No colour name inside the selected square (the name box shows it) */\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box::after,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1::after {\n  display: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box.active-color-c,\n#general-block-list.tab-pane .zd-vi .zd-colour-row .bg-active-box1.active-color-s {\n  width: 20px;\n  height: 20px;\n  top: 0;\n  outline: 2px solid #2563eb;\n  outline-offset: 1px;\n}\n#general-block-list.tab-pane .zd-vi .zd-colour-row .zd-colour-name {\n  flex: 0 0 110px;\n  width: 110px;\n  margin-left: auto !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-labels {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-labels .zd-la {\n  flex: 1 1 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input .form-control {\n  height: 40px !important;\n  font-size: 19.18px !important;\n  font-weight: 700 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-input .zd-affix-text {\n  font-size: 17.16px;\n  font-weight: 700;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax {\n  display: inline-flex;\n  align-items: center;\n  flex: 0 0 auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax .btn-link {\n  height: auto !important;\n  padding: 0 !important;\n  margin: 0 !important;\n  border: 0 !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-price-carfax img {\n  width: 92px !important;\n  height: auto;\n  display: block;\n  border-radius: 4px;\n}\n#general-block-list.tab-pane .zd-vi .zd-hide-price {\n  min-height: 34px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-special-price {\n  margin-top: 6px;\n}\n#general-block-list.tab-pane .zd-vi .zd-slider-row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding-top: 0;\n  min-height: 34px;\n}\n#general-block-list.tab-pane .zd-vi .zd-slider-track {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input {\n  position: relative;\n  flex: 0 0 110px;\n  width: 110px;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input .zd-slider-number-input {\n  width: 100%;\n  min-width: 0;\n  height: 34px !important;\n  padding-right: 28px !important;\n  text-align: left;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input .zd-unit {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: 10px;\n  display: flex;\n  align-items: center;\n  font-size: 13.12px;\n  color: #64748b;\n  pointer-events: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input.zd-unit-input-wide {\n  flex-basis: 130px;\n  width: 130px;\n}\n#general-block-list.tab-pane .zd-vi .zd-unit-input.zd-unit-input-wide .zd-slider-number-input {\n  padding-right: 62px !important;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-end;\n  justify-content: space-between;\n  gap: 6px 16px;\n  padding: 12px 14px;\n  border-radius: 10px;\n  background: #eff6ff;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-left {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-label {\n  font-size: 12.11px;\n  font-weight: 700;\n  color: #64748b;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-value {\n  display: flex;\n  align-items: baseline;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-amount {\n  font-size: 21.2px;\n  font-weight: 700;\n  line-height: 1.2;\n  color: #1d4ed8;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-freq {\n  font-size: 14.13px;\n  font-weight: 500;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-emi-down {\n  font-size: 14.13px;\n  color: #475569;\n}\n#general-block-list.tab-pane .zd-vi .zd-location {\n  position: relative;\n}\n#general-block-list.tab-pane .zd-vi .zd-location .zd-location-icon {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  left: 10px;\n  display: flex;\n  align-items: center;\n  font-size: 17.16px;\n  color: #64748b;\n  pointer-events: none;\n  z-index: 1;\n}\n#general-block-list.tab-pane .zd-vi .zd-location .custom-select {\n  padding-left: 32px !important;\n}\n\n/* Narrow left card: one label + input per line */\n@media (max-width: 639.98px) {\n#general-block-list.tab-pane .zd-vi .zd-g1,\n#general-block-list.tab-pane .zd-vi .zd-g2,\n#general-block-list.tab-pane .zd-vi .zd-g4,\n#general-block-list.tab-pane .zd-vi .zd-g4-2col,\n#general-block-list.tab-pane .zd-vi .zd-g4-odo {\n    grid-template-columns: 96px minmax(0, 1fr);\n}\n#general-block-list.tab-pane .zd-vi .zd-span-2,\n#general-block-list.tab-pane .zd-vi .zd-span-3,\n#general-block-list.tab-pane .zd-vi .zd-span-5,\n#general-block-list.tab-pane .zd-vi .zd-span-6 {\n    grid-column: auto;\n}\n#general-block-list.tab-pane .zd-vi .zd-nolabel,\n#general-block-list.tab-pane .zd-vi .zd-vin-links {\n    grid-column: 2;\n}\n#general-block-list.tab-pane .zd-vi .zd-empty {\n    display: none;\n}\n#general-block-list.tab-pane .zd-vi .zd-side {\n    padding-left: 0;\n    border-left: 0;\n}\n}\n@media (max-width: 479.98px) {\n#general-block-list.tab-pane .zd-vi .zd-2col {\n    grid-template-columns: minmax(0, 1fr);\n}\n}\n/* ---------- Compact spacing for the whole General tab (less scrolling) ----------\n   Same fonts and fields; only padding, gaps and box heights are smaller.\n   (\"#general-block-list.tab-pane\" so these win over the app-wide !important rules in app.scss) */\n#general-block-list.tab-pane {\n  /* No 25px gap under the card title (theme .border-line-bottom-title); the first field starts 12px below the line */\n}\n#general-block-list.tab-pane .card {\n  margin-bottom: 0.85rem !important;\n}\n#general-block-list.tab-pane .card-header.border-line-bottom-title {\n  padding: 0.6rem 16px !important;\n  margin-bottom: 0 !important;\n  min-height: 40px;\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n}\n#general-block-list.tab-pane .card-body {\n  padding: 12px 16px 0.25rem !important;\n}\n#general-block-list.tab-pane .m-width-s > .row:first-child {\n  padding-top: 0 !important;\n}\n#general-block-list.tab-pane #general .m-width-s {\n  padding-bottom: 0.15rem;\n  margin-bottom: 0.7rem;\n}\n#general-block-list.tab-pane .card .form-group:not([style*=\"display: none\"]):not([style*=\"display:none\"]) {\n  margin-bottom: 0.55rem !important;\n  min-height: 36px !important;\n}\n#general-block-list.tab-pane .form-control,\n#general-block-list.tab-pane .custom-select {\n  height: 36px !important;\n  padding-top: 0.35rem !important;\n  padding-bottom: 0.35rem !important;\n}\n#general-block-list.tab-pane .input-group-append .input-group-text,\n#general-block-list.tab-pane .input-group-prepend .input-group-text,\n#general-block-list.tab-pane .input-group-text.s-color-box {\n  height: 36px !important;\n}\n#general-block-list.tab-pane .input-group-append .btn,\n#general-block-list.tab-pane .input-group > .btn {\n  height: 36px;\n}\n#general-block-list.tab-pane .col-md-4 > label {\n  min-height: 36px !important;\n}\n#general-block-list.tab-pane .checkbox {\n  min-height: 30px !important;\n}\n\n/* ---------- Features header: Add New Custom Feature + Populate Vehicle Options together on the right ---------- */\n#general-block-list .zd-features-actions {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n#general-block-list .zd-features-actions .btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 38px;\n  white-space: nowrap;\n}\n#general-block-list .zd-features-actions .zd-cf-add i {\n  font-size: 19.18px;\n  position: static;\n  top: 0;\n}\n\n/* ---------- Custom features: full width, 2 per line ---------- */\n#general-block-list .zd-cf {\n  margin-bottom: 0.55rem;\n}\n#general-block-list .zd-cf .zd-cf-grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 10px 24px;\n}\n#general-block-list .zd-cf .zd-cf-item {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-width: 0;\n}\n#general-block-list .zd-cf .zd-cf-item .form-control {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n#general-block-list .zd-cf .zd-cf-remove {\n  flex: none;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#general-block-list .zd-cf .zd-cf-remove i {\n  font-size: 19.18px;\n  position: static;\n  top: 0;\n}\n@media (max-width: 575.98px) {\n#general-block-list .zd-cf .zd-cf-grid {\n    grid-template-columns: 1fr;\n}\n}\n\n/* ---------- Syndication: same-size logo boxes that fill the whole card width ---------- */\n#general-block-list .zd-syn-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));\n  gap: 10px;\n  max-width: none;\n  /* The parent .form-group is display:flex (app.scss), so take the full width */\n  flex: 1 1 auto;\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list .zd-syn-grid .zd-syn-item {\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 10px;\n  margin: 0;\n  border: 1px solid #e5e9f0;\n  border-radius: 8px;\n  background: #fff;\n  min-width: 0;\n  /* Checkbox square sits in the middle of the box height */\n}\n#general-block-list .zd-syn-grid .zd-syn-item fieldset,\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox {\n  width: 100%;\n  min-width: 0;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox {\n  position: relative;\n  display: flex;\n  align-items: center;\n  height: 44px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label:before,\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label:after {\n  top: 12px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox input:checked ~ label:after {\n  top: 18px;\n}\n#general-block-list .zd-syn-grid .zd-syn-item .checkbox label {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex: 1 1 auto;\n  min-width: 0;\n  height: 44px;\n  margin-left: 1.75rem;\n  cursor: pointer;\n}\n#general-block-list .zd-syn-grid img.syndi-cation-icon {\n  max-width: 100%;\n  max-height: 40px;\n  -o-object-fit: contain;\n     object-fit: contain;\n  box-shadow: none;\n}\n\n/* Colour dropdowns: colour dot before the name (also in the list, which is appended to body) */\n.zd-colour-opt {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n}\n.zd-colour-swatch {\n  display: inline-block;\n  flex: 0 0 auto;\n  width: 16px;\n  height: 16px;\n  border-radius: 4px;\n  border: 1px solid #cbd5e1;\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -222364,7 +222354,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n/* ==========================================================================\n   Top bar — modern styling. Scoped to .zd-topbar; height kept at 45px so\n   page offsets across the app are unchanged.\n   ========================================================================== */\n.zd-topbar.header-navbar {\n  background: #ffffff !important;\n  border-bottom: 1px solid #e2e8f0 !important;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  min-height: 45px;\n}\n.zd-topbar .navbar-container {\n  background: transparent !important;\n  height: 45px;\n  display: flex;\n  align-items: center;\n}\n.zd-topbar .navbar-collapse {\n  height: 100%;\n  align-items: center;\n  display: flex !important;\n  width: 100%;\n}\n.zd-topbar .bookmark-wrapper,\n.zd-topbar .bookmark-icons,\n.zd-topbar .zd-actions {\n  display: flex;\n  align-items: center;\n  height: 100%;\n}\n\n/* Left: quick-access icons */\n.zd-topbar .bookmark-icons {\n  gap: 0.25rem;\n  margin-left: 0.25rem;\n}\n.zd-topbar .zd-icon-item {\n  position: relative;\n  margin: 0 !important;\n}\n.zd-topbar .zd-icon-item > a,\n.zd-topbar a.zd-icon-item,\n.zd-topbar .zd-icon-item {\n  position: relative;\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  border: 1px solid transparent;\n  color: #475569;\n  cursor: pointer;\n  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;\n}\n.zd-topbar .zd-icon-item:hover,\n.zd-topbar .zd-icon-item.active {\n  background: #eff6ff;\n  border-color: #dbeafe;\n  color: #2563eb;\n}\n.zd-topbar .zd-icon-item .ficon {\n  font-size: 1.3rem;\n  color: inherit;\n  margin: 0;\n  position: static;\n  top: 0;\n}\n.zd-topbar .zd-icon-item > a {\n  width: 100%;\n  height: 100%;\n  color: inherit;\n}\n.zd-topbar .zd-count {\n  top: -5px !important;\n  right: -6px !important;\n  /* flex-centre the number; theme .badge padding/line-height pushed it down and clipped it */\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  min-width: 18px;\n  height: 18px;\n  padding: 0 4px !important;\n  font-size: 0.65rem;\n  font-weight: 600;\n  line-height: 1 !important;\n  border: 2px solid #ffffff;\n  border-radius: 999px;\n}\n.zd-topbar .zd-topbar-page-title {\n  font-size: 1.25rem;\n  font-weight: 700;\n  color: #0f172a;\n  letter-spacing: -0.02em;\n  line-height: 1.2;\n  margin-left: 0.25rem;\n}\n\n/* Page tools placed next to the title by the current page (Inventory list) */\n.zd-topbar .bookmark-wrapper {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-topbar .zd-header-tools {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-left: 24px;\n  margin-right: 12px;\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-topbar .zd-header-tools:empty {\n  display: none;\n}\n@media (max-width: 767px) {\n.zd-topbar .zd-header-tools {\n    margin-left: 10px;\n}\n}\n\n/* Right: text actions */\n.zd-topbar .zd-actions {\n  gap: 0.35rem;\n  align-items: center;\n  /* Always one row on the right; never wrap below the header */\n  flex-direction: row !important;\n  flex-wrap: nowrap;\n  flex-shrink: 0;\n}\n.zd-topbar .bookmark-wrapper {\n  flex-wrap: nowrap;\n}\n/* Title shrinks (with ...) instead of running under the icons */\n.zd-topbar .bookmark-wrapper {\n  overflow: hidden;\n}\n.zd-topbar .zd-topbar-page-title {\n  min-width: 0;\n  flex-shrink: 1;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n@media (max-width: 575px) {\n.zd-topbar .zd-actions {\n    gap: 0.15rem;\n}\n.zd-topbar .zd-topbar-page-title {\n    font-size: 1.05rem;\n}\n  /* Profile shows only the round initials */\n.zd-topbar .zd-user-name,\n  .zd-topbar .zd-user-chevron {\n    display: none;\n}\n.zd-topbar .zd-icon-item > a,\n  .zd-topbar a.zd-icon-item,\n  .zd-topbar .zd-icon-item {\n    width: 32px;\n    height: 32px;\n}\n.zd-topbar .zd-header-tools {\n    margin-left: 6px;\n    margin-right: 6px;\n}\n}\n.zd-topbar .zd-actions > .nav-item {\n  display: inline-flex;\n  align-items: center;\n}\n.zd-topbar .zd-action.dropdown-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  height: 34px;\n  padding: 0 0.8rem;\n  border-radius: 8px;\n  color: #4b5563;\n  font-size: 0.9rem;\n  font-weight: 500;\n  letter-spacing: 0;\n  text-transform: none;\n  white-space: nowrap;\n  background: transparent;\n  transition: background 0.15s, color 0.15s;\n}\n.zd-topbar .zd-action.dropdown-item i {\n  margin: 0 !important;\n  font-size: 1.15rem;\n  color: #8a94a6;\n  vertical-align: middle;\n  position: static;\n  top: 0;\n  transition: color 0.15s;\n}\n.zd-topbar .zd-action.dropdown-item:hover,\n.zd-topbar .zd-action.dropdown-item:focus {\n  background: #f1f4f8;\n  color: #1f2937;\n}\n.zd-topbar .zd-action.dropdown-item:hover i {\n  color: #5a8dee;\n}\n.zd-topbar .zd-action--primary.dropdown-item {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n.zd-topbar .zd-action--primary.dropdown-item i {\n  color: #1e8a43;\n}\n.zd-topbar .zd-action--primary.dropdown-item:hover,\n.zd-topbar .zd-action--primary.dropdown-item:focus {\n  background: #cdeed7;\n  color: #176b34;\n}\n.zd-topbar .zd-action--primary.dropdown-item:hover i {\n  color: #176b34;\n}\n.zd-topbar .zd-action--danger.dropdown-item {\n  background: #fde6e6;\n  color: #c23434;\n}\n.zd-topbar .zd-action--danger.dropdown-item i {\n  color: #c23434;\n}\n.zd-topbar .zd-action--danger.dropdown-item:hover {\n  background: #fbd3d3;\n  color: #a12626;\n}\n\n/* Call button */\n.zd-topbar .zd-call-item {\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  border: 1px solid transparent;\n  color: #475569;\n  cursor: pointer;\n  margin-right: 0;\n  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;\n&:hover {\n    background: #eff6ff;\n    border-color: #dbeafe;\n    color: #2563eb;\n}\ni.ficon,\n  i {\n    font-size: 1.3rem;\n    color: inherit;\n    line-height: 1;\n    position: static;\n    top: 0;\n}\n}\n\n/* User chip */\n.zd-topbar .zd-user-item {\n  margin-left: 0.5rem;\n  padding-left: 0.75rem;\n  border-left: 1px solid #e2e8f0;\n  height: 28px;\n}\n.zd-topbar .zd-user.nav-link {\n  display: inline-flex !important;\n  align-items: center;\n  gap: 0.5rem;\n  height: 36px;\n  padding: 0 0.7rem 0 0.25rem !important;\n  border-radius: 999px;\n  border: 1px solid #e2e8f0;\n  background: #f8fafc;\n  color: #0f172a !important;\n  font-size: 0.875rem;\n  font-weight: 600;\n  text-transform: none;\n  transition: background 0.15s ease, border-color 0.15s ease;\n}\n.zd-topbar .zd-user.nav-link:hover {\n  background: #f1f5f9;\n  border-color: #cbd5e1;\n}\n.zd-topbar .zd-user.dropdown-toggle::after {\n  display: none;\n}\n.zd-topbar .zd-user-avatar {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background: #eef4ff;\n  color: #2f62d6;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 0.75rem;\n  font-weight: 600;\n  letter-spacing: 0.02em;\n}\n.zd-topbar .zd-user-name {\n  max-width: 160px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.zd-topbar .zd-user-chevron {\n  font-size: 1.1rem;\n  color: #8a94a6;\n}\n.zd-topbar .zd-user-menu {\n  min-width: 220px;\n  margin-top: 8px !important;\n  border: 1px solid #e6eaf0;\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  padding-top: 0.35rem;\n  overflow: hidden;\n}\n.zd-topbar .zd-user-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  padding: 0.55rem 1rem;\n  font-size: 0.9rem;\n  color: #374151;\n}\n.zd-topbar .zd-user-menu .dropdown-item i {\n  font-size: 1.1rem;\n  color: #8a94a6;\n}\n.zd-topbar .zd-user-menu .dropdown-item:hover {\n  background: #f6f8fb;\n  color: #1f2937;\n}\n.zd-topbar .zd-user-menu .dropdown-item:last-child {\n  border-top: 1px solid #eef1f5;\n  color: #c23434;\n}\n.zd-topbar .zd-user-menu .dropdown-item:last-child i {\n  color: #c23434;\n}\n@media (max-width: 1199.98px) {\n.zd-topbar .zd-action.dropdown-item {\n    padding: 0 0.55rem;\n    font-size: 0.85rem;\n}\n}\n.integration-connector {\n  display: flex;\n  align-items: center;\n}\n.connector-line {\n  display: inline-block;\n  width: 22px;\n  height: 2px;\n  background-color: #28c76f;\n  border-radius: 2px;\n}\n.connector-icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  margin: 0 8px;\n  background: rgba(40, 199, 111, 0.12);\n  color: #155724;\n  border: 1px solid rgba(40, 199, 111, 0.3);\n  border-radius: 50%;\n  font-size: 14px;\n  font-weight: 600;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n/* ==========================================================================\n   Top bar — modern styling. Scoped to .zd-topbar; height kept at 45px so\n   page offsets across the app are unchanged.\n   ========================================================================== */\n.zd-topbar.header-navbar {\n  background: #ffffff !important;\n  border-bottom: 1px solid #e2e8f0 !important;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  min-height: 45px;\n}\n.zd-topbar .navbar-container {\n  background: transparent !important;\n  height: 45px;\n  display: flex;\n  align-items: center;\n}\n.zd-topbar .navbar-collapse {\n  height: 100%;\n  align-items: center;\n  display: flex !important;\n  width: 100%;\n}\n.zd-topbar .bookmark-wrapper,\n.zd-topbar .bookmark-icons,\n.zd-topbar .zd-actions {\n  display: flex;\n  align-items: center;\n  height: 100%;\n}\n\n/* Left: quick-access icons */\n.zd-topbar .bookmark-icons {\n  gap: 0.25rem;\n  margin-left: 0.25rem;\n}\n.zd-topbar .zd-icon-item {\n  position: relative;\n  margin: 0 !important;\n}\n.zd-topbar .zd-icon-item > a,\n.zd-topbar a.zd-icon-item,\n.zd-topbar .zd-icon-item {\n  position: relative;\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  border: 1px solid transparent;\n  color: #475569;\n  cursor: pointer;\n  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;\n}\n.zd-topbar .zd-icon-item:hover,\n.zd-topbar .zd-icon-item.active {\n  background: #eff6ff;\n  border-color: #dbeafe;\n  color: #2563eb;\n}\n.zd-topbar .zd-icon-item .ficon {\n  font-size: 1.3rem;\n  color: inherit;\n  margin: 0;\n  position: static;\n  top: 0;\n}\n.zd-topbar .zd-icon-item > a {\n  width: 100%;\n  height: 100%;\n  color: inherit;\n}\n.zd-topbar .zd-count {\n  top: -5px !important;\n  right: -6px !important;\n  /* flex-centre the number; theme .badge padding/line-height pushed it down and clipped it */\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  box-sizing: border-box;\n  min-width: 18px;\n  height: 18px;\n  padding: 0 4px !important;\n  font-size: 0.65rem;\n  font-weight: 600;\n  line-height: 1 !important;\n  border: 2px solid #ffffff;\n  border-radius: 999px;\n}\n.zd-topbar .zd-topbar-page-title {\n  font-size: 1.25rem;\n  font-weight: 700;\n  color: #0f172a;\n  letter-spacing: -0.02em;\n  line-height: 1.2;\n  margin-left: 0.25rem;\n}\n\n/* Page tools placed next to the title by the current page (Inventory list) */\n.zd-topbar .bookmark-wrapper {\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-topbar .zd-header-tools {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin-left: 24px;\n  margin-right: 12px;\n  flex: 1 1 auto;\n  min-width: 0;\n}\n.zd-topbar .zd-header-tools:empty {\n  display: none;\n}\n@media (max-width: 767px) {\n.zd-topbar .zd-header-tools {\n    margin-left: 10px;\n}\n}\n\n/* Right: text actions */\n.zd-topbar .zd-actions {\n  gap: 0.35rem;\n  align-items: center;\n  /* Always one row on the right; never wrap below the header */\n  flex-direction: row !important;\n  flex-wrap: nowrap;\n  flex-shrink: 0;\n}\n.zd-topbar .bookmark-wrapper {\n  flex-wrap: nowrap;\n}\n/* Title shrinks (with ...) instead of running under the icons */\n.zd-topbar .bookmark-wrapper {\n  overflow: hidden;\n}\n.zd-topbar .zd-topbar-page-title {\n  min-width: 0;\n  flex-shrink: 1;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n@media (max-width: 575px) {\n.zd-topbar .zd-actions {\n    gap: 0.15rem;\n}\n.zd-topbar .zd-topbar-page-title {\n    font-size: 1.05rem;\n}\n  /* Profile shows only the round initials */\n.zd-topbar .zd-user-name,\n  .zd-topbar .zd-user-chevron {\n    display: none;\n}\n.zd-topbar .zd-icon-item > a,\n  .zd-topbar a.zd-icon-item,\n  .zd-topbar .zd-icon-item {\n    width: 32px;\n    height: 32px;\n}\n.zd-topbar .zd-header-tools {\n    margin-left: 6px;\n    margin-right: 6px;\n}\n}\n.zd-topbar .zd-actions > .nav-item {\n  display: inline-flex;\n  align-items: center;\n}\n.zd-topbar .zd-action.dropdown-item {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  height: 34px;\n  padding: 0 0.8rem;\n  border-radius: 8px;\n  color: #4b5563;\n  font-size: 0.9rem;\n  font-weight: 500;\n  letter-spacing: 0;\n  text-transform: none;\n  white-space: nowrap;\n  background: transparent;\n  transition: background 0.15s, color 0.15s;\n}\n.zd-topbar .zd-action.dropdown-item i {\n  margin: 0 !important;\n  font-size: 1.15rem;\n  color: #8a94a6;\n  vertical-align: middle;\n  position: static;\n  top: 0;\n  transition: color 0.15s;\n}\n.zd-topbar .zd-action.dropdown-item:hover,\n.zd-topbar .zd-action.dropdown-item:focus {\n  background: #f1f4f8;\n  color: #1f2937;\n}\n.zd-topbar .zd-action.dropdown-item:hover i {\n  color: #5a8dee;\n}\n.zd-topbar .zd-action--primary.dropdown-item {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n.zd-topbar .zd-action--primary.dropdown-item i {\n  color: #1e8a43;\n}\n.zd-topbar .zd-action--primary.dropdown-item:hover,\n.zd-topbar .zd-action--primary.dropdown-item:focus {\n  background: #cdeed7;\n  color: #176b34;\n}\n.zd-topbar .zd-action--primary.dropdown-item:hover i {\n  color: #176b34;\n}\n.zd-topbar .zd-action--danger.dropdown-item {\n  background: #fde6e6;\n  color: #c23434;\n}\n.zd-topbar .zd-action--danger.dropdown-item i {\n  color: #c23434;\n}\n.zd-topbar .zd-action--danger.dropdown-item:hover {\n  background: #fbd3d3;\n  color: #a12626;\n}\n\n/* Call button */\n.zd-topbar .zd-call-item {\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border-radius: 10px;\n  border: 1px solid transparent;\n  color: #475569;\n  cursor: pointer;\n  margin-right: 0;\n  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;\n&:hover {\n    background: #eff6ff;\n    border-color: #dbeafe;\n    color: #2563eb;\n}\ni.ficon,\n  i {\n    font-size: 1.3rem;\n    color: inherit;\n    line-height: 1;\n    position: static;\n    top: 0;\n}\n}\n\n/* User chip */\n.zd-topbar .zd-user-item {\n  margin-left: 0.5rem;\n  padding-left: 0.75rem;\n  border-left: 1px solid #e2e8f0;\n  height: 28px;\n}\n.zd-topbar .zd-user.nav-link {\n  display: inline-flex !important;\n  align-items: center;\n  gap: 0.5rem;\n  height: 36px;\n  padding: 0 0.7rem 0 0.25rem !important;\n  border-radius: 999px;\n  border: 1px solid #e2e8f0;\n  background: #f8fafc;\n  color: #0f172a !important;\n  font-size: 0.875rem;\n  font-weight: 600;\n  text-transform: none;\n  transition: background 0.15s ease, border-color 0.15s ease;\n}\n.zd-topbar .zd-user.nav-link:hover {\n  background: #f1f5f9;\n  border-color: #cbd5e1;\n}\n.zd-topbar .zd-user.dropdown-toggle::after {\n  display: none;\n}\n.zd-topbar .zd-user-avatar {\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background: #eef4ff;\n  color: #2f62d6;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 0.75rem;\n  font-weight: 600;\n  letter-spacing: 0.02em;\n}\n.zd-topbar .zd-user-name {\n  max-width: 160px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.zd-topbar .zd-user-chevron {\n  font-size: 1.1rem;\n  color: #8a94a6;\n}\n.zd-topbar .zd-user-menu {\n  min-width: 220px;\n  margin-top: 8px !important;\n  border: 1px solid #e6eaf0;\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  padding-top: 0.35rem;\n  overflow: hidden;\n}\n.zd-topbar .zd-user-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  padding: 0.55rem 1rem;\n  font-size: 0.9rem;\n  color: #374151;\n}\n.zd-topbar .zd-user-menu .dropdown-item i {\n  font-size: 1.1rem;\n  color: #8a94a6;\n}\n.zd-topbar .zd-user-menu .dropdown-item:hover {\n  background: #f6f8fb;\n  color: #1f2937;\n}\n.zd-topbar .zd-user-menu .dropdown-item:last-child {\n  border-top: 1px solid #eef1f5;\n  color: #c23434;\n}\n.zd-topbar .zd-user-menu .dropdown-item:last-child i {\n  color: #c23434;\n}\n@media (max-width: 1199.98px) {\n.zd-topbar .zd-action.dropdown-item {\n    padding: 0 0.55rem;\n    font-size: 0.85rem;\n}\n}\n\n/* ---- Request Carfax Integration popup ---- */\n.zd-cfx-modal .modal-dialog { max-width: 520px;\n}\n.zd-cfx-modal .modal-content { border: 0; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .22); font-family: var(--zd-font-family); overflow: hidden;\n}\n.zd-cfx-modal .modal-header { padding: 18px 24px; border-bottom: 1px solid #eef2f6; align-items: center;\n}\n.zd-cfx-modal .modal-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0;\n}\n.zd-cfx-modal .modal-header .close { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #f1f5f9; opacity: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; color: #475569;\n}\n.zd-cfx-modal .modal-header .close:hover { background: #e2e8f0; color: #0f172a;\n}\n.zd-cfx-modal .modal-body { padding: 20px 24px 8px;\n}\n.zd-cfx-modal .modal-body .text-center { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 14px 0; margin: 0 0 6px !important; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 12px;\n}\n.zd-cfx-modal .integration-connector { display: inline-flex !important; align-items: center; margin: 0 10px !important;\n}\n.zd-cfx-intro { color: #64748b; font-size: 13.5px; margin: 10px 0 4px !important;\n}\n.zd-cfx-modal .form-group { margin-bottom: 14px;\n}\n.zd-cfx-modal label { font-size: 13.12px; font-weight: 600; color: #334155; margin-bottom: 6px;\n}\n.zd-cfx-modal .form-control { height: 42px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; font-size: 14.13px; color: #0f172a; background: #fff; box-shadow: none;\n}\n.zd-cfx-modal .form-control::-moz-placeholder { color: #94a3b8;\n}\n.zd-cfx-modal .form-control::placeholder { color: #94a3b8;\n}\n.zd-cfx-modal .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);\n}\n.zd-cfx-modal .form-control.is-invalid { border-color: #ef4444;\n}\n.zd-cfx-modal .modal-footer { padding: 14px 24px 20px; border-top: 1px solid #eef2f6; gap: 10px; justify-content: flex-end;\n}\n.zd-cfx-modal .zd-cfx-close { height: 40px; padding: 0 22px; border-radius: 10px; border: 1px solid #dbe3ec; background: #fff; color: #334155; font-weight: 600;\n}\n.zd-cfx-modal .zd-cfx-close:hover { background: #f1f5f9;\n}\n.zd-cfx-modal .zd-cfx-send { height: 40px; padding: 0 22px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-weight: 600;\n}\n.zd-cfx-modal .zd-cfx-send:hover:not(:disabled) { background: #1d4ed8;\n}\n.zd-cfx-modal .zd-cfx-send:disabled { background: #bfd4fb; color: #fff; cursor: not-allowed; opacity: 1;\n}\n.integration-connector {\n  display: flex;\n  align-items: center;\n}\n.connector-line {\n  display: inline-block;\n  width: 22px;\n  height: 2px;\n  background-color: #28c76f;\n  border-radius: 2px;\n}\n.connector-icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  margin: 0 8px;\n  background: rgba(40, 199, 111, 0.12);\n  color: #155724;\n  border: 1px solid rgba(40, 199, 111, 0.3);\n  border-radius: 50%;\n  font-size: 14px;\n  font-weight: 600;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

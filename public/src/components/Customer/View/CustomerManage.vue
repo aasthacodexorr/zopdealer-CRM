@@ -222,7 +222,7 @@
         tag="li"
         :to="{
           name: 'deal-create',
-          params: { preselected_customer_id: customer_id },
+          query: { customer_id: customer_id },
         }"
         class="d-inline-block ml-1"
         exact

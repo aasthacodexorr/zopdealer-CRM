@@ -627,7 +627,7 @@
 
     <!-- Request Carfax Integration : START  -->
     <div
-      class="modal fade"
+      class="modal fade zd-cfx-modal"
       id="carfaxRequestModal"
       tabindex="-1"
       role="dialog"
@@ -676,13 +676,13 @@
                     style="height: 40px"
                   />
                 </div>
-                <h6 class="form-group col-md-12 font-italic">
+                <p class="form-group col-md-12 zd-cfx-intro">
                   Get started with the integration by filling out the form
                   below.
-                </h6>
+                </p>
                 <!-- Name : START -->
                 <div class="form-group col-md-12">
-                  <label for="carfax_integration_request_name">Name: </label>
+                  <label for="carfax_integration_request_name">Name</label>
                   <input
                     type="text"
                     class="form-control"
@@ -701,7 +701,7 @@
                 <!-- Name : END -->
                 <!-- Email : START -->
                 <div class="form-group col-md-12">
-                  <label for="carfax_integration_request_email">Email: </label>
+                  <label for="carfax_integration_request_email">Email</label>
                   <input
                     type="email"
                     class="form-control"
@@ -720,7 +720,7 @@
                 <!-- Email : END -->
                 <!-- Phone : START -->
                 <div class="form-group col-md-12">
-                  <label for="carfax_integration_request_phone">Phone: </label>
+                  <label for="carfax_integration_request_phone">Phone</label>
                   <input
                     type="tel"
                     class="form-control"
@@ -740,7 +740,7 @@
                 <!-- Name : START -->
                 <div class="form-group col-md-12">
                   <label for="carfax_integration_request_carfax_dealer_id"
-                    >Carfax Dealer Id:
+                    >Carfax Dealer ID
                   </label>
                   <input
                     type="text"
@@ -768,14 +768,14 @@
           <div class="modal-footer">
             <button
               type="button"
-              class="btn btn-secondary"
+              class="btn zd-cfx-close"
               data-dismiss="modal"
             >
               Close
             </button>
             <button
               type="button"
-              class="btn btn-primary"
+              class="btn zd-cfx-send"
               @click.prevent="requestCarfaxIntegration"
               :disabled="
                 carfax_integration_request_form.carfax_dealer_id == '' ||
@@ -2560,6 +2560,30 @@ export default {
     font-size: 0.85rem;
   }
 }
+
+/* ---- Request Carfax Integration popup ---- */
+.zd-cfx-modal .modal-dialog { max-width: 520px; }
+.zd-cfx-modal .modal-content { border: 0; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .22); font-family: var(--zd-font-family); overflow: hidden; }
+.zd-cfx-modal .modal-header { padding: 18px 24px; border-bottom: 1px solid #eef2f6; align-items: center; }
+.zd-cfx-modal .modal-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+.zd-cfx-modal .modal-header .close { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #f1f5f9; opacity: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; color: #475569; }
+.zd-cfx-modal .modal-header .close:hover { background: #e2e8f0; color: #0f172a; }
+.zd-cfx-modal .modal-body { padding: 20px 24px 8px; }
+.zd-cfx-modal .modal-body .text-center { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 14px 0; margin: 0 0 6px !important; background: #f8fafc; border: 1px solid #eef2f6; border-radius: 12px; }
+.zd-cfx-modal .integration-connector { display: inline-flex !important; align-items: center; margin: 0 10px !important; }
+.zd-cfx-intro { color: #64748b; font-size: 13.5px; margin: 10px 0 4px !important; }
+.zd-cfx-modal .form-group { margin-bottom: 14px; }
+.zd-cfx-modal label { font-size: 13.12px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.zd-cfx-modal .form-control { height: 42px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; font-size: 14.13px; color: #0f172a; background: #fff; box-shadow: none; }
+.zd-cfx-modal .form-control::placeholder { color: #94a3b8; }
+.zd-cfx-modal .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); }
+.zd-cfx-modal .form-control.is-invalid { border-color: #ef4444; }
+.zd-cfx-modal .modal-footer { padding: 14px 24px 20px; border-top: 1px solid #eef2f6; gap: 10px; justify-content: flex-end; }
+.zd-cfx-modal .zd-cfx-close { height: 40px; padding: 0 22px; border-radius: 10px; border: 1px solid #dbe3ec; background: #fff; color: #334155; font-weight: 600; }
+.zd-cfx-modal .zd-cfx-close:hover { background: #f1f5f9; }
+.zd-cfx-modal .zd-cfx-send { height: 40px; padding: 0 22px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-weight: 600; }
+.zd-cfx-modal .zd-cfx-send:hover:not(:disabled) { background: #1d4ed8; }
+.zd-cfx-modal .zd-cfx-send:disabled { background: #bfd4fb; color: #fff; cursor: not-allowed; opacity: 1; }
 
 .integration-connector {
   display: flex;
