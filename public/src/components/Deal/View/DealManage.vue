@@ -82,9 +82,7 @@
           <li class="nav-item">
             <a class="nav-link d-flex align-items-center" id="deal-create-tab" data-toggle="tab" href="#deal-create-panel" role="tab" @click="show_deal_submit_button = true; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-edit"></i><span>Deal Details</span></a>
           </li>
-          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" id="deal-worksheet-tab" data-toggle="tab" href="#deal-worksheet-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-calculator"></i><span>Worksheet</span></a>
-          </li>
+          
           <li class="nav-item" style="display: none">
             <a class="nav-link d-flex align-items-center" id="deal-tradein-tab" data-toggle="tab" href="#deal-tradein-panel" role="tab" @click="show_deal_submit_button = false; show_deal_trade_in_submit_button = true; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-transfer"></i><span>Trade In</span></a>
           </li>
@@ -97,20 +95,24 @@
         </ul>
       </div>
 
-      <div class="" v-if="!updateView">
+      <div class="zd-dc-bar" v-if="!updateView">
         <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item pr-0 pl-0">
+          <li class="nav-item pr-0 pl-0 zd-dc-back-item">
             <router-link
               title="Back To List"
               tag="a"
               :to="{ name: 'deals' }"
-              class="nav-link pr-0 pl-0 d-flex align-items-center"
+              class="nav-link zd-dc-back"
               exact
             >
-              <i class="bx bx-caret-left" style="font-size: 1.4em"></i>
+              <i class="bx bx-arrow-back"></i>
             </router-link>
           </li>
-          <li class="nav-item pr-0 pl-0">
+          <li class="zd-dc-title">
+            <h2>Create Deal</h2>
+            <p>Choose the customer and vehicle, then fill in the deal details.</p>
+          </li>
+          <li class="nav-item pr-0 pl-0 zd-dc-tab">
             <a
               class="nav-link d-flex align-items-center active"
               @click="
@@ -177,24 +179,7 @@
             </a>
           </li>
 
-          <li class="nav-item pr-0 pl-0" v-show="updateView">
-            <a
-              class="nav-link d-flex align-items-center"
-              @click="
-                show_deal_submit_button = false;
-                show_deal_trade_in_submit_button = false;
-                show_deal_trade_in_disclosures_submit_button = false;
-              "
-              id="deal-worksheet-tab"
-              data-toggle="tab"
-              href="#deal-worksheet-panel"
-              aria-controls="Deal Worksheet"
-              role="tab"
-              aria-selected="true"
-            >
-              <span class="">Worksheet</span>
-            </a>
-          </li>
+          
 
           <li class="nav-item pr-0 pl-0" v-show="updateView">
             <a
@@ -2066,4 +2051,30 @@ export default {
     .dropdown-menu { margin-top: 0; }
   }
 }
+
+/* Create Deal: header bar like Create Lead (square back button, title and subtitle).
+   Needs the long selectors + !important to beat the global .right-scroll-list tab rules. */
+.zd-dc-bar {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 0;
+}
+.zd-dc-bar .right-scroll-list.nav-tabs {
+  display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 6px !important;
+  margin: 0 !important; padding: 8px 16px !important; min-height: 0 !important; border: 0 !important; box-shadow: none !important; overflow: visible !important;
+}
+.zd-dc-bar .right-scroll-list.nav-tabs > li { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+.zd-dc-bar .right-scroll-list.nav-tabs .nav-item .nav-link.zd-dc-back,
+.zd-dc-bar .zd-dc-back {
+  width: 32px !important; height: 32px !important; padding: 0 !important; margin: 0 !important;
+  border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background: #ffffff !important; color: #334155 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 18.17px !important;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.zd-dc-bar .zd-dc-back:hover { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+.zd-dc-bar .right-scroll-list.nav-tabs > li.zd-dc-title { list-style: none; margin: 0 0 0 6px !important; padding: 2px 0 !important; min-width: 0; }
+.zd-dc-bar .zd-dc-title h2 { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: #0f172a; }
+.zd-dc-bar .zd-dc-title p { margin: 2px 0 0; font-size: 0.9rem; line-height: 1.3; color: #64748b; }
+/* the single "Create" tab stays (it drives the pane) but is not shown: the title above replaces it */
+.zd-dc-bar .right-scroll-list.nav-tabs > li.zd-dc-tab { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0); }
 </style>

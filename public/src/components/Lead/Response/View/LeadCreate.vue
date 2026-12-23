@@ -958,6 +958,8 @@ export default {
    Create / Update Lead form. Scoped to #lead-create.
    ========================================================================== */
 #lead-create {
+  /* top gap 10px (same as Deals list / Create Deal); sides keep the page area's 20px */
+  padding-top: 0.625rem !important;
   --lc-border: #e6eaf0;
   --lc-surface: #ffffff;
   --lc-bg: #f6f8fb;
@@ -968,7 +970,8 @@ export default {
   --lc-primary-soft: #eef4ff;
 
   .lc-page {
-    padding: 1.1rem 1.5rem 5.5rem;
+    /* the page area already adds 1.25rem at the sides and 1.15rem on top: same gutters as the Deals list */
+    padding: 0 0 5.5rem;
     background: var(--lc-bg);
     min-height: 100%;
     color: var(--lc-text);

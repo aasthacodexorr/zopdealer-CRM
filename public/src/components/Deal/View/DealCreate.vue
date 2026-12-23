@@ -7,21 +7,29 @@
     role="tabpanel"
   >
     <!-- form layout section start -->
-    <section id="deal-create-section">
+    <section id="deal-create-section" class="dcr-page">
       <div class="row match-height">
         <div class="col-12 col-xs-12">
           <div class="card">
             <div class="card-content">
               <div class="card-body pb-1 mx-25">
-                <h4 class="card-title col-12">
-                  {{ tabTitle }}
-                </h4>
+                <div class="dcr-head" v-if="updateView">
+                  <span class="dcr-head-icon"><i class="bx bx-briefcase-alt-2"></i></span>
+                  <div>
+                    <h4 class="card-title">{{ tabTitle }}</h4>
+                    
+                  </div>
+                </div>
                 <!-- Details Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title">Details</h5>
+                    <span class="dcr-ico dcr-ico--blue"><i class="bx bx-calendar-event"></i></span>
+                    <div class="dcr-ht">
+                      <h5 class="card-title">Details</h5>
+                      <p class="dcr-hint">Date, type and status of the deal.</p>
+                    </div>
                   </div>
-                  <div class="row">
+                  <div class="row dcr-grid dcr-grid--4">
                     <div v-show="!updateView" class="col-xs-12 col-md-12 mb-50">
                       <router-link
                         tag="a"
@@ -110,11 +118,10 @@
                     <div class="w-100"></div>
 
                     <!-- retail_or_whole_sale_deal : START -->
-                    <div class="col-md-4 col-xs-12 zd-rw-label">
+                    <div class="col-md-4 col-xs-12 zd-rw">
                       <label>Retail or Wholesale</label>
-                    </div>
-                    <div class="col-md-4 col-xs-12 form-group zd-rw-toggle">
-                      <div class="custom-control custom-switch">
+                      <div class="form-group zd-rw-switch">
+                        <div class="custom-control custom-switch">
                         <input
                           type="checkbox"
                           id="swithForWholeSaleOrRetail"
@@ -133,6 +140,7 @@
                           <span class="switch-icon-right">RT</span>
                         </label>
                       </div>
+                      </div>
                     </div>
                     <!-- retail_or_whole_sale_deal : END -->
                   </div>
@@ -142,7 +150,11 @@
                 <!-- Customer Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title">Customers</h5>
+                    <span class="dcr-ico dcr-ico--purple"><i class="bx bx-user"></i></span>
+                    <div class="dcr-ht">
+                      <h5 class="card-title">Customers</h5>
+                      <p class="dcr-hint">Who is buying: primary and secondary customer.</p>
+                    </div>
                   </div>
 
                   <!-- row : start -->
@@ -467,7 +479,11 @@
                 <!-- Inventory Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title">Inventory</h5>
+                    <span class="dcr-ico dcr-ico--teal"><i class="bx bx-car"></i></span>
+                    <div class="dcr-ht">
+                      <h5 class="card-title">Inventory</h5>
+                      <p class="dcr-hint">Pick the vehicle for this deal.</p>
+                    </div>
                   </div>
                   <!-- row : start -->
                   <div class="row">
@@ -868,7 +884,11 @@
                 <!-- Delivery Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title">Delivery</h5>
+                    <span class="dcr-ico dcr-ico--amber"><i class="bx bx-package"></i></span>
+                    <div class="dcr-ht">
+                      <h5 class="card-title">Delivery</h5>
+                      <p class="dcr-hint">When and how the vehicle is delivered.</p>
+                    </div>
                   </div>
                   <div class="row">
                     <!-- delivery_date : START -->
@@ -1988,6 +2008,60 @@ export default {
   .text-center:has(> .btn-link, > span > .btn-link) { text-align: left !important; }
   .btn-link { padding: 4px 0; font-weight: 600; color: var(--dc-primary); }
   .btn-link:hover { text-decoration: underline; }
+}
+
+/* ===== Create Deal: same look as Create Lead (icon section headers, sentence-case labels, 38px fields) ===== */
+#deal-create-section.dcr-page {
+  --dc-border: #e6eaf0;
+  --dc-primary: #5a8dee;
+  /* same outer gutters as Create Lead and the Deals list: 1.25rem at the sides, 1.15rem on top */
+  /* measured against the Deals list / Create Lead: 20px at the sides (14px here + the ~6px the row adds) and 10px on top */
+  padding: 0.625rem 0.875rem 5.5rem;
+  background: #f5f7fb;
+  min-height: 100%;
+
+  /* the card body adds 24px of its own at the top: remove it so only the padding above counts */
+  .row.match-height .card-body { padding-top: 0 !important; }
+  .row.match-height > [class*="col-"] > .card { margin-bottom: 0; }
+  .dcr-head { display: flex; align-items: center; gap: 12px; padding: 0 0 14px; }
+  .dcr-head-icon { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #eef4ff; color: #5a8dee; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+  .dcr-head .card-title { margin: 0; padding: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #1f2937; }
+  .dcr-sub { margin: 2px 0 0; font-size: 14.13px; color: #8a94a6; }
+
+  /* section cards */
+  .m-width-s { margin: 0 0 14px; border: 1px solid var(--dc-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); padding: 0 0 8px;
+    > .card-header { display: flex; align-items: center; gap: 10px; background: #fff; border: 0; border-bottom: 1px solid var(--dc-border) !important; border-radius: 14px 14px 0 0; padding: 10px 18px; margin: 0 0 14px; }
+    > .row { padding: 0 18px; } }
+  .dcr-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
+    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; } }
+  .dcr-ht { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .m-width-s > .card-header .card-title { font-size: 15.64px; font-weight: 600; white-space: nowrap; }
+  .dcr-hint { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* labels: normal case, like the lead form */
+  label:not(.custom-control-label):not(.form-check-label) { font-size: 14.12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #4b5563; margin-bottom: 5px; }
+
+  /* fields */
+  .form-control, .custom-select, .mx-input { height: 38px; min-height: 38px; border-radius: 9px; border-color: var(--dc-border); font-size: 14.63px;
+    &:hover { border-color: #d6dce5; }
+    &:focus { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); } }
+  .v-select .vs__dropdown-toggle { height: 38px; min-height: 38px; border-radius: 9px; border-color: var(--dc-border); }
+  .v-select.vs--open .vs__dropdown-toggle { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); }
+  .form-group { margin-bottom: 14px; }
+
+  /* Details: four fields on one row */
+  .dcr-grid { display: grid; gap: 0 14px;
+    &--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    > [class*="col-"] { width: auto; max-width: none; flex: none; padding: 0; min-width: 0; }
+    > .w-100 { display: none; }
+    > .col-md-12 { grid-column: 1 / -1; } }
+  .zd-rw { display: block; }
+  .zd-rw .zd-rw-switch { margin: 0; min-height: 38px; display: flex; align-items: center; }
+  .zd-rw .custom-control { margin: 0; }
+
+  @media (max-width: 1199.98px) { .dcr-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 575.98px) { .dcr-grid--4 { grid-template-columns: 1fr; } padding: 1rem 0.75rem 5.5rem; .dcr-hint { display: none; } }
 }
 #deal-create-panel {
   .swal2-radio {

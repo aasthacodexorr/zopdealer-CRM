@@ -223,11 +223,22 @@
                   <span v-if="r.edit" class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="breakdown[r.edit]" :disabled="locked" @input="setWs('deal_dealbreakdown_form', r.edit, $event.target.value)" /></span>
                   <span v-else class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(r.value) }}</span></span>
                   <a v-if="r.add" class="zd-plus" @click.prevent="addItem(r.sec)"><i class="bx bx-plus"></i></a>
-                  <a v-if="r.add" class="zd-list" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-list-ul"></i></a>
+                  <a v-if="r.add" class="zd-list" title="Show the list below" @click.prevent="jumpTo(r.sec.key)"><i class="bx bx-list-ul"></i></a>
                 </div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Tax Type</span>
                   <zd-select class="zd-ed-sel" :model-value="breakdown.purchase_tax_type" :options="taxOptions" :disabled="locked" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type', $event)"></zd-select>
+                </div>
+                <div class="zd-wrow">
+                  <span class="zd-fl">Tax Type 2</span>
+                  <zd-select class="zd-ed-sel" placeholder="Tax Type" :model-value="breakdown.purchase_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...taxOptions]" :disabled="locked" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type_secondary', $event)"></zd-select>
+                </div>
+                <div class="zd-wrow">
+                  <span class="zd-fl">Plate Type</span>
+                  <span class="zd-radios">
+                    <label @click="!locked && setWs('deal_dealbreakdown_form', 'plate_type', 'New Plates')"><i class="bx" :class="breakdown.plate_type == 'New Plates' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> New Plates</label>
+                    <label @click="!locked && setWs('deal_dealbreakdown_form', 'plate_type', 'Renewal Only')"><i class="bx" :class="breakdown.plate_type == 'Renewal Only' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Renewal Only</label>
+                  </span>
                 </div>
               </div>
               <div class="zd-ws-col zd-ws-col--fin" v-if="showFinance">
@@ -282,7 +293,7 @@
       </div>
 
       <!-- ============ Row 3 : fees / accessories / warranties / guarantees / insurances ============ -->
-      <div class="zd-card zd-sec" v-for="sec in sections" :key="sec.key">
+      <div class="zd-card zd-sec" :id="'zd-sec-' + sec.key" v-for="sec in sections" :key="sec.key">
         <div class="zd-sec-head" @click="toggle(sec.key)">
           <span class="zd-sec-ico"><i class="bx" :class="sec.icon"></i></span>
           <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
@@ -306,7 +317,13 @@
                   <span v-if="c == 'Amount' || c == 'Taxes'" class="zd-chip">$ {{ num(sec.cell(it, c)) }}</span>
                   <span v-else>{{ sec.cell(it, c) || "—" }}</span>
                 </td>
-                <td class="is-act"><a class="zd-kebab" @click.prevent="goTab('deal-worksheet-tab')"><i class="bx bx-dots-vertical-rounded"></i></a></td>
+                <td class="is-act zd-act">
+                  <a class="zd-kebab" @click.prevent.stop="rowMenu = rowMenu === sec.key + it.id ? '' : sec.key + it.id"><i class="bx bx-dots-vertical-rounded"></i></a>
+                  <div class="zd-rowmenu" v-if="rowMenu === sec.key + it.id">
+                    <a :class="{ 'is-off': locked }" @click.prevent="rowAction('edit', sec.key, it.id)"><i class="bx bx-edit-alt"></i> Edit</a>
+                    <a class="is-del" :class="{ 'is-off': locked }" @click.prevent="rowAction('delete', sec.key, it.id)"><i class="bx bx-trash"></i> Delete</a>
+                  </div>
+                </td>
               </tr>
               <tr v-if="loaded && sec.items.length == 0" class="zd-empty-row">
                 <td :colspan="sec.cols.length + 1">
@@ -342,6 +359,7 @@ export default {
   data() {
     return {
       loaded: false,
+      rowMenu: '',
       deal: {},
       vehicle: {},
       vehicleImage: "",
@@ -700,12 +718,32 @@ export default {
       const atLimit = (sec.key == "fees" && sec.items.length >= 5) || (sec.key == "warranties" && sec.items.length >= 1);
       const id = modals[sec.key];
       const jq = window.jQuery;
-      if (atLimit || !id || !jq || !jq(id).length) {
-        this.goTab("deal-worksheet-tab");
+      if (atLimit) {
+        window.alert(sec.key == "fees" ? "You can add up to 5 fees to a deal." : "Only one extended warranty can be added to a deal.");
         return;
       }
+      if (!id || !jq || !jq(id).length) return;
       jq(id).one("hidden.bs.modal", () => this.load());
       jq(id).modal("show");
+    },
+    // open the section below and scroll to it
+    jumpTo(key) {
+      this.open[key] = true;
+      this.$nextTick(() => {
+        const el = document.getElementById("zd-sec-" + key);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    },
+    // Edit / Delete a line item with the Worksheet's own logic (same popups, same API, same recalculation)
+    rowAction(kind, key, itemId) {
+      this.rowMenu = "";
+      if (this.locked) return;
+      const names = { fees: "Fee", accessories: "Accessory", warranties: "Warranty", guarantee: "Guarantee", insurances: "Insurance" };
+      const ws = this.wsVm();
+      const fn = ws && ws[(kind === "edit" ? "editDeal" : "deleteDeal") + names[key]];
+      if (!fn) return;
+      if (kind === "delete" && !window.confirm("Delete this " + names[key].toLowerCase() + "?")) return;
+      fn.call(ws, itemId);
     },
     toggle(key) {
       this.open[key] = !this.open[key];
@@ -816,8 +854,10 @@ export default {
       try {
         ws.selected_deal_template = this.tpl;
         await ws.importDealTemplate(this.tpl);
-        this.tpl = "";
+        // like the Worksheet: the applied template stays selected in the box.
+        // The Worksheet saves each fee / accessory / warranty ... in the background, so reload a few times until they have all landed.
         await this.load();
+        [1200, 3000, 6000].forEach((ms) => setTimeout(() => { if (!this._gone) this.load(); }, ms));
       } finally {
         this.tplBusy = false;
       }
@@ -988,6 +1028,8 @@ export default {
     this._refresh = () => this.load();
     Event.listen("save_deal_complete", this._refresh);
     Event.listen("update_worksheet_data", this._refresh);
+    this._closeMenu = () => { this.rowMenu = ''; };
+    document.addEventListener('click', this._closeMenu);
     this._tiDone = (data) => {
       if (!this.tradeOpen) return;
       this.tradeSaving = false;
@@ -999,10 +1041,12 @@ export default {
     Event.listen("save_deal_trade_in_complete", this._tiDone);
   },
   beforeUnmount() {
+    this._gone = true;
     clearInterval(this._wsTimer);
     document.removeEventListener("click", this.closeDd);
     Event.off("save_deal_complete", this._refresh);
     Event.off("update_worksheet_data", this._refresh);
+    document.removeEventListener('click', this._closeMenu);
     Event.off("save_deal_trade_in_complete", this._tiDone);
     this.restoreTradePanel();
   },
@@ -1307,6 +1351,9 @@ body.zd-ti-open { overflow: hidden; }
   }
   .zd-chip { display: inline-block; padding: 3px 12px; border-radius: 8px; background: #dff5e6; color: #166534; font-weight: 600; }
   .zd-kebab { color: #334155; cursor: pointer; font-size: 18px; }
+  .zd-act { position: relative; }
+  .zd-rowmenu { position: absolute; right: 10px; top: 100%; z-index: 20; min-width: 130px; background: #fff; border: 1px solid var(--zd-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .12); padding: 4px;
+    a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 7px; font-size: 14.13px; color: #334155; cursor: pointer; &:hover { background: #f1f5f9; } &.is-del { color: #dc2626; &:hover { background: #fef2f2; } } &.is-off { opacity: .45; pointer-events: none; } } }
   .zd-empty {
     display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--zd-muted); padding: 6px 0;
     i { font-size: 22px; }
