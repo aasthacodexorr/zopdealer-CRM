@@ -11,9 +11,6 @@
         <!-- Composer : START -->
         <div class="nt-card nt-composer">
           <div class="nt-composer-head">
-            <span class="nt-avatar" :style="avatarStyle(currentUserName)">{{
-              initials(currentUserName)
-            }}</span>
             <div class="nt-composer-fields">
               <input
                 type="text"
@@ -96,7 +93,7 @@
         <!-- Composer : END -->
 
         <!-- Notes feed : START -->
-        <div class="nt-card">
+        <div class="nt-card" v-if="all_notes.length">
           <div class="nt-feed-head">
             <h4 class="nt-feed-title">Notes</h4>
             <span class="nt-count" v-if="all_notes.length">{{
@@ -104,7 +101,7 @@
             }}</span>
           </div>
 
-          <ul class="nt-feed" v-if="all_notes.length">
+          <ul class="nt-feed">
             <!-- each note -->
             <li
               class="nt-note"
@@ -192,13 +189,6 @@
             <!-- each note -->
           </ul>
 
-          <div class="nt-empty" v-else>
-            <span class="nt-empty-icon"><i class="bx bx-note"></i></span>
-            <p class="nt-empty-title">No notes yet</p>
-            <p class="nt-empty-text">
-              Use the box above to add the first note about this lead.
-            </p>
-          </div>
         </div>
         <!-- Notes feed : END -->
       </div>

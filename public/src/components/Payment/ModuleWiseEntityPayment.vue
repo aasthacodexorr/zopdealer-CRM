@@ -11,7 +11,7 @@
         <div class="pl-header">
           <div>
             <h4 class="pl-title">Payment Log</h4>
-            <p class="pl-subtitle">
+            <p class="pl-subtitle" v-if="payments.length > 0">
               {{ payments.length }}
               {{ payments.length == 1 ? "transaction" : "transactions" }}
             </p>
@@ -160,14 +160,6 @@
           </table>
         </div>
         <!-- Table : END -->
-
-        <div class="pl-empty" v-else>
-          <span class="pl-empty-icon"><i class="bx bx-credit-card"></i></span>
-          <p class="pl-empty-title">No payments yet</p>
-          <p class="pl-empty-text">
-            Use the Payment button to record or collect a payment.
-          </p>
-        </div>
       </div>
     </section>
   </div>

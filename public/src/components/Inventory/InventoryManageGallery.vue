@@ -15,6 +15,39 @@
         @hide="handleHide"
       ></vue-easy-lightbox>
 
+      <!-- Header: title + count, upload and viewer -->
+      <div class="mg-head">
+        <div class="mg-head-text">
+          <h4 class="mg-title">
+            <i class="bx bx-images"></i> Photos
+            <span class="mg-count" v-if="imagesCount > 0">{{ imagesCount }}</span>
+          </h4>
+          <p class="mg-sub" v-if="imagesCount > 0">Click a photo to select it · drag to change the order · the first photo is the cover.</p>
+          <p class="mg-sub" v-else>Add photos of the vehicle. The first photo becomes the cover.</p>
+        </div>
+        <div class="mg-head-actions">
+          <input
+            ref="fileInput"
+            type="file"
+            style="display: none"
+            multiple
+            @change="onFileChanged"
+          />
+          <button type="button" @click="visible = true" class="mg-btn mg-btn-ghost" v-if="imagesCount > 0">
+            <i class="bx bx-photo-album"></i>
+            <span>Show Gallery</span>
+          </button>
+          <button
+            type="button"
+            class="mg-btn mg-btn-primary"
+            @click="$refs.fileInput.click()"
+          >
+            <i class="bx bxs-cloud-upload"></i>
+            <span>Upload Photos</span>
+          </button>
+        </div>
+      </div>
+
       <div role="alert" class="mg-notice">
         <i class="bx bx-info-circle"></i>
         <span>
@@ -24,85 +57,58 @@
         </span>
       </div>
 
-      <!-- Toolbar -->
-      <div class="mg-toolbar">
-        <div class="mg-toolbar-left">
-          <input
-            ref="fileInput"
-            type="file"
-            style="display: none"
-            multiple
-            @change="onFileChanged"
-          />
-          <button
-            type="button"
-            class="mg-btn mg-btn-primary"
-            @click="$refs.fileInput.click()"
-          >
-            <i class="bx bxs-cloud-upload"></i>
-            <span>Upload</span>
-          </button>
-          <span v-if="!checkedCount" class="mg-select-count">
-            Select Count : <strong>{{ selectedCount }}</strong>
-          </span>
+      <!-- Selection bar: appears when photos are selected -->
+      <div class="mg-selbar" v-if="!checkedCount">
+        <div class="mg-selbar-left">
+          <span class="mg-selbar-count"><i class="bx bx-check-circle"></i> {{ selectedCount }} selected</span>
+          <button type="button" class="mg-link" @click="checkAll" :disabled="allChecked">Select all</button>
+          <button type="button" class="mg-link" @click="selected_id = []">Clear</button>
         </div>
-        <div class="mg-toolbar-right">
-          <button type="button" @click="visible = true" class="mg-btn mg-btn-ghost">
-            <i class="bx bx-photo-album"></i>
-            <span>Show Gallery</span>
+        <div class="mg-selbar-actions">
+          <button type="button" class="mg-btn mg-btn-ghost" @click="activationImages(1)">
+            <i class="bx bx-show"></i><span>Make Active</span>
           </button>
-          <div class="mg-btn-group" role="group" aria-label="Basic example">
-            <button
-              @click="selected_id = []"
-              :disabled="checkedCount"
-              type="button"
-              class="mg-btn mg-btn-ghost"
-            >
-              Uncheck All
-            </button>
-            <button
-              @click="checkAll"
-              type="button"
-              :disabled="allChecked"
-              class="mg-btn mg-btn-ghost"
-            >
-              Check All
-            </button>
-            <div class="btn-group" role="group">
-              <button
-                :disabled="checkedCount"
-                id="btnGroupDrop1"
-                type="button"
-                class="mg-btn mg-btn-dark dropdown-toggle"
-                data-toggle="dropdown"
-                aria-haspopup="true"
-                aria-expanded="false"
-              >
-                Action
-              </button>
-              <div
-                class="dropdown-menu dropdown-menu-right mg-dropdown"
-                aria-labelledby="btnGroupDrop1"
-              >
-                <button @click="activationImages(1)" class="dropdown-item">
-                  <i class="bx bx-show"></i> Active
-                </button>
-                <button @click="activationImages(0)" class="dropdown-item">
-                  <i class="bx bx-hide"></i> Inactive
-                </button>
-                <button @click="deleteImages" class="dropdown-item mg-dropdown-danger">
-                  <i class="bx bx-trash"></i> Delete
-                </button>
-              </div>
-            </div>
-          </div>
+          <button type="button" class="mg-btn mg-btn-ghost" @click="activationImages(0)">
+            <i class="bx bx-hide"></i><span>Make Inactive</span>
+          </button>
+          <button type="button" class="mg-btn mg-btn-danger" @click="deleteImages">
+            <i class="bx bx-trash"></i><span>Delete</span>
+          </button>
         </div>
+      </div>
+      <div class="mg-selbar mg-selbar--idle" v-else-if="imagesCount > 0">
+        <span class="mg-selbar-hint"><i class="bx bx-pointer"></i> Select photos to make them active, inactive or delete them.</span>
+        <button type="button" class="mg-link" @click="checkAll" :disabled="allChecked">Select all</button>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div class="mg-grid" v-if="!loaded">
+        <div class="mg-card mg-skel" v-for="n in 6" :key="'skel' + n"></div>
+      </div>
+
+      <!-- Empty state: click or drop photos to upload -->
+      <div
+        v-else-if="imagesCount === 0 && galleryLoad"
+        class="mg-empty"
+        :class="{ 'is-over': isOver }"
+        @click="$refs.fileInput.click()"
+        @dragover.prevent="isOver = true"
+        @dragleave.prevent="isOver = false"
+        @drop.prevent="onDrop"
+        role="button"
+        tabindex="0"
+        @keydown.enter="$refs.fileInput.click()"
+      >
+        <span class="mg-empty-ico"><i class="bx bx-image-add"></i></span>
+        <p class="mg-empty-title">No photos yet</p>
+        <p class="mg-empty-sub">Drag photos here, or click to choose them from your computer.</p>
+        <span class="mg-btn mg-btn-primary"><i class="bx bxs-cloud-upload"></i><span>Upload Photos</span></span>
       </div>
 
       <!-- photos gallery -->
       <!-- Draggable List : OPEN -->
       <draggable
-        v-show="galleryLoad"
+        v-show="galleryLoad && loaded && imagesCount > 0"
         tag="transition-group"
         :component-data="{
           tag: 'div',
@@ -119,10 +125,10 @@
         handle=".handle"
         item-key="id"
       >
-        <template #item="{ element: image }">
+        <template #item="{ element: image, index }">
           <div
             class="mg-card"
-            :class="{ 'is-selected': selected_id.includes(image.id) }"
+            :class="{ 'is-selected': selected_id.includes(image.id), 'is-inactive': image.active == '0' }"
           >
             <input
               class="mg-checkbox-input"
@@ -137,6 +143,9 @@
                 class="handle"
               />
               <span class="mg-check"><i class="bx bx-check"></i></span>
+              <span class="mg-badge mg-badge--cover" v-if="index === 0">Cover</span>
+              <span class="mg-badge mg-badge--num" v-else>{{ index + 1 }}</span>
+              <span class="mg-badge mg-badge--off" v-if="image.active == '0'"><i class="bx bx-hide"></i> Inactive</span>
               <i v-if="image.active == '0'" class="bx bx-hide mask"></i>
             </label>
           </div>
@@ -144,9 +153,6 @@
       </draggable>
       <!-- Draggable List : CLOSE -->
 
-      <div class="mg-footer">
-        Number of Images : <strong>{{ imagesCount }}</strong>
-      </div>
       <!-- end photos gallery -->
     </section>
     <!-- // photo  form layout section end -->
@@ -181,6 +187,8 @@ export default {
       selected_id: [],
       galleryLoad: true,
       visible: false,
+      loaded: false, // false until the first gallery response arrives (shows the skeleton)
+      isOver: false, // a file is being dragged over the empty-state drop zone
     };
   },
   computed: {
@@ -233,6 +241,13 @@ export default {
         this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, image_url) +
         "?width=200"
       );
+    },
+    onDrop(event) {
+      this.isOver = false;
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length > 0) {
+        this.onFileChanged({ target: { files: files } });
+      }
     },
     onFileChanged(event) {
       (this.selectedFile = event.target.files), this.onUpload();
@@ -465,8 +480,11 @@ export default {
                 vm.$data.n = parseInt(data.last_rank);
               }
             }
+            vm.$data.loaded = true;
           })
-          .catch((error) => {});
+          .catch((error) => {
+            vm.$data.loaded = true;
+          });
       }
     },
     checkAll() {
@@ -478,6 +496,9 @@ export default {
     },
   },
   created() {
+    if (!(this.$route.params.id && this.$route.name == "inventory-update")) {
+      this.loaded = true;
+    }
     this.galleryList(true);
   },
 };
@@ -492,62 +513,89 @@ export default {
     color: #0f172a;
   }
 
+  .mg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .mg-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15.64px;
+    font-weight: 700;
+    color: #0f172a;
+    i { font-size: 20px; color: #2563eb; position: static; top: 0; }
+  }
+  .mg-count {
+    min-width: 24px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mg-sub { margin: 3px 0 0; font-size: 13.12px; color: #64748b; }
+  .mg-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
   .mg-notice {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
+    gap: 8px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
     border: 1px solid #fde68a;
     border-radius: 10px;
     background: #fffbeb;
     color: #92400e;
-    font-size: 14.13px;
+    font-size: 13.12px;
     line-height: 1.5;
-    i { font-size: 19.18px; margin-top: 1px; }
+    i { font-size: 17px; margin-top: 1px; }
   }
 
-  .mg-toolbar {
+  .mg-selbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    padding: 10px 12px;
-    margin-bottom: 16px;
-    border: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    border: 1px solid #bfdbfe;
     border-radius: 12px;
-    background: #ffffff;
-  }
-  .mg-toolbar-left,
-  .mg-toolbar-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .mg-select-count {
-    font-size: 14.13px;
-    color: #475569;
-    padding: 4px 10px;
-    border-radius: 999px;
     background: #eff6ff;
-    strong { color: #2563eb; }
+    &.mg-selbar--idle { border-color: #e2e8f0; background: #f8fafc; }
   }
+  .mg-selbar-left, .mg-selbar-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .mg-selbar-actions { gap: 8px; }
+  .mg-selbar-count { display: inline-flex; align-items: center; gap: 6px; font-size: 14.13px; font-weight: 700; color: #1d4ed8; i { font-size: 18px; } }
+  .mg-selbar-hint { display: inline-flex; align-items: center; gap: 6px; font-size: 13.12px; color: #64748b; i { font-size: 16px; } }
+  .mg-link { border: 0; background: none; padding: 0; font-size: 13.62px; font-weight: 600; color: #2563eb; cursor: pointer; &:hover:not(:disabled) { text-decoration: underline; } &:disabled { opacity: .45; cursor: default; } }
 
   .mg-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 9px;
     font-size: 14.13px;
-    font-weight: 500;
+    font-weight: 600;
     border: 1px solid transparent;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
-    i { font-size: 17.16px; position: static; top: 0; }
+    i { font-size: 18px; position: static; top: 0; }
     &:disabled { opacity: 0.45; cursor: not-allowed; }
     &:focus { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
   }
@@ -562,38 +610,32 @@ export default {
     color: #475569;
     &:hover:not(:disabled) { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
   }
-  .mg-btn-dark {
-    background: #334155;
-    color: #ffffff;
-    &:hover:not(:disabled) { background: #1e293b; }
-    &::after { margin-left: 6px; }
+  .mg-btn-danger {
+    background: #ffffff;
+    border-color: #fecaca;
+    color: #dc2626;
+    &:hover:not(:disabled) { background: #fef2f2; border-color: #fca5a5; }
   }
-  .mg-btn-group {
-    display: inline-flex;
+
+  /* Empty state */
+  .mg-empty {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 6px;
+    padding: 46px 20px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    &:hover, &.is-over { border-color: #2563eb; background: #f5f9ff; }
+    &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
   }
-  .mg-dropdown {
-    min-width: 160px;
-    padding: 6px;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 14.13px;
-      color: #334155;
-      i { font-size: 17.16px; color: #64748b; position: static; top: 0; }
-      &:hover { background: #f1f5f9; color: #0f172a; }
-    }
-    .mg-dropdown-danger,
-    .mg-dropdown-danger i { color: #dc2626; }
-    .mg-dropdown-danger:hover { background: #fef2f2; color: #dc2626; }
-  }
+  .mg-empty-ico { width: 64px; height: 64px; border-radius: 18px; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 6px; }
+  .mg-empty-title { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; }
+  .mg-empty-sub { margin: 0 0 12px; font-size: 14px; color: #64748b; }
 
   .mg-grid {
     display: grid;
@@ -675,6 +717,23 @@ export default {
     text-shadow: none;
     pointer-events: none;
   }
+
+  .mg-badge {
+    position: absolute;
+    z-index: 3;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  .mg-badge--cover { right: 8px; top: 8px; background: #2563eb; color: #fff; }
+  .mg-badge--num { right: 8px; top: 8px; background: rgba(15, 23, 42, 0.6); color: #fff; min-width: 22px; text-align: center; }
+  .mg-badge--off { left: 8px; bottom: 8px; background: #fff; color: #475569; display: inline-flex; align-items: center; gap: 3px; i { font-size: 13px; } }
+  .mg-card.is-inactive .mg-thumb img { filter: grayscale(.6); }
+  .mg-skel { aspect-ratio: 4 / 3; border: 0; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: mg-shimmer 1.3s ease infinite; }
+  @keyframes mg-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 
   .mg-footer {
     margin-top: 14px;

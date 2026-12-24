@@ -58,14 +58,15 @@
                 </div>
 
                 <div class="at-btns">
-                  <button type="button" class="at-btn at-btn--ghost" @click="toggleUrl(row.key)">
+                  <button type="button" class="at-btn at-btn--ghost" @click="toggleUrl(row.key, row)">
                     <i class="bx bx-link"></i> Add URL
                   </button>
                   <button type="button" class="at-btn at-btn--primary" @click="browse(row.key)">
-                    <i class="bx bx-upload"></i> Browse
+                    <i class="bx bx-upload"></i> Upload
                   </button>
                   <input
                     type="file"
+                    accept="application/pdf,.pdf"
                     class="at-hidden"
                     :ref="'file_' + row.key"
                     @change="onPick($event, row)"
@@ -73,16 +74,16 @@
                 </div>
 
                 <div class="at-tools">
-                  <template v-if="$data[row.url]">
-                    <a :href="$data[row.url]" target="_blank" rel="noopener noreferrer" class="at-icon-btn" title="View"><i class="bx bx-show"></i></a>
-                    <a :href="$data[row.url]" download target="_blank" rel="noopener noreferrer" class="at-icon-btn" title="Download"><i class="bx bx-download"></i></a>
-                  </template>
-                  <span v-else class="at-tools-gap"></span>
+                  <!-- View (eye): only for an uploaded PDF, not for a pasted link -->
+                  <a v-if="$data[row.url] && isPdf($data[row.url])" :href="$data[row.url]" target="_blank" rel="noopener noreferrer" class="at-icon-btn" title="View"><i class="bx bx-show"></i></a>
                   <div class="at-menu-wrap">
                     <button type="button" class="at-icon-btn" title="More" @click.stop="toggleMenu(row.key)">
                       <i class="bx bx-dots-vertical-rounded"></i>
                     </button>
                     <div class="at-menu" v-if="menuOpen === row.key">
+                      <a v-if="$data[row.url] && isPdf($data[row.url])" :href="$data[row.url]" download target="_blank" rel="noopener noreferrer" class="at-menu-item at-menu-item--neutral" @click="menuOpen = null">
+                        <i class="bx bx-download"></i> Download
+                      </a>
                       <button type="button" class="at-menu-item" :disabled="!$data[row.url]" @click="menuOpen = null; deleteFile(row.header, row.url)">
                         <i class="bx bx-trash-alt"></i> Delete file
                       </button>
@@ -215,8 +216,18 @@ export default {
         return url;
       }
     },
-    toggleUrl(key) {
-      this.urlOpen = this.urlOpen === key ? null : key;
+    /** true when the saved address points to a PDF file (an uploaded PDF), false for a pasted web link */
+    isPdf(url) {
+      return /\.pdf($|[?#])/i.test(String(url || ""));
+    },
+    toggleUrl(key, row) {
+      const opening = this.urlOpen !== key;
+      this.urlOpen = opening ? key : null;
+      // when a web link is already saved, show it in the field so it can be edited (an uploaded PDF is not prefilled)
+      if (opening && row) {
+        const saved = this.$data[row.url];
+        this.$data[row.input] = saved && !this.isPdf(saved) ? saved : "";
+      }
     },
     toggleMenu(key) {
       this.menuOpen = this.menuOpen === key ? null : key;
@@ -505,7 +516,7 @@ export default {
   .at-status { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .at-ok { color: #16a34a; font-size: 20px; flex: 0 0 auto; }
   .at-none { color: #94a3b8; font-size: 18px; flex: 0 0 auto; }
-  .at-file { color: #1d4ed8; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; &:hover { text-decoration: underline; } }
+  .at-file { color: #1d4ed8; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; &:hover { color: #1e40af; } }
   .at-nofile { color: #64748b; }
 
   .at-btns { display: flex; gap: 10px; }
@@ -515,14 +526,14 @@ export default {
     &--ghost { background: #fff; border-color: #dbe3ec; color: #1d4ed8; &:hover { background: #f1f5f9; } }
     &--primary { background: #2563eb; color: #fff; &:hover { background: #1d4ed8; } } }
 
-  .at-tools { display: flex; align-items: center; gap: 4px; padding-left: 12px; border-left: 1px solid #e2e8f0; min-width: 118px; justify-content: flex-end; }
-  .at-tools-gap { flex: 1; }
+  .at-tools { display: flex; align-items: center; gap: 4px; padding-left: 12px; border-left: 1px solid #e2e8f0; min-width: 76px; justify-content: flex-end; }
   .at-icon-btn { width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: 8px; font-size: 22px; color: #1e293b; cursor: pointer; text-decoration: none;
     &:hover { background: #e8eef7; color: #0f172a; } }
   .at-menu-wrap { position: relative; }
   .at-menu { position: absolute; right: 0; top: 38px; z-index: 20; min-width: 150px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, .14); padding: 4px; }
   .at-menu-item { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 10px; border-radius: 8px; font-size: 13.12px; color: #b91c1c; cursor: pointer; text-align: left;
     &:hover:not(:disabled) { background: #fef2f2; } &:disabled { color: #94a3b8; cursor: not-allowed; } }
+  .at-menu-item--neutral { color: #334155; text-decoration: none; &:hover { background: #f1f5f9; color: #0f172a; text-decoration: none; } }
 
   .at-urlrow { display: flex; gap: 10px; align-items: center; padding: 0 14px 12px; }
   .at-urlinput { flex: 1; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font-size: 13.5px; background: #fff;

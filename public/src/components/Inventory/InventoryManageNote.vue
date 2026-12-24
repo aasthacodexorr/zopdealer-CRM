@@ -18,9 +18,6 @@
             </h5>
           </div>
           <div class="nt-composer-head">
-            <span class="nt-avatar" :style="noteAvatarStyle(noteComposerName)">{{
-              noteInitials(noteComposerName)
-            }}</span>
             <div class="nt-composer-fields">
               <input
                 type="text"

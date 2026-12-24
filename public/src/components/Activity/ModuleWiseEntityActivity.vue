@@ -11,7 +11,7 @@
         <div class="ac-header">
           <div>
             <h4 class="ac-title">Activities</h4>
-            <p class="ac-subtitle">
+            <p class="ac-subtitle" v-if="activities.length > 0">
               {{ activities.length }}
               {{ activities.length == 1 ? "activity" : "activities" }}
               <template v-if="upcomingCount > 0">
@@ -141,7 +141,7 @@
         </ul>
         <!-- Timeline : END -->
 
-        <div class="ac-empty" v-else>
+        <div class="ac-empty" v-else-if="activities.length > 0">
           <span class="ac-empty-icon"><i class="bx bx-calendar-check"></i></span>
           <p class="ac-empty-title">
             {{ type_filter ? "No " + pluralType(type_filter).toLowerCase() + " yet" : "No activities yet" }}

@@ -466,6 +466,39 @@ export default {
     },
   },
   methods: {
+    // ---- Sticky columns (Overview) -------------------------------------------------
+    // Each column pins when its bottom reaches the bottom of the screen (or its top reaches
+    // the tab bar if it is shorter than the screen). So when the right column is fully
+    // scrolled it stays put and the left column keeps scrolling, and the other way round.
+    setupStickyColumns() {
+      this._stickyUpdate = () => {
+        const cols = document.querySelectorAll("#lead-view-main.lv-page .lv-col");
+        if (!cols.length) return;
+        const shell = document.querySelector(".zd-lead-detail-tabs-shell");
+        const barBottom = shell ? shell.getBoundingClientRect().bottom : 0;
+        const gap = 16;
+        const base = Math.max(barBottom, 0) + gap;
+        cols.forEach((col) => {
+          const h = col.offsetHeight;
+          const top = Math.min(base, window.innerHeight - h - gap);
+          col.style.setProperty("--lv-sticky-top", top + "px");
+        });
+      };
+      window.addEventListener("resize", this._stickyUpdate);
+      if (window.ResizeObserver) {
+        this._stickyObserver = new ResizeObserver(this._stickyUpdate);
+        this.$nextTick(() => {
+          document
+            .querySelectorAll("#lead-view-main.lv-page .lv-col")
+            .forEach((c) => this._stickyObserver.observe(c));
+          this._stickyUpdate();
+        });
+      }
+    },
+    teardownStickyColumns() {
+      if (this._stickyUpdate) window.removeEventListener("resize", this._stickyUpdate);
+      if (this._stickyObserver) this._stickyObserver.disconnect();
+    },
     ...mapActions("leadResponse", ["getLeadConfigurations"]),
     ...mapActions("leadResponseView", ["commitOnlyEntities"]),
     fireHeader() {
@@ -750,9 +783,11 @@ export default {
   },
   beforeUnmount() {
     document.removeEventListener("click", this.closeDd);
+    this.teardownStickyColumns();
   },
   mounted() {
     document.addEventListener("click", this.closeDd);
+    this.setupStickyColumns();
     this.getLeadConfigurations();
     this.getPlaceholder();
     this.getLeadResponse(this.id);
@@ -796,6 +831,10 @@ export default {
     flex-direction: column;
     gap: 16px;
     min-width: 0;
+    /* sticky columns: see setupStickyColumns() in the script */
+    align-self: start;
+    position: sticky;
+    top: var(--lv-sticky-top, 16px);
   }
 
   /* ---------- cards ---------- */

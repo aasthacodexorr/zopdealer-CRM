@@ -133,6 +133,43 @@
                   {{ sub_status }}
                 </option>
               </select>
+              <!-- Visibility + Feature List: sits right under Sub Status -->
+              <label class="zd-l zd-l--two" for="customSwitch0"
+                >Visibility<small>(Show On Website)</small></label
+              >
+              <div class="zd-vd-flags zd-vd-flags--row">
+                <div class="zd-side zd-nolabel">
+                  <div class="custom-control custom-switch">
+                    <input
+                      type="checkbox"
+                      class="custom-control-input"
+                      id="customSwitch0"
+                      name="Visibility"
+                      v-model="form.visibility"
+                      :true-value="'1'"
+                      :false-value="'0'"
+                      checked
+                    />
+                    <label
+                      class="custom-control-label"
+                      for="customSwitch0"
+                    ></label>
+                  </div>
+                </div>
+                <div class="zd-side zd-nolabel">
+                  <div class="checkbox zd-check">
+                    <input
+                      type="checkbox"
+                      class="checkbox-input"
+                      id="checkbox1"
+                      v-model="form.feature_listing"
+                      :true-value="'1'"
+                      :false-value="'0'"
+                    />
+                    <label for="checkbox1">Add To Feature List</label>
+                  </div>
+                </div>
+              </div>
 
               <label class="zd-l" for="vehicle_type">Vehicle Type</label>
               <select
@@ -260,46 +297,6 @@
                   </select>
                 </div>
                 
-              <div class="zd-vd-flags">
-              <div class="zd-side zd-nolabel">
-                <div class="checkbox zd-check">
-                  <input
-                    type="checkbox"
-                    class="checkbox-input"
-                    id="checkbox1"
-                    v-model="form.feature_listing"
-                    :true-value="'1'"
-                    :false-value="'0'"
-                  />
-                  <label for="checkbox1">Add To Feature List</label>
-                </div>
-              </div>
-
-              <div class="zd-side zd-nolabel">
-                <div class="zd-switch-line">
-                  <div class="custom-control custom-switch">
-                    <input
-                      type="checkbox"
-                      class="custom-control-input"
-                      id="customSwitch0"
-                      name="Visibility"
-                      v-model="form.visibility"
-                      :true-value="'1'"
-                      :false-value="'0'"
-                      checked
-                    />
-                    <label
-                      class="custom-control-label"
-                      for="customSwitch0"
-                    ></label>
-                  </div>
-                  <label class="zd-switch-text" for="customSwitch0"
-                    >Visibility (Show On Website)</label
-                  >
-                </div>
-              </div>
-
-              </div>
               </div>
               <div class="zd-vd-col zd-vd-col--b">
               <span class="zd-l">Stock Date</span>
@@ -506,64 +503,64 @@
               </div>
             </div>
 
-            <div class="zd-hr"></div>
-
             <!-- Colours, Title & Location (moved into Vehicle Details) -->
             <!-- Colours -->
-            <div class="zd-vd-colours">
+            <div class="zd-vd-cols zd-vd-colours">
               <!-- Exterior & Interior Colour: separate labelled dropdowns with colour swatches -->
-              <label class="zd-l" for="exterior_color">Exterior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Exterior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.exterior_color || null"
-                  @update:modelValue="(v) => (form.exterior_color = v || '')"
-                  :options="exterior_colour_options"
-                  :inputId="'exterior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Exterior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
+              <div class="zd-vd-col zd-vd-col--a">
+                <label class="zd-l" for="exterior_color">Exterior Colour</label>
+                <div class="zd-ctl zd-span-2" title="Exterior Colour">
+                  <v-select
+                    class="zd-colour-select"
+                    :modelValue="form.exterior_color || null"
+                    @update:modelValue="(v) => (form.exterior_color = v || '')"
+                    :options="exterior_colour_options"
+                    :inputId="'exterior_color'"
+                    append-to-body
+                    taggable
+                    placeholder="Exterior Colour"
+                  >
+                    <template #option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                    <template #selected-option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                  </v-select>
+                </div>
               </div>
-              <label class="zd-l" for="interior_color">Interior Colour</label>
-              <div class="zd-ctl zd-span-2" title="Interior Colour">
-                <v-select
-                  class="zd-colour-select"
-                  :modelValue="form.interior_color || null"
-                  @update:modelValue="(v) => (form.interior_color = v || '')"
-                  :options="interior_colour_options"
-                  :inputId="'interior_color'"
-                  append-to-body
-                  taggable
-                  placeholder="Interior Colour"
-                >
-                  <template #option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                  <template #selected-option="{ label }">
-                    <span class="zd-colour-opt">
-                      <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
-                    </span>
-                  </template>
-                </v-select>
+              <div class="zd-vd-col zd-vd-col--b">
+                <label class="zd-l" for="interior_color">Interior Colour</label>
+                <div class="zd-ctl zd-span-2" title="Interior Colour">
+                  <v-select
+                    class="zd-colour-select"
+                    :modelValue="form.interior_color || null"
+                    @update:modelValue="(v) => (form.interior_color = v || '')"
+                    :options="interior_colour_options"
+                    :inputId="'interior_color'"
+                    append-to-body
+                    taggable
+                    placeholder="Interior Colour"
+                  >
+                    <template #option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                    <template #selected-option="{ label }">
+                      <span class="zd-colour-opt">
+                        <i v-if="colourHex(label)" class="zd-colour-swatch" :style="{ background: colourHex(label) }"></i>{{ label }}
+                      </span>
+                    </template>
+                  </v-select>
+                </div>
               </div>
 
             </div>
-
-            <div class="zd-hr"></div>
 
             <!-- Group 3: Title -->
             <div class="zd-g zd-g3">
@@ -916,7 +913,10 @@
       <div class="row match-height">
         <div class="col-md-12 col-12">
           <div class="card shadow-none mb-0">
-            <div class="card-header border-line-bottom-title d-flex align-items-center justify-content-between flex-wrap">
+            <div
+              class="card-header border-line-bottom-title d-flex align-items-center justify-content-between flex-wrap"
+              :class="{ 'zd-no-divider': !hasFeatureContent }"
+            >
               <h4 class="card-title mb-0">
                 Features
               </h4>
@@ -938,7 +938,7 @@
                 </button>
               </div>
             </div>
-            <div class="card-content">
+            <div class="card-content" v-show="hasFeatureContent">
               <div class="card-body">
                 <div class="form-body">
                   <input
@@ -1793,6 +1793,15 @@ export default {
     };
   },
   computed: {
+    /** false when the Features card has nothing to list yet (no vehicle option lists, no custom features) */
+    hasFeatureContent() {
+      return (
+        this.form.vin_company == "1" ||
+        this.form.vin_company == "2" ||
+        Object.keys(this.optional || {}).length !== 0 ||
+        this.custom_feature_count > 0
+      );
+    },
     termOptions() {
       const base = [12, 24, 36, 48, 60, 72, 84, 96];
       const cur = parseInt(this.form.term, 10);
@@ -2676,6 +2685,15 @@ export default {
   height: 200px;
 }
 
+/* Dropdown lists are appended to <body> (append-to-body), so they sit outside #general-block-list:
+   long options wrap onto a second line instead of being cut off */
+.vs__dropdown-menu .vs__dropdown-option {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+  padding: 8px 14px;
+}
+
 /* Tag pickers (Vehicle Tags, Internal Tags): same box as the Vehicle Type dropdown
    (36px high, same border, corners, text size and a small arrow) */
 #general-block-list.tab-pane .v-select {
@@ -2713,11 +2731,17 @@ export default {
     color: #94a3b8;
   }
 
+  /* long tags (e.g. "Extended Warranty") wrap onto a second line inside the chip instead of overflowing it */
   .vs__selected {
     margin: 0 !important;
-    height: 24px !important;
-    padding: 0 8px !important;
+    height: auto !important;
+    min-height: 24px;
+    max-width: 100%;
+    padding: 2px 8px !important;
     font-size: 14.13px;
+    line-height: 1.3;
+    white-space: normal;
+    word-break: break-word;
   }
 
   .vs__actions {
@@ -3070,6 +3094,16 @@ export default {
       align-self: auto;
     }
   }
+  /* Visibility row under Sub Status: two-line label, toggle, then the Feature List checkbox */
+  .zd-vd-flags.zd-vd-flags--row {
+    grid-column: 2 / -1 !important;
+    flex-wrap: nowrap;
+    gap: 10px 26px;
+  }
+  .zd-l--two {
+    line-height: 1.25;
+    small { display: block; font-size: 12.5px; font-weight: 500; color: #64748b; }
+  }
   .zd-vd-col .zd-fuel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -3078,14 +3112,9 @@ export default {
   .zd-vd-col .zd-g4-2col {
     display: contents;
   }
+  /* colours row reuses .zd-vd-cols / .zd-vd-col so its labels and dropdowns line up with the fields above */
   .zd-vd-colours {
-    display: grid;
-    grid-template-columns: 118px minmax(0, 1fr) 118px minmax(0, 1fr);
-    gap: 12px 14px;
-    align-items: center;
-    .zd-span-2 {
-      grid-column: auto;
-    }
+    margin-top: 12px;
   }
 
   /* Labels: left of the input (.zd-l) or above it (.zd-la); long labels wrap */
@@ -4166,6 +4195,11 @@ export default {
   .checkbox {
     min-height: 30px !important;
   }
+}
+
+/* Features card with nothing below it: no divider line under the header */
+#general-block-list #options .card-header.zd-no-divider {
+  border-bottom: 0 !important;
 }
 
 /* ---------- Features header: Add New Custom Feature + Populate Vehicle Options together on the right ---------- */

@@ -1795,7 +1795,8 @@ export default {
 #lead-response-section,
 #deal-list-section,
 #customer-list-section,
-#test-drive-list-section {
+#test-drive-list-section,
+#vendor-list-section {
   --lr-bg: #f5f7fb;
   --lr-surface: #ffffff;
   --lr-border: #e2e8f0;
@@ -1929,9 +1930,9 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px; /* same control height as the Add Inventory button and the toolbar below */
+    border-radius: 9px;
     border: 1px solid var(--lr-border);
     background: var(--lr-surface);
     color: var(--lr-text-2);
@@ -1960,12 +1961,12 @@ export default {
     background: var(--lr-primary);
   }
   .lr-primary-btn {
-    height: 44px;
+    height: 36px;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
     padding: 0 1.05rem;
-    border-radius: 10px;
+    border-radius: 9px;
     background: var(--lr-primary) !important;
     border-color: var(--lr-primary) !important;
     color: #ffffff !important;
@@ -2338,7 +2339,7 @@ export default {
       text-transform: uppercase;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      padding: 11px 10px;
+      padding: 14px 10px; /* header row height matches Inventory */
       border-bottom: 1px solid #e2e8f0;
       min-width: 150px;
       &.lr-col-wide {
@@ -2350,10 +2351,12 @@ export default {
     }
     th.lr-col-check,
     td.lr-col-check {
-      width: 44px;
-      min-width: 44px;
-      padding-left: 1rem;
-      padding-right: 0.25rem;
+      /* left gap matches the Inventory list (about 23px from the card edge to the checkbox) */
+      width: 45px;
+      min-width: 45px;
+      /* !important: the generic th/td padding rules are more specific and were winning */
+      padding-left: 15px !important;
+      padding-right: 0.25rem !important;
     }
     th.lr-col-avatar,
     td.lr-col-avatar {

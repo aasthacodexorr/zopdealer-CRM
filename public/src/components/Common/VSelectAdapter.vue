@@ -4,6 +4,8 @@
     v-bind="$attrs"
     :model-value="currentValue"
     @update:modelValue="onUpdate"
+    @open="onMenuOpen"
+    @close="onMenuClose"
   >
     <template v-if="$slots.option" #option="slotProps">
       <slot name="option" v-bind="slotProps"></slot>
@@ -70,7 +72,42 @@ export default {
       return this.value;
     },
   },
+  beforeUnmount() {
+    this.onMenuClose();
+  },
   methods: {
+    /**
+     * With append-to-body the list is moved to <body> and vue-select positions it only once, when it opens.
+     * While the list is open we keep it glued under the field when the page (or any scroll area) scrolls,
+     * and close it if the field scrolls out of view.
+     */
+    onMenuOpen() {
+      const inner = this.$refs.innerSelect;
+      if (!inner || !inner.appendToBody || this._scrollHandler) return;
+      this._scrollHandler = (event) => {
+        const menu = inner.$refs.dropdownMenu;
+        const toggle = inner.$refs.toggle;
+        if (!menu || !toggle) return;
+        // scrolling inside the list itself must not move it
+        if (event && event.target && event.target.nodeType === 1 && menu.contains(event.target)) return;
+        const rect = toggle.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) {
+          inner.open = false;
+          return;
+        }
+        menu.style.top = (window.scrollY || window.pageYOffset) + rect.bottom + "px";
+        menu.style.left = (window.scrollX || window.pageXOffset) + rect.left + "px";
+        menu.style.width = rect.width + "px";
+      };
+      window.addEventListener("scroll", this._scrollHandler, true);
+      window.addEventListener("resize", this._scrollHandler);
+    },
+    onMenuClose() {
+      if (!this._scrollHandler) return;
+      window.removeEventListener("scroll", this._scrollHandler, true);
+      window.removeEventListener("resize", this._scrollHandler);
+      this._scrollHandler = null;
+    },
     onUpdate(val) {
       this.$emit("update:modelValue", val);
       this.$emit("input", val);
