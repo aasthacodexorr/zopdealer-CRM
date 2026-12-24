@@ -1,43 +1,65 @@
 <template>
-  <tr :id="'test_drive_'+ item.id">
-    <td class="left-space-box" id="d-list">
-      <input
-          class="select_check"
+  <tr :id="'test_drive_' + item.id" :class="{ 'is-selected': checkValue == '1' }">
+    <td class="lr-col-check" id="d-list">
+      <label class="lr-custom-chk-container" @click.stop>
+        <input
+          class="select_check lr-custom-chk-input"
           @change="getCheckValue"
           type="checkbox"
           v-model="checkValue"
           :true-value="'1'"
           :false-value="'0'"
           :data="item.id"
-      />
+          aria-label="Select test drive"
+        />
+        <span class="lr-custom-chk-box"></span>
+      </label>
     </td>
     <template v-for="element in list">
-      <router-link
-          tag="td"
-          style="cursor: pointer;"
-          :to="{ name: 'test-drive-detail', params: { id: item.id } }"
-          class="text-center"
-          exact
-          :key="element.header"
-          v-if="element.visibility == '1'"
+      <td
+        style="cursor: pointer"
+        :key="element.header"
+        @click.prevent="openTestDrive"
+        v-if="element.visibility == '1'"
       >
-        <component
+        <span class="lr-lead-cell">
+          <component
             v-if="element.component == 'date'"
             v-bind="{ date: item[element.column] }"
             v-bind:is="components[element.component].component"
-        ></component>
-        <component
-          v-else-if="element.component == 'user' && element.column == 'sales_rep_id' "
-          v-bind="{ text: salespersonName }"
-          v-bind:is="components[element.component].component"
-        ></component>        
-        <component
+          ></component>
+          <component
+            v-else-if="element.component == 'user' && element.column == 'sales_rep_id'"
+            v-bind="{ text: salespersonName }"
+            v-bind:is="components[element.component].component"
+          ></component>
+          <component
             v-else
             v-bind="{ text: item[element.column] }"
-            v-bind:is="components[element.component].component"
-        ></component>
-      </router-link>
+            v-bind:is="components[element.component] ? components[element.component].component : components['text'].component"
+          ></component>
+        </span>
+      </td>
     </template>
+    <td class="lr-col-actions">
+      <div class="dropdown">
+        <button
+          type="button"
+          class="lr-row-menu-btn"
+          data-toggle="dropdown"
+          aria-haspopup="true"
+          aria-expanded="false"
+          title="More actions"
+        >
+          <i class="bx bx-dots-horizontal-rounded"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-right lr-row-menu">
+          <a class="dropdown-item" @click.prevent="openTestDrive"
+            ><i class="bx bx-show"></i> View test drive</a
+          >
+        </div>
+      </div>
+    </td>
   </tr>
 </template>
 <script>
@@ -57,10 +79,11 @@ var components = {
         parseDate() {
           return this.date == null || this.date == ""
               ? ""
-              : moment(this.date).format("MMMM Do YYYY");
+              : moment(this.date).format("MMM D, YYYY");
         },
       },
-      template: "<span>{{parseDate}}</span>",
+      template:
+        "<span v-if='parseDate === \"\"' class='lr-cell-muted'>—</span><span v-else>{{parseDate}}</span>",
     },
   },
     user: {
@@ -78,7 +101,8 @@ var components = {
             : this.text[0].toUpperCase() + this.text.substring(1);
         },
       },
-      template: "<span>{{pascalCase}}</span>",
+      template:
+        "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>",
     },
   },
   text: {
@@ -96,7 +120,8 @@ var components = {
               : this.text[0].toUpperCase() + this.text.substring(1);
         },
       },
-      template: "<span>{{pascalCase}}</span>",
+      template:
+        "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>",
     },
   },
   phone: {
@@ -122,7 +147,7 @@ var components = {
         },
       },
       template:
-          "<span><i class='bx bx-phone-call phone-icon'></i>{{phoneFormat}}</span>",
+          "<span v-if='phoneFormat === \"\"' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-phone-call lr-icon-phone'></i>{{phoneFormat}}</span>",
     },
   },
   email: {
@@ -144,7 +169,7 @@ var components = {
         },
       },
       template:
-          "<span v-if='!showTemplate' ></span><span v-else><i class='bx bxs-inbox mail-icon'></i>{{pascalCase}}</span>",
+          "<span v-if='!showTemplate' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-envelope lr-icon-mail'></i>{{pascalCase}}</span>",
     },
   },
   badge: {
@@ -156,7 +181,7 @@ var components = {
         },
       },
       template:
-          "<span><span class='badge badge-light-success'>{{text}}</span></span>",
+          "<span v-if='!text' class='lr-cell-muted'>—</span><span v-else><span class='badge badge-light-success'>{{text}}</span></span>",
     },
   },
 };
@@ -204,6 +229,9 @@ export default {
           ? ""
           : moment(date).format("MMMM Do YYYY");
     },
+    openTestDrive() {
+      this.$router.push({ name: "test-drive-detail", params: { id: this.item.id } });
+    },
     getCheckValue() {
       this.checkValue == "1"
           ? this.addTestDriveId(this.item.id)
@@ -214,14 +242,5 @@ export default {
 </script>
 
 <style>
-.phone-icon {
-  color: #00c3ff;
-  float: left;
-}
-
-.mail-icon {
-  color: #1cd216;
-  float: left;
-}
+/* list cell styles (.lr-*) are shared with the leads listing, see LeadResponseList.vue */
 </style>
-

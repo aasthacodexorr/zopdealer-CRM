@@ -1789,12 +1789,13 @@ export default {
 <style lang="scss">
 /* ==========================================================================
    Leads listing — modern table layout
-   Rules are scoped to #lead-response-section, #deal-list-section and #customer-list-section (Deals
-   and Customers listings reuse the same lr-* classes) so other modules are untouched.
+   Rules are scoped to #lead-response-section, #deal-list-section, #customer-list-section and #test-drive-list-section (Deals,
+   Customers and Test Drives listings reuse the same lr-* classes) so other modules are untouched.
    ========================================================================== */
 #lead-response-section,
 #deal-list-section,
-#customer-list-section {
+#customer-list-section,
+#test-drive-list-section {
   --lr-bg: #f5f7fb;
   --lr-surface: #ffffff;
   --lr-border: #e2e8f0;
