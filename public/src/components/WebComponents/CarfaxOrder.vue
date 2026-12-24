@@ -1,25 +1,10 @@
 <template>
-  <div class="row">
+  <!-- shown only when Carfax is connected (to order / look up) or reports were already pulled from Zop -->
+  <div class="row" v-if="is_available || carfax_order_log_listing.length > 0">
     <div class="col-12">
       <div class="card shadow-none mt-1 mb-0">
         <div class="card-header border-line-bottom-title">
           <h4 class="card-title">Carfax History Report Order</h4>
-        </div>
-        <div
-          v-if="show_request_button"
-          class="alert alert-light-success alert-dismissible fade show"
-          role="alert"
-        >
-          👋 Good news! Zop has partnered with Carfax Canada, allowing you to
-          purchase and showcase Carfax reports directly from Zop in just a few
-          clicks.
-          <a
-            type="button"
-            data-toggle="modal"
-            data-target="#carfaxRequestModal"
-          >
-            Click to request the integration.
-          </a>
         </div>
         <div class="card-content" v-show="vin && is_available">
           <div class="card-body pt-0 pb-0">

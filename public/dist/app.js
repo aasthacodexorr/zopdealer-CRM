@@ -38408,7 +38408,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return [{
         key: "history",
         label: "Vehicle History Report",
-        required: true,
         icon: "carfax",
         data: "vehicleHistoryReport",
         header: "Vehicle History Report",
@@ -38425,7 +38424,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }, {
         key: "sticker",
         label: "Window Sticker",
-        required: true,
         icon: "doc",
         data: "windowSticker",
         header: "Window Sticker",
@@ -133328,58 +133326,58 @@ var _hoisted_10 = {
   "class": "at-label"
 };
 var _hoisted_11 = {
-  key: 0,
-  "class": "at-req"
-};
-var _hoisted_12 = {
   "class": "at-status"
 };
-var _hoisted_13 = ["href", "title"];
-var _hoisted_14 = {
+var _hoisted_12 = ["href", "title"];
+var _hoisted_13 = {
   key: 1,
   "class": "at-nofile"
 };
-var _hoisted_15 = {
+var _hoisted_14 = {
   "class": "at-btns"
 };
+var _hoisted_15 = ["onClick"];
 var _hoisted_16 = ["onClick"];
-var _hoisted_17 = ["onClick"];
-var _hoisted_18 = ["onChange"];
-var _hoisted_19 = {
+var _hoisted_17 = ["onChange"];
+var _hoisted_18 = {
   "class": "at-tools"
 };
+var _hoisted_19 = ["href"];
 var _hoisted_20 = ["href"];
-var _hoisted_21 = ["href"];
-var _hoisted_22 = {
+var _hoisted_21 = {
   key: 1,
   "class": "at-tools-gap"
 };
-var _hoisted_23 = {
+var _hoisted_22 = {
   "class": "at-menu-wrap"
 };
-var _hoisted_24 = ["onClick"];
-var _hoisted_25 = {
+var _hoisted_23 = ["onClick"];
+var _hoisted_24 = {
   key: 0,
   "class": "at-menu"
 };
-var _hoisted_26 = ["disabled", "onClick"];
-var _hoisted_27 = {
+var _hoisted_25 = ["disabled", "onClick"];
+var _hoisted_26 = {
   key: 0,
   "class": "at-urlrow"
 };
-var _hoisted_28 = ["onUpdate:modelValue", "placeholder", "onKeyup"];
-var _hoisted_29 = ["onClick"];
-var _hoisted_30 = {
+var _hoisted_27 = ["onUpdate:modelValue", "placeholder", "onKeyup"];
+var _hoisted_28 = ["onClick"];
+var _hoisted_29 = {
   "class": "at-card at-side"
 };
-var _hoisted_31 = {
+var _hoisted_30 = {
   key: 0
 };
-var _hoisted_32 = {
+var _hoisted_31 = {
   key: 1
 };
-var _hoisted_33 = {
+var _hoisted_32 = {
   key: 2
+};
+var _hoisted_33 = {
+  key: 0,
+  "class": "at-goodnews"
 };
 var _hoisted_34 = {
   "class": "at-carfax"
@@ -133418,7 +133416,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       key: 3
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" paperclip "), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
       d: "M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"
-    }, null, -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))]))], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.label), 1 /* TEXT */), row.required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_11, "Required")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    }, null, -1 /* CACHED */))], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))]))], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.label), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: 0
     }, [_cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-check-circle at-ok"
@@ -133428,7 +133426,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       rel: "noopener noreferrer",
       "class": "at-file",
       title: _ctx.$data[row.url]
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.fileName(_ctx.$data[row.url])), 9 /* TEXT, PROPS */, _hoisted_13)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_14, "No file added"))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.fileName(_ctx.$data[row.url])), 9 /* TEXT, PROPS */, _hoisted_12)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_13, "No file added"))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-btn at-btn--ghost",
       onClick: function onClick($event) {
@@ -133436,7 +133434,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     }, _toConsumableArray(_cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-link"
-    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add URL ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add URL ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_15), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-btn at-btn--primary",
       onClick: function onClick($event) {
@@ -133444,7 +133442,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     }, _toConsumableArray(_cache[9] || (_cache[9] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-upload"
-    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Browse ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_17), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Browse ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "file",
       "class": "at-hidden",
       ref_for: true,
@@ -133452,7 +133450,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onChange: function onChange($event) {
         return $options.onPick($event, row);
       }
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_18)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_17)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_ctx.$data[row.url] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: 0
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
       href: _ctx.$data[row.url],
@@ -133462,7 +133460,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       title: "View"
     }, _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-show"
-    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_20), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_19), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
       href: _ctx.$data[row.url],
       download: "",
       target: "_blank",
@@ -133471,7 +133469,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       title: "Download"
     }, _toConsumableArray(_cache[11] || (_cache[11] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-download"
-    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_21)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_22)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_20)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_21)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-icon-btn",
       title: "More",
@@ -133480,7 +133478,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, ["stop"])
     }, _toConsumableArray(_cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-dots-vertical-rounded"
-    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_24), $data.menuOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_23), $data.menuOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-menu-item",
       disabled: !_ctx.$data[row.url],
@@ -133490,7 +133488,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     }, _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-trash-alt"
-    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete file ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_26)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add URL: opens under the row "), $data.urlOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete file ", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_25)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add URL: opens under the row "), $data.urlOpen === row.key ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "text",
       "class": "at-urlinput",
       "onUpdate:modelValue": function onUpdateModelValue($event) {
@@ -133500,7 +133498,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)(function ($event) {
         return $options.saveRowUrl(row);
       }, ["enter"])
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_28), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.$data[row.input]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_27), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.$data[row.input]]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-btn at-btn--primary",
       onClick: function onClick($event) {
@@ -133508,14 +133506,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }
     }, _toConsumableArray(_cache[14] || (_cache[14] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bxs-save"
-    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_29), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_28), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
       "class": "at-btn at-btn--ghost",
       onClick: _cache[0] || (_cache[0] = function ($event) {
         return $data.urlOpen = null;
       })
     }, "Cancel")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Right: Carfax integration ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ===== Right: Carfax integration ===== "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "at-side-head"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "at-ico at-ico--carfax"
@@ -133525,7 +133523,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }])
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $data.carfaxAvailable === false ? 'bx-x-circle' : 'bx-check-circle'])
-  }, null, 2 /* CLASS */), $data.carfaxAvailable === null ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_31, "Checking connection...")) : $data.carfaxAvailable ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_32, "Connected with Carfax Canada")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_33, "Not connected with Carfax Canada"))], 2 /* CLASS */), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+  }, null, 2 /* CLASS */), $data.carfaxAvailable === null ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_30, "Checking connection...")) : $data.carfaxAvailable ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_31, "Connected with Carfax Canada")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_32, "Not connected with Carfax Canada"))], 2 /* CLASS */), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
     "class": "at-points"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-check-circle"
@@ -133540,7 +133538,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "data-target": "#carfaxRequestModal"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-link-external"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Request Integration ")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_order, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Request Integration ")], -1 /* CACHED */)), $data.carfaxAvailable === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, " 👋 Good news! Zop has partnered with Carfax Canada, allowing you to purchase and showcase Carfax reports directly from Zop in just a few clicks. Click Request Integration to get started. ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_carfax_order, {
     app_metadata: $props.app_metadata,
     stock_no: $props.stock_no,
     vin: $props.vin
@@ -182721,6 +182719,7 @@ function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
 var _hoisted_1 = {
+  key: 0,
   "class": "row"
 };
 var _hoisted_2 = {
@@ -182730,82 +182729,77 @@ var _hoisted_3 = {
   "class": "card shadow-none mt-1 mb-0"
 };
 var _hoisted_4 = {
-  key: 0,
-  "class": "alert alert-light-success alert-dismissible fade show",
-  role: "alert"
-};
-var _hoisted_5 = {
   "class": "card-content"
 };
-var _hoisted_6 = {
+var _hoisted_5 = {
   "class": "card-body pt-0 pb-0"
 };
-var _hoisted_7 = {
+var _hoisted_6 = {
   "class": "form form-horizontal webapp-form"
 };
-var _hoisted_8 = {
+var _hoisted_7 = {
   "class": "form-body"
 };
-var _hoisted_9 = {
+var _hoisted_8 = {
   "class": "form-row"
 };
-var _hoisted_10 = {
+var _hoisted_9 = {
   "class": "col-xs-12 col-md-12 h4"
 };
-var _hoisted_11 = ["disabled"];
-var _hoisted_12 = {
+var _hoisted_10 = ["disabled"];
+var _hoisted_11 = {
   key: 0,
   "class": "form form-horizontal webapp-form"
 };
-var _hoisted_13 = {
+var _hoisted_12 = {
   "class": "form-body"
 };
-var _hoisted_14 = {
+var _hoisted_13 = {
   "class": "col-xs-12"
 };
-var _hoisted_15 = {
+var _hoisted_14 = {
   "class": "form-row"
 };
-var _hoisted_16 = {
+var _hoisted_15 = {
   "class": "form-group col-md-4"
 };
-var _hoisted_17 = ["value"];
-var _hoisted_18 = {
+var _hoisted_16 = ["value"];
+var _hoisted_17 = {
   "class": "form-group col-md-4"
 };
-var _hoisted_19 = ["disabled"];
-var _hoisted_20 = {
+var _hoisted_18 = ["disabled"];
+var _hoisted_19 = {
   "class": "row"
 };
-var _hoisted_21 = {
+var _hoisted_20 = {
   "class": "table-responsive",
   style: {
     "min-height": "300px"
   }
 };
-var _hoisted_22 = {
+var _hoisted_21 = {
   "class": "table table-striped"
 };
-var _hoisted_23 = {
+var _hoisted_22 = {
   key: 0,
   "class": "badge badge-light-primary"
 };
-var _hoisted_24 = {
+var _hoisted_23 = {
   key: 1,
   "class": "badge badge-light-secondary"
 };
-var _hoisted_25 = {
+var _hoisted_24 = {
   key: 0,
   "class": "badge badge-light-success"
 };
-var _hoisted_26 = {
+var _hoisted_25 = {
   key: 1,
   "class": "badge badge-light-danger"
 };
-var _hoisted_27 = {
+var _hoisted_26 = {
   "class": "btn-group"
 };
-var _hoisted_28 = {
+var _hoisted_27 = {
   "class": "dropdown-menu dropdown-menu-right",
   "x-placement": "bottom-end",
   style: {
@@ -182816,15 +182810,15 @@ var _hoisted_28 = {
     "transform": "translate3d(19px, 19px, 0px)"
   }
 };
-var _hoisted_29 = ["href"];
-var _hoisted_30 = {
+var _hoisted_28 = ["href"];
+var _hoisted_29 = {
   "class": "text-center"
 };
-var _hoisted_31 = {
+var _hoisted_30 = {
   key: 0,
   "class": "dropdown"
 };
-var _hoisted_32 = {
+var _hoisted_31 = {
   "class": "dropdown-menu dropdown-menu-right",
   "x-placement": "bottom-end",
   style: {
@@ -182835,32 +182829,28 @@ var _hoisted_32 = {
     "transform": "translate3d(19px, 19px, 0px)"
   }
 };
-var _hoisted_33 = ["onClick"];
+var _hoisted_32 = ["onClick"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" shown only when Carfax is connected (to order / look up) or reports were already pulled from Zop "), $data.is_available || $data.carfax_order_log_listing.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title"
-  }, "Carfax History Report Order")], -1 /* CACHED */)), $data.show_request_button ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_4, _toConsumableArray(_cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" 👋 Good news! Zop has partnered with Carfax Canada, allowing you to purchase and showcase Carfax reports directly from Zop in just a few clicks. ", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    type: "button",
-    "data-toggle": "modal",
-    "data-target": "#carfaxRequestModal"
-  }, " Click to request the integration. ", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Do you want to look up for the Vehicle History Report for " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($props.vin) + " ? ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, "Carfax History Report Order")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Do you want to look up for the Vehicle History Report for " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($props.vin) + " ? ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     disabled: $data.is_loading,
     onClick: _cache[0] || (_cache[0] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.lookUp && $options.lookUp.apply($options, arguments);
     }, ["prevent"])),
     "class": "btn btn-primary text-white mx-1"
-  }, _toConsumableArray(_cache[5] || (_cache[5] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-search mr-50"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Lookup", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_11)])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.current_step === 0]]), $options.isAuthorized ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("form", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", _hoisted_14, "Order New Report for " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($props.vin), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" report_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [_cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Lookup", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_10)])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.current_step === 0]]), $options.isAuthorized ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("form", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", _hoisted_13, "Order New Report for " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($props.vin), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" report_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [_cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_order_report_type"
   }, "Report Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control mr-1",
     "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $data.form.report_type = $event;
     })
-  }, [_cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     selected: "",
     disabled: ""
@@ -182868,17 +182858,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       key: "report_type_".concat(report_type),
       value: index
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(report_type), 9 /* TEXT, PROPS */, _hoisted_17);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.report_type]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" report_type : END "), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(report_type), 9 /* TEXT, PROPS */, _hoisted_16);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.report_type]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" report_type : END "), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" lien_express_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" lien_express_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "carfax_order_lien_express_province"
   }, "Lien Express Province", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": "custom-select form-control mr-1",
     "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $data.form.lien_express_province = $event;
     })
-  }, _toConsumableArray(_cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"\" selected disabled>Province</option><option value=\"AB\">Alberta</option><option value=\"BC\">British Columbia</option><option value=\"MB\">Manitoba</option><option value=\"NB\">New Brunswick</option><option value=\"NL\">Newfoundland and Labrador</option><option value=\"NS\">Nova Scotia</option><option value=\"ON\">Ontario</option><option value=\"PE\">Prince Edward Island</option><option value=\"QC\">Quebec</option><option value=\"SK\">Saskatchewan</option>", 11)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.lien_express_province]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.report_type == '6']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" lien_express_province : END "), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, _toConsumableArray(_cache[7] || (_cache[7] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"\" selected disabled>Province</option><option value=\"AB\">Alberta</option><option value=\"BC\">British Columbia</option><option value=\"MB\">Manitoba</option><option value=\"NB\">New Brunswick</option><option value=\"NL\">Newfoundland and Labrador</option><option value=\"NS\">Nova Scotia</option><option value=\"ON\">Ontario</option><option value=\"PE\">Prince Edward Island</option><option value=\"QC\">Quebec</option><option value=\"SK\">Saskatchewan</option>", 11)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.lien_express_province]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.report_type == '6']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" lien_express_province : END "), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     disabled: $data.is_loading,
@@ -182886,14 +182876,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.warningForCarfaxOrder && $options.warningForCarfaxOrder.apply($options, arguments);
     }, ["prevent"]))
-  }, _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[9] || (_cache[9] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-basket mr-50"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Order", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_19)])])], 512 /* NEED_PATCH */)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.current_step === 1]]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Order", -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_18)])])], 512 /* NEED_PATCH */)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.current_step === 1]]) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "col-12 text-danger",
     style: {
       "font-size": "0.9em"
     }
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", null, "Note: If the report is pending, refresh the page and click Search again. Placing another order may result in additional charges.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_22, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", null, "Note: If the report is pending, refresh the page and click Search again. Placing another order may result in additional charges.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_21, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
     scope: "col"
   }, "STOCK NO"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
     scope: "col"
@@ -182911,13 +182901,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, "SHOW ON WEBSITE")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.carfax_order_log_listing, function (carfax_order_log) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: "carfax_log_".concat(carfax_order_log.id)
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.stock_no.toUpperCase()), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [carfax_order_log.action === 'ORDER' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_23, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.action), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_24, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.action), 1 /* TEXT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [carfax_order_log.status === 'SUCCESS' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_25, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.status), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.status), 1 /* TEXT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.userName(carfax_order_log.user)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatDate(carfax_order_log.created_at)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.stock_no.toUpperCase()), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [carfax_order_log.action === 'ORDER' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.action), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_23, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.action), 1 /* TEXT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [carfax_order_log.status === 'SUCCESS' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_24, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.status), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_25, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(carfax_order_log.status), 1 /* TEXT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.userName(carfax_order_log.user)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatDate(carfax_order_log.created_at)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       "class": "btn btn-secondary btn-sm dropdown-toggle",
       "data-toggle": "dropdown",
       "aria-haspopup": "true",
       "aria-expanded": "false",
       role: "menu"
-    }, " View Reports ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getReportList(carfax_order_log.response), function (current_report_object, index) {
+    }, " View Reports ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getReportList(carfax_order_log.response), function (current_report_object, index) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
         key: "carfax_level_1_dropdown_".concat(index).concat(carfax_order_log.id),
         "class": "dropdown-item",
@@ -182926,14 +182916,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         },
         href: current_report_object.url,
         target: "_blank"
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(current_report_object.label), 9 /* TEXT, PROPS */, _hoisted_29);
-    }), 128 /* KEYED_FRAGMENT */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_30, [$options.getReportListAvailableToShowOnWebsite(carfax_order_log.response).length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_31, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(current_report_object.label), 9 /* TEXT, PROPS */, _hoisted_28);
+    }), 128 /* KEYED_FRAGMENT */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_29, [$options.getReportListAvailableToShowOnWebsite(carfax_order_log.response).length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_30, [_cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       "class": "btn btn-primary btn-sm dropdown-toggle",
       "data-toggle": "dropdown",
       "aria-haspopup": "true",
       "aria-expanded": "false",
       role: "menu"
-    }, " Choose For Website ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getReportListAvailableToShowOnWebsite(carfax_order_log.response), function (current_report_object, index) {
+    }, " Choose For Website ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.getReportListAvailableToShowOnWebsite(carfax_order_log.response), function (current_report_object, index) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
         key: "action_dropdown_".concat(index).concat(carfax_order_log.id),
         "class": "dropdown-item",
@@ -182943,9 +182933,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
           return $options.updateVehicleHistoryReport(current_report_object.url);
         }, ["prevent"])
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(current_report_object.label), 9 /* TEXT, PROPS */, _hoisted_33);
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(current_report_object.label), 9 /* TEXT, PROPS */, _hoisted_32);
     }), 128 /* KEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]);
-  }), 128 /* KEYED_FRAGMENT */))])])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $props.vin && $data.is_available]])])])]);
+  }), 128 /* KEYED_FRAGMENT */))])])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $props.vin && $data.is_available]])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
 
 /***/ }),
@@ -220030,7 +220020,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Attachments tab. Scoped to #attachments-block-list.\n   ========================================================================== */\n#attachments-block-list {\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  color: #0f172a;\n  /* Carfax side card */\n  /* Carfax order card (history table) under the two columns */\n}\n#attachments-block-list .at-page {\n  padding: 8px 20px 14px;\n}\n#attachments-block-list .at-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 340px;\n  gap: 14px;\n  align-items: start;\n  margin-bottom: 10px;\n}\n#attachments-block-list .at-card {\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 14px;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);\n}\n#attachments-block-list .at-head {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 16px 20px;\n  border-bottom: 1px solid #eef2f6;\n}\n#attachments-block-list .at-head-icon {\n  color: #2563eb;\n  display: inline-flex;\n  width: 34px;\n  justify-content: center;\n}\n#attachments-block-list .at-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 700;\n}\n#attachments-block-list .at-sub {\n  margin: 1px 0 0;\n  font-size: 13.12px;\n  color: #64748b;\n}\n#attachments-block-list .at-list {\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n#attachments-block-list .at-item {\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#attachments-block-list .at-row {\n  display: grid;\n  grid-template-columns: minmax(200px, 1.1fr) minmax(0, 1.2fr) auto auto;\n  align-items: center;\n  gap: 14px;\n  padding: 10px 14px;\n  min-height: 64px;\n}\n#attachments-block-list .at-name {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n#attachments-block-list .at-ico {\n  flex: 0 0 auto;\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 26px;\n  color: #334155;\n}\n#attachments-block-list .at-ico--carfax {\n  background: #0b0f1a;\n  color: #fff;\n  border-radius: 8px;\n  font-size: 18px;\n  font-weight: 800;\n}\n#attachments-block-list .at-label {\n  font-weight: 700;\n  font-size: 14.13px;\n}\n#attachments-block-list .at-req {\n  background: #dbeafe;\n  color: #1d4ed8;\n  border-radius: 6px;\n  padding: 2px 9px;\n  font-size: 12.11px;\n  font-weight: 600;\n}\n#attachments-block-list .at-status {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n#attachments-block-list .at-ok {\n  color: #16a34a;\n  font-size: 20px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-none {\n  color: #94a3b8;\n  font-size: 18px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-file {\n  color: #1d4ed8;\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n#attachments-block-list .at-file:hover {\n  text-decoration: underline;\n}\n#attachments-block-list .at-nofile {\n  color: #64748b;\n}\n#attachments-block-list .at-btns {\n  display: flex;\n  gap: 10px;\n}\n#attachments-block-list .at-hidden {\n  display: none;\n}\n#attachments-block-list .at-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  font-weight: 600;\n  cursor: pointer;\n  border: 1px solid transparent;\n  white-space: nowrap;\n}\n#attachments-block-list .at-btn i {\n  font-size: 16px;\n}\n#attachments-block-list .at-btn--ghost {\n  background: #fff;\n  border-color: #dbe3ec;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-btn--ghost:hover {\n  background: #f1f5f9;\n}\n#attachments-block-list .at-btn--primary {\n  background: #2563eb;\n  color: #fff;\n}\n#attachments-block-list .at-btn--primary:hover {\n  background: #1d4ed8;\n}\n#attachments-block-list .at-tools {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding-left: 12px;\n  border-left: 1px solid #e2e8f0;\n  min-width: 118px;\n  justify-content: flex-end;\n}\n#attachments-block-list .at-tools-gap {\n  flex: 1;\n}\n#attachments-block-list .at-icon-btn {\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 0;\n  background: transparent;\n  border-radius: 8px;\n  font-size: 22px;\n  color: #1e293b;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-icon-btn:hover {\n  background: #e8eef7;\n  color: #0f172a;\n}\n#attachments-block-list .at-menu-wrap {\n  position: relative;\n}\n#attachments-block-list .at-menu {\n  position: absolute;\n  right: 0;\n  top: 38px;\n  z-index: 20;\n  min-width: 150px;\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);\n  padding: 4px;\n}\n#attachments-block-list .at-menu-item {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border: 0;\n  background: transparent;\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  color: #b91c1c;\n  cursor: pointer;\n  text-align: left;\n}\n#attachments-block-list .at-menu-item:hover:not(:disabled) {\n  background: #fef2f2;\n}\n#attachments-block-list .at-menu-item:disabled {\n  color: #94a3b8;\n  cursor: not-allowed;\n}\n#attachments-block-list .at-urlrow {\n  display: flex;\n  gap: 10px;\n  align-items: center;\n  padding: 0 14px 12px;\n}\n#attachments-block-list .at-urlinput {\n  flex: 1;\n  height: 36px;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 0 12px;\n  font-size: 13.5px;\n  background: #fff;\n}\n#attachments-block-list .at-urlinput:focus {\n  outline: 0;\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#attachments-block-list .at-side {\n  padding: 18px;\n}\n#attachments-block-list .at-side-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-bottom: 14px;\n}\n#attachments-block-list .at-side-head h4 {\n  margin: 0;\n  font-size: 17px;\n  font-weight: 700;\n}\n#attachments-block-list .at-conn {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  background: #dcfce7;\n  color: #166534;\n  border-radius: 8px;\n  padding: 9px 12px;\n  font-weight: 600;\n  font-size: 13.12px;\n}\n#attachments-block-list .at-conn i {\n  font-size: 20px;\n  color: #16a34a;\n}\n#attachments-block-list .at-conn--off {\n  background: #f1f5f9;\n  color: #475569;\n}\n#attachments-block-list .at-conn--off i {\n  color: #94a3b8;\n}\n#attachments-block-list .at-points {\n  list-style: none;\n  margin: 16px 2px 18px;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#attachments-block-list .at-points li {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 13.5px;\n}\n#attachments-block-list .at-points i {\n  color: #16a34a;\n  font-size: 20px;\n}\n#attachments-block-list .at-request {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  height: 40px;\n  border: 1px solid #93c5fd;\n  border-radius: 8px;\n  color: #1d4ed8;\n  font-weight: 600;\n  background: #fff;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-request:hover {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-carfax .card {\n  margin-top: 0 !important;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  overflow: hidden;\n}\n#attachments-block-list .at-carfax .card-header {\n  padding: 10px 18px !important;\n  margin-bottom: 0;\n}\n#attachments-block-list .at-carfax .card-title {\n  margin: 0;\n  font-size: 17.16px;\n  font-weight: 600;\n}\n#attachments-block-list .at-carfax .alert {\n  margin: 10px 18px;\n  padding: 8px 12px;\n  font-size: 14.13px;\n  line-height: 1.4;\n}\n#attachments-block-list .at-carfax .card-body {\n  padding: 0 18px 10px !important;\n}\n@media (max-width: 1199px) {\n#attachments-block-list .at-layout {\n    grid-template-columns: 1fr;\n}\n}\n@media (max-width: 991px) {\n#attachments-block-list .at-row {\n    grid-template-columns: 1fr;\n    gap: 10px;\n}\n#attachments-block-list .at-tools {\n    border-left: 0;\n    padding-left: 0;\n    justify-content: flex-start;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Inventory — Attachments tab. Scoped to #attachments-block-list.\n   ========================================================================== */\n#attachments-block-list {\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  color: #0f172a;\n  /* Carfax side card */\n  /* Carfax order card (history table) under the two columns */\n}\n#attachments-block-list .at-page {\n  padding: 8px 20px 14px;\n}\n#attachments-block-list .at-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 340px;\n  gap: 14px;\n  align-items: start;\n  margin-bottom: 10px;\n}\n#attachments-block-list .at-card {\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 14px;\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);\n}\n#attachments-block-list .at-head {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 16px 20px;\n  border-bottom: 1px solid #eef2f6;\n}\n#attachments-block-list .at-head-icon {\n  color: #2563eb;\n  display: inline-flex;\n  width: 34px;\n  justify-content: center;\n}\n#attachments-block-list .at-title {\n  margin: 0;\n  font-size: 19px;\n  font-weight: 700;\n}\n#attachments-block-list .at-sub {\n  margin: 1px 0 0;\n  font-size: 13.12px;\n  color: #64748b;\n}\n#attachments-block-list .at-list {\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n#attachments-block-list .at-item {\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#attachments-block-list .at-row {\n  display: grid;\n  grid-template-columns: minmax(200px, 1.1fr) minmax(0, 1.2fr) auto auto;\n  align-items: center;\n  gap: 14px;\n  padding: 10px 14px;\n  min-height: 64px;\n}\n#attachments-block-list .at-name {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n#attachments-block-list .at-ico {\n  flex: 0 0 auto;\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 26px;\n  color: #334155;\n}\n#attachments-block-list .at-ico--carfax {\n  background: #0b0f1a;\n  color: #fff;\n  border-radius: 8px;\n  font-size: 18px;\n  font-weight: 800;\n}\n#attachments-block-list .at-label {\n  font-weight: 700;\n  font-size: 14.13px;\n}\n#attachments-block-list .at-status {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n#attachments-block-list .at-ok {\n  color: #16a34a;\n  font-size: 20px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-none {\n  color: #94a3b8;\n  font-size: 18px;\n  flex: 0 0 auto;\n}\n#attachments-block-list .at-file {\n  color: #1d4ed8;\n  font-weight: 600;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n}\n#attachments-block-list .at-file:hover {\n  text-decoration: underline;\n}\n#attachments-block-list .at-nofile {\n  color: #64748b;\n}\n#attachments-block-list .at-btns {\n  display: flex;\n  gap: 10px;\n}\n#attachments-block-list .at-hidden {\n  display: none;\n}\n#attachments-block-list .at-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  font-weight: 600;\n  cursor: pointer;\n  border: 1px solid transparent;\n  white-space: nowrap;\n}\n#attachments-block-list .at-btn i {\n  font-size: 16px;\n}\n#attachments-block-list .at-btn--ghost {\n  background: #fff;\n  border-color: #dbe3ec;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-btn--ghost:hover {\n  background: #f1f5f9;\n}\n#attachments-block-list .at-btn--primary {\n  background: #2563eb;\n  color: #fff;\n}\n#attachments-block-list .at-btn--primary:hover {\n  background: #1d4ed8;\n}\n#attachments-block-list .at-tools {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding-left: 12px;\n  border-left: 1px solid #e2e8f0;\n  min-width: 118px;\n  justify-content: flex-end;\n}\n#attachments-block-list .at-tools-gap {\n  flex: 1;\n}\n#attachments-block-list .at-icon-btn {\n  width: 34px;\n  height: 34px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 0;\n  background: transparent;\n  border-radius: 8px;\n  font-size: 22px;\n  color: #1e293b;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-icon-btn:hover {\n  background: #e8eef7;\n  color: #0f172a;\n}\n#attachments-block-list .at-menu-wrap {\n  position: relative;\n}\n#attachments-block-list .at-menu {\n  position: absolute;\n  right: 0;\n  top: 38px;\n  z-index: 20;\n  min-width: 150px;\n  background: #fff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);\n  padding: 4px;\n}\n#attachments-block-list .at-menu-item {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border: 0;\n  background: transparent;\n  padding: 8px 10px;\n  border-radius: 8px;\n  font-size: 13.12px;\n  color: #b91c1c;\n  cursor: pointer;\n  text-align: left;\n}\n#attachments-block-list .at-menu-item:hover:not(:disabled) {\n  background: #fef2f2;\n}\n#attachments-block-list .at-menu-item:disabled {\n  color: #94a3b8;\n  cursor: not-allowed;\n}\n#attachments-block-list .at-urlrow {\n  display: flex;\n  gap: 10px;\n  align-items: center;\n  padding: 0 14px 12px;\n}\n#attachments-block-list .at-urlinput {\n  flex: 1;\n  height: 36px;\n  border: 1px solid #cbd5e1;\n  border-radius: 8px;\n  padding: 0 12px;\n  font-size: 13.5px;\n  background: #fff;\n}\n#attachments-block-list .at-urlinput:focus {\n  outline: 0;\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);\n}\n#attachments-block-list .at-side {\n  padding: 18px;\n}\n#attachments-block-list .at-side-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-bottom: 14px;\n}\n#attachments-block-list .at-side-head h4 {\n  margin: 0;\n  font-size: 17px;\n  font-weight: 700;\n}\n#attachments-block-list .at-goodnews {\n  margin: 12px 0 0;\n  padding: 10px 12px;\n  border-radius: 8px;\n  background: #ecfdf3;\n  border: 1px solid #bbf7d0;\n  color: #166534;\n  font-size: 13.12px;\n  line-height: 1.5;\n}\n#attachments-block-list .at-conn {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  background: #dcfce7;\n  color: #166534;\n  border-radius: 8px;\n  padding: 9px 12px;\n  font-weight: 600;\n  font-size: 13.12px;\n}\n#attachments-block-list .at-conn i {\n  font-size: 20px;\n  color: #16a34a;\n}\n#attachments-block-list .at-conn--off {\n  background: #f1f5f9;\n  color: #475569;\n}\n#attachments-block-list .at-conn--off i {\n  color: #94a3b8;\n}\n#attachments-block-list .at-points {\n  list-style: none;\n  margin: 16px 2px 18px;\n  padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n#attachments-block-list .at-points li {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  font-size: 13.5px;\n}\n#attachments-block-list .at-points i {\n  color: #16a34a;\n  font-size: 20px;\n}\n#attachments-block-list .at-request {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  height: 40px;\n  border: 1px solid #93c5fd;\n  border-radius: 8px;\n  color: #1d4ed8;\n  font-weight: 600;\n  background: #fff;\n  cursor: pointer;\n  text-decoration: none;\n}\n#attachments-block-list .at-request:hover {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#attachments-block-list .at-carfax .card {\n  margin-top: 0 !important;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  overflow: hidden;\n}\n#attachments-block-list .at-carfax .card-header {\n  padding: 10px 18px !important;\n  margin-bottom: 0;\n}\n#attachments-block-list .at-carfax .card-title {\n  margin: 0;\n  font-size: 17.16px;\n  font-weight: 600;\n}\n#attachments-block-list .at-carfax .alert {\n  margin: 10px 18px;\n  padding: 8px 12px;\n  font-size: 14.13px;\n  line-height: 1.4;\n}\n#attachments-block-list .at-carfax .card-body {\n  padding: 0 18px 10px !important;\n}\n@media (max-width: 1199px) {\n#attachments-block-list .at-layout {\n    grid-template-columns: 1fr;\n}\n}\n@media (max-width: 991px) {\n#attachments-block-list .at-row {\n    grid-template-columns: 1fr;\n    gap: 10px;\n}\n#attachments-block-list .at-tools {\n    border-left: 0;\n    padding-left: 0;\n    justify-content: flex-start;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

@@ -45,7 +45,6 @@
                     </svg>
                   </span>
                   <span class="at-label">{{ row.label }}</span>
-                  <span v-if="row.required" class="at-req">Required</span>
                 </div>
 
                 <div class="at-status">
@@ -128,6 +127,9 @@
           <a class="at-request" role="button" data-toggle="modal" data-target="#carfaxRequestModal">
             <i class="bx bx-link-external"></i> Request Integration
           </a>
+          <p v-if="carfaxAvailable === false" class="at-goodnews">
+            👋 Good news! Zop has partnered with Carfax Canada, allowing you to purchase and showcase Carfax reports directly from Zop in just a few clicks. Click Request Integration to get started.
+          </p>
         </div>
       </div>
 
@@ -196,9 +198,9 @@ export default {
     // one entry per attachment row: ties the row to the existing data fields and API headers
     rows() {
       return [
-        { key: "history", label: "Vehicle History Report", required: true, icon: "carfax", data: "vehicleHistoryReport", header: "Vehicle History Report", input: "vehicleHistoryReportInput", url: "vehicleHistoryReportUrl" },
+        { key: "history", label: "Vehicle History Report", icon: "carfax", data: "vehicleHistoryReport", header: "Vehicle History Report", input: "vehicleHistoryReportInput", url: "vehicleHistoryReportUrl" },
         { key: "repair", label: "Vehicle Repair Report", icon: "wrench", data: "vehicleRepairReport", header: "Vehicle Repair Report", input: "vehicleRepairReportInput", url: "vehicleRepairReportUrl" },
-        { key: "sticker", label: "Window Sticker", required: true, icon: "doc", data: "windowSticker", header: "Window Sticker", input: "windowStickerInput", url: "windowStickerUrl" },
+        { key: "sticker", label: "Window Sticker", icon: "doc", data: "windowSticker", header: "Window Sticker", input: "windowStickerInput", url: "windowStickerUrl" },
         { key: "video", label: "Video", icon: "video", data: "Video", header: "Video Url", input: "VideoInput", url: "VideoUrl" },
         { key: "other", label: "Other", icon: "clip", data: "otherReport", header: "Other Report", input: "otherReportInput", url: "otherReportUrl" },
       ];
@@ -499,7 +501,6 @@ export default {
   .at-ico { flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 26px; color: #334155;
     &--carfax { background: #0b0f1a; color: #fff; border-radius: 8px; font-size: 18px; font-weight: 800; } }
   .at-label { font-weight: 700; font-size: 14.13px; }
-  .at-req { background: #dbeafe; color: #1d4ed8; border-radius: 6px; padding: 2px 9px; font-size: 12.11px; font-weight: 600; }
 
   .at-status { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .at-ok { color: #16a34a; font-size: 20px; flex: 0 0 auto; }
@@ -530,6 +531,7 @@ export default {
   /* Carfax side card */
   .at-side { padding: 18px; }
   .at-side-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; h4 { margin: 0; font-size: 17px; font-weight: 700; } }
+  .at-goodnews { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf3; border: 1px solid #bbf7d0; color: #166534; font-size: 13.12px; line-height: 1.5; }
   .at-conn { display: flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534; border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 13.12px;
     i { font-size: 20px; color: #16a34a; }
     &--off { background: #f1f5f9; color: #475569; i { color: #94a3b8; } } }
