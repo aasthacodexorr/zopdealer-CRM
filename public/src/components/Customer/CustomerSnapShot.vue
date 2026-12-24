@@ -7,7 +7,6 @@
       class="customizer-toggle zd-lead-snapshot-toggle"
       role="button"
       :title="isOpen ? 'Close Customer Information' : 'Open Customer Information'"
-      @mouseenter="isOpen = true"
       @click="isOpen = !isOpen"
       ><i class="bx" :class="isOpen ? 'bx-chevron-right' : 'bx-chevron-left'"></i
     ></a>

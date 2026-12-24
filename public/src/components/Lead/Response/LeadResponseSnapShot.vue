@@ -7,7 +7,6 @@
       class="customizer-toggle zd-lead-snapshot-toggle"
       role="button"
       :title="isOpen ? 'Close Lead Information' : 'Open Lead Information'"
-      @mouseenter="isOpen = true"
       @click="isOpen = !isOpen"
       ><i
         class="bx"
