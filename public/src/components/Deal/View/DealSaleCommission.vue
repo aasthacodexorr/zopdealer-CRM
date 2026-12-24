@@ -176,7 +176,7 @@
 
     <!-- Modal : START -->
     <div
-      class="modal fade"
+      class="modal fade zd-sc-modal"
       id="dealSaleCommissionModal"
       tabindex="-1"
       role="dialog"
@@ -202,8 +202,8 @@
           <div class="modal-body">
             <form>
               <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="deal_sale_commission_paid_date">Date : </label>
+                <div class="form-group col-md-6">
+                  <label for="deal_sale_commission_paid_date">Date</label>
                   <fieldset
                     class="has-icon-left"
                     style="position: relative"
@@ -222,11 +222,8 @@
                     ></date-picker>
                   </fieldset>
                 </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="commission_role">Commission Role : </label>
+                <div class="form-group col-md-6">
+                  <label for="commission_role">Commission role</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -251,8 +248,8 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="commission_user">User : </label>
+                <div class="form-group col-md-6">
+                  <label for="commission_user">User</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -273,11 +270,8 @@
                     ></option>
                   </select>
                 </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="commission_type">Commission Type : </label>
+                <div class="form-group col-md-6">
+                  <label for="commission_type">Commission type</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -322,8 +316,9 @@
               </div>
 
               <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="calculated_amount">Calculated Amount</label>
+                <div class="form-group col-md-6">
+                  <label for="calculated_amount">Calculated amount</label>
+                  <div class="zd-sc-money"><span>$</span>
                   <input
                     type="text"
                     :class="{
@@ -336,12 +331,11 @@
                     class="form-control"
                     id="calculated_amount"
                   />
+                  </div>
                 </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="paid_amount">Paid Amount</label>
+                <div class="form-group col-md-6">
+                  <label for="paid_amount">Paid amount</label>
+                  <div class="zd-sc-money"><span>$</span>
                   <input
                     type="text"
                     :class="{
@@ -354,6 +348,7 @@
                     class="form-control"
                     id="paid_amount"
                   />
+                  </div>
                 </div>
               </div>
             </form>
@@ -362,14 +357,14 @@
           <div class="modal-footer">
             <button
               type="button"
-              class="btn btn-secondary"
+              class="btn zd-sc-close"
               data-dismiss="modal"
             >
               Close
             </button>
             <button
               type="button"
-              class="btn btn-primary"
+              class="btn zd-sc-save"
               @click.prevent="saveDealSaleCommission"
             >
               Save
@@ -827,4 +822,37 @@ export default {
 .small {
   width: 300px;
 }
+
+/* ---- Add Sale Commission popup: same look as the other redesigned popups ---- */
+.zd-sc-modal .modal-dialog { max-width: 560px; }
+.zd-sc-modal .modal-content { border: 0; border-radius: 16px; box-shadow: 0 20px 50px rgba(15, 23, 42, .22); font-family: var(--zd-font-family); overflow: hidden; }
+.zd-sc-modal .modal-header { padding: 18px 24px; border-bottom: 1px solid #eef2f6; align-items: center; }
+.zd-sc-modal .modal-title { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+.zd-sc-modal .modal-header .close { width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 50%; background: #f1f5f9; opacity: 1; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; color: #475569; }
+.zd-sc-modal .modal-header .close:hover { background: #e2e8f0; color: #0f172a; }
+.zd-sc-modal .modal-body { padding: 20px 24px 6px; }
+.zd-sc-modal .form-row { margin: 0 -8px; }
+.zd-sc-modal .form-row > [class*="col-"] { padding: 0 8px; }
+.zd-sc-modal .form-group { margin-bottom: 16px; }
+.zd-sc-modal label { font-size: 13.12px; font-weight: 600; color: #334155; margin-bottom: 6px; text-transform: none; letter-spacing: 0; }
+.zd-sc-modal .form-control, .zd-sc-modal .custom-select { height: 42px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 14px; font-size: 14.13px; color: #0f172a; background-color: #fff; box-shadow: none; }
+.zd-sc-modal .custom-select { padding-right: 34px; }
+.zd-sc-modal .form-control, .zd-sc-modal .custom-select { box-sizing: border-box; }
+.zd-sc-modal .form-control::placeholder { color: #94a3b8; }
+.zd-sc-modal .form-control:focus, .zd-sc-modal .custom-select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14); outline: 0; }
+.zd-sc-modal .is-invalid { border-color: #ef4444 !important; }
+.zd-sc-modal #deal_sale_commission_paid_date .mx-datepicker { width: 100%; }
+.zd-sc-modal #deal_sale_commission_paid_date .mx-input-wrapper { height: 42px; }
+.zd-sc-modal #deal_sale_commission_paid_date .mx-input { height: 42px !important; box-sizing: border-box; padding: 0 40px 0 14px !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; font-size: 14.13px; color: #0f172a; box-shadow: none !important; }
+.zd-sc-modal #deal_sale_commission_paid_date .mx-input:focus { border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .14) !important; }
+.zd-sc-modal #deal_sale_commission_paid_date .mx-icon-calendar { right: 14px; }
+.zd-sc-modal .zd-sc-money { position: relative; }
+.zd-sc-modal .zd-sc-money > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 600; }
+.zd-sc-modal .zd-sc-money .form-control { padding-left: 30px; }
+.zd-sc-modal .modal-footer { padding: 14px 24px 20px; border-top: 1px solid #eef2f6; gap: 10px; justify-content: flex-end; }
+.zd-sc-modal .zd-sc-close { height: 40px; padding: 0 22px; border-radius: 10px; border: 1px solid #dbe3ec; background: #fff; color: #334155; font-weight: 600; }
+.zd-sc-modal .zd-sc-close:hover { background: #f1f5f9; }
+.zd-sc-modal .zd-sc-save { height: 40px; padding: 0 26px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-weight: 600; }
+.zd-sc-modal .zd-sc-save:hover { background: #1d4ed8; }
+@media (max-width: 575.98px) { .zd-sc-modal .form-row > [class*="col-"] { flex: 0 0 100%; max-width: 100%; } }
 </style>

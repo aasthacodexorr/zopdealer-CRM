@@ -118433,7 +118433,7 @@ var _hoisted_25 = {
   "class": "text-right font-weight-bold"
 };
 var _hoisted_26 = {
-  "class": "modal fade",
+  "class": "modal fade zd-sc-modal",
   id: "dealSaleCommissionModal",
   tabindex: "-1",
   role: "dialog",
@@ -118460,7 +118460,7 @@ var _hoisted_32 = {
   "class": "form-row"
 };
 var _hoisted_33 = {
-  "class": "form-group col-md-12"
+  "class": "form-group col-md-6"
 };
 var _hoisted_34 = {
   "class": "has-icon-left",
@@ -118470,51 +118470,48 @@ var _hoisted_34 = {
   id: "deal_sale_commission_paid_date"
 };
 var _hoisted_35 = {
+  "class": "form-group col-md-6"
+};
+var _hoisted_36 = ["title"];
+var _hoisted_37 = ["value"];
+var _hoisted_38 = {
   "class": "form-row"
 };
-var _hoisted_36 = {
-  "class": "form-group col-md-12"
-};
-var _hoisted_37 = ["title"];
-var _hoisted_38 = ["value"];
 var _hoisted_39 = {
+  "class": "form-group col-md-6"
+};
+var _hoisted_40 = ["title"];
+var _hoisted_41 = ["value", "textContent"];
+var _hoisted_42 = {
+  "class": "form-group col-md-6"
+};
+var _hoisted_43 = ["title"];
+var _hoisted_44 = ["value"];
+var _hoisted_45 = {
   "class": "form-row"
 };
-var _hoisted_40 = {
+var _hoisted_46 = {
   "class": "form-group col-md-12"
 };
-var _hoisted_41 = ["title"];
-var _hoisted_42 = ["value", "textContent"];
-var _hoisted_43 = {
-  "class": "form-row"
-};
-var _hoisted_44 = {
-  "class": "form-group col-md-12"
-};
-var _hoisted_45 = ["title"];
-var _hoisted_46 = ["value"];
-var _hoisted_47 = {
-  "class": "form-row"
-};
+var _hoisted_47 = ["title"];
 var _hoisted_48 = {
-  "class": "form-group col-md-12"
+  "class": "form-row"
 };
-var _hoisted_49 = ["title"];
+var _hoisted_49 = {
+  "class": "form-group col-md-6"
+};
 var _hoisted_50 = {
-  "class": "form-row"
+  "class": "zd-sc-money"
 };
-var _hoisted_51 = {
-  "class": "form-group col-md-12"
+var _hoisted_51 = ["title"];
+var _hoisted_52 = {
+  "class": "form-group col-md-6"
 };
-var _hoisted_52 = ["title"];
 var _hoisted_53 = {
-  "class": "form-row"
+  "class": "zd-sc-money"
 };
-var _hoisted_54 = {
-  "class": "form-group col-md-12"
-};
-var _hoisted_55 = ["title"];
-var _hoisted_56 = {
+var _hoisted_54 = ["title"];
+var _hoisted_55 = {
   "class": "modal-footer"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -118616,7 +118613,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-hidden": "true"
   }, "×")], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [_cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "deal_sale_commission_paid_date"
-  }, "Date : ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+  }, "Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
     modelValue: $data.form.paid_date,
     "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $data.form.paid_date = $event;
@@ -118631,9 +118628,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     title: $data.errors.paid_date,
     clearable: false
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "commission_role"
-  }, "Commission Role : ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Commission role", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["custom-select form-control mr-1", {
       'is-invalid': $data.errors.hasOwnProperty('role')
     }]),
@@ -118654,10 +118651,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: available_role,
       key: available_role
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(available_role), 9 /* TEXT, PROPS */, _hoisted_38);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_37), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.role]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(available_role), 9 /* TEXT, PROPS */, _hoisted_37);
+  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_36), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.role]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "commission_user"
-  }, "User : ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "User", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["custom-select form-control mr-1", {
       'is-invalid': $data.errors.hasOwnProperty('user')
     }]),
@@ -118679,10 +118676,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: user.user_id,
       key: user.user_id + '_user',
       textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(user.name)
-    }, null, 8 /* PROPS */, _hoisted_42);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_41), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.user]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [_cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }, null, 8 /* PROPS */, _hoisted_41);
+  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_40), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.user]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [_cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "commission_type"
-  }, "Commission Type : ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Commission type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["custom-select form-control mr-1", {
       'is-invalid': $data.errors.hasOwnProperty('type')
     }]),
@@ -118703,8 +118700,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: available_type,
       key: available_type
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(available_type), 9 /* TEXT, PROPS */, _hoisted_46);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_45), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.type]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(available_type), 9 /* TEXT, PROPS */, _hoisted_44);
+  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_43), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.type]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "percentage"
   }, "Percentage", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
@@ -118720,9 +118717,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     placeholder: "Percentage",
     id: "percentage"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_49), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.percentage]])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.type !== 'Flat']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.percentage]])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.type !== 'Flat']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [_cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "calculated_amount"
-  }, "Calculated Amount", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Calculated amount", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'is-invalid': $data.errors.hasOwnProperty('calculated_amount')
@@ -118736,9 +118733,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     placeholder: "Calculated Amount",
     id: "calculated_amount"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_52), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.calculated_amount]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_51), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.calculated_amount]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [_cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "paid_amount"
-  }, "Paid Amount", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Paid amount", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "$", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'is-invalid': $data.errors.hasOwnProperty('paid_amount')
@@ -118752,13 +118749,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     placeholder: "Paid Amount",
     id: "paid_amount"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_55), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.paid_amount]])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_54), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.paid_amount]])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": "btn btn-secondary",
+    "class": "btn zd-sc-close",
     "data-dismiss": "modal"
   }, " Close ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": "btn btn-primary",
+    "class": "btn zd-sc-save",
     onClick: _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.saveDealSaleCommission && $options.saveDealSaleCommission.apply($options, arguments);
     }, ["prevent"]))
@@ -219588,7 +219585,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "#deal_sale_commission_paid_date .vdpComponent {\n  width: 100%;\n}\n#deal_sale_commission_paid_date .vdpComponent input {\n  display: block;\n  width: 100%;\n  height: calc(1.4em + 0.94rem + 3.7px);\n  padding: 0.47rem 0.8rem;\n  padding-right: 0.8rem;\n  padding-left: 2.2em !important;\n  font-size: 1rem;\n  font-weight: 400;\n  line-height: 1.4;\n  color: #475f7b;\n  background-color: #ffffff;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\n}\n.small {\n  width: 300px;\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "#deal_sale_commission_paid_date .vdpComponent {\n  width: 100%;\n}\n#deal_sale_commission_paid_date .vdpComponent input {\n  display: block;\n  width: 100%;\n  height: calc(1.4em + 0.94rem + 3.7px);\n  padding: 0.47rem 0.8rem;\n  padding-right: 0.8rem;\n  padding-left: 2.2em !important;\n  font-size: 1rem;\n  font-weight: 400;\n  line-height: 1.4;\n  color: #475f7b;\n  background-color: #ffffff;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;\n}\n.small {\n  width: 300px;\n}\n\n/* ---- Add Sale Commission popup: same look as the other redesigned popups ---- */\n.zd-sc-modal .modal-dialog {\n  max-width: 560px;\n}\n.zd-sc-modal .modal-content {\n  border: 0;\n  border-radius: 16px;\n  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);\n  font-family: var(--zd-font-family);\n  overflow: hidden;\n}\n.zd-sc-modal .modal-header {\n  padding: 18px 24px;\n  border-bottom: 1px solid #eef2f6;\n  align-items: center;\n}\n.zd-sc-modal .modal-title {\n  font-size: 18px;\n  font-weight: 700;\n  color: #0f172a;\n  margin: 0;\n}\n.zd-sc-modal .modal-header .close {\n  width: 34px;\n  height: 34px;\n  margin: 0;\n  padding: 0;\n  border-radius: 50%;\n  background: #f1f5f9;\n  opacity: 1;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22px;\n  line-height: 1;\n  color: #475569;\n}\n.zd-sc-modal .modal-header .close:hover {\n  background: #e2e8f0;\n  color: #0f172a;\n}\n.zd-sc-modal .modal-body {\n  padding: 20px 24px 6px;\n}\n.zd-sc-modal .form-row {\n  margin: 0 -8px;\n}\n.zd-sc-modal .form-row > [class*=col-] {\n  padding: 0 8px;\n}\n.zd-sc-modal .form-group {\n  margin-bottom: 16px;\n}\n.zd-sc-modal label {\n  font-size: 13.12px;\n  font-weight: 600;\n  color: #334155;\n  margin-bottom: 6px;\n  text-transform: none;\n  letter-spacing: 0;\n}\n.zd-sc-modal .form-control, .zd-sc-modal .custom-select {\n  height: 42px;\n  border: 1px solid #cbd5e1;\n  border-radius: 10px;\n  padding: 0 14px;\n  font-size: 14.13px;\n  color: #0f172a;\n  background-color: #fff;\n  box-shadow: none;\n}\n.zd-sc-modal .custom-select {\n  padding-right: 34px;\n}\n.zd-sc-modal .form-control, .zd-sc-modal .custom-select {\n  box-sizing: border-box;\n}\n.zd-sc-modal .form-control::-moz-placeholder {\n  color: #94a3b8;\n}\n.zd-sc-modal .form-control::placeholder {\n  color: #94a3b8;\n}\n.zd-sc-modal .form-control:focus, .zd-sc-modal .custom-select:focus {\n  border-color: #2563eb;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);\n  outline: 0;\n}\n.zd-sc-modal .is-invalid {\n  border-color: #ef4444 !important;\n}\n.zd-sc-modal #deal_sale_commission_paid_date .mx-datepicker {\n  width: 100%;\n}\n.zd-sc-modal #deal_sale_commission_paid_date .mx-input-wrapper {\n  height: 42px;\n}\n.zd-sc-modal #deal_sale_commission_paid_date .mx-input {\n  height: 42px !important;\n  box-sizing: border-box;\n  padding: 0 40px 0 14px !important;\n  border: 1px solid #cbd5e1 !important;\n  border-radius: 10px !important;\n  font-size: 14.13px;\n  color: #0f172a;\n  box-shadow: none !important;\n}\n.zd-sc-modal #deal_sale_commission_paid_date .mx-input:focus {\n  border-color: #2563eb !important;\n  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;\n}\n.zd-sc-modal #deal_sale_commission_paid_date .mx-icon-calendar {\n  right: 14px;\n}\n.zd-sc-modal .zd-sc-money {\n  position: relative;\n}\n.zd-sc-modal .zd-sc-money > span {\n  position: absolute;\n  left: 14px;\n  top: 50%;\n  transform: translateY(-50%);\n  color: #64748b;\n  font-weight: 600;\n}\n.zd-sc-modal .zd-sc-money .form-control {\n  padding-left: 30px;\n}\n.zd-sc-modal .modal-footer {\n  padding: 14px 24px 20px;\n  border-top: 1px solid #eef2f6;\n  gap: 10px;\n  justify-content: flex-end;\n}\n.zd-sc-modal .zd-sc-close {\n  height: 40px;\n  padding: 0 22px;\n  border-radius: 10px;\n  border: 1px solid #dbe3ec;\n  background: #fff;\n  color: #334155;\n  font-weight: 600;\n}\n.zd-sc-modal .zd-sc-close:hover {\n  background: #f1f5f9;\n}\n.zd-sc-modal .zd-sc-save {\n  height: 40px;\n  padding: 0 26px;\n  border-radius: 10px;\n  border: 0;\n  background: #2563eb;\n  color: #fff;\n  font-weight: 600;\n}\n.zd-sc-modal .zd-sc-save:hover {\n  background: #1d4ed8;\n}\n@media (max-width: 575.98px) {\n.zd-sc-modal .form-row > [class*=col-] {\n    flex: 0 0 100%;\n    max-width: 100%;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
