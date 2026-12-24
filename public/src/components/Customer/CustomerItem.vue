@@ -1,51 +1,77 @@
 <template>
-  <tr :id="'customer_' + item.id">
-    <td class="left-space-box" id="d-list">
-      <input
-        class="select_check"
-        @change="getCheckValue"
-        type="checkbox"
-        v-model="checkValue"
-        :true-value="'1'"
-        :false-value="'0'"
-        :data="item.id"
-      />
-    </td>
-    <td
-      class="text-center"
-      title="View snapshot of details"
-      @click.prevent="showSnapshot()"
-      style="cursor: pointer"
-    >
-      <i class="bx bx-search-alt"></i>
+  <tr :id="'customer_' + item.id" :class="{ 'is-selected': checkValue == '1' }">
+    <td class="lr-col-check" id="d-list">
+      <label class="lr-custom-chk-container" @click.stop>
+        <input
+          class="select_check lr-custom-chk-input"
+          @change="getCheckValue"
+          type="checkbox"
+          v-model="checkValue"
+          :true-value="'1'"
+          :false-value="'0'"
+          :data="item.id"
+          aria-label="Select customer"
+        />
+        <span class="lr-custom-chk-box"></span>
+      </label>
     </td>
     <template v-for="element in list">
-      <router-link
-        tag="td"
+      <td
         style="cursor: pointer"
-        :to="{ name: 'customer-update', params: { id: item.id } }"
-        class="text-center"
-        exact
         :key="element.header"
+        @click.prevent="openCustomer"
         v-if="element.visibility == '1'"
       >
-        <component
-          v-if="element.component == 'date'"
-          v-bind="{ date: item[element.column] }"
-          v-bind:is="components[element.component].component"
-        ></component>
-        <component
-          v-else-if="element.component == 'user'"
-          v-bind="{ text: assigneeName }"
-          v-bind:is="components[element.component].component"
-        ></component>
-        <component
-          v-else
-          v-bind="{ text: item[element.column] }"
-          v-bind:is="components[element.component].component"
-        ></component>
-      </router-link>
+        <span class="lr-lead-cell">
+          <button
+            v-if="element.header == firstVisibleHeader"
+            type="button"
+            class="lr-snapshot-btn"
+            title="View snapshot of details"
+            @click.prevent.stop="showSnapshot()"
+          >
+            <i class="bx bx-search-alt"></i>
+          </button>
+          <component
+            v-if="element.component == 'date'"
+            v-bind="{ date: item[element.column] }"
+            v-bind:is="components[element.component].component"
+          ></component>
+          <component
+            v-else-if="element.component == 'user'"
+            v-bind="{ text: assigneeName }"
+            v-bind:is="components[element.component].component"
+          ></component>
+          <component
+            v-else
+            v-bind="{ text: item[element.column] }"
+            v-bind:is="components[element.component].component"
+          ></component>
+        </span>
+      </td>
     </template>
+    <td class="lr-col-actions">
+      <div class="dropdown">
+        <button
+          type="button"
+          class="lr-row-menu-btn"
+          data-toggle="dropdown"
+          aria-haspopup="true"
+          aria-expanded="false"
+          title="More actions"
+        >
+          <i class="bx bx-dots-horizontal-rounded"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-right lr-row-menu">
+          <a class="dropdown-item" @click.prevent="showSnapshot"
+            ><i class="bx bx-search-alt"></i> Quick view</a
+          >
+          <a class="dropdown-item" @click.prevent="openCustomer"
+            ><i class="bx bx-show"></i> View customer</a
+          >
+        </div>
+      </div>
+    </td>
   </tr>
 </template>
 <script>
@@ -65,10 +91,11 @@ var components = {
         parseDate() {
           return this.date == null || this.date == ""
             ? ""
-            : moment(this.date).format("MMMM Do YYYY");
+            : moment(this.date).format("MMM D, YYYY");
         },
       },
-      template: "<span>{{parseDate}}</span>",
+      template:
+        "<span v-if='parseDate === \"\"' class='lr-cell-muted'>—</span><span v-else>{{parseDate}}</span>",
     },
   },
   text: {
@@ -86,7 +113,8 @@ var components = {
             : this.text[0].toUpperCase() + this.text.substring(1);
         },
       },
-      template: "<span>{{pascalCase}}</span>",
+      template:
+        "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>",
     },
   },
   phone: {
@@ -110,7 +138,7 @@ var components = {
         },
       },
       template:
-        "<span><i class='bx bx-phone-call phone-icon'></i>{{phoneFormat}}</span>",
+        "<span v-if='phoneFormat === \"\"' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-phone-call lr-icon-phone'></i>{{phoneFormat}}</span>",
     },
   },
   email: {
@@ -132,7 +160,7 @@ var components = {
         },
       },
       template:
-        "<span v-if='!showTemplate' ></span><span v-else><i class='bx bxs-inbox mail-icon'></i>{{pascalCase}}</span>",
+        "<span v-if='!showTemplate' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-envelope lr-icon-mail'></i>{{pascalCase}}</span>",
     },
   },
   user: {
@@ -150,7 +178,8 @@ var components = {
             : this.text[0].toUpperCase() + this.text.substring(1);
         },
       },
-      template: "<span>{{pascalCase}}</span>",
+      template:
+        "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>",
     },
   },
   badge: {
@@ -192,6 +221,10 @@ export default {
   computed: {
     ...mapGetters("customer", ["getIds"]),
     ...mapGetters("customerView", ["list"]),
+    firstVisibleHeader() {
+      const first = this.list.find((element) => element.visibility == "1");
+      return first ? first.header : "";
+    },
     assigneeName() {
       return this.$helpers.assigneeName(this.allUsers, this.item.assignee, "");
     },
@@ -213,6 +246,9 @@ export default {
         ? this.addCustomerId(this.item.id)
         : this.removeCustomerId(this.item.id);
     },
+    openCustomer() {
+      this.$router.push({ name: "customer-update", params: { id: this.item.id } });
+    },
     showSnapshot() {
       this.$helpers.gTagClickEvent(
         this,
@@ -229,16 +265,5 @@ export default {
 </script>
 
 <style>
-.phone-icon {
-  color: #00c3ff;
-  float: left;
-  /* position: relative; */
-  /* top: 0.2em; */
-  /* padding-right: 1em; */
-}
-
-.mail-icon {
-  color: #1cd216;
-  float: left;
-}
+/* list cell styles (.lr-*) are shared with the leads listing, see LeadResponseList.vue */
 </style>

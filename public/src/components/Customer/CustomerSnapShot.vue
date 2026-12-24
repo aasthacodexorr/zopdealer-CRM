@@ -1,215 +1,210 @@
 <template>
   <div
-    class="customizer border-left-blue-grey border-left-lighten-4 d-none d-lg-block"
+    class="customizer zd-lead-snapshot-drawer border-left-blue-grey border-left-lighten-4 d-none d-lg-block"
     :class="isOpen ? 'open' : ''"
   >
     <a
-      class="customizer-close"
+      class="customizer-toggle zd-lead-snapshot-toggle"
       role="button"
-      @click="isOpen = false"
-      style="padding: 0px; cursor: pointer"
-      ><i class="bx bx-x bx-md" style="font-weight: 600"></i></a
-    ><a
-      class="customizer-toggle bg-secondary box-shadow-3"
+      :title="isOpen ? 'Close Customer Information' : 'Open Customer Information'"
+      @mouseenter="isOpen = true"
       @click="isOpen = !isOpen"
-      ><i
-        class="bx text-white bx-md"
-        :class="isOpen ? 'bx-chevrons-right' : 'bx-chevrons-left'"
-      ></i
+      ><i class="bx" :class="isOpen ? 'bx-chevron-right' : 'bx-chevron-left'"></i
     ></a>
-    <div
-      class="customizer-content p-2 ps-container ps-theme-dark ps-active-y"
-      v-show="!entity_id"
-    >
-      <h4 class="text-uppercase mb-0">Customer Information</h4>
-      <hr />
-      <div class="col-12 h6">
-        Please click on <i class="bx bx-search-alt"></i> icon to view the
-        snapshot of Customer Information.
+
+    <!-- Sticky Drawer Header -->
+    <div class="zd-ls-header">
+      <div class="zd-ls-header-left">
+        <span class="zd-ls-header-icon"><i class="bx bx-id-card"></i></span>
+        <span class="zd-ls-header-title">Customer Information</span>
+      </div>
+      <button type="button" class="zd-ls-close" title="Close" @click="isOpen = false">
+        <i class="bx bx-x"></i>
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="zd-ls-body zd-ls-body--empty" v-show="!entity_id">
+      <div class="zd-ls-empty-card">
+        <span class="zd-ls-empty-icon"><i class="bx bx-search-alt"></i></span>
+        <div class="zd-ls-empty-title">No Customer Selected</div>
+        <p class="zd-ls-empty-text">
+          Click the <i class="bx bx-search-alt"></i> icon on any customer row to view a quick snapshot of their details.
+        </p>
       </div>
     </div>
-    <div
-      class="customizer-content p-2 ps-container ps-theme-dark ps-active-y"
-      v-show="entity_id"
-      style="overflow-y: auto"
-    >
-      <h4 class="text-uppercase mb-0">Customer Information</h4>
-      <hr />
-      <h6 class="mt-1 text-bold-500">Personal Information</h6>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Full Name</label>
-        <span
-          class="float-right copy-hover"
-          style="font-weight: 600"
-          title="Click to Copy"
-          @click="doCopy(`${form.first_name} ${form.last_name}`)"
-          >{{ form.first_name }} {{ form.last_name }}</span
-        >
-      </div>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Phone Number</label>
-        <span
-          class="float-right copy-hover"
-          style="font-weight: 600"
-          title="Click to Copy"
-          @click="doCopy(`${form.phone}`)"
-          >{{ formatPhoneNumber }}</span
-        >
-      </div>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Mobile Number</label>
-        <span
-          class="float-right copy-hover"
-          style="font-weight: 600"
-          title="Click to Copy"
-          @click="doCopy(`${form.mobile}`)"
-          >{{ formatMobileNumber }}</span
-        >
-      </div>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Email</label>
-        <span
-          class="float-right copy-hover"
-          style="font-weight: 600"
-          title="Click to Copy"
-          @click="doCopy(`${form.email}`)"
-          >{{ form.email }}</span
-        >
-      </div>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Company Name</label>
-        <span
-          class="float-right copy-hover"
-          title="Click to Copy"
-          @click="doCopy(`${form.company_name}`)"
-          style="font-weight: 600"
-          >{{ $helpers.truncate(form.company_name, 20, "...") }}</span
-        >
-      </div>
-      <hr />
-      <h6 class="mt-1 text-bold-500">Address</h6>
-      <div class="col-12 p-0 pb-25">
-        <span class="d-block" style="font-weight: 600">{{
-          completeAddress
-        }}</span>
-      </div>
-      <div class="col-12 p-0 pb-25">
-        <label for="">Assignee</label>
-        <span class="float-right" style="font-weight: 600">{{
-          assigneeName
-        }}</span>
-      </div>
-      <hr />
-      <h6 class="mt-1 text-bold-500">Additional Notes</h6>
-      <small class="col-12 p-0" style="font-size: 0.9em">
-        {{ form.additional_information }}
-      </small>
-      <hr />
-      <span
-        :key="each_note.id + `_snapshot_note`"
-        v-for="each_note in all_notes"
-      >
-        <div class="col-12 p-0 pb-25">
-          <label
-            class="d-block"
-            style="font-weight: 600; letter-spacing: 1px"
-            >{{ $helpers.truncate(each_note.title, 50, "...") }}</label
-          >
+
+    <!-- Loaded Snapshot Content -->
+    <div class="zd-ls-body" v-show="entity_id">
+      <template v-if="isLoading">
+        <div class="zd-ls-card zd-ls-hero">
+          <div class="zd-ls-skel zd-ls-skel--avatar"></div>
+          <div class="zd-ls-hero-info">
+            <div class="zd-ls-skel zd-ls-skel--title"></div>
+            <div class="zd-ls-hero-badges">
+              <div class="zd-ls-skel zd-ls-skel--pill"></div>
+              <div class="zd-ls-skel zd-ls-skel--pill zd-ls-skel--pill-sm"></div>
+            </div>
+          </div>
+        </div>
+        <div class="zd-ls-card">
+          <div class="zd-ls-card-head">
+            <span class="zd-ls-head-title"><i class="bx bx-user"></i><span>Personal Information</span></span>
+          </div>
+          <div class="zd-ls-rows">
+            <div class="zd-ls-row" v-for="n in 5" :key="'skel-row-' + n">
+              <div class="zd-ls-skel zd-ls-skel--label"></div>
+              <div class="zd-ls-skel zd-ls-skel--val"></div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template v-else>
+        <!-- Customer Hero Summary -->
+        <div class="zd-ls-card zd-ls-hero">
+          <div class="zd-ls-avatar">
+            {{ ((form.first_name || '')[0] || '') + ((form.last_name || '')[0] || '') || '?' }}
+          </div>
+          <div class="zd-ls-hero-info">
+            <div class="zd-ls-hero-name zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.first_name} ${form.last_name}`)">
+              <span>{{ form.first_name }} {{ form.last_name }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
+            </div>
+            <div class="zd-ls-hero-badges">
+              <span v-if="form.company_name" class="zd-ls-pill zd-ls-pill--blue zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.company_name}`)">{{ $helpers.truncate(form.company_name, 24, "...") }}</span>
+              <span v-if="form.city" class="zd-ls-pill zd-ls-pill--muted">{{ form.city }}</span>
+            </div>
+          </div>
         </div>
 
-        <small
-          class="col-12 p-0 d-block"
-          v-if="each_note.description != null && each_note.description != ''"
-          style="font-size: 0.9em"
-        >
-          {{ each_note.description }}
-        </small>
-        <medium class="col-12 p-0" v-if="each_note.attachment != null">
-          <a
-            :href="parseAbsoluteOrRelativeUrl(each_note.attachment)"
-            target="_blank"
-          >
-            <i class="bx-link-alt bx"></i>
-            {{ attachment_link(each_note.attachment) }}
-          </a>
-        </medium>
-        <small class="col-12 p-0 d-block text-muted">
-          <span class="font-weight-bold font-italic">
-            {{ note_author(each_note.user_id) }}
-          </span>
-          <span style="float: right">
-            <i
-              style="vertical-align: middle; padding-right: 1em"
-              class="bxs-time bx"
-            ></i>
-            {{ modified_data(each_note.updated_at) }}
-          </span>
-        </small>
-        <hr />
-      </span>
-      <h6 class="mt-1 text-bold-500">Deals</h6>
+        <!-- Personal Information Card -->
+        <div class="zd-ls-card">
+          <div class="zd-ls-card-head">
+            <span class="zd-ls-head-title"><i class="bx bx-user"></i><span>Personal Information</span></span>
+          </div>
+          <div class="zd-ls-rows">
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Full Name</span>
+              <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.first_name} ${form.last_name}`)">
+                <span>{{ form.first_name }} {{ form.last_name }}</span>
+                <i class="bx bx-copy zd-ls-copy-ico"></i>
+              </span>
+            </div>
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Phone Number</span>
+              <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.phone}`)">
+                <span>{{ form.phone ? formatPhoneNumber : '—' }}</span>
+                <i v-if="form.phone" class="bx bx-copy zd-ls-copy-ico"></i>
+              </span>
+            </div>
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Mobile Number</span>
+              <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.mobile}`)">
+                <span>{{ form.mobile ? formatMobileNumber : '—' }}</span>
+                <i v-if="form.mobile" class="bx bx-copy zd-ls-copy-ico"></i>
+              </span>
+            </div>
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Email</span>
+              <span class="zd-ls-value zd-ls-copy zd-ls-value--truncate" :title="form.email ? 'Click to Copy: ' + form.email : ''" @click="doCopy(`${form.email}`)">
+                <span>{{ form.email || '—' }}</span>
+                <i v-if="form.email" class="bx bx-copy zd-ls-copy-ico"></i>
+              </span>
+            </div>
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Company Name</span>
+              <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.company_name}`)">
+                <span>{{ $helpers.truncate(form.company_name, 20, "...") || '—' }}</span>
+                <i v-if="form.company_name" class="bx bx-copy zd-ls-copy-ico"></i>
+              </span>
+            </div>
+            <div class="zd-ls-row">
+              <span class="zd-ls-label">Assignee</span>
+              <span class="zd-ls-value">{{ assigneeName || 'Unassigned' }}</span>
+            </div>
+          </div>
+        </div>
 
-      <span
-        :key="`customer_snap_shot_deal` + deal.id"
-        v-show="hasInventories(deal)"
-        v-for="deal in deals"
-      >
-        <span v-if="hasInventoryDetails(deal.inventories)">
-          <hr />
-          <div class="col-12 p-0 pb-25">
-            <label class="d-block" style="font-weight: 600; letter-spacing: 1px"
-              >{{ deal.inventories[0]["details"]["year"] }}
-              {{ deal.inventories[0]["details"]["make"] }}
-              {{ deal.inventories[0]["details"]["model"] }}</label
-            >
+        <!-- Address Card -->
+        <div class="zd-ls-card">
+          <div class="zd-ls-card-head">
+            <span class="zd-ls-head-title"><i class="bx bx-map"></i><span>Address</span></span>
           </div>
+          <div class="zd-ls-rows">
+            <div class="zd-ls-row">
+              <span class="zd-ls-value">{{ completeAddress || '—' }}</span>
+            </div>
+          </div>
+        </div>
 
-          <div class="col-12 p-0 pb-25">
-            <label for="">Stock No</label>
-            <span
-              class="float-right copy-hover"
-              title="Click to Copy"
-              @click="
-                doCopy(`${deal['inventories'][0]['details']['stock_no']}`)
-              "
-              style="font-weight: 600"
-              >{{ deal.inventories[0]["details"]["stock_no"] }}</span
-            >
+        <!-- Additional Notes Card -->
+        <div class="zd-ls-card" v-show="form.additional_information || all_notes.length > 0">
+          <div class="zd-ls-card-head">
+            <span class="zd-ls-head-title"><i class="bx bx-note"></i><span>Additional Notes</span></span>
+            <span class="zd-ls-count" v-if="all_notes.length > 0">{{ all_notes.length }}</span>
           </div>
+          <div class="zd-ls-notes">
+            <div class="zd-ls-note" v-if="form.additional_information">
+              <div class="zd-ls-note-desc">{{ form.additional_information }}</div>
+            </div>
+            <div class="zd-ls-note" :key="each_note.id + `_snapshot_note`" v-for="each_note in all_notes">
+              <div class="zd-ls-note-title">{{ $helpers.truncate(each_note.title, 50, "...") }}</div>
+              <div class="zd-ls-note-desc" v-if="each_note.description != null && each_note.description != ''">
+                {{ each_note.description }}
+              </div>
+              <a v-if="each_note.attachment != null" class="zd-ls-attachment" :href="parseAbsoluteOrRelativeUrl(each_note.attachment)" target="_blank">
+                <i class="bx bx-link-alt"></i>
+                <span>{{ attachment_link(each_note.attachment) }}</span>
+              </a>
+              <div class="zd-ls-note-meta">
+                <span class="zd-ls-note-author">{{ note_author(each_note.user_id) }}</span>
+                <span class="zd-ls-note-time"><i class="bx bx-time-five"></i> {{ modified_data(each_note.updated_at) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-          <div class="col-12 p-0 pb-25">
-            <label for="">VIN</label>
-            <span
-              class="float-right copy-hover"
-              title="Click to Copy"
-              @click="doCopy(`${deal['inventories'][0]['details']['vin']}`)"
-              style="font-weight: 600"
-              >{{ deal.inventories[0]["details"]["vin"] }}</span
-            >
+        <!-- Deals -->
+        <template v-for="deal in deals" :key="`customer_snap_shot_deal` + deal.id">
+          <div class="zd-ls-card" v-if="hasInventories(deal) && hasInventoryDetails(deal.inventories)">
+            <div class="zd-ls-card-head">
+              <span class="zd-ls-head-title">
+                <i class="bx bx-car"></i>
+                <span>{{ deal.inventories[0]["details"]["year"] }} {{ deal.inventories[0]["details"]["make"] }} {{ deal.inventories[0]["details"]["model"] }}</span>
+              </span>
+            </div>
+            <div class="zd-ls-rows">
+              <div class="zd-ls-row">
+                <span class="zd-ls-label">Stock No</span>
+                <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${deal['inventories'][0]['details']['stock_no']}`)">
+                  <span>{{ deal.inventories[0]["details"]["stock_no"] }}</span>
+                  <i class="bx bx-copy zd-ls-copy-ico"></i>
+                </span>
+              </div>
+              <div class="zd-ls-row">
+                <span class="zd-ls-label">VIN</span>
+                <span class="zd-ls-value zd-ls-copy zd-ls-mono" title="Click to Copy" @click="doCopy(`${deal['inventories'][0]['details']['vin']}`)">
+                  <span>{{ deal.inventories[0]["details"]["vin"] || '—' }}</span>
+                  <i v-if="deal.inventories[0]['details']['vin']" class="bx bx-copy zd-ls-copy-ico"></i>
+                </span>
+              </div>
+              <div class="zd-ls-row">
+                <span class="zd-ls-label">Type</span>
+                <span class="zd-ls-value">{{ deal.type || '—' }}</span>
+              </div>
+              <div class="zd-ls-row">
+                <span class="zd-ls-label">Status</span>
+                <span class="zd-ls-value" v-html="switchStatus(deal.status)"></span>
+              </div>
+              <div class="zd-ls-row">
+                <span class="zd-ls-label">Date</span>
+                <span class="zd-ls-value">{{ parseDate(deal.date) || '—' }}</span>
+              </div>
+            </div>
           </div>
-          <div class="col-12 p-0 pb-25">
-            <label for="">Type</label>
-            <span class="float-right" style="font-weight: 600">{{
-              deal.type
-            }}</span>
-          </div>
-          <div class="col-12 p-0 pb-25">
-            <label for="">Status</label>
-            <span
-              class="float-right"
-              style="font-weight: 600"
-              v-html="switchStatus(deal.status)"
-            ></span>
-          </div>
-          <div class="col-12 p-0 pb-25">
-            <label for="">Date</label>
-            <span class="float-right" style="font-weight: 600">{{
-              parseDate(deal.date)
-            }}</span>
-          </div>
-          <hr />
-        </span>
-      </span>
+        </template>
+      </template>
     </div>
   </div>
 </template>
@@ -223,6 +218,7 @@ export default {
       deals: [],
       all_notes: [],
       isOpen: false,
+      isLoading: false,
       entity_id: null,
       form: {
         first_name: "",
@@ -443,7 +439,10 @@ export default {
     Event.listen("change_selected_customer_id_for_snapshot", (data) => {
       vm.resetForm();
       vm.$data.entity_id = data;
-      vm.getCustomer(vm.$data.entity_id);
+      vm.isLoading = true;
+      vm.getCustomer(vm.$data.entity_id).finally(() => {
+        vm.isLoading = false;
+      });
       vm.allNotes(vm.$data.entity_id);
       vm.getAllCustomerDeals(vm.$data.entity_id);
       vm.$data.isOpen = true;
@@ -454,3 +453,459 @@ export default {
   },
 };
 </script>
+<style scoped lang="scss">
+.customizer.zd-lead-snapshot-drawer {
+  width: 340px !important;
+  right: -340px !important;
+  background: #f5f7fb !important;
+  border-left: 1px solid #e2e8f0 !important;
+  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.1) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: var(--zd-font-family) !important;
+  color: #0f172a;
+
+  &.open {
+    right: 0 !important;
+  }
+}
+
+.zd-ls-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.zd-ls-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zd-ls-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16.16px;
+}
+
+.zd-ls-header-title {
+  font-size: 14.14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.zd-ls-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20.2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+}
+
+.zd-ls-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &--empty {
+    justify-content: center;
+  }
+}
+
+.zd-ls-empty-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.zd-ls-empty-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22.22px;
+}
+
+.zd-ls-empty-title {
+  font-size: 14.14px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.zd-ls-empty-text {
+  margin: 0;
+  font-size: 12.625px;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.zd-ls-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.zd-ls-hero {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+}
+
+.zd-ls-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #2563eb;
+  font-size: 14.14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.zd-ls-hero-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.zd-ls-hero-name {
+  font-size: 14.14px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.zd-ls-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.zd-ls-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.615px;
+  font-weight: 600;
+  line-height: 1.3;
+
+  &--blue {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  &--muted {
+    background: #f1f5f9;
+    color: #475569;
+  }
+}
+
+.zd-ls-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #eff6ff;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.zd-ls-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.12px;
+  font-weight: 700;
+  color: #0f172a;
+
+  i {
+    font-size: 15.15px;
+    color: #2563eb;
+  }
+}
+
+.zd-ls-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11.11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zd-ls-rows {
+  padding: 4px 12px;
+}
+
+.zd-ls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.zd-ls-label {
+  font-size: 12.12px;
+  font-weight: 500;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.zd-ls-value {
+  font-size: 12.625px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: right;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  &--truncate > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.zd-ls-mono {
+  font-variant-numeric: tabular-nums;
+  font-size: 12.12px;
+}
+
+.zd-ls-copy {
+  cursor: pointer;
+
+  &:hover {
+    color: #2563eb;
+  }
+
+  &:hover .zd-ls-copy-ico {
+    opacity: 1;
+    color: #2563eb;
+  }
+}
+
+.zd-ls-copy-ico {
+  font-size: 13.13px;
+  color: #94a3b8;
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.zd-ls-notes {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zd-ls-note {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+.zd-ls-note-title {
+  font-size: 12.625px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 3px;
+}
+
+.zd-ls-note-desc {
+  font-size: 12.12px;
+  color: #334155;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.zd-ls-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #2563eb;
+  font-size: 11.615px;
+  font-weight: 500;
+  text-decoration: none;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+}
+
+.zd-ls-note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.11px;
+  color: #64748b;
+}
+
+.zd-ls-note-author {
+  font-weight: 600;
+  color: #475569;
+}
+
+.zd-ls-note-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+@keyframes zd-ls-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.zd-ls-skel {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: zd-ls-shimmer 1.35s ease-in-out infinite;
+
+  &--avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  &--title {
+    height: 15px;
+    width: 140px;
+    margin-bottom: 6px;
+  }
+
+  &--pill {
+    height: 20px;
+    width: 64px;
+  }
+
+  &--pill-sm {
+    width: 78px;
+  }
+
+  &--label {
+    height: 12px;
+    width: 82px;
+  }
+
+  &--val {
+    height: 13px;
+    width: 128px;
+  }
+
+  &--line {
+    height: 12px;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  &--line-short {
+    width: 65%;
+    margin-bottom: 0;
+  }
+}
+
+.customizer .customizer-toggle.zd-lead-snapshot-toggle {
+  left: -28px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 28px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  border: 1px solid #dbeafe !important;
+  border-right: 0 !important;
+  border-radius: 10px 0 0 10px !important;
+  background: #2563eb !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20.2px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  box-shadow: -3px 2px 10px rgba(37, 99, 235, 0.22) !important;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: #1d4ed8 !important;
+  }
+
+  i {
+    font-size: 20.2px !important;
+    color: #ffffff !important;
+    line-height: 1 !important;
+  }
+}
+</style>

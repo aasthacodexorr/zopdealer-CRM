@@ -1614,6 +1614,14 @@ export default {
       ) {
         return "Deals";
       }
+      if (
+        this.$route &&
+        (this.$route.name === "customer-list" ||
+          this.$route.name === "customer-update" ||
+          this.$route.name === "customer-create")
+      ) {
+        return "Customers";
+      }
       return "";
     },
     userInitials() {

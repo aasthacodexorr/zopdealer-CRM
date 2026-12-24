@@ -6497,10 +6497,10 @@ var components = {
       },
       computed: {
         parseDate: function parseDate() {
-          return this.date == null || this.date == "" ? "" : moment(this.date).format("MMMM Do YYYY");
+          return this.date == null || this.date == "" ? "" : moment(this.date).format("MMM D, YYYY");
         }
       },
-      template: "<span>{{parseDate}}</span>"
+      template: "<span v-if='parseDate === \"\"' class='lr-cell-muted'>—</span><span v-else>{{parseDate}}</span>"
     }
   },
   text: {
@@ -6516,7 +6516,7 @@ var components = {
           return this.text == null || this.text == "" ? "" : this.text[0].toUpperCase() + this.text.substring(1);
         }
       },
-      template: "<span>{{pascalCase}}</span>"
+      template: "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>"
     }
   },
   phone: {
@@ -6536,7 +6536,7 @@ var components = {
           return !x[2] ? x[1] : "(" + x[1] + ") " + x[2] + (x[3] ? "-" + x[3] : "");
         }
       },
-      template: "<span><i class='bx bx-phone-call phone-icon'></i>{{phoneFormat}}</span>"
+      template: "<span v-if='phoneFormat === \"\"' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-phone-call lr-icon-phone'></i>{{phoneFormat}}</span>"
     }
   },
   email: {
@@ -6555,7 +6555,7 @@ var components = {
           return this.text == null || this.text == "" ? false : true;
         }
       },
-      template: "<span v-if='!showTemplate' ></span><span v-else><i class='bx bxs-inbox mail-icon'></i>{{pascalCase}}</span>"
+      template: "<span v-if='!showTemplate' class='lr-cell-muted'>—</span><span v-else class='lr-cell-icon'><i class='bx bx-envelope lr-icon-mail'></i>{{pascalCase}}</span>"
     }
   },
   user: {
@@ -6571,7 +6571,7 @@ var components = {
           return this.text == null || this.text == "" ? "" : this.text[0].toUpperCase() + this.text.substring(1);
         }
       },
-      template: "<span>{{pascalCase}}</span>"
+      template: "<span v-if='pascalCase === \"\"' class='lr-cell-muted'>—</span><span v-else>{{pascalCase}}</span>"
     }
   },
   badge: {
@@ -6610,6 +6610,12 @@ var components = {
     }
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)("customer", ["getIds"])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)("customerView", ["list"])), {}, {
+    firstVisibleHeader: function firstVisibleHeader() {
+      var first = this.list.find(function (element) {
+        return element.visibility == "1";
+      });
+      return first ? first.header : "";
+    },
     assigneeName: function assigneeName() {
       return this.$helpers.assigneeName(this.allUsers, this.item.assignee, "");
     }
@@ -6623,6 +6629,14 @@ var components = {
     },
     getCheckValue: function getCheckValue() {
       this.checkValue == "1" ? this.addCustomerId(this.item.id) : this.removeCustomerId(this.item.id);
+    },
+    openCustomer: function openCustomer() {
+      this.$router.push({
+        name: "customer-update",
+        params: {
+          id: this.item.id
+        }
+      });
     },
     showSnapshot: function showSnapshot() {
       this.$helpers.gTagClickEvent(this, "zd_action", "snapshot", "customer_snapshot", "");
@@ -6700,6 +6714,45 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
   },
   mixins: [_mixins_smartView__WEBPACK_IMPORTED_MODULE_4__["default"]],
   computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)("customer", ["getIds"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)("users", ["allUsers"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapGetters)("customerView", ["list", "getViewId", "getViewTitle", "getEntities", "getPager", "getSortColumn", "getLoadState", "getEntitiesCount", "getCurrentPage", "getCurrentEntity", "getSearchString", "getSearch", "getCompact"])), {}, {
+    totalRecords: function totalRecords() {
+      return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
+    },
+    rangeStart: function rangeStart() {
+      if (this.totalRecords == 0) return 0;
+      return (parseInt(this.getCurrentPage) - 1) * parseInt(this.getEntitiesCount) + 1;
+    },
+    rangeEnd: function rangeEnd() {
+      return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
+    },
+    visibleColumnCount: function visibleColumnCount() {
+      return this.list.filter(function (element) {
+        return element.visibility == "1";
+      }).length;
+    },
+    /** Page numbers with gaps, e.g. [1, 2, 3, 4, 5, "…", 19] */pageList: function pageList() {
+      var total = parseInt(this.getPager.pageCount) || 0;
+      var current = parseInt(this.getCurrentPage) || 1;
+      if (total <= 7) return Array.from({
+        length: total
+      }, function (_, i) {
+        return i + 1;
+      });
+      var pages = [1];
+      var start = Math.max(2, current - 1);
+      var end = Math.min(total - 1, current + 1);
+      if (current <= 4) {
+        start = 2;
+        end = 5;
+      } else if (current >= total - 3) {
+        start = total - 4;
+        end = total - 1;
+      }
+      if (start > 2) pages.push("…");
+      for (var n = start; n <= end; n++) pages.push(n);
+      if (end < total - 1) pages.push("…");
+      pages.push(total);
+      return pages;
+    },
     dragOptions: function dragOptions() {
       return {
         animation: 0,
@@ -6726,7 +6779,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       }
     }
   }),
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("customer", ["removeOldCustomerId"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("customerView", ["updateView", "commitViewId", "commitViewTitle", "commitViewEntities", "commitViewPager", "commitSortColumn", "commitLoadState", "commitEntitiesCount", "commitCurrentPage", "commitRequestUrl", "commitSearchState", "commitSearchString", "commitCompactFlag"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("users", ["getAllUsers"])),
+  methods: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("customer", ["removeOldCustomerId"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("customerView", ["updateView", "commitViewId", "commitViewTitle", "commitViewEntities", "commitViewPager", "commitSortColumn", "commitLoadState", "commitEntitiesCount", "commitCurrentPage", "commitRequestUrl", "commitSearchState", "commitSearchString", "commitCompactFlag"])), (0,vuex__WEBPACK_IMPORTED_MODULE_5__.mapActions)("users", ["getAllUsers"])), {}, {
+    /** "COMPANY NAME" -> "Company Name", keeps short acronyms as-is */formatHeader: function formatHeader(header) {
+      if (!header) return "";
+      return String(header).split(" ").map(function (word) {
+        return word.length <= 3 && word === word.toUpperCase() && word !== "NO" ? word : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }).join(" ");
+    }
+  }),
   created: function created() {
     this.currentUserSelectedViewEntityListing();
   },
@@ -6740,15 +6800,25 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
             _context.n = 1;
             return _this.getAllUsers();
           case 1:
-            if (Number.isInteger(parseInt(_this.getCurrentEntity))) {
-              rows = document.querySelector("#customer_" + _this.getCurrentEntity); // line is zero-based
-              // line is the row number that you want to see into view after scroll
-              rows.style.background = "#e7e7e7";
-              rows.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-              });
+            if (!Number.isInteger(parseInt(_this.getCurrentEntity))) {
+              _context.n = 3;
+              break;
             }
+            rows = document.querySelector("#customer_" + _this.getCurrentEntity);
+            if (rows) {
+              _context.n = 2;
+              break;
+            }
+            return _context.a(2);
+          case 2:
+            // line is zero-based
+            // line is the row number that you want to see into view after scroll
+            rows.style.background = "#eff6ff";
+            rows.scrollIntoView({
+              behavior: "smooth",
+              block: "center"
+            });
+          case 3:
             input = document.getElementById("searchText");
             input.addEventListener("keydown", function (event) {
               if (event.keyCode === 13) {
@@ -6756,7 +6826,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
                 this.searchAction();
               }
             });
-          case 2:
+          case 4:
             return _context.a(2);
         }
       }, _callee);
@@ -6798,6 +6868,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       deals: [],
       all_notes: [],
       isOpen: false,
+      isLoading: false,
       entity_id: null,
       form: {
         first_name: "",
@@ -7040,7 +7111,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
             Event.listen("change_selected_customer_id_for_snapshot", function (data) {
               vm.resetForm();
               vm.$data.entity_id = data;
-              vm.getCustomer(vm.$data.entity_id);
+              vm.isLoading = true;
+              vm.getCustomer(vm.$data.entity_id)["finally"](function () {
+                vm.isLoading = false;
+              });
               vm.allNotes(vm.$data.entity_id);
               vm.getAllCustomerDeals(vm.$data.entity_id);
               vm.$data.isOpen = true;
@@ -51225,6 +51299,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       if (this.$route && (this.$route.name === "deals" || this.$route.name === "deal-update" || this.$route.name === "deal-create")) {
         return "Deals";
       }
+      if (this.$route && (this.$route.name === "customer-list" || this.$route.name === "customer-update" || this.$route.name === "customer-create")) {
+        return "Customers";
+      }
       return "";
     },
     userInitials: function userInitials() {
@@ -91698,16 +91775,33 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 
 var _hoisted_1 = ["id"];
 var _hoisted_2 = {
-  "class": "left-space-box",
+  "class": "lr-col-check",
   id: "d-list"
 };
 var _hoisted_3 = ["data"];
+var _hoisted_4 = {
+  "class": "lr-lead-cell"
+};
+var _hoisted_5 = {
+  "class": "lr-col-actions"
+};
+var _hoisted_6 = {
+  "class": "dropdown"
+};
+var _hoisted_7 = {
+  "class": "dropdown-menu dropdown-menu-right lr-row-menu"
+};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  var _component_router_link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("router-link");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-    id: 'customer_' + $props.item.id
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "class": "select_check",
+    id: 'customer_' + $props.item.id,
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
+      'is-selected': $data.checkValue == '1'
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-custom-chk-container",
+    onClick: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["stop"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    "class": "select_check lr-custom-chk-input",
     onChange: _cache[0] || (_cache[0] = function () {
       return $options.getCheckValue && $options.getCheckValue.apply($options, arguments);
     }),
@@ -91717,55 +91811,69 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0',
-    data: $props.item.id
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_3), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.checkValue]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-    "class": "text-center",
-    title: "View snapshot of details",
-    onClick: _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
-      return $options.showSnapshot();
-    }, ["prevent"])),
-    style: {
-      "cursor": "pointer"
-    }
-  }, _toConsumableArray(_cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-search-alt"
-  }, null, -1 /* CACHED */)]))), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.list, function (element) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [element.visibility == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_router_link, {
-      tag: "td",
+    data: $props.item.id,
+    "aria-label": "Select customer"
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_3), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.checkValue]]), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-custom-chk-box"
+  }, null, -1 /* CACHED */))])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.list, function (element) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [element.visibility == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
       style: {
         "cursor": "pointer"
       },
-      to: {
-        name: 'customer-update',
-        params: {
-          id: $props.item.id
-        }
-      },
-      "class": "text-center",
-      exact: "",
-      key: element.header
+      key: element.header,
+      onClick: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+        return $options.openCustomer && $options.openCustomer.apply($options, arguments);
+      }, ["prevent"]))
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_4, [element.header == $options.firstVisibleHeader ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+      key: 0,
+      type: "button",
+      "class": "lr-snapshot-btn",
+      title: "View snapshot of details",
+      onClick: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
+        return $options.showSnapshot();
+      }, ["prevent", "stop"]))
+    }, _toConsumableArray(_cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-search-alt"
+    }, null, -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), element.component == 'date' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+      key: 1,
+      ref_for: true
     }, {
-      "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-        return [element.component == 'date' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
-          key: 0,
-          ref_for: true
-        }, {
-          date: $props.item[element.column]
-        }), null, 16 /* FULL_PROPS */)) : element.component == 'user' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
-          key: 1,
-          ref_for: true
-        }, {
-          text: $options.assigneeName
-        }), null, 16 /* FULL_PROPS */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
-          key: 2,
-          ref_for: true
-        }, {
-          text: $props.item[element.column]
-        }), null, 16 /* FULL_PROPS */))];
-      }),
-      _: 2 /* DYNAMIC */
-    }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["to"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 256 /* UNKEYED_FRAGMENT */))], 8 /* PROPS */, _hoisted_1);
+      date: $props.item[element.column]
+    }), null, 16 /* FULL_PROPS */)) : element.component == 'user' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+      key: 2,
+      ref_for: true
+    }, {
+      text: $options.assigneeName
+    }), null, 16 /* FULL_PROPS */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)((0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDynamicComponent)($data.components[element.component].component), (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+      key: 3,
+      ref_for: true
+    }, {
+      text: $props.item[element.column]
+    }), null, 16 /* FULL_PROPS */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 256 /* UNKEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-row-menu-btn",
+    "data-toggle": "dropdown",
+    "aria-haspopup": "true",
+    "aria-expanded": "false",
+    title: "More actions"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-dots-horizontal-rounded"
+  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "dropdown-item",
+    onClick: _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.showSnapshot && $options.showSnapshot.apply($options, arguments);
+    }, ["prevent"]))
+  }, _toConsumableArray(_cache[9] || (_cache[9] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-search-alt"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Quick view", -1 /* CACHED */)]))), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "dropdown-item",
+    onClick: _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.openCustomer && $options.openCustomer.apply($options, arguments);
+    }, ["prevent"]))
+  }, _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-show"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" View customer", -1 /* CACHED */)])))])])])], 10 /* CLASS, PROPS */, _hoisted_1);
 }
 
 /***/ }),
@@ -91793,275 +91901,191 @@ var _hoisted_1 = {
   "class": "app-content content"
 };
 var _hoisted_2 = {
-  "class": "content-body"
+  "class": "content-body",
+  id: "customer-list-section"
 };
 var _hoisted_3 = {
-  "class": "webapp-form"
+  id: "table-transactions",
+  "class": "lr-page"
 };
 var _hoisted_4 = {
-  id: "table-transactions"
+  "class": "lr-kpi-row"
 };
 var _hoisted_5 = {
-  "class": "border-bottom mt-3 bg-white header-navbar set-dable-layer",
-  style: {
-    "background-color": "transparent"
-  }
+  "class": "lr-search lr-search--head"
 };
 var _hoisted_6 = {
-  "class": "content-wrapper pt-0 pb-1 mt-0"
+  "class": "lr-header-actions"
 };
-var _hoisted_7 = {
-  "class": "card shadow-none mb-0"
-};
+var _hoisted_7 = ["title"];
 var _hoisted_8 = {
-  "class": "row"
+  key: 0,
+  "class": "lr-bulkbar"
 };
 var _hoisted_9 = {
-  "class": "d-none d-sm-none d-md-block col-md-3"
+  "class": "lr-bulk-actions"
 };
 var _hoisted_10 = {
-  "class": "d-inline-block mr-1"
+  "class": "lr-bulk-count"
 };
 var _hoisted_11 = {
-  "class": "bulk-list",
-  style: {
-    "margin-bottom": "0px"
-  }
-};
-var _hoisted_12 = {
-  "class": "d-inline-block mr-1"
-};
-var _hoisted_13 = {
-  "class": "d-none mr-1"
-};
-var _hoisted_14 = {
-  "class": "form-control btn-outline-primary"
-};
-var _hoisted_15 = {
-  "class": "col-md-5 col-xs-12"
-};
-var _hoisted_16 = {
-  "class": "col-12"
-};
-var _hoisted_17 = {
-  "class": "form-label-group form-group position-relative has-icon-right mt-1"
-};
-var _hoisted_18 = {
-  "class": "col-md-4 col-12"
-};
-var _hoisted_19 = {
-  "class": "ml-0 mt-1"
-};
-var _hoisted_20 = {
-  "class": "d-inline-block"
-};
-var _hoisted_21 = {
-  "class": "btn-feild-box",
-  style: {
-    "top": "16px",
-    "right": "15px"
-  }
-};
-var _hoisted_22 = {
-  "class": "modal fade text-left",
+  "class": "modal fade text-left lr-modal",
   id: "grid-list",
   tabindex: "-1",
   role: "dialog",
-  "aria-labelledby": "myModalLabel19",
+  "aria-labelledby": "lrColumnsTitle",
   "aria-hidden": "true"
 };
-var _hoisted_23 = {
-  "class": "modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm",
+var _hoisted_12 = {
+  "class": "modal-dialog modal-dialog-centered modal-dialog-scrollable lr-modal-sm",
   role: "document"
 };
-var _hoisted_24 = {
+var _hoisted_13 = {
   "class": "modal-content"
 };
-var _hoisted_25 = {
-  "class": "modal-body p-0"
+var _hoisted_14 = {
+  "class": "lr-modal-meta"
 };
-var _hoisted_26 = {
-  "class": "list-group-item"
+var _hoisted_15 = {
+  "class": "modal-body lr-modal-body p-0"
 };
+var _hoisted_16 = ["for"];
+var _hoisted_17 = {
+  "class": "lr-switch"
+};
+var _hoisted_18 = ["onUpdate:modelValue", "id", "aria-label"];
+var _hoisted_19 = {
+  "class": "lr-card"
+};
+var _hoisted_20 = {
+  id: "table-extended-transactions",
+  "class": "lr-table list-page-content-p mt-0 mb-0"
+};
+var _hoisted_21 = {
+  "class": "lr-col-check",
+  id: "d-list"
+};
+var _hoisted_22 = {
+  "class": "lr-custom-chk-container"
+};
+var _hoisted_23 = {
+  key: 0,
+  "class": "lr-sort"
+};
+var _hoisted_24 = ["onClick"];
+var _hoisted_25 = ["onClick"];
+var _hoisted_26 = ["onClick"];
 var _hoisted_27 = {
-  "class": "checkbox"
+  key: 0,
+  "class": "lr-empty-row"
 };
-var _hoisted_28 = ["onUpdate:modelValue", "id"];
-var _hoisted_29 = ["for"];
+var _hoisted_28 = ["colspan"];
+var _hoisted_29 = {
+  "class": "lr-empty"
+};
 var _hoisted_30 = {
-  "class": "pr-0 pl-0"
+  key: 0
 };
 var _hoisted_31 = {
-  "class": "content-body"
+  "class": "lr-footer"
 };
 var _hoisted_32 = {
-  "class": "card shadow-none mb-0"
-};
-var _hoisted_33 = {
-  id: "table-extended-transactions",
-  "class": "list-page-content-p mt-0 mb-0"
-};
-var _hoisted_34 = {
-  "class": "bg-grey"
-};
-var _hoisted_35 = {
-  "class": "left-space-box",
-  id: "d-list",
-  style: {
-    "width": "40px"
-  }
-};
-var _hoisted_36 = {
-  key: 0,
-  style: {
-    "cursor": "pointer"
-  },
-  "class": "btn btn-link p-0"
-};
-var _hoisted_37 = ["onClick"];
-var _hoisted_38 = ["onClick"];
-var _hoisted_39 = ["onClick"];
-var _hoisted_40 = {
-  "class": "row content-wrapper pt-0 mt-1"
-};
-var _hoisted_41 = {
-  "class": "col-sm-4"
-};
-var _hoisted_42 = {
-  "class": "dataTables_info",
+  "class": "lr-footer-info",
   id: "table-extended-transactions_info",
   role: "status",
   "aria-live": "polite"
 };
-var _hoisted_43 = {
-  "class": "col-sm-5 text-right d-list-box"
+var _hoisted_33 = {
+  "class": "lr-footer-right"
 };
-var _hoisted_44 = {
-  "class": "dataTables_length",
-  id: "table-extended-transactions_length"
-};
-var _hoisted_45 = {
-  "class": "col-sm-3 text-right"
-};
-var _hoisted_46 = {
-  "class": "dataTables_paginate paging_simple_numbers",
+var _hoisted_34 = {
+  "class": "lr-pagination",
   id: "table-extended-transactions_paginate"
 };
-var _hoisted_47 = {
-  "class": "pagination"
+var _hoisted_35 = ["disabled"];
+var _hoisted_36 = {
+  key: 0,
+  "class": "lr-page-gap"
 };
-var _hoisted_48 = ["onClick", "data-dt-idx"];
+var _hoisted_37 = ["onClick"];
+var _hoisted_38 = ["disabled"];
+var _hoisted_39 = {
+  "class": "lr-per-page",
+  id: "table-extended-transactions_length"
+};
+var _hoisted_40 = {
+  "class": "lr-select-wrap"
+};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_router_link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("router-link");
   var _component_draggable = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("draggable");
   var _component_customer_item = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("customer-item");
   var _component_customer_snap_shot = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("customer-snap-shot");
   var _directive_debounce = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDirective)("debounce");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" BEGIN: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" BEGIN: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "content-overlay"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bulk update buttons "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "ml-0 mt-1 list-group list-group-horizontal",
-    role: "alert",
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
-      visibility: _ctx.getIds.length != 0 ? 'visible' : 'hidden'
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "form-control btn-outline-danger",
-    style: {
-      "cursor": "pointer"
-    },
-    onClick: _cache[0] || (_cache[0] = function () {
-      return _ctx.confirmDeleteAction && _ctx.confirmDeleteAction.apply(_ctx, arguments);
-    })
-  }, " Delete ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", _hoisted_14, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    selected: "",
-    disabled: ""
-  }, " Bulk Actions ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    style: {
-      "cursor": "pointer"
-    },
-    onClick: _cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
-      return _ctx.confirmDeleteAction && _ctx.confirmDeleteAction.apply(_ctx, arguments);
-    }, ["prevent"]))
-  }, " Delete ")])])])])], 4 /* STYLE */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end bulk update buttons ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+    "class": "webapp-form",
+    onSubmit: _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Search + actions : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-search"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
     id: "searchText",
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+    "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
       return $options.searchString = $event;
     }),
-    "class": "form-control round",
-    style: {
-      "height": "2.6em"
-    },
-    placeholder: "Search Anything ..."
-  }, null, 512 /* NEED_PATCH */), [[_directive_debounce, _ctx.searchAction, "1000ms"], [vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $options.searchString]]), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "form-control-position"
+    placeholder: "Search customers by name, phone, email or city...",
+    autocomplete: "off"
+  }, null, 512 /* NEED_PATCH */), [[_directive_debounce, _ctx.searchAction, "1000ms"], [vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $options.searchString]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-icon-btn d-none d-md-inline-flex",
+    "data-toggle": "modal",
+    "data-target": "#grid-list",
+    title: "Modify View"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-search"
-  })], -1 /* CACHED */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" TODO: Change the route for inventory-create "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
-    tag: "li",
+    "class": "bx bx-columns"
+  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-icon-btn",
+    title: _ctx.getCompact ? 'Comfortable View' : 'Compact View',
+    onClick: _cache[1] || (_cache[1] = function () {
+      return _ctx.changeCompact && _ctx.changeCompact.apply(_ctx, arguments);
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", _ctx.getCompact ? 'bx-expand' : 'bx-collapse'])
+  }, null, 2 /* CLASS */)], 8 /* PROPS */, _hoisted_7), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     to: {
       name: 'customer-create'
     },
-    "class": "d-inline-block",
+    "class": "btn btn-primary lr-primary-btn",
     exact: ""
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-        "class": "btn btn-primary"
-      }, "Add Customer", -1 /* CACHED */)]));
+      return _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+        "class": "bx bx-plus"
+      }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add Customer ", -1 /* CACHED */)]));
     }),
     _: 1 /* STABLE */
-  }), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
-    "class": "d-none d-sm-none d-md-inline-block"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    href: "#",
-    title: "Modify View",
-    "class": "list-space border bx bxs-grid",
-    "data-toggle": "modal",
-    "data-target": "#grid-list"
-  })], -1 /* CACHED */)), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
-    "class": "d-none"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "dropdown"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer list-space border",
-    "data-toggle": "dropdown",
-    "aria-haspopup": "true",
-    "aria-expanded": "false",
-    role: "menu"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "dropdown-menu dropdown-menu-right"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "class": "dropdown-item",
-    href: "#"
-  }, "Export List Into CSV"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "class": "dropdown-item",
-    href: "#"
-  }, "Print List Into PDF"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "class": "dropdown-item",
-    href: "#"
-  }, "Import Inventory")])])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
-    "class": "d-inline-block",
-    onClick: _cache[3] || (_cache[3] = function () {
-      return _ctx.changeCompact && _ctx.changeCompact.apply(_ctx, arguments);
-    })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    title: "Compact View",
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["list-space border bx", _ctx.getCompact ? 'bx-expand' : 'bx-collapse'])
-  }, null, 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <router-link tag=\"li\"  :to=\"{name : 'inventory-settings'}\" class=\" d-inline-block mr-1\" exact>\n                                                 <span style=\"cursor:pointer;\" class=\"list-space border bx bxs-cog\" ></span>\n                                            </router-link> ")])])])])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("grid list modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [_cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "modal-header pl-1 pr-1"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", {
-    "class": "content-header-title",
-    id: "myModalLabel19"
-  }, " Column List "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  })])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Search + actions : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Bulk action bar : START "), _ctx.getIds.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-check-circle"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.getIds.length) + " selected ", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
-    "class": "close",
-    "data-dismiss": "modal",
-    "aria-label": "Close"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "lr-bulk-btn lr-bulk-btn--danger",
+    onClick: _cache[2] || (_cache[2] = function () {
+      return _ctx.confirmDeleteAction && _ctx.confirmDeleteAction.apply(_ctx, arguments);
+    })
+  }, _toConsumableArray(_cache[16] || (_cache[16] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-trash"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ", -1 /* CACHED */)])))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-bulk-btn lr-bulk-btn--ghost",
+    onClick: _cache[3] || (_cache[3] = function () {
+      return _ctx.clearBulkSelection && _ctx.clearBulkSelection.apply(_ctx, arguments);
+    })
+  }, _toConsumableArray(_cache[17] || (_cache[17] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-x"
-  })])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Draggable List : OPEN "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_draggable, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Cancel Selection ", -1 /* CACHED */)])))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Bulk action bar : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("grid list modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"lr-modal-header\"><div><h3 class=\"lr-modal-title\" id=\"lrColumnsTitle\">Columns</h3><p class=\"lr-modal-subtitle\">Drag to reorder · switch to show or hide</p></div><button type=\"button\" class=\"lr-modal-close\" data-dismiss=\"modal\" aria-label=\"Close\"><i class=\"bx bx-x\"></i></button></div>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.visibleColumnCount) + " of " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.list.length) + " columns visible", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_draggable, (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
     tag: "transition-group",
     "component-data": {
       tag: 'ul',
@@ -92076,7 +92100,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onEnd: _cache[6] || (_cache[6] = function ($event) {
       return _ctx.isDragging = false;
     }),
-    "class": "list-group",
+    "class": "lr-column-list",
     onChange: _ctx.unsavedView,
     handle: ".handle",
     "item-key": "header"
@@ -92084,12 +92108,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     item: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function (_ref) {
       var element = _ref.element,
         index = _ref.index;
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_26, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-        style: {
-          "cursor": "pointer"
-        },
-        "class": "bx bx-grid-vertical pr-1 handle"
-      }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
+        "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["lr-column-item", {
+          'is-hidden': element.visibility != '1'
+        }])
+      }, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        "class": "bx bx-grid-vertical handle lr-drag-handle",
+        title: "Drag to reorder"
+      }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+        "class": "lr-column-label",
+        "for": 'dragging_' + index
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)), 9 /* TEXT, PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "checkbox",
         onChange: _cache[4] || (_cache[4] = function () {
           return _ctx.unsavedView && _ctx.unsavedView.apply(_ctx, arguments);
@@ -92101,142 +92130,133 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         value: "photodrag",
         id: 'dragging_' + index,
         "true-value": '1',
-        "false-value": '0'
-      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_28), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, element.visibility]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-        "for": 'dragging_' + index
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.header), 9 /* TEXT, PROPS */, _hoisted_29)])])];
+        "false-value": '0',
+        "aria-label": 'Show ' + $options.formatHeader(element.header)
+      }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, element.visibility]]), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        "class": "lr-switch-track"
+      }, null, -1 /* CACHED */))])], 2 /* CLASS */)];
     }),
     _: 1 /* STABLE */
-  }, 16 /* FULL_PROPS */, ["list", "onChange"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Draggable List : CLOSE ")])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["table-responsive tab-wid check-bulk", _ctx.getCompact ? 'compact' : '']),
-    style: {
-      "height": "70vh"
-    }
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    "class": "select_check",
+  }, 16 /* FULL_PROPS */, ["list", "onChange"])]), _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "lr-modal-footer"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "btn btn-primary lr-modal-btn",
+    "data-dismiss": "modal"
+  }, "Done")], -1 /* CACHED */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Table card : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["table-responsive lr-table-wrap check-bulk", _ctx.getCompact ? 'compact' : ''])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    "class": "select_check lr-custom-chk-input",
     type: "checkbox",
     "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
       return _ctx.bulk_select = $event;
     }),
     "true-value": '1',
-    "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.bulk_select]])]), _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    "class": "left-space-box",
-    id: "d-list",
-    style: {
-      "width": "80px"
-    }
-  }, "      ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.list, function (element) {
+    "false-value": '0',
+    "aria-label": "Select all customers on this page"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.bulk_select]]), _cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-custom-chk-box"
+  }, null, -1 /* CACHED */))])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.list, function (element) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [element.visibility == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("th", {
-      "class": "text-center",
-      style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([{
-        "min-width": "150px"
-      }, {
-        'min-width': element.header == 'EMAIL' || element.header == 'COMPANY NAME' ? '250px' : '150px'
-      }]),
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
+        'lr-col-wide': element.header == 'EMAIL' || element.header == 'COMPANY NAME',
+        'is-sorted': _ctx.getSortColumn.hasOwnProperty(element.column)
+      }),
       key: element.header
-    }, [_ctx.getSortColumn.hasOwnProperty(element.column) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_36, [_ctx.getSortColumn[element.column] == 'DESC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    }, [_ctx.getSortColumn.hasOwnProperty(element.column) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_23, [_ctx.getSortColumn[element.column] == 'DESC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
       key: 0,
       onClick: function onClick($event) {
         return _ctx.updateSortColumn(element.column, 'ASC');
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.header) + " ", 1 /* TEXT */), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-      "class": "bx bx-sort-down"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_37)) : _ctx.getSortColumn[element.column] == 'ASC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+      },
+      title: "Sorted descending — click to sort ascending"
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-down-arrow-alt"
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_24)) : _ctx.getSortColumn[element.column] == 'ASC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
       key: 1,
       onClick: function onClick($event) {
         return _ctx.updateSortColumn(element.column, 'DESC');
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.header) + " ", 1 /* TEXT */), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-      "class": "bx bx-sort-up"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_38)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
-      key: 1,
-      style: {
-        "cursor": "pointer"
       },
-      "class": "btn btn-link p-0",
+      title: "Sorted ascending — click to sort descending"
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-up-arrow-alt"
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_25)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+      key: 1,
+      "class": "lr-sort",
       onClick: function onClick($event) {
         return _ctx.updateSortColumn(element.column, 'ASC');
-      }
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.header) + " ", 1 /* TEXT */), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-      "class": "bx bx-menu"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_39))], 4 /* STYLE */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 256 /* UNKEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getEntities, function (item) {
+      },
+      title: "Sort"
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-sort lr-sort-idle"
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_26))], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 256 /* UNKEYED_FRAGMENT */)), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+    "class": "lr-col-actions"
+  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getEntities, function (item) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_customer_item, {
       item: item,
       allUsers: _ctx.allUsers,
       childCheck: _ctx.bulk_select,
       key: item.id + '_item_listing_view'
     }, null, 8 /* PROPS */, ["item", "allUsers", "childCheck"]);
-  }), 128 /* KEYED_FRAGMENT */))])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" datatable ends "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, " Total Records " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.getPager.total), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
+  }), 128 /* KEYED_FRAGMENT */)), _ctx.getLoadState && _ctx.getEntities.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+    colspan: $options.visibleColumnCount + 2
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-group"
+  }, null, -1 /* CACHED */)), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "No customers found", -1 /* CACHED */)), _ctx.getSearch ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_30, "Try a different search.")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 8 /* PROPS */, _hoisted_28)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" datatable ends "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [$options.totalRecords > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 0
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Showing " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.rangeStart) + "–" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.rangeEnd) + " of " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.totalRecords) + " customers ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Total Records 0")], 64 /* STABLE_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-page-btn",
+    disabled: _ctx.getPager.previous == null,
+    onClick: _cache[8] || (_cache[8] = function ($event) {
+      return _ctx.paginationWithUrl(_ctx.getPager.previous);
+    }),
+    "aria-label": "Previous page"
+  }, _toConsumableArray(_cache[29] || (_cache[29] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-chevron-left"
+  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_35)]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.pageList, function (n, idx) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+      key: 'nav_id' + idx
+    }, [n === '…' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_36, "…")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+      key: 1,
+      type: "button",
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["lr-page-btn", {
+        active: n === _ctx.getCurrentPage
+      }]),
+      onClick: function onClick($event) {
+        return _ctx.pagination(n);
+      }
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 11 /* TEXT, CLASS, PROPS */, _hoisted_37))]);
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "lr-page-btn",
+    disabled: _ctx.getPager.next == null,
+    onClick: _cache[9] || (_cache[9] = function ($event) {
+      return _ctx.paginationWithUrl(_ctx.getPager.next);
+    }),
+    "aria-label": "Next page"
+  }, _toConsumableArray(_cache[30] || (_cache[30] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-chevron-right"
+  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_38)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_39, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Rows per page", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+    "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
       return $options.getNumberOfEntities = $event;
     }),
     name: "table-extended-transactions_length",
     "aria-controls": "table-extended-transactions",
-    "class": "custom-select custom-select-sm form-control form-control-sm"
-  }, _toConsumableArray(_cache[22] || (_cache[22] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option><option value=\"100\">100</option><option value=\"200\">200</option><option value=\"250\">250</option>", 6)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $options.getNumberOfEntities]]), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" per Page ", -1 /* CACHED */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
-    style: {
-      "cursor": "pointer",
-      "padding-right": "0.2em"
-    },
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["paginate_button page-item previous", {
-      disabled: _ctx.getPager.previous == null
-    }]),
-    onClick: _cache[9] || (_cache[9] = function ($event) {
-      return _ctx.paginationWithUrl(_ctx.getPager.previous);
-    }),
-    id: "table-extended-transactions_previous"
-  }, _toConsumableArray(_cache[24] || (_cache[24] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "aria-controls": "table-extended-transactions",
-    "data-dt-idx": "0",
-    tabindex: "0",
-    "class": "page-link"
-  }, "<", -1 /* CACHED */)])), 2 /* CLASS */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getPager.pageCount, function (n) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
-      style: {
-        "cursor": "pointer",
-        "padding-right": "0.2em"
-      },
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["paginate_button page-item", {
-        active: n === _ctx.getCurrentPage
-      }]),
-      key: 'nav_id' + n
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-      "aria-controls": "table-extended-transactions",
-      onClick: function onClick($event) {
-        return _ctx.pagination(n);
-      },
-      "data-dt-idx": n,
-      tabindex: "0",
-      "class": "page-link"
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 9 /* TEXT, PROPS */, _hoisted_48)], 2 /* CLASS */)), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, n >= _ctx.getCurrentPage - 2 && n <= _ctx.getCurrentPage + 2]]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
-    style: {
-      "cursor": "pointer",
-      "padding-right": "0.2em"
-    },
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["paginate_button page-item next", {
-      disabled: _ctx.getPager.next == null
-    }]),
-    id: "table-extended-transactions_next"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "aria-controls": "table-extended-transactions",
-    onClick: _cache[10] || (_cache[10] = function ($event) {
-      return _ctx.paginationWithUrl(_ctx.getPager.next);
-    }),
-    "data-dt-idx": "3",
-    tabindex: "0",
-    "class": "page-link"
-  }, ">")], 2 /* CLASS */)])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : END ")])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section end ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_customer_snap_shot)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" END: Content")], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
+    "class": "lr-select lr-select-sm"
+  }, _toConsumableArray(_cache[31] || (_cache[31] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option><option value=\"100\">100</option><option value=\"200\">200</option><option value=\"250\">250</option>", 6)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $options.getNumberOfEntities]]), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-chevron-down lr-chevron"
+  }, null, -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Table card : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section end ")], 32 /* NEED_HYDRATION */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_customer_snap_shot)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" END: Content")], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd":
-/*!*********************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd ***!
-  \*********************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -92252,287 +92272,346 @@ function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Sym
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
-var _hoisted_1 = {
-  "class": "customizer-content p-2 ps-container ps-theme-dark ps-active-y"
-};
+var _hoisted_1 = ["title"];
 var _hoisted_2 = {
-  "class": "customizer-content p-2 ps-container ps-theme-dark ps-active-y",
-  style: {
-    "overflow-y": "auto"
-  }
+  "class": "zd-ls-header"
 };
 var _hoisted_3 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-body zd-ls-body--empty"
 };
 var _hoisted_4 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-body"
 };
 var _hoisted_5 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-card"
 };
 var _hoisted_6 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-rows"
 };
 var _hoisted_7 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-card zd-ls-hero"
 };
 var _hoisted_8 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-avatar"
 };
 var _hoisted_9 = {
-  "class": "d-block",
-  style: {
-    "font-weight": "600"
-  }
+  "class": "zd-ls-hero-info"
 };
 var _hoisted_10 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-hero-badges"
 };
 var _hoisted_11 = {
-  "class": "float-right",
-  style: {
-    "font-weight": "600"
-  }
+  key: 1,
+  "class": "zd-ls-pill zd-ls-pill--muted"
 };
 var _hoisted_12 = {
-  "class": "col-12 p-0",
-  style: {
-    "font-size": "0.9em"
-  }
+  "class": "zd-ls-card"
 };
 var _hoisted_13 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-rows"
 };
 var _hoisted_14 = {
-  "class": "d-block",
-  style: {
-    "font-weight": "600",
-    "letter-spacing": "1px"
-  }
+  "class": "zd-ls-row"
 };
 var _hoisted_15 = {
-  key: 0,
-  "class": "col-12 p-0 d-block",
-  style: {
-    "font-size": "0.9em"
-  }
+  "class": "zd-ls-row"
 };
-var _hoisted_16 = ["href"];
+var _hoisted_16 = {
+  key: 0,
+  "class": "bx bx-copy zd-ls-copy-ico"
+};
 var _hoisted_17 = {
-  "class": "col-12 p-0 d-block text-muted"
+  "class": "zd-ls-row"
 };
 var _hoisted_18 = {
-  "class": "font-weight-bold font-italic"
+  key: 0,
+  "class": "bx bx-copy zd-ls-copy-ico"
 };
 var _hoisted_19 = {
-  style: {
-    "float": "right"
-  }
+  "class": "zd-ls-row"
 };
-var _hoisted_20 = {
-  key: 0
-};
+var _hoisted_20 = ["title"];
 var _hoisted_21 = {
-  "class": "col-12 p-0 pb-25"
+  key: 0,
+  "class": "bx bx-copy zd-ls-copy-ico"
 };
 var _hoisted_22 = {
-  "class": "d-block",
-  style: {
-    "font-weight": "600",
-    "letter-spacing": "1px"
-  }
+  "class": "zd-ls-row"
 };
 var _hoisted_23 = {
-  "class": "col-12 p-0 pb-25"
+  key: 0,
+  "class": "bx bx-copy zd-ls-copy-ico"
 };
-var _hoisted_24 = ["onClick"];
+var _hoisted_24 = {
+  "class": "zd-ls-row"
+};
 var _hoisted_25 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-value"
 };
-var _hoisted_26 = ["onClick"];
+var _hoisted_26 = {
+  "class": "zd-ls-card"
+};
 var _hoisted_27 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-rows"
 };
 var _hoisted_28 = {
-  "class": "float-right",
-  style: {
-    "font-weight": "600"
-  }
+  "class": "zd-ls-row"
 };
 var _hoisted_29 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-value"
 };
-var _hoisted_30 = ["innerHTML"];
+var _hoisted_30 = {
+  "class": "zd-ls-card"
+};
 var _hoisted_31 = {
-  "class": "col-12 p-0 pb-25"
+  "class": "zd-ls-card-head"
 };
 var _hoisted_32 = {
-  "class": "float-right",
-  style: {
-    "font-weight": "600"
-  }
+  key: 0,
+  "class": "zd-ls-count"
+};
+var _hoisted_33 = {
+  "class": "zd-ls-notes"
+};
+var _hoisted_34 = {
+  key: 0,
+  "class": "zd-ls-note"
+};
+var _hoisted_35 = {
+  "class": "zd-ls-note-desc"
+};
+var _hoisted_36 = {
+  "class": "zd-ls-note-title"
+};
+var _hoisted_37 = {
+  key: 0,
+  "class": "zd-ls-note-desc"
+};
+var _hoisted_38 = ["href"];
+var _hoisted_39 = {
+  "class": "zd-ls-note-meta"
+};
+var _hoisted_40 = {
+  "class": "zd-ls-note-author"
+};
+var _hoisted_41 = {
+  "class": "zd-ls-note-time"
+};
+var _hoisted_42 = {
+  key: 0,
+  "class": "zd-ls-card"
+};
+var _hoisted_43 = {
+  "class": "zd-ls-card-head"
+};
+var _hoisted_44 = {
+  "class": "zd-ls-head-title"
+};
+var _hoisted_45 = {
+  "class": "zd-ls-rows"
+};
+var _hoisted_46 = {
+  "class": "zd-ls-row"
+};
+var _hoisted_47 = ["onClick"];
+var _hoisted_48 = {
+  "class": "zd-ls-row"
+};
+var _hoisted_49 = ["onClick"];
+var _hoisted_50 = {
+  key: 0,
+  "class": "bx bx-copy zd-ls-copy-ico"
+};
+var _hoisted_51 = {
+  "class": "zd-ls-row"
+};
+var _hoisted_52 = {
+  "class": "zd-ls-value"
+};
+var _hoisted_53 = {
+  "class": "zd-ls-row"
+};
+var _hoisted_54 = ["innerHTML"];
+var _hoisted_55 = {
+  "class": "zd-ls-row"
+};
+var _hoisted_56 = {
+  "class": "zd-ls-value"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  var _component_medium = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("medium");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["customizer border-left-blue-grey border-left-lighten-4 d-none d-lg-block", $data.isOpen ? 'open' : ''])
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["customizer zd-lead-snapshot-drawer border-left-blue-grey border-left-lighten-4 d-none d-lg-block", $data.isOpen ? 'open' : ''])
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "class": "customizer-close",
+    "class": "customizer-toggle zd-lead-snapshot-toggle",
     role: "button",
-    onClick: _cache[0] || (_cache[0] = function ($event) {
-      return $data.isOpen = false;
+    title: $data.isOpen ? 'Close Customer Information' : 'Open Customer Information',
+    onMouseenter: _cache[0] || (_cache[0] = function ($event) {
+      return $data.isOpen = true;
     }),
-    style: {
-      "padding": "0px",
-      "cursor": "pointer"
-    }
-  }, _toConsumableArray(_cache[7] || (_cache[7] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-x bx-md",
-    style: {
-      "font-weight": "600"
-    }
-  }, null, -1 /* CACHED */)]))), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-    "class": "customizer-toggle bg-secondary box-shadow-3",
     onClick: _cache[1] || (_cache[1] = function ($event) {
       return $data.isOpen = !$data.isOpen;
     })
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx text-white bx-md", $data.isOpen ? 'bx-chevrons-right' : 'bx-chevrons-left'])
-  }, null, 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, _toConsumableArray(_cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
-    "class": "text-uppercase mb-0"
-  }, "Customer Information", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-12 h6"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Please click on "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-search-alt"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" icon to view the snapshot of Customer Information. ")], -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.entity_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
-    "class": "text-uppercase mb-0"
-  }, "Customer Information", -1 /* CACHED */)), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */)), _cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h6", {
-    "class": "mt-1 text-bold-500"
-  }, "Personal Information", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Full Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "float-right copy-hover",
-    style: {
-      "font-weight": "600"
-    },
-    title: "Click to Copy",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $data.isOpen ? 'bx-chevron-right' : 'bx-chevron-left'])
+  }, null, 2 /* CLASS */)], 40 /* PROPS, NEED_HYDRATION */, _hoisted_1), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Sticky Drawer Header "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-ls-header-left"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-header-icon"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-id-card"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-header-title"
+  }, "Customer Information")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "zd-ls-close",
+    title: "Close",
     onClick: _cache[2] || (_cache[2] = function ($event) {
-      return $options.doCopy("".concat($data.form.first_name, " ").concat($data.form.last_name));
+      return $data.isOpen = false;
     })
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.first_name) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.last_name), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [_cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Phone Number", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "float-right copy-hover",
-    style: {
-      "font-weight": "600"
-    },
+  }, _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-x"
+  }, null, -1 /* CACHED */)])))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Empty State "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, _toConsumableArray(_cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"zd-ls-empty-card\" data-v-23cf27cd><span class=\"zd-ls-empty-icon\" data-v-23cf27cd><i class=\"bx bx-search-alt\" data-v-23cf27cd></i></span><div class=\"zd-ls-empty-title\" data-v-23cf27cd>No Customer Selected</div><p class=\"zd-ls-empty-text\" data-v-23cf27cd> Click the <i class=\"bx bx-search-alt\" data-v-23cf27cd></i> icon on any customer row to view a quick snapshot of their details. </p></div>", 1)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.entity_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loaded Snapshot Content "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [$data.isLoading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 0
+  }, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"zd-ls-card zd-ls-hero\" data-v-23cf27cd><div class=\"zd-ls-skel zd-ls-skel--avatar\" data-v-23cf27cd></div><div class=\"zd-ls-hero-info\" data-v-23cf27cd><div class=\"zd-ls-skel zd-ls-skel--title\" data-v-23cf27cd></div><div class=\"zd-ls-hero-badges\" data-v-23cf27cd><div class=\"zd-ls-skel zd-ls-skel--pill\" data-v-23cf27cd></div><div class=\"zd-ls-skel zd-ls-skel--pill zd-ls-skel--pill-sm\" data-v-23cf27cd></div></div></div></div>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-ls-card-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-head-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-user"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Personal Information")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(5, function (n) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      "class": "zd-ls-row",
+      key: 'skel-row-' + n
+    }, _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      "class": "zd-ls-skel zd-ls-skel--label"
+    }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      "class": "zd-ls-skel zd-ls-skel--val"
+    }, null, -1 /* CACHED */)])));
+  }), 64 /* STABLE_FRAGMENT */))])])], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+    key: 1
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Customer Hero Summary "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)((($data.form.first_name || '')[0] || '') + (($data.form.last_name || '')[0] || '') || '?'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-ls-hero-name zd-ls-copy",
     title: "Click to Copy",
     onClick: _cache[3] || (_cache[3] = function ($event) {
-      return $options.doCopy("".concat($data.form.phone));
+      return $options.doCopy("".concat($data.form.first_name, " ").concat($data.form.last_name));
     })
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatPhoneNumber), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Mobile Number", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "float-right copy-hover",
-    style: {
-      "font-weight": "600"
-    },
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.first_name) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.last_name), 1 /* TEXT */), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-copy zd-ls-copy-ico"
+  }, null, -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [$data.form.company_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    key: 0,
+    "class": "zd-ls-pill zd-ls-pill--blue zd-ls-copy",
     title: "Click to Copy",
     onClick: _cache[4] || (_cache[4] = function ($event) {
-      return $options.doCopy("".concat($data.form.mobile));
+      return $options.doCopy("".concat($data.form.company_name));
     })
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatMobileNumber), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Email", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "float-right copy-hover",
-    style: {
-      "font-weight": "600"
-    },
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate($data.form.company_name, 24, "...")), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.form.city ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.city), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Personal Information Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [_cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-ls-card-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-head-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-user"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Personal Information")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Full Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-value zd-ls-copy",
     title: "Click to Copy",
     onClick: _cache[5] || (_cache[5] = function ($event) {
-      return $options.doCopy("".concat($data.form.email));
+      return $options.doCopy("".concat($data.form.first_name, " ").concat($data.form.last_name));
     })
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.email), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [_cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Company Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    "class": "float-right copy-hover",
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.first_name) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.last_name), 1 /* TEXT */), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-copy zd-ls-copy-ico"
+  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Phone Number", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-value zd-ls-copy",
     title: "Click to Copy",
     onClick: _cache[6] || (_cache[6] = function ($event) {
+      return $options.doCopy("".concat($data.form.phone));
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.phone ? $options.formatPhoneNumber : '—'), 1 /* TEXT */), $data.form.phone ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", _hoisted_16)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Mobile Number", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-value zd-ls-copy",
+    title: "Click to Copy",
+    onClick: _cache[7] || (_cache[7] = function ($event) {
+      return $options.doCopy("".concat($data.form.mobile));
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.mobile ? $options.formatMobileNumber : '—'), 1 /* TEXT */), $data.form.mobile ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", _hoisted_18)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Email", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-value zd-ls-copy zd-ls-value--truncate",
+    title: $data.form.email ? 'Click to Copy: ' + $data.form.email : '',
+    onClick: _cache[8] || (_cache[8] = function ($event) {
+      return $options.doCopy("".concat($data.form.email));
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.email || '—'), 1 /* TEXT */), $data.form.email ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", _hoisted_21)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_20)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Company Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-value zd-ls-copy",
+    title: "Click to Copy",
+    onClick: _cache[9] || (_cache[9] = function ($event) {
       return $options.doCopy("".concat($data.form.company_name));
-    }),
-    style: {
-      "font-weight": "600"
-    }
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate($data.form.company_name, 20, "...")), 1 /* TEXT */)]), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */)), _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h6", {
-    "class": "mt-1 text-bold-500"
-  }, "Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.completeAddress), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": ""
-  }, "Assignee", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.assigneeName), 1 /* TEXT */)]), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */)), _cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h6", {
-    "class": "mt-1 text-bold-500"
-  }, "Additional Notes", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.additional_information), 1 /* TEXT */), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_notes, function (each_note) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate($data.form.company_name, 20, "...") || '—'), 1 /* TEXT */), $data.form.company_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", _hoisted_23)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-label"
+  }, "Assignee", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_25, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.assigneeName || 'Unassigned'), 1 /* TEXT */)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Address Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "zd-ls-card-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-head-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-map"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Address")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.completeAddress || '—'), 1 /* TEXT */)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Additional Notes Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ls-head-title"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-note"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Additional Notes")], -1 /* CACHED */)), $data.all_notes.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.all_notes.length), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [$data.form.additional_information ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.form.additional_information), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.all_notes, function (each_note) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+      "class": "zd-ls-note",
       key: each_note.id + "_snapshot_note"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate(each_note.title, 50, "...")), 1 /* TEXT */)]), each_note.description != null && each_note.description != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(each_note.description), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), each_note.attachment != null ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_medium, {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate(each_note.title, 50, "...")), 1 /* TEXT */), each_note.description != null && each_note.description != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(each_note.description), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), each_note.attachment != null ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
       key: 1,
-      "class": "col-12 p-0"
-    }, {
-      "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-        return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-          href: $options.parseAbsoluteOrRelativeUrl(each_note.attachment),
-          target: "_blank"
-        }, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-          "class": "bx-link-alt bx"
-        }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.attachment_link(each_note.attachment)), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_16)];
-      }),
-      _: 2 /* DYNAMIC */
-    }, 1024 /* DYNAMIC_SLOTS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_18, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.note_author(each_note.user_id)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-      style: {
-        "vertical-align": "middle",
-        "padding-right": "1em"
-      },
-      "class": "bxs-time bx"
-    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.modified_data(each_note.updated_at)), 1 /* TEXT */)])]), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */))]);
-  }), 128 /* KEYED_FRAGMENT */)), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h6", {
-    "class": "mt-1 text-bold-500"
-  }, "Deals", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.deals, function (deal) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+      "class": "zd-ls-attachment",
+      href: $options.parseAbsoluteOrRelativeUrl(each_note.attachment),
+      target: "_blank"
+    }, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-link-alt"
+    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.attachment_link(each_note.attachment)), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_38)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_40, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.note_author(each_note.user_id)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_41, [_cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-time-five"
+    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.modified_data(each_note.updated_at)), 1 /* TEXT */)])])]);
+  }), 128 /* KEYED_FRAGMENT */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.additional_information || $data.all_notes.length > 0]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Deals "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.deals, function (deal) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
       key: "customer_snap_shot_deal" + deal.id
-    }, [$options.hasInventoryDetails(deal.inventories) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_20, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["year"]) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["make"]) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["model"]), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-      "for": ""
+    }, [$options.hasInventories(deal) && $options.hasInventoryDetails(deal.inventories) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_44, [_cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-car"
+    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["year"]) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["make"]) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["model"]), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "zd-ls-label"
     }, "Stock No", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      "class": "float-right copy-hover",
+      "class": "zd-ls-value zd-ls-copy",
       title: "Click to Copy",
       onClick: function onClick($event) {
         return $options.doCopy("".concat(deal['inventories'][0]['details']['stock_no']));
-      },
-      style: {
-        "font-weight": "600"
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["stock_no"]), 9 /* TEXT, PROPS */, _hoisted_24)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-      "for": ""
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["stock_no"]), 1 /* TEXT */), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+      "class": "bx bx-copy zd-ls-copy-ico"
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_47)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "zd-ls-label"
     }, "VIN", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      "class": "float-right copy-hover",
+      "class": "zd-ls-value zd-ls-copy zd-ls-mono",
       title: "Click to Copy",
       onClick: function onClick($event) {
         return $options.doCopy("".concat(deal['inventories'][0]['details']['vin']));
-      },
-      style: {
-        "font-weight": "600"
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["vin"]), 9 /* TEXT, PROPS */, _hoisted_26)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-      "for": ""
-    }, "Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_28, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.type), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-      "for": ""
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.inventories[0]["details"]["vin"] || '—'), 1 /* TEXT */), deal.inventories[0]['details']['vin'] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("i", _hoisted_50)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_49)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "zd-ls-label"
+    }, "Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.type || '—'), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [_cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "zd-ls-label"
     }, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      "class": "float-right",
-      style: {
-        "font-weight": "600"
-      },
+      "class": "zd-ls-value",
       innerHTML: $options.switchStatus(deal.status)
-    }, null, 8 /* PROPS */, _hoisted_30)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-      "for": ""
-    }, "Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.parseDate(deal.date)), 1 /* TEXT */)]), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* CACHED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.hasInventories(deal)]]);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.entity_id]])], 2 /* CLASS */);
+    }, null, 8 /* PROPS */, _hoisted_54)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [_cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "zd-ls-label"
+    }, "Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.parseDate(deal.date) || '—'), 1 /* TEXT */)])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 128 /* KEYED_FRAGMENT */))], 64 /* STABLE_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.entity_id]])], 2 /* CLASS */);
 }
 
 /***/ }),
@@ -219040,6 +219119,54 @@ ___CSS_LOADER_EXPORT___.push([module.id, "#craigslist-marketplace-list .swal2-co
 
 /***/ }),
 
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss":
+/*!**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss ***!
+  \**********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Customers listing uses the same lr-* look as Leads and Deals (rules live in LeadResponseList.vue) */\n#customer-list-section {\n  padding-left: 0;\n  padding-right: 0;\n}\n#customer-list-section .lr-page {\n  padding: 54px 16px 0.85rem;\n  width: 100%;\n  margin: 0;\n}\n#customer-list-section .lr-kpi-row,\n#customer-list-section .lr-toolbar,\n#customer-list-section .lr-bulkbar,\n#customer-list-section .lr-card {\n  margin-left: 0;\n  margin-right: 0;\n}\n#customer-list-section .lr-kpi-row .lr-header-actions {\n  margin-left: auto;\n}\n#customer-list-section .lr-search--head {\n  flex: 1 1 auto;\n  min-width: 0;\n  max-width: 560px;\n  align-self: center;\n  margin: 0;\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, ".customizer.zd-lead-snapshot-drawer[data-v-23cf27cd] {\n  width: 340px !important;\n  right: -340px !important;\n  background: #f5f7fb !important;\n  border-left: 1px solid #e2e8f0 !important;\n  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.1) !important;\n  display: flex !important;\n  flex-direction: column !important;\n  font-family: var(--zd-font-family) !important;\n  color: #0f172a;\n}\n.customizer.zd-lead-snapshot-drawer.open[data-v-23cf27cd] {\n  right: 0 !important;\n}\n.zd-ls-header[data-v-23cf27cd] {\n  flex: 0 0 auto;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 14px;\n  background: #ffffff;\n  border-bottom: 1px solid #e2e8f0;\n}\n.zd-ls-header-left[data-v-23cf27cd] {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.zd-ls-header-icon[data-v-23cf27cd] {\n  width: 28px;\n  height: 28px;\n  border-radius: 7px;\n  background: #eff6ff;\n  color: #2563eb;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 16.16px;\n}\n.zd-ls-header-title[data-v-23cf27cd] {\n  font-size: 14.14px;\n  font-weight: 700;\n  color: #0f172a;\n}\n.zd-ls-close[data-v-23cf27cd] {\n  width: 28px;\n  height: 28px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 20.2px;\n  cursor: pointer;\n  transition: background-color 0.15s ease, color 0.15s ease;\n}\n.zd-ls-close[data-v-23cf27cd]:hover {\n  background: #f1f5f9;\n  color: #0f172a;\n}\n.zd-ls-body[data-v-23cf27cd] {\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.zd-ls-body--empty[data-v-23cf27cd] {\n  justify-content: center;\n}\n.zd-ls-empty-card[data-v-23cf27cd] {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 12px;\n  padding: 24px 16px;\n  text-align: center;\n}\n.zd-ls-empty-icon[data-v-23cf27cd] {\n  width: 44px;\n  height: 44px;\n  margin: 0 auto 10px;\n  border-radius: 50%;\n  background: #eff6ff;\n  color: #2563eb;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 22.22px;\n}\n.zd-ls-empty-title[data-v-23cf27cd] {\n  font-size: 14.14px;\n  font-weight: 700;\n  color: #0f172a;\n  margin-bottom: 4px;\n}\n.zd-ls-empty-text[data-v-23cf27cd] {\n  margin: 0;\n  font-size: 12.625px;\n  color: #64748b;\n  line-height: 1.45;\n}\n.zd-ls-card[data-v-23cf27cd] {\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n  overflow: hidden;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n}\n.zd-ls-hero[data-v-23cf27cd] {\n  display: flex;\n  align-items: center;\n  gap: 11px;\n  padding: 12px;\n}\n.zd-ls-avatar[data-v-23cf27cd] {\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  background: #eff6ff;\n  border: 1px solid #dbeafe;\n  color: #2563eb;\n  font-size: 14.14px;\n  font-weight: 700;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n  text-transform: uppercase;\n}\n.zd-ls-hero-info[data-v-23cf27cd] {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n.zd-ls-hero-name[data-v-23cf27cd] {\n  font-size: 14.14px;\n  font-weight: 700;\n  color: #0f172a;\n  line-height: 1.25;\n  margin-bottom: 4px;\n}\n.zd-ls-hero-badges[data-v-23cf27cd] {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px;\n}\n.zd-ls-pill[data-v-23cf27cd] {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 8px;\n  border-radius: 6px;\n  font-size: 11.615px;\n  font-weight: 600;\n  line-height: 1.3;\n}\n.zd-ls-pill--blue[data-v-23cf27cd] {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n.zd-ls-pill--muted[data-v-23cf27cd] {\n  background: #f1f5f9;\n  color: #475569;\n}\n.zd-ls-card-head[data-v-23cf27cd] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 8px 12px;\n  background: #eff6ff;\n  border-bottom: 1px solid #dbeafe;\n}\n.zd-ls-head-title[data-v-23cf27cd] {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 12.12px;\n  font-weight: 700;\n  color: #0f172a;\n}\n.zd-ls-head-title i[data-v-23cf27cd] {\n  font-size: 15.15px;\n  color: #2563eb;\n}\n.zd-ls-count[data-v-23cf27cd] {\n  min-width: 20px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 999px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 11.11px;\n  font-weight: 700;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.zd-ls-rows[data-v-23cf27cd] {\n  padding: 4px 12px;\n}\n.zd-ls-row[data-v-23cf27cd] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 7px 0;\n  border-bottom: 1px solid #f1f5f9;\n}\n.zd-ls-row[data-v-23cf27cd]:last-child {\n  border-bottom: 0;\n}\n.zd-ls-label[data-v-23cf27cd] {\n  font-size: 12.12px;\n  font-weight: 500;\n  color: #64748b;\n  flex-shrink: 0;\n}\n.zd-ls-value[data-v-23cf27cd] {\n  font-size: 12.625px;\n  font-weight: 600;\n  color: #0f172a;\n  text-align: right;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n.zd-ls-value--truncate > span[data-v-23cf27cd] {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.zd-ls-mono[data-v-23cf27cd] {\n  font-variant-numeric: tabular-nums;\n  font-size: 12.12px;\n}\n.zd-ls-copy[data-v-23cf27cd] {\n  cursor: pointer;\n}\n.zd-ls-copy[data-v-23cf27cd]:hover {\n  color: #2563eb;\n}\n.zd-ls-copy:hover .zd-ls-copy-ico[data-v-23cf27cd] {\n  opacity: 1;\n  color: #2563eb;\n}\n.zd-ls-copy-ico[data-v-23cf27cd] {\n  font-size: 13.13px;\n  color: #94a3b8;\n  opacity: 0.7;\n  flex-shrink: 0;\n  transition: opacity 0.15s ease, color 0.15s ease;\n}\n.zd-ls-notes[data-v-23cf27cd] {\n  padding: 10px;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.zd-ls-note[data-v-23cf27cd] {\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  padding: 9px 10px;\n}\n.zd-ls-note-title[data-v-23cf27cd] {\n  font-size: 12.625px;\n  font-weight: 700;\n  color: #0f172a;\n  margin-bottom: 3px;\n}\n.zd-ls-note-desc[data-v-23cf27cd] {\n  font-size: 12.12px;\n  color: #334155;\n  line-height: 1.4;\n  margin-bottom: 6px;\n}\n.zd-ls-attachment[data-v-23cf27cd] {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  max-width: 100%;\n  padding: 4px 8px;\n  margin-bottom: 6px;\n  border-radius: 6px;\n  background: #eff6ff;\n  border: 1px solid #dbeafe;\n  color: #2563eb;\n  font-size: 11.615px;\n  font-weight: 500;\n  text-decoration: none;\n}\n.zd-ls-attachment span[data-v-23cf27cd] {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.zd-ls-attachment[data-v-23cf27cd]:hover {\n  background: #dbeafe;\n  color: #1d4ed8;\n}\n.zd-ls-note-meta[data-v-23cf27cd] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  font-size: 11.11px;\n  color: #64748b;\n}\n.zd-ls-note-author[data-v-23cf27cd] {\n  font-weight: 600;\n  color: #475569;\n}\n.zd-ls-note-time[data-v-23cf27cd] {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n}\n@keyframes zd-ls-shimmer-23cf27cd {\n0% {\n    background-position: 200% 0;\n}\n100% {\n    background-position: -200% 0;\n}\n}\n.zd-ls-skel[data-v-23cf27cd] {\n  border-radius: 6px;\n  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);\n  background-size: 200% 100%;\n  animation: zd-ls-shimmer-23cf27cd 1.35s ease-in-out infinite;\n}\n.zd-ls-skel--avatar[data-v-23cf27cd] {\n  width: 40px;\n  height: 40px;\n  border-radius: 10px;\n  flex-shrink: 0;\n}\n.zd-ls-skel--title[data-v-23cf27cd] {\n  height: 15px;\n  width: 140px;\n  margin-bottom: 6px;\n}\n.zd-ls-skel--pill[data-v-23cf27cd] {\n  height: 20px;\n  width: 64px;\n}\n.zd-ls-skel--pill-sm[data-v-23cf27cd] {\n  width: 78px;\n}\n.zd-ls-skel--label[data-v-23cf27cd] {\n  height: 12px;\n  width: 82px;\n}\n.zd-ls-skel--val[data-v-23cf27cd] {\n  height: 13px;\n  width: 128px;\n}\n.zd-ls-skel--line[data-v-23cf27cd] {\n  height: 12px;\n  width: 100%;\n  margin-bottom: 6px;\n}\n.zd-ls-skel--line-short[data-v-23cf27cd] {\n  width: 65%;\n  margin-bottom: 0;\n}\n.customizer .customizer-toggle.zd-lead-snapshot-toggle[data-v-23cf27cd] {\n  left: -28px !important;\n  top: 50% !important;\n  transform: translateY(-50%) !important;\n  width: 28px !important;\n  height: 52px !important;\n  padding: 0 !important;\n  border: 1px solid #dbeafe !important;\n  border-right: 0 !important;\n  border-radius: 10px 0 0 10px !important;\n  background: #2563eb !important;\n  color: #ffffff !important;\n  display: flex !important;\n  align-items: center !important;\n  justify-content: center !important;\n  font-size: 20.2px !important;\n  line-height: 1 !important;\n  cursor: pointer;\n  box-shadow: -3px 2px 10px rgba(37, 99, 235, 0.22) !important;\n  transition: background-color 0.15s ease;\n}\n.customizer .customizer-toggle.zd-lead-snapshot-toggle[data-v-23cf27cd]:hover {\n  background: #1d4ed8 !important;\n}\n.customizer .customizer-toggle.zd-lead-snapshot-toggle i[data-v-23cf27cd] {\n  font-size: 20.2px !important;\n  color: #ffffff !important;\n  line-height: 1 !important;\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
 /***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss":
 /*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss ***!
@@ -220761,7 +220888,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Leads listing — modern table layout\n   Rules are scoped to #lead-response-section and #deal-list-section (Deals listing\n   reuses the same lr-* classes) so other modules are untouched.\n   ========================================================================== */\n#lead-response-section,\n#deal-list-section {\n  --lr-bg: #f5f7fb;\n  --lr-surface: #ffffff;\n  --lr-border: #e2e8f0;\n  --lr-border-strong: #cbd5e1;\n  --lr-head-bg: #ffffff;\n  --lr-text: #0f172a;\n  --lr-text-2: #334155;\n  --lr-muted: #64748b;\n  --lr-primary: #2563eb;\n  --lr-primary-hover: #1d4ed8;\n  --lr-primary-soft: #eff6ff;\n  --lr-row-hover: #f8fafc;\n  --lr-radius: 12px;\n  font-family: var(--zd-font-family);\n  font-size: 14.14px;\n  color: var(--lr-text);\n  /* ---------- KPI strip + actions (matching Inventory listing) ---------- */\n  /* ---------- Toolbar ---------- */\n  /* Views dropdown */\n  /* ---------- Bulk bar (shown in place of the toolbar) ---------- */\n  /* ---------- Table card ---------- */\n  /* Cells */\n  /* Status pills */\n  /* Inline editors (status / assignee) */\n  /* Row actions */\n  /* Empty state */\n  /* Compact mode */\n  /* ---------- Footer / pagination ---------- */\n  /* ---------- Modals (Columns / Filters) ---------- */\n  /* Filters: let dropdown menus and date popups extend past the dialog */\n  /* Column list */\n  /* Toggle switch (wraps the existing checkbox) */\n  /* Filters */\n  /* ---------- Responsive ---------- */\n  /* ---------- Legacy rules kept for modals / date pickers ---------- */\n}\n#lead-response-section .lr-page,\n#deal-list-section .lr-page {\n  /* top padding clears the fixed theme navbar (~45px + 1px border + 8px gap), matching Inventory */\n  padding: 54px 12px 0.85rem;\n  background: var(--lr-bg);\n  /* full-height column: header/toolbar fixed, table area takes the rest and scrolls */\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-row,\n#deal-list-section .lr-kpi-row {\n  display: flex;\n  align-items: stretch;\n  gap: 12px;\n  margin-bottom: 0.75rem;\n  flex-wrap: wrap;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-kpi-strip,\n#deal-list-section .lr-kpi-strip {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: stretch;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-item,\n#deal-list-section .lr-kpi-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 5px 14px;\n  min-height: 44px;\n  position: relative;\n}\n#lead-response-section .lr-kpi-item + .lr-kpi-item::before,\n#deal-list-section .lr-kpi-item + .lr-kpi-item::before {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--lr-border);\n}\n#lead-response-section .lr-kpi-icon,\n#deal-list-section .lr-kpi-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  font-size: 17.17px;\n}\n#lead-response-section .lr-kpi-icon--blue,\n#deal-list-section .lr-kpi-icon--blue {\n  background: #eaf1ff;\n  color: #2563eb;\n}\n#lead-response-section .lr-kpi-icon--green,\n#deal-list-section .lr-kpi-icon--green {\n  background: #e9f9ef;\n  color: #16a34a;\n}\n#lead-response-section .lr-kpi-icon--purple,\n#deal-list-section .lr-kpi-icon--purple {\n  background: #f3edff;\n  color: #7c3aed;\n}\n#lead-response-section .lr-kpi-icon--orange,\n#deal-list-section .lr-kpi-icon--orange {\n  background: #fff3e6;\n  color: #ea7a12;\n}\n#lead-response-section .lr-kpi-icon--red,\n#deal-list-section .lr-kpi-icon--red {\n  background: #ffecec;\n  color: #dc2626;\n}\n#lead-response-section .lr-kpi-text,\n#deal-list-section .lr-kpi-text {\n  min-width: 0;\n}\n#lead-response-section .lr-kpi-value,\n#deal-list-section .lr-kpi-value {\n  font-size: 17.17px;\n  font-weight: 700;\n  color: var(--lr-text);\n  line-height: 1.1;\n}\n#lead-response-section .lr-kpi-label,\n#deal-list-section .lr-kpi-label {\n  font-size: 12.12px;\n  line-height: 1.2;\n  color: var(--lr-text-2);\n  white-space: normal;\n}\n#lead-response-section .lr-header,\n#deal-list-section .lr-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title {\n  font-size: 1.364rem;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  color: var(--lr-text);\n  margin: 0;\n  line-height: 1.2;\n}\n#lead-response-section .lr-subtitle,\n#deal-list-section .lr-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-subtitle-sep,\n#deal-list-section .lr-subtitle-sep {\n  margin: 0 0.35rem;\n}\n#lead-response-section .lr-header-actions,\n#deal-list-section .lr-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-icon-btn,\n#deal-list-section .lr-icon-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 44px;\n  height: 44px;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 1.212rem;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-icon-btn:hover,\n#deal-list-section .lr-icon-btn:hover {\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n  background: #f8fafc;\n}\n#lead-response-section .lr-icon-btn.is-active,\n#deal-list-section .lr-icon-btn.is-active {\n  color: var(--lr-primary);\n  border-color: #bfdbfe;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-dot,\n#deal-list-section .lr-dot {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-primary-btn,\n#deal-list-section .lr-primary-btn {\n  height: 44px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.05rem;\n  border-radius: 10px;\n  background: var(--lr-primary) !important;\n  border-color: var(--lr-primary) !important;\n  color: #ffffff !important;\n  font-size: 13.635px;\n  font-weight: 600;\n  white-space: nowrap;\n  line-height: 1;\n  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);\n  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-primary-btn:hover,\n#deal-list-section .lr-primary-btn:hover {\n  background: var(--lr-primary-hover) !important;\n  border-color: var(--lr-primary-hover) !important;\n}\n#lead-response-section .lr-primary-btn i,\n#deal-list-section .lr-primary-btn i {\n  /* theme sets `.btn i { position: relative; top: 3px }` — reset so the icon centres with the label */\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n  line-height: 1;\n  display: inline-flex;\n}\n#lead-response-section .lr-bulk-actions .btn i,\n#lead-response-section .lr-icon-btn i,\n#deal-list-section .lr-bulk-actions .btn i,\n#deal-list-section .lr-icon-btn i {\n  position: static;\n  top: 0;\n  line-height: 1;\n}\n#lead-response-section .lr-toolbar,\n#deal-list-section .lr-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 0.55rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search {\n  position: relative;\n  flex: 1 1 300px;\n  max-width: 480px;\n}\n#lead-response-section .lr-search i,\n#deal-list-section .lr-search i {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  font-size: 1.111rem;\n  color: #94a3b8;\n  pointer-events: none;\n}\n#lead-response-section .lr-search input,\n#deal-list-section .lr-search input {\n  width: 100%;\n  height: 36px;\n  padding: 0 0.85rem 0 2.3rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text);\n  font-size: 13.13px;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-search input::-moz-placeholder, #deal-list-section .lr-search input::-moz-placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input::placeholder,\n#deal-list-section .lr-search input::placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input:focus,\n#deal-list-section .lr-search input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-wrap,\n#deal-list-section .lr-select-wrap {\n  position: relative;\n  display: inline-block;\n}\n#lead-response-section .lr-select,\n#deal-list-section .lr-select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n  height: 36px;\n  min-width: 155px;\n  max-width: 220px;\n  padding: 0 2rem 0 0.85rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 13.13px;\n  font-weight: 500;\n  cursor: pointer;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n#lead-response-section .lr-select:hover,\n#deal-list-section .lr-select:hover {\n  border-color: var(--lr-border-strong);\n  background: #f8fafc;\n}\n#lead-response-section .lr-select:focus,\n#deal-list-section .lr-select:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-btn,\n#deal-list-section .lr-select-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  text-align: left;\n}\n#lead-response-section .lr-select-btn span,\n#deal-list-section .lr-select-btn span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n#lead-response-section .lr-select-icon,\n#deal-list-section .lr-select-icon {\n  color: var(--lr-muted);\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-chevron,\n#deal-list-section .lr-chevron {\n  position: absolute;\n  right: 12px;\n  top: 50%;\n  transform: translateY(calc(-50% - 1px));\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  line-height: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n}\n#lead-response-section .lr-select-sm,\n#deal-list-section .lr-select-sm {\n  height: 30px;\n  min-width: 68px;\n  font-size: 0.858rem;\n  padding: 2px 24px 2px 8px;\n}\n#lead-response-section .lr-link-btn,\n#deal-list-section .lr-link-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-primary);\n  font-size: 0.909rem;\n  font-weight: 500;\n  padding: 0.25rem 0.4rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n}\n#lead-response-section .lr-link-btn:hover,\n#deal-list-section .lr-link-btn:hover {\n  text-decoration: underline;\n}\n#lead-response-section .lr-views-menu,\n#deal-list-section .lr-views-menu {\n  min-width: 270px;\n  padding: 0.4rem 0;\n  border: 1px solid var(--lr-border);\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 6px;\n}\n#lead-response-section .lr-menu-heading,\n#deal-list-section .lr-menu-heading {\n  margin: 0.35rem 0 0.15rem;\n  padding: 0.25rem 1rem;\n  font-size: 0.727rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-menu-empty,\n#deal-list-section .lr-menu-empty {\n  margin: 0;\n  padding: 0.4rem 1rem;\n  font-size: 0.858rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-views-scroll,\n#deal-list-section .lr-views-scroll {\n  max-height: 200px;\n  overflow-y: auto;\n}\n#lead-response-section .lr-view-item,\n#deal-list-section .lr-view-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-view-item.is-current,\n#deal-list-section .lr-view-item.is-current {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n  font-weight: 500;\n}\n#lead-response-section .lr-view-edit,\n#deal-list-section .lr-view-edit {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-view-edit:hover,\n#deal-list-section .lr-view-edit:hover {\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-menu-footer,\n#deal-list-section .lr-menu-footer {\n  border-top: 1px solid var(--lr-border);\n  margin-top: 0.4rem;\n  padding: 0.6rem 0.75rem 0.25rem;\n}\n#lead-response-section .lr-bulkbar,\n#deal-list-section .lr-bulkbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  min-height: 48px;\n  padding: 0.4rem 0.75rem;\n  margin-bottom: 0.75rem;\n  background: var(--lr-primary-soft);\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#lead-response-section .lr-bulk-actions,\n#deal-list-section .lr-bulk-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-bulk-count,\n#deal-list-section .lr-bulk-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border: 1px solid #bfdbfe;\n  border-radius: 6px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 12.625px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n#lead-response-section .lr-bulk-count i,\n#deal-list-section .lr-bulk-count i {\n  font-size: 1.01rem;\n}\n#lead-response-section .lr-bulk-btn,\n#deal-list-section .lr-bulk-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border-radius: 6px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  font-size: 13.13px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  text-decoration: none !important;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-bulk-btn i,\n#deal-list-section .lr-bulk-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.01rem;\n  line-height: 1;\n}\n#lead-response-section .lr-bulk-btn--danger,\n#deal-list-section .lr-bulk-btn--danger {\n  border-color: #f3b4b4;\n  color: #d64545;\n}\n#lead-response-section .lr-bulk-btn--danger:hover,\n#deal-list-section .lr-bulk-btn--danger:hover {\n  background: #fdeeee;\n  border-color: #e05252;\n  color: #c23434;\n}\n#lead-response-section .lr-bulk-btn--primary,\n#deal-list-section .lr-bulk-btn--primary {\n  border-color: #bfdbfe;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--primary:hover,\n#deal-list-section .lr-bulk-btn--primary:hover {\n  background: var(--lr-primary-soft);\n  border-color: var(--lr-primary);\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--ghost,\n#deal-list-section .lr-bulk-btn--ghost {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-bulk-btn--ghost:hover,\n#deal-list-section .lr-bulk-btn--ghost:hover {\n  background: #f8fafc;\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n}\n#lead-response-section .lr-card,\n#deal-list-section .lr-card {\n  position: relative;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n  flex: 1 1 auto;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay,\n#deal-list-section .lr-card .zd-leads-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: var(--lr-radius);\n  pointer-events: all;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #ffffff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #2563eb;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap {\n  flex: 1 1 auto;\n  min-height: 240px;\n  overflow: auto;\n}\n#lead-response-section .lr-header,\n#lead-response-section .lr-toolbar,\n#lead-response-section .lr-bulkbar,\n#lead-response-section .lr-footer,\n#deal-list-section .lr-header,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-footer {\n  flex-shrink: 0;\n}\n#lead-response-section .lr-table,\n#deal-list-section .lr-table {\n  width: 100%;\n  border-collapse: separate;\n  border-spacing: 0;\n  font-size: 14.625px;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table thead th,\n#deal-list-section .lr-table thead th {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  background: var(--lr-head-bg);\n  color: var(--lr-text);\n  font-weight: 700;\n  font-size: 11.11px;\n  text-align: left;\n  text-transform: uppercase;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  padding: 11px 10px;\n  border-bottom: 1px solid #e2e8f0;\n  min-width: 150px;\n}\n#lead-response-section .lr-table thead th.lr-col-wide,\n#deal-list-section .lr-table thead th.lr-col-wide {\n  min-width: 230px;\n}\n#lead-response-section .lr-table thead th.is-sorted,\n#deal-list-section .lr-table thead th.is-sorted {\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table th.lr-col-check,\n#lead-response-section .lr-table td.lr-col-check,\n#deal-list-section .lr-table th.lr-col-check,\n#deal-list-section .lr-table td.lr-col-check {\n  width: 44px;\n  min-width: 44px;\n  padding-left: 1rem;\n  padding-right: 0.25rem;\n}\n#lead-response-section .lr-table th.lr-col-avatar,\n#lead-response-section .lr-table td.lr-col-avatar,\n#deal-list-section .lr-table th.lr-col-avatar,\n#deal-list-section .lr-table td.lr-col-avatar {\n  width: 82px;\n  min-width: 82px;\n}\n#lead-response-section .lr-table th.lr-col-actions,\n#lead-response-section .lr-table td.lr-col-actions,\n#deal-list-section .lr-table th.lr-col-actions,\n#deal-list-section .lr-table td.lr-col-actions {\n  width: 50px;\n  min-width: 50px;\n  text-align: center;\n}\n#lead-response-section .lr-table .lr-sort,\n#deal-list-section .lr-table .lr-sort {\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-table .lr-sort > span,\n#deal-list-section .lr-table .lr-sort > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n}\n#lead-response-section .lr-table .lr-sort i,\n#deal-list-section .lr-table .lr-sort i {\n  font-size: 1.01rem;\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-table .lr-sort .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort .lr-sort-idle {\n  color: #b4bccb;\n}\n#lead-response-section .lr-table .lr-sort:hover .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort:hover .lr-sort-idle {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-table tbody tr,\n#deal-list-section .lr-table tbody tr {\n  transition: background 0.12s;\n  /* Row of the lead the user just came back from */\n}\n#lead-response-section .lr-table tbody tr:hover,\n#deal-list-section .lr-table tbody tr:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-table tbody tr.is-selected,\n#deal-list-section .lr-table tbody tr.is-selected {\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed,\n#deal-list-section .lr-table tbody tr.row-last-viewed {\n  background: #fff8e1;\n  animation: lr-row-flash 1.6s ease-out 1;\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed td:first-child,\n#deal-list-section .lr-table tbody tr.row-last-viewed td:first-child {\n  box-shadow: inset 3px 0 0 #f59e0b;\n}\n#lead-response-section .lr-table tbody td,\n#deal-list-section .lr-table tbody td {\n  padding: 9px 10px;\n  border-bottom: 1px solid #f1f5f9;\n  vertical-align: middle;\n  text-align: left;\n  font-size: 14.625px;\n  color: #1e293b;\n  line-height: 1.35;\n}\n#lead-response-section .lr-table tbody tr:last-child td,\n#deal-list-section .lr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n#lead-response-section .lr-checkbox,\n#lead-response-section .lr-table .select_check,\n#deal-list-section .lr-checkbox,\n#deal-list-section .lr-table .select_check {\n  width: 18px;\n  height: 18px;\n  cursor: pointer;\n  accent-color: var(--lr-primary);\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container,\n#deal-list-section .lr-custom-chk-container {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  position: relative;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n  margin: 0;\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box {\n  background-color: #2563eb;\n  border-color: #2563eb;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after {\n  display: block;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box {\n  position: relative;\n  display: inline-block;\n  height: 16px;\n  width: 16px;\n  background-color: #ffffff;\n  border: 1.5px solid #cbd5e1;\n  border-radius: 4px;\n  transition: all 0.15s ease;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n  left: 4.5px;\n  top: 1.5px;\n  width: 4.5px;\n  height: 8.5px;\n  border: solid #ffffff;\n  border-width: 0 2px 2px 0;\n  transform: rotate(45deg);\n}\n#lead-response-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container:hover .lr-custom-chk-box {\n  border-color: #94a3b8;\n}\n#lead-response-section .lr-lead-cell,\n#deal-list-section .lr-lead-cell {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-vehicle-cell,\n#deal-list-section .lr-vehicle-cell {\n  display: inline-flex;\n  flex-direction: column;\n  line-height: 1.3;\n}\n#lead-response-section .lr-vehicle-cell small,\n#deal-list-section .lr-vehicle-cell small {\n  color: var(--lr-muted);\n  font-size: 0.75rem;\n}\n#lead-response-section .lr-avatar,\n#deal-list-section .lr-avatar {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 600;\n  font-size: 0.788rem;\n  letter-spacing: 0.02em;\n  flex-shrink: 0;\n  cursor: pointer;\n}\n#lead-response-section .lr-avatar-sm,\n#deal-list-section .lr-avatar-sm {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  font-size: 0.687rem;\n  cursor: inherit;\n}\n#lead-response-section .lr-snapshot-btn,\n#deal-list-section .lr-snapshot-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n}\n#lead-response-section .lr-snapshot-btn:hover,\n#deal-list-section .lr-snapshot-btn:hover {\n  color: var(--lr-primary);\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-cell-strong,\n#deal-list-section .lr-cell-strong {\n  font-weight: 400;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-cell-muted,\n#deal-list-section .lr-cell-muted {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-cell-icon,\n#deal-list-section .lr-cell-icon {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-cell-icon i,\n#deal-list-section .lr-cell-icon i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-icon-phone,\n#deal-list-section .lr-icon-phone {\n  color: #0ea5c6;\n}\n#lead-response-section .lr-icon-mail,\n#deal-list-section .lr-icon-mail {\n  color: #22a35a;\n}\n#lead-response-section .lr-date,\n#deal-list-section .lr-date {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n#lead-response-section .lr-date small,\n#deal-list-section .lr-date small {\n  color: var(--lr-muted);\n  font-size: 0.808rem;\n}\n#lead-response-section .lr-mono,\n#deal-list-section .lr-mono {\n  font-variant-numeric: tabular-nums;\n  color: var(--lr-text-2);\n  letter-spacing: 0.01em;\n}\n#lead-response-section .lr-user,\n#deal-list-section .lr-user {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-unassigned,\n#deal-list-section .lr-unassigned {\n  color: var(--lr-muted);\n  font-style: italic;\n}\n#lead-response-section .lr-pill,\n#deal-list-section .lr-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.3rem 0.7rem;\n  border-radius: 7px;\n  font-size: 14.625px;\n  font-weight: 500;\n  white-space: nowrap;\n  line-height: 1.2;\n  background: #eef1f5;\n  color: #4b5563;\n}\n#lead-response-section .lr-pill--blue,\n#deal-list-section .lr-pill--blue {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-pill--green,\n#deal-list-section .lr-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#lead-response-section .lr-pill--amber,\n#deal-list-section .lr-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#lead-response-section .lr-pill--red,\n#deal-list-section .lr-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#lead-response-section .lr-pill--purple,\n#deal-list-section .lr-pill--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#lead-response-section .lr-pill--teal,\n#deal-list-section .lr-pill--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#lead-response-section .lr-pill--gray,\n#deal-list-section .lr-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#lead-response-section .lr-inline-edit,\n#deal-list-section .lr-inline-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-inline-edit .lr-edit-hint,\n#deal-list-section .lr-inline-edit .lr-edit-hint {\n  font-size: 1.01rem;\n  color: var(--lr-muted);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n#lead-response-section .lr-inline-edit:hover .lr-edit-hint,\n#deal-list-section .lr-inline-edit:hover .lr-edit-hint {\n  opacity: 1;\n}\n#lead-response-section .lr-inline-form,\n#deal-list-section .lr-inline-form {\n  display: flex;\n  align-items: center;\n  gap: 0.35rem;\n}\n#lead-response-section .lr-inline-form select,\n#deal-list-section .lr-inline-form select {\n  height: 36px;\n  min-width: 160px;\n  border-radius: 8px;\n  font-size: 0.909rem;\n}\n#lead-response-section .lr-inline-form i,\n#deal-list-section .lr-inline-form i {\n  font-size: 1.364rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn,\n#deal-list-section .lr-row-menu-btn {\n  border: 0;\n  background: transparent;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  color: var(--lr-text-2);\n  font-size: 1.313rem;\n  line-height: 1;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn:hover,\n#deal-list-section .lr-row-menu-btn:hover {\n  background: #eef1f5;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-row-menu,\n#deal-list-section .lr-row-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);\n  padding: 0.35rem 0;\n}\n#lead-response-section .lr-row-menu .dropdown-item,\n#deal-list-section .lr-row-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-empty,\n#deal-list-section .lr-empty {\n  padding: 3.5rem 1rem;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-empty i,\n#deal-list-section .lr-empty i {\n  font-size: 2.525rem;\n  color: #c3cad6;\n}\n#lead-response-section .lr-empty p,\n#deal-list-section .lr-empty p {\n  margin: 0.5rem 0 0.2rem;\n  font-size: 1.06rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-empty-row:hover,\n#deal-list-section .lr-empty-row:hover {\n  background: transparent !important;\n}\n#lead-response-section .compact .lr-table,\n#deal-list-section .compact .lr-table {\n  font-size: 0.833rem;\n}\n#lead-response-section .compact .lr-table thead th,\n#deal-list-section .compact .lr-table thead th {\n  padding-top: 0.35rem;\n  padding-bottom: 0.35rem;\n}\n#lead-response-section .compact .lr-table tbody td,\n#deal-list-section .compact .lr-table tbody td {\n  padding-top: 0.25rem;\n  padding-bottom: 0.25rem;\n}\n#lead-response-section .compact .lr-table .lr-avatar,\n#deal-list-section .compact .lr-table .lr-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  font-size: 0.687rem;\n}\n#lead-response-section .compact .lr-table .lr-date small,\n#deal-list-section .compact .lr-table .lr-date small {\n  display: none;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  padding: 0.4rem 1.25rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-footer-info,\n#deal-list-section .lr-footer-info {\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right {\n  display: flex;\n  align-items: center;\n  gap: 1.25rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-pagination,\n#deal-list-section .lr-pagination {\n  display: flex;\n  align-items: center;\n  gap: 0.2rem;\n  list-style: none;\n  margin: 0;\n  padding: 0.15rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n}\n#lead-response-section .lr-page-btn,\n#deal-list-section .lr-page-btn {\n  min-width: 30px;\n  height: 30px;\n  padding: 0 0.45rem;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#lead-response-section .lr-page-btn i,\n#deal-list-section .lr-page-btn i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-page-btn:hover:not(:disabled):not(.active),\n#deal-list-section .lr-page-btn:hover:not(:disabled):not(.active) {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-page-btn.active,\n#deal-list-section .lr-page-btn.active {\n  border-color: var(--lr-primary);\n  color: #ffffff;\n  background: var(--lr-primary);\n  font-weight: 600;\n}\n#lead-response-section .lr-page-btn:disabled,\n#deal-list-section .lr-page-btn:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#lead-response-section .lr-page-gap,\n#deal-list-section .lr-page-gap {\n  display: inline-block;\n  min-width: 20px;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-per-page,\n#deal-list-section .lr-per-page {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin: 0;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  text-transform: none;\n}\n#lead-response-section .lr-modal .modal-content,\n#deal-list-section .lr-modal .modal-content {\n  border: 1px solid var(--lr-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n  overflow: hidden;\n}\n#lead-response-section .lr-modal .modal-dialog,\n#deal-list-section .lr-modal .modal-dialog {\n  max-width: 520px;\n}\n#lead-response-section .lr-modal .lr-modal-sm,\n#deal-list-section .lr-modal .lr-modal-sm {\n  max-width: 400px;\n}\n#lead-response-section #filters .modal-content,\n#deal-list-section #filters .modal-content {\n  overflow: visible;\n}\n#lead-response-section #filters .lr-modal-header,\n#deal-list-section #filters .lr-modal-header {\n  border-radius: 16px 16px 0 0;\n}\n#lead-response-section #filters .lr-modal-footer,\n#deal-list-section #filters .lr-modal-footer {\n  border-radius: 0 0 16px 16px;\n}\n#lead-response-section #filters .lr-modal-body,\n#deal-list-section #filters .lr-modal-body {\n  max-height: none;\n}\n#lead-response-section .lr-modal-header,\n#deal-list-section .lr-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1rem 1.35rem;\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid #dbeafe;\n}\n#lead-response-section .lr-modal-title,\n#deal-list-section .lr-modal-title {\n  margin: 0;\n  font-size: 1.313rem;\n  font-weight: 600;\n  color: var(--lr-text);\n  letter-spacing: -0.01em;\n}\n#lead-response-section .lr-modal-subtitle,\n#deal-list-section .lr-modal-subtitle {\n  margin: 0.2rem 0 0;\n  font-size: 0.884rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-modal-close,\n#deal-list-section .lr-modal-close {\n  flex-shrink: 0;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.414rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#lead-response-section .lr-modal-close:hover,\n#deal-list-section .lr-modal-close:hover {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-modal-close i,\n#deal-list-section .lr-modal-close i {\n  position: static;\n  top: 0;\n}\n#lead-response-section .lr-modal-meta,\n#deal-list-section .lr-modal-meta {\n  padding: 0.6rem 1.4rem;\n  font-size: 0.808rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid var(--lr-border);\n}\n#lead-response-section .lr-modal-body,\n#deal-list-section .lr-modal-body {\n  max-height: 60vh;\n}\n#lead-response-section .lr-modal-footer,\n#deal-list-section .lr-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.4rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-modal-footer--split,\n#deal-list-section .lr-modal-footer--split {\n  justify-content: space-between;\n}\n#lead-response-section .lr-modal-btn,\n#deal-list-section .lr-modal-btn {\n  height: 40px;\n  padding: 0 1.25rem;\n  border-radius: 10px;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost,\n#deal-list-section .lr-btn-ghost {\n  height: 40px;\n  padding: 0 0.9rem;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost i,\n#deal-list-section .lr-btn-ghost i {\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-btn-ghost:hover,\n#deal-list-section .lr-btn-ghost:hover {\n  background: #f8fafc;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-column-list,\n#deal-list-section .lr-column-list {\n  list-style: none;\n  margin: 0;\n  padding: 0.4rem 0;\n}\n#lead-response-section .lr-column-item,\n#deal-list-section .lr-column-item {\n  display: flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.55rem 1.4rem 0.55rem 1rem;\n  background: var(--lr-surface);\n  transition: background 0.12s;\n}\n#lead-response-section .lr-column-item:hover,\n#deal-list-section .lr-column-item:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-column-item.is-hidden .lr-column-label,\n#deal-list-section .lr-column-item.is-hidden .lr-column-label {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-column-item.ghost,\n#deal-list-section .lr-column-item.ghost {\n  opacity: 0.6;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-drag-handle,\n#deal-list-section .lr-drag-handle {\n  cursor: grab;\n  color: #b4bccb;\n  font-size: 1.212rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n}\n#lead-response-section .lr-drag-handle:hover,\n#deal-list-section .lr-drag-handle:hover {\n  color: var(--lr-text-2);\n  background: #eef1f5;\n}\n#lead-response-section .lr-drag-handle:active,\n#deal-list-section .lr-drag-handle:active {\n  cursor: grabbing;\n}\n#lead-response-section .lr-column-label,\n#deal-list-section .lr-column-label {\n  flex: 1 1 auto;\n  margin: 0;\n  font-size: 0.959rem;\n  font-weight: 500;\n  color: var(--lr-text);\n  text-transform: none;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-switch,\n#deal-list-section .lr-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-switch input,\n#deal-list-section .lr-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#lead-response-section .lr-switch .lr-switch-track,\n#deal-list-section .lr-switch .lr-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#lead-response-section .lr-switch .lr-switch-track::after,\n#deal-list-section .lr-switch .lr-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track,\n#deal-list-section .lr-switch input:checked + .lr-switch-track {\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track::after,\n#deal-list-section .lr-switch input:checked + .lr-switch-track::after {\n  transform: translateX(16px);\n}\n#lead-response-section .lr-switch input:focus-visible + .lr-switch-track,\n#deal-list-section .lr-switch input:focus-visible + .lr-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#lead-response-section .lr-filter-body,\n#deal-list-section .lr-filter-body {\n  padding: 1.25rem 1.4rem 0.5rem;\n  overflow: visible;\n}\n#lead-response-section .lr-field,\n#deal-list-section .lr-field {\n  margin-bottom: 1.1rem;\n}\n#lead-response-section .lr-field-label,\n#deal-list-section .lr-field-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  padding: 0 0.5rem 0 0.4rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  background: var(--lr-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search,\n#lead-response-section .lr-filter-body .v-select .vs__selected,\n#deal-list-section .lr-filter-body .v-select .vs__search,\n#deal-list-section .lr-filter-body .v-select .vs__selected {\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #deal-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::placeholder,\n#deal-list-section .lr-filter-body .v-select .vs__search::placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-menu,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 4px;\n  padding: 0.3rem 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option {\n  padding: 0.5rem 0.9rem;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-filter-body .v-select .vs__clear,\n#lead-response-section .lr-filter-body .v-select .vs__open-indicator,\n#deal-list-section .lr-filter-body .v-select .vs__clear,\n#deal-list-section .lr-filter-body .v-select .vs__open-indicator {\n  fill: var(--lr-muted);\n}\n#lead-response-section .lr-date-range,\n#deal-list-section .lr-date-range {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.6rem;\n}\n#lead-response-section .lr-date-field,\n#deal-list-section .lr-date-field {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#lead-response-section .lr-date-caption,\n#deal-list-section .lr-date-caption {\n  display: block;\n  margin-bottom: 0.25rem;\n  font-size: 0.758rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-sep,\n#deal-list-section .lr-date-sep {\n  padding-bottom: 0.7rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-field .mx-datepicker,\n#deal-list-section .lr-date-field .mx-datepicker {\n  width: 100%;\n}\n#lead-response-section .lr-date-field .mx-input,\n#deal-list-section .lr-date-field .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: none;\n  background: var(--lr-surface) !important;\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-date-field .mx-input:hover,\n#deal-list-section .lr-date-field .mx-input:hover {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-date-field .mx-input:focus,\n#deal-list-section .lr-date-field .mx-input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n@media (max-width: 767.98px) {\n#lead-response-section .lr-page,\n#deal-list-section .lr-page {\n    padding: calc(45px + 1rem) 1rem 2.75rem;\n    height: auto;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap {\n    max-height: 70vh;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title {\n    font-size: 1.616rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search {\n    max-width: none;\n    flex-basis: 100%;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer {\n    justify-content: center;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right {\n    justify-content: center;\n}\n}\n#lead-response-section .smart-view-edit-action:hover,\n#deal-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n#lead-response-section .vdpComponent,\n#deal-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#lead-response-section .vdpComponent > input,\n#deal-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.414em;\n}\n#lead-response-section .vdpComponent input,\n#deal-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#lead-response-section .vdpComponent input:-moz-read-only, #deal-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent input:read-only,\n#deal-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent .vdpTimeUnit,\n#deal-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#lead-response-section .notification-icon-small,\n#deal-list-section .notification-icon-small {\n  font-size: 0.505em;\n  height: 50px;\n  width: 50px;\n}\n#lead-response-section .vdpComponent .vdpClearInput,\n#deal-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n@keyframes lr-row-flash {\n0% {\n    background-color: #fde68a;\n}\n100% {\n    background-color: #fff8e1;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Leads listing — modern table layout\n   Rules are scoped to #lead-response-section, #deal-list-section and #customer-list-section (Deals\n   and Customers listings reuse the same lr-* classes) so other modules are untouched.\n   ========================================================================== */\n#lead-response-section,\n#deal-list-section,\n#customer-list-section {\n  --lr-bg: #f5f7fb;\n  --lr-surface: #ffffff;\n  --lr-border: #e2e8f0;\n  --lr-border-strong: #cbd5e1;\n  --lr-head-bg: #ffffff;\n  --lr-text: #0f172a;\n  --lr-text-2: #334155;\n  --lr-muted: #64748b;\n  --lr-primary: #2563eb;\n  --lr-primary-hover: #1d4ed8;\n  --lr-primary-soft: #eff6ff;\n  --lr-row-hover: #f8fafc;\n  --lr-radius: 12px;\n  font-family: var(--zd-font-family);\n  font-size: 14.14px;\n  color: var(--lr-text);\n  /* ---------- KPI strip + actions (matching Inventory listing) ---------- */\n  /* ---------- Toolbar ---------- */\n  /* Views dropdown */\n  /* ---------- Bulk bar (shown in place of the toolbar) ---------- */\n  /* ---------- Table card ---------- */\n  /* Cells */\n  /* Status pills */\n  /* Inline editors (status / assignee) */\n  /* Row actions */\n  /* Empty state */\n  /* Compact mode */\n  /* ---------- Footer / pagination ---------- */\n  /* ---------- Modals (Columns / Filters) ---------- */\n  /* Filters: let dropdown menus and date popups extend past the dialog */\n  /* Column list */\n  /* Toggle switch (wraps the existing checkbox) */\n  /* Filters */\n  /* ---------- Responsive ---------- */\n  /* ---------- Legacy rules kept for modals / date pickers ---------- */\n}\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n  /* top padding clears the fixed theme navbar (~45px + 1px border + 8px gap), matching Inventory */\n  padding: 54px 12px 0.85rem;\n  background: var(--lr-bg);\n  /* full-height column: header/toolbar fixed, table area takes the rest and scrolls */\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-row,\n#deal-list-section .lr-kpi-row,\n#customer-list-section .lr-kpi-row {\n  display: flex;\n  align-items: stretch;\n  gap: 12px;\n  margin-bottom: 0.75rem;\n  flex-wrap: wrap;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-kpi-strip,\n#deal-list-section .lr-kpi-strip,\n#customer-list-section .lr-kpi-strip {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: stretch;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-item,\n#deal-list-section .lr-kpi-item,\n#customer-list-section .lr-kpi-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 5px 14px;\n  min-height: 44px;\n  position: relative;\n}\n#lead-response-section .lr-kpi-item + .lr-kpi-item::before,\n#deal-list-section .lr-kpi-item + .lr-kpi-item::before,\n#customer-list-section .lr-kpi-item + .lr-kpi-item::before {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--lr-border);\n}\n#lead-response-section .lr-kpi-icon,\n#deal-list-section .lr-kpi-icon,\n#customer-list-section .lr-kpi-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  font-size: 17.17px;\n}\n#lead-response-section .lr-kpi-icon--blue,\n#deal-list-section .lr-kpi-icon--blue,\n#customer-list-section .lr-kpi-icon--blue {\n  background: #eaf1ff;\n  color: #2563eb;\n}\n#lead-response-section .lr-kpi-icon--green,\n#deal-list-section .lr-kpi-icon--green,\n#customer-list-section .lr-kpi-icon--green {\n  background: #e9f9ef;\n  color: #16a34a;\n}\n#lead-response-section .lr-kpi-icon--purple,\n#deal-list-section .lr-kpi-icon--purple,\n#customer-list-section .lr-kpi-icon--purple {\n  background: #f3edff;\n  color: #7c3aed;\n}\n#lead-response-section .lr-kpi-icon--orange,\n#deal-list-section .lr-kpi-icon--orange,\n#customer-list-section .lr-kpi-icon--orange {\n  background: #fff3e6;\n  color: #ea7a12;\n}\n#lead-response-section .lr-kpi-icon--red,\n#deal-list-section .lr-kpi-icon--red,\n#customer-list-section .lr-kpi-icon--red {\n  background: #ffecec;\n  color: #dc2626;\n}\n#lead-response-section .lr-kpi-text,\n#deal-list-section .lr-kpi-text,\n#customer-list-section .lr-kpi-text {\n  min-width: 0;\n}\n#lead-response-section .lr-kpi-value,\n#deal-list-section .lr-kpi-value,\n#customer-list-section .lr-kpi-value {\n  font-size: 17.17px;\n  font-weight: 700;\n  color: var(--lr-text);\n  line-height: 1.1;\n}\n#lead-response-section .lr-kpi-label,\n#deal-list-section .lr-kpi-label,\n#customer-list-section .lr-kpi-label {\n  font-size: 12.12px;\n  line-height: 1.2;\n  color: var(--lr-text-2);\n  white-space: normal;\n}\n#lead-response-section .lr-header,\n#deal-list-section .lr-header,\n#customer-list-section .lr-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n  font-size: 1.364rem;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  color: var(--lr-text);\n  margin: 0;\n  line-height: 1.2;\n}\n#lead-response-section .lr-subtitle,\n#deal-list-section .lr-subtitle,\n#customer-list-section .lr-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-subtitle-sep,\n#deal-list-section .lr-subtitle-sep,\n#customer-list-section .lr-subtitle-sep {\n  margin: 0 0.35rem;\n}\n#lead-response-section .lr-header-actions,\n#deal-list-section .lr-header-actions,\n#customer-list-section .lr-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-icon-btn,\n#deal-list-section .lr-icon-btn,\n#customer-list-section .lr-icon-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 44px;\n  height: 44px;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 1.212rem;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-icon-btn:hover,\n#deal-list-section .lr-icon-btn:hover,\n#customer-list-section .lr-icon-btn:hover {\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n  background: #f8fafc;\n}\n#lead-response-section .lr-icon-btn.is-active,\n#deal-list-section .lr-icon-btn.is-active,\n#customer-list-section .lr-icon-btn.is-active {\n  color: var(--lr-primary);\n  border-color: #bfdbfe;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-dot,\n#deal-list-section .lr-dot,\n#customer-list-section .lr-dot {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-primary-btn,\n#deal-list-section .lr-primary-btn,\n#customer-list-section .lr-primary-btn {\n  height: 44px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.05rem;\n  border-radius: 10px;\n  background: var(--lr-primary) !important;\n  border-color: var(--lr-primary) !important;\n  color: #ffffff !important;\n  font-size: 13.635px;\n  font-weight: 600;\n  white-space: nowrap;\n  line-height: 1;\n  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);\n  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-primary-btn:hover,\n#deal-list-section .lr-primary-btn:hover,\n#customer-list-section .lr-primary-btn:hover {\n  background: var(--lr-primary-hover) !important;\n  border-color: var(--lr-primary-hover) !important;\n}\n#lead-response-section .lr-primary-btn i,\n#deal-list-section .lr-primary-btn i,\n#customer-list-section .lr-primary-btn i {\n  /* theme sets `.btn i { position: relative; top: 3px }` — reset so the icon centres with the label */\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n  line-height: 1;\n  display: inline-flex;\n}\n#lead-response-section .lr-bulk-actions .btn i,\n#lead-response-section .lr-icon-btn i,\n#deal-list-section .lr-bulk-actions .btn i,\n#deal-list-section .lr-icon-btn i,\n#customer-list-section .lr-bulk-actions .btn i,\n#customer-list-section .lr-icon-btn i {\n  position: static;\n  top: 0;\n  line-height: 1;\n}\n#lead-response-section .lr-toolbar,\n#deal-list-section .lr-toolbar,\n#customer-list-section .lr-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 0.55rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n  position: relative;\n  flex: 1 1 300px;\n  max-width: 480px;\n}\n#lead-response-section .lr-search i,\n#deal-list-section .lr-search i,\n#customer-list-section .lr-search i {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  font-size: 1.111rem;\n  color: #94a3b8;\n  pointer-events: none;\n}\n#lead-response-section .lr-search input,\n#deal-list-section .lr-search input,\n#customer-list-section .lr-search input {\n  width: 100%;\n  height: 36px;\n  padding: 0 0.85rem 0 2.3rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text);\n  font-size: 13.13px;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-search input::-moz-placeholder, #deal-list-section .lr-search input::-moz-placeholder, #customer-list-section .lr-search input::-moz-placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input::placeholder,\n#deal-list-section .lr-search input::placeholder,\n#customer-list-section .lr-search input::placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input:focus,\n#deal-list-section .lr-search input:focus,\n#customer-list-section .lr-search input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-wrap,\n#deal-list-section .lr-select-wrap,\n#customer-list-section .lr-select-wrap {\n  position: relative;\n  display: inline-block;\n}\n#lead-response-section .lr-select,\n#deal-list-section .lr-select,\n#customer-list-section .lr-select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n  height: 36px;\n  min-width: 155px;\n  max-width: 220px;\n  padding: 0 2rem 0 0.85rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 13.13px;\n  font-weight: 500;\n  cursor: pointer;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n#lead-response-section .lr-select:hover,\n#deal-list-section .lr-select:hover,\n#customer-list-section .lr-select:hover {\n  border-color: var(--lr-border-strong);\n  background: #f8fafc;\n}\n#lead-response-section .lr-select:focus,\n#deal-list-section .lr-select:focus,\n#customer-list-section .lr-select:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-btn,\n#deal-list-section .lr-select-btn,\n#customer-list-section .lr-select-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  text-align: left;\n}\n#lead-response-section .lr-select-btn span,\n#deal-list-section .lr-select-btn span,\n#customer-list-section .lr-select-btn span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n#lead-response-section .lr-select-icon,\n#deal-list-section .lr-select-icon,\n#customer-list-section .lr-select-icon {\n  color: var(--lr-muted);\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-chevron,\n#deal-list-section .lr-chevron,\n#customer-list-section .lr-chevron {\n  position: absolute;\n  right: 12px;\n  top: 50%;\n  transform: translateY(calc(-50% - 1px));\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  line-height: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n}\n#lead-response-section .lr-select-sm,\n#deal-list-section .lr-select-sm,\n#customer-list-section .lr-select-sm {\n  height: 30px;\n  min-width: 68px;\n  font-size: 0.858rem;\n  padding: 2px 24px 2px 8px;\n}\n#lead-response-section .lr-link-btn,\n#deal-list-section .lr-link-btn,\n#customer-list-section .lr-link-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-primary);\n  font-size: 0.909rem;\n  font-weight: 500;\n  padding: 0.25rem 0.4rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n}\n#lead-response-section .lr-link-btn:hover,\n#deal-list-section .lr-link-btn:hover,\n#customer-list-section .lr-link-btn:hover {\n  text-decoration: underline;\n}\n#lead-response-section .lr-views-menu,\n#deal-list-section .lr-views-menu,\n#customer-list-section .lr-views-menu {\n  min-width: 270px;\n  padding: 0.4rem 0;\n  border: 1px solid var(--lr-border);\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 6px;\n}\n#lead-response-section .lr-menu-heading,\n#deal-list-section .lr-menu-heading,\n#customer-list-section .lr-menu-heading {\n  margin: 0.35rem 0 0.15rem;\n  padding: 0.25rem 1rem;\n  font-size: 0.727rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-menu-empty,\n#deal-list-section .lr-menu-empty,\n#customer-list-section .lr-menu-empty {\n  margin: 0;\n  padding: 0.4rem 1rem;\n  font-size: 0.858rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-views-scroll,\n#deal-list-section .lr-views-scroll,\n#customer-list-section .lr-views-scroll {\n  max-height: 200px;\n  overflow-y: auto;\n}\n#lead-response-section .lr-view-item,\n#deal-list-section .lr-view-item,\n#customer-list-section .lr-view-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-view-item.is-current,\n#deal-list-section .lr-view-item.is-current,\n#customer-list-section .lr-view-item.is-current {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n  font-weight: 500;\n}\n#lead-response-section .lr-view-edit,\n#deal-list-section .lr-view-edit,\n#customer-list-section .lr-view-edit {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-view-edit:hover,\n#deal-list-section .lr-view-edit:hover,\n#customer-list-section .lr-view-edit:hover {\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-menu-footer,\n#deal-list-section .lr-menu-footer,\n#customer-list-section .lr-menu-footer {\n  border-top: 1px solid var(--lr-border);\n  margin-top: 0.4rem;\n  padding: 0.6rem 0.75rem 0.25rem;\n}\n#lead-response-section .lr-bulkbar,\n#deal-list-section .lr-bulkbar,\n#customer-list-section .lr-bulkbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  min-height: 48px;\n  padding: 0.4rem 0.75rem;\n  margin-bottom: 0.75rem;\n  background: var(--lr-primary-soft);\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#lead-response-section .lr-bulk-actions,\n#deal-list-section .lr-bulk-actions,\n#customer-list-section .lr-bulk-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-bulk-count,\n#deal-list-section .lr-bulk-count,\n#customer-list-section .lr-bulk-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border: 1px solid #bfdbfe;\n  border-radius: 6px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 12.625px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n#lead-response-section .lr-bulk-count i,\n#deal-list-section .lr-bulk-count i,\n#customer-list-section .lr-bulk-count i {\n  font-size: 1.01rem;\n}\n#lead-response-section .lr-bulk-btn,\n#deal-list-section .lr-bulk-btn,\n#customer-list-section .lr-bulk-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border-radius: 6px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  font-size: 13.13px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  text-decoration: none !important;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-bulk-btn i,\n#deal-list-section .lr-bulk-btn i,\n#customer-list-section .lr-bulk-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.01rem;\n  line-height: 1;\n}\n#lead-response-section .lr-bulk-btn--danger,\n#deal-list-section .lr-bulk-btn--danger,\n#customer-list-section .lr-bulk-btn--danger {\n  border-color: #f3b4b4;\n  color: #d64545;\n}\n#lead-response-section .lr-bulk-btn--danger:hover,\n#deal-list-section .lr-bulk-btn--danger:hover,\n#customer-list-section .lr-bulk-btn--danger:hover {\n  background: #fdeeee;\n  border-color: #e05252;\n  color: #c23434;\n}\n#lead-response-section .lr-bulk-btn--primary,\n#deal-list-section .lr-bulk-btn--primary,\n#customer-list-section .lr-bulk-btn--primary {\n  border-color: #bfdbfe;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--primary:hover,\n#deal-list-section .lr-bulk-btn--primary:hover,\n#customer-list-section .lr-bulk-btn--primary:hover {\n  background: var(--lr-primary-soft);\n  border-color: var(--lr-primary);\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--ghost,\n#deal-list-section .lr-bulk-btn--ghost,\n#customer-list-section .lr-bulk-btn--ghost {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-bulk-btn--ghost:hover,\n#deal-list-section .lr-bulk-btn--ghost:hover,\n#customer-list-section .lr-bulk-btn--ghost:hover {\n  background: #f8fafc;\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n}\n#lead-response-section .lr-card,\n#deal-list-section .lr-card,\n#customer-list-section .lr-card {\n  position: relative;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n  flex: 1 1 auto;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay,\n#deal-list-section .lr-card .zd-leads-loading-overlay,\n#customer-list-section .lr-card .zd-leads-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: var(--lr-radius);\n  pointer-events: all;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #ffffff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #2563eb;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n  flex: 1 1 auto;\n  min-height: 240px;\n  overflow: auto;\n}\n#lead-response-section .lr-header,\n#lead-response-section .lr-toolbar,\n#lead-response-section .lr-bulkbar,\n#lead-response-section .lr-footer,\n#deal-list-section .lr-header,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-header,\n#customer-list-section .lr-toolbar,\n#customer-list-section .lr-bulkbar,\n#customer-list-section .lr-footer {\n  flex-shrink: 0;\n}\n#lead-response-section .lr-table,\n#deal-list-section .lr-table,\n#customer-list-section .lr-table {\n  width: 100%;\n  border-collapse: separate;\n  border-spacing: 0;\n  font-size: 14.625px;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table thead th,\n#deal-list-section .lr-table thead th,\n#customer-list-section .lr-table thead th {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  background: var(--lr-head-bg);\n  color: var(--lr-text);\n  font-weight: 700;\n  font-size: 11.11px;\n  text-align: left;\n  text-transform: uppercase;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  padding: 11px 10px;\n  border-bottom: 1px solid #e2e8f0;\n  min-width: 150px;\n}\n#lead-response-section .lr-table thead th.lr-col-wide,\n#deal-list-section .lr-table thead th.lr-col-wide,\n#customer-list-section .lr-table thead th.lr-col-wide {\n  min-width: 230px;\n}\n#lead-response-section .lr-table thead th.is-sorted,\n#deal-list-section .lr-table thead th.is-sorted,\n#customer-list-section .lr-table thead th.is-sorted {\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table th.lr-col-check,\n#lead-response-section .lr-table td.lr-col-check,\n#deal-list-section .lr-table th.lr-col-check,\n#deal-list-section .lr-table td.lr-col-check,\n#customer-list-section .lr-table th.lr-col-check,\n#customer-list-section .lr-table td.lr-col-check {\n  width: 44px;\n  min-width: 44px;\n  padding-left: 1rem;\n  padding-right: 0.25rem;\n}\n#lead-response-section .lr-table th.lr-col-avatar,\n#lead-response-section .lr-table td.lr-col-avatar,\n#deal-list-section .lr-table th.lr-col-avatar,\n#deal-list-section .lr-table td.lr-col-avatar,\n#customer-list-section .lr-table th.lr-col-avatar,\n#customer-list-section .lr-table td.lr-col-avatar {\n  width: 82px;\n  min-width: 82px;\n}\n#lead-response-section .lr-table th.lr-col-actions,\n#lead-response-section .lr-table td.lr-col-actions,\n#deal-list-section .lr-table th.lr-col-actions,\n#deal-list-section .lr-table td.lr-col-actions,\n#customer-list-section .lr-table th.lr-col-actions,\n#customer-list-section .lr-table td.lr-col-actions {\n  width: 50px;\n  min-width: 50px;\n  text-align: center;\n}\n#lead-response-section .lr-table .lr-sort,\n#deal-list-section .lr-table .lr-sort,\n#customer-list-section .lr-table .lr-sort {\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-table .lr-sort > span,\n#deal-list-section .lr-table .lr-sort > span,\n#customer-list-section .lr-table .lr-sort > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n}\n#lead-response-section .lr-table .lr-sort i,\n#deal-list-section .lr-table .lr-sort i,\n#customer-list-section .lr-table .lr-sort i {\n  font-size: 1.01rem;\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-table .lr-sort .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort .lr-sort-idle {\n  color: #b4bccb;\n}\n#lead-response-section .lr-table .lr-sort:hover .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort:hover .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort:hover .lr-sort-idle {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-table tbody tr,\n#deal-list-section .lr-table tbody tr,\n#customer-list-section .lr-table tbody tr {\n  transition: background 0.12s;\n  /* Row of the lead the user just came back from */\n}\n#lead-response-section .lr-table tbody tr:hover,\n#deal-list-section .lr-table tbody tr:hover,\n#customer-list-section .lr-table tbody tr:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-table tbody tr.is-selected,\n#deal-list-section .lr-table tbody tr.is-selected,\n#customer-list-section .lr-table tbody tr.is-selected {\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed,\n#deal-list-section .lr-table tbody tr.row-last-viewed,\n#customer-list-section .lr-table tbody tr.row-last-viewed {\n  background: #fff8e1;\n  animation: lr-row-flash 1.6s ease-out 1;\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed td:first-child,\n#deal-list-section .lr-table tbody tr.row-last-viewed td:first-child,\n#customer-list-section .lr-table tbody tr.row-last-viewed td:first-child {\n  box-shadow: inset 3px 0 0 #f59e0b;\n}\n#lead-response-section .lr-table tbody td,\n#deal-list-section .lr-table tbody td,\n#customer-list-section .lr-table tbody td {\n  padding: 9px 10px;\n  border-bottom: 1px solid #f1f5f9;\n  vertical-align: middle;\n  text-align: left;\n  font-size: 14.625px;\n  color: #1e293b;\n  line-height: 1.35;\n}\n#lead-response-section .lr-table tbody tr:last-child td,\n#deal-list-section .lr-table tbody tr:last-child td,\n#customer-list-section .lr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n#lead-response-section .lr-checkbox,\n#lead-response-section .lr-table .select_check,\n#deal-list-section .lr-checkbox,\n#deal-list-section .lr-table .select_check,\n#customer-list-section .lr-checkbox,\n#customer-list-section .lr-table .select_check {\n  width: 18px;\n  height: 18px;\n  cursor: pointer;\n  accent-color: var(--lr-primary);\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container,\n#deal-list-section .lr-custom-chk-container,\n#customer-list-section .lr-custom-chk-container {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  position: relative;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n  margin: 0;\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box {\n  background-color: #2563eb;\n  border-color: #2563eb;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after {\n  display: block;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box {\n  position: relative;\n  display: inline-block;\n  height: 16px;\n  width: 16px;\n  background-color: #ffffff;\n  border: 1.5px solid #cbd5e1;\n  border-radius: 4px;\n  transition: all 0.15s ease;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n  left: 4.5px;\n  top: 1.5px;\n  width: 4.5px;\n  height: 8.5px;\n  border: solid #ffffff;\n  border-width: 0 2px 2px 0;\n  transform: rotate(45deg);\n}\n#lead-response-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container:hover .lr-custom-chk-box {\n  border-color: #94a3b8;\n}\n#lead-response-section .lr-lead-cell,\n#deal-list-section .lr-lead-cell,\n#customer-list-section .lr-lead-cell {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-vehicle-cell,\n#deal-list-section .lr-vehicle-cell,\n#customer-list-section .lr-vehicle-cell {\n  display: inline-flex;\n  flex-direction: column;\n  line-height: 1.3;\n}\n#lead-response-section .lr-vehicle-cell small,\n#deal-list-section .lr-vehicle-cell small,\n#customer-list-section .lr-vehicle-cell small {\n  color: var(--lr-muted);\n  font-size: 0.75rem;\n}\n#lead-response-section .lr-avatar,\n#deal-list-section .lr-avatar,\n#customer-list-section .lr-avatar {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 600;\n  font-size: 0.788rem;\n  letter-spacing: 0.02em;\n  flex-shrink: 0;\n  cursor: pointer;\n}\n#lead-response-section .lr-avatar-sm,\n#deal-list-section .lr-avatar-sm,\n#customer-list-section .lr-avatar-sm {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  font-size: 0.687rem;\n  cursor: inherit;\n}\n#lead-response-section .lr-snapshot-btn,\n#deal-list-section .lr-snapshot-btn,\n#customer-list-section .lr-snapshot-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n}\n#lead-response-section .lr-snapshot-btn:hover,\n#deal-list-section .lr-snapshot-btn:hover,\n#customer-list-section .lr-snapshot-btn:hover {\n  color: var(--lr-primary);\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-cell-strong,\n#deal-list-section .lr-cell-strong,\n#customer-list-section .lr-cell-strong {\n  font-weight: 400;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-cell-muted,\n#deal-list-section .lr-cell-muted,\n#customer-list-section .lr-cell-muted {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-cell-icon,\n#deal-list-section .lr-cell-icon,\n#customer-list-section .lr-cell-icon {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-cell-icon i,\n#deal-list-section .lr-cell-icon i,\n#customer-list-section .lr-cell-icon i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-icon-phone,\n#deal-list-section .lr-icon-phone,\n#customer-list-section .lr-icon-phone {\n  color: #0ea5c6;\n}\n#lead-response-section .lr-icon-mail,\n#deal-list-section .lr-icon-mail,\n#customer-list-section .lr-icon-mail {\n  color: #22a35a;\n}\n#lead-response-section .lr-date,\n#deal-list-section .lr-date,\n#customer-list-section .lr-date {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n#lead-response-section .lr-date small,\n#deal-list-section .lr-date small,\n#customer-list-section .lr-date small {\n  color: var(--lr-muted);\n  font-size: 0.808rem;\n}\n#lead-response-section .lr-mono,\n#deal-list-section .lr-mono,\n#customer-list-section .lr-mono {\n  font-variant-numeric: tabular-nums;\n  color: var(--lr-text-2);\n  letter-spacing: 0.01em;\n}\n#lead-response-section .lr-user,\n#deal-list-section .lr-user,\n#customer-list-section .lr-user {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-unassigned,\n#deal-list-section .lr-unassigned,\n#customer-list-section .lr-unassigned {\n  color: var(--lr-muted);\n  font-style: italic;\n}\n#lead-response-section .lr-pill,\n#deal-list-section .lr-pill,\n#customer-list-section .lr-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.3rem 0.7rem;\n  border-radius: 7px;\n  font-size: 14.625px;\n  font-weight: 500;\n  white-space: nowrap;\n  line-height: 1.2;\n  background: #eef1f5;\n  color: #4b5563;\n}\n#lead-response-section .lr-pill--blue,\n#deal-list-section .lr-pill--blue,\n#customer-list-section .lr-pill--blue {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-pill--green,\n#deal-list-section .lr-pill--green,\n#customer-list-section .lr-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#lead-response-section .lr-pill--amber,\n#deal-list-section .lr-pill--amber,\n#customer-list-section .lr-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#lead-response-section .lr-pill--red,\n#deal-list-section .lr-pill--red,\n#customer-list-section .lr-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#lead-response-section .lr-pill--purple,\n#deal-list-section .lr-pill--purple,\n#customer-list-section .lr-pill--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#lead-response-section .lr-pill--teal,\n#deal-list-section .lr-pill--teal,\n#customer-list-section .lr-pill--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#lead-response-section .lr-pill--gray,\n#deal-list-section .lr-pill--gray,\n#customer-list-section .lr-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#lead-response-section .lr-inline-edit,\n#deal-list-section .lr-inline-edit,\n#customer-list-section .lr-inline-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-inline-edit .lr-edit-hint,\n#deal-list-section .lr-inline-edit .lr-edit-hint,\n#customer-list-section .lr-inline-edit .lr-edit-hint {\n  font-size: 1.01rem;\n  color: var(--lr-muted);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n#lead-response-section .lr-inline-edit:hover .lr-edit-hint,\n#deal-list-section .lr-inline-edit:hover .lr-edit-hint,\n#customer-list-section .lr-inline-edit:hover .lr-edit-hint {\n  opacity: 1;\n}\n#lead-response-section .lr-inline-form,\n#deal-list-section .lr-inline-form,\n#customer-list-section .lr-inline-form {\n  display: flex;\n  align-items: center;\n  gap: 0.35rem;\n}\n#lead-response-section .lr-inline-form select,\n#deal-list-section .lr-inline-form select,\n#customer-list-section .lr-inline-form select {\n  height: 36px;\n  min-width: 160px;\n  border-radius: 8px;\n  font-size: 0.909rem;\n}\n#lead-response-section .lr-inline-form i,\n#deal-list-section .lr-inline-form i,\n#customer-list-section .lr-inline-form i {\n  font-size: 1.364rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn,\n#deal-list-section .lr-row-menu-btn,\n#customer-list-section .lr-row-menu-btn {\n  border: 0;\n  background: transparent;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  color: var(--lr-text-2);\n  font-size: 1.313rem;\n  line-height: 1;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn:hover,\n#deal-list-section .lr-row-menu-btn:hover,\n#customer-list-section .lr-row-menu-btn:hover {\n  background: #eef1f5;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-row-menu,\n#deal-list-section .lr-row-menu,\n#customer-list-section .lr-row-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);\n  padding: 0.35rem 0;\n}\n#lead-response-section .lr-row-menu .dropdown-item,\n#deal-list-section .lr-row-menu .dropdown-item,\n#customer-list-section .lr-row-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-empty,\n#deal-list-section .lr-empty,\n#customer-list-section .lr-empty {\n  padding: 3.5rem 1rem;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-empty i,\n#deal-list-section .lr-empty i,\n#customer-list-section .lr-empty i {\n  font-size: 2.525rem;\n  color: #c3cad6;\n}\n#lead-response-section .lr-empty p,\n#deal-list-section .lr-empty p,\n#customer-list-section .lr-empty p {\n  margin: 0.5rem 0 0.2rem;\n  font-size: 1.06rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-empty-row:hover,\n#deal-list-section .lr-empty-row:hover,\n#customer-list-section .lr-empty-row:hover {\n  background: transparent !important;\n}\n#lead-response-section .compact .lr-table,\n#deal-list-section .compact .lr-table,\n#customer-list-section .compact .lr-table {\n  font-size: 0.833rem;\n}\n#lead-response-section .compact .lr-table thead th,\n#deal-list-section .compact .lr-table thead th,\n#customer-list-section .compact .lr-table thead th {\n  padding-top: 0.35rem;\n  padding-bottom: 0.35rem;\n}\n#lead-response-section .compact .lr-table tbody td,\n#deal-list-section .compact .lr-table tbody td,\n#customer-list-section .compact .lr-table tbody td {\n  padding-top: 0.25rem;\n  padding-bottom: 0.25rem;\n}\n#lead-response-section .compact .lr-table .lr-avatar,\n#deal-list-section .compact .lr-table .lr-avatar,\n#customer-list-section .compact .lr-table .lr-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  font-size: 0.687rem;\n}\n#lead-response-section .compact .lr-table .lr-date small,\n#deal-list-section .compact .lr-table .lr-date small,\n#customer-list-section .compact .lr-table .lr-date small {\n  display: none;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  padding: 0.4rem 1.25rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-footer-info,\n#deal-list-section .lr-footer-info,\n#customer-list-section .lr-footer-info {\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n  display: flex;\n  align-items: center;\n  gap: 1.25rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-pagination,\n#deal-list-section .lr-pagination,\n#customer-list-section .lr-pagination {\n  display: flex;\n  align-items: center;\n  gap: 0.2rem;\n  list-style: none;\n  margin: 0;\n  padding: 0.15rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n}\n#lead-response-section .lr-page-btn,\n#deal-list-section .lr-page-btn,\n#customer-list-section .lr-page-btn {\n  min-width: 30px;\n  height: 30px;\n  padding: 0 0.45rem;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#lead-response-section .lr-page-btn i,\n#deal-list-section .lr-page-btn i,\n#customer-list-section .lr-page-btn i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-page-btn:hover:not(:disabled):not(.active),\n#deal-list-section .lr-page-btn:hover:not(:disabled):not(.active),\n#customer-list-section .lr-page-btn:hover:not(:disabled):not(.active) {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-page-btn.active,\n#deal-list-section .lr-page-btn.active,\n#customer-list-section .lr-page-btn.active {\n  border-color: var(--lr-primary);\n  color: #ffffff;\n  background: var(--lr-primary);\n  font-weight: 600;\n}\n#lead-response-section .lr-page-btn:disabled,\n#deal-list-section .lr-page-btn:disabled,\n#customer-list-section .lr-page-btn:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#lead-response-section .lr-page-gap,\n#deal-list-section .lr-page-gap,\n#customer-list-section .lr-page-gap {\n  display: inline-block;\n  min-width: 20px;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-per-page,\n#deal-list-section .lr-per-page,\n#customer-list-section .lr-per-page {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin: 0;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  text-transform: none;\n}\n#lead-response-section .lr-modal .modal-content,\n#deal-list-section .lr-modal .modal-content,\n#customer-list-section .lr-modal .modal-content {\n  border: 1px solid var(--lr-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n  overflow: hidden;\n}\n#lead-response-section .lr-modal .modal-dialog,\n#deal-list-section .lr-modal .modal-dialog,\n#customer-list-section .lr-modal .modal-dialog {\n  max-width: 520px;\n}\n#lead-response-section .lr-modal .lr-modal-sm,\n#deal-list-section .lr-modal .lr-modal-sm,\n#customer-list-section .lr-modal .lr-modal-sm {\n  max-width: 400px;\n}\n#lead-response-section #filters .modal-content,\n#deal-list-section #filters .modal-content,\n#customer-list-section #filters .modal-content {\n  overflow: visible;\n}\n#lead-response-section #filters .lr-modal-header,\n#deal-list-section #filters .lr-modal-header,\n#customer-list-section #filters .lr-modal-header {\n  border-radius: 16px 16px 0 0;\n}\n#lead-response-section #filters .lr-modal-footer,\n#deal-list-section #filters .lr-modal-footer,\n#customer-list-section #filters .lr-modal-footer {\n  border-radius: 0 0 16px 16px;\n}\n#lead-response-section #filters .lr-modal-body,\n#deal-list-section #filters .lr-modal-body,\n#customer-list-section #filters .lr-modal-body {\n  max-height: none;\n}\n#lead-response-section .lr-modal-header,\n#deal-list-section .lr-modal-header,\n#customer-list-section .lr-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1rem 1.35rem;\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid #dbeafe;\n}\n#lead-response-section .lr-modal-title,\n#deal-list-section .lr-modal-title,\n#customer-list-section .lr-modal-title {\n  margin: 0;\n  font-size: 1.313rem;\n  font-weight: 600;\n  color: var(--lr-text);\n  letter-spacing: -0.01em;\n}\n#lead-response-section .lr-modal-subtitle,\n#deal-list-section .lr-modal-subtitle,\n#customer-list-section .lr-modal-subtitle {\n  margin: 0.2rem 0 0;\n  font-size: 0.884rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-modal-close,\n#deal-list-section .lr-modal-close,\n#customer-list-section .lr-modal-close {\n  flex-shrink: 0;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.414rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#lead-response-section .lr-modal-close:hover,\n#deal-list-section .lr-modal-close:hover,\n#customer-list-section .lr-modal-close:hover {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-modal-close i,\n#deal-list-section .lr-modal-close i,\n#customer-list-section .lr-modal-close i {\n  position: static;\n  top: 0;\n}\n#lead-response-section .lr-modal-meta,\n#deal-list-section .lr-modal-meta,\n#customer-list-section .lr-modal-meta {\n  padding: 0.6rem 1.4rem;\n  font-size: 0.808rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid var(--lr-border);\n}\n#lead-response-section .lr-modal-body,\n#deal-list-section .lr-modal-body,\n#customer-list-section .lr-modal-body {\n  max-height: 60vh;\n}\n#lead-response-section .lr-modal-footer,\n#deal-list-section .lr-modal-footer,\n#customer-list-section .lr-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.4rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-modal-footer--split,\n#deal-list-section .lr-modal-footer--split,\n#customer-list-section .lr-modal-footer--split {\n  justify-content: space-between;\n}\n#lead-response-section .lr-modal-btn,\n#deal-list-section .lr-modal-btn,\n#customer-list-section .lr-modal-btn {\n  height: 40px;\n  padding: 0 1.25rem;\n  border-radius: 10px;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost,\n#deal-list-section .lr-btn-ghost,\n#customer-list-section .lr-btn-ghost {\n  height: 40px;\n  padding: 0 0.9rem;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost i,\n#deal-list-section .lr-btn-ghost i,\n#customer-list-section .lr-btn-ghost i {\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-btn-ghost:hover,\n#deal-list-section .lr-btn-ghost:hover,\n#customer-list-section .lr-btn-ghost:hover {\n  background: #f8fafc;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-column-list,\n#deal-list-section .lr-column-list,\n#customer-list-section .lr-column-list {\n  list-style: none;\n  margin: 0;\n  padding: 0.4rem 0;\n}\n#lead-response-section .lr-column-item,\n#deal-list-section .lr-column-item,\n#customer-list-section .lr-column-item {\n  display: flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.55rem 1.4rem 0.55rem 1rem;\n  background: var(--lr-surface);\n  transition: background 0.12s;\n}\n#lead-response-section .lr-column-item:hover,\n#deal-list-section .lr-column-item:hover,\n#customer-list-section .lr-column-item:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-column-item.is-hidden .lr-column-label,\n#deal-list-section .lr-column-item.is-hidden .lr-column-label,\n#customer-list-section .lr-column-item.is-hidden .lr-column-label {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-column-item.ghost,\n#deal-list-section .lr-column-item.ghost,\n#customer-list-section .lr-column-item.ghost {\n  opacity: 0.6;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-drag-handle,\n#deal-list-section .lr-drag-handle,\n#customer-list-section .lr-drag-handle {\n  cursor: grab;\n  color: #b4bccb;\n  font-size: 1.212rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n}\n#lead-response-section .lr-drag-handle:hover,\n#deal-list-section .lr-drag-handle:hover,\n#customer-list-section .lr-drag-handle:hover {\n  color: var(--lr-text-2);\n  background: #eef1f5;\n}\n#lead-response-section .lr-drag-handle:active,\n#deal-list-section .lr-drag-handle:active,\n#customer-list-section .lr-drag-handle:active {\n  cursor: grabbing;\n}\n#lead-response-section .lr-column-label,\n#deal-list-section .lr-column-label,\n#customer-list-section .lr-column-label {\n  flex: 1 1 auto;\n  margin: 0;\n  font-size: 0.959rem;\n  font-weight: 500;\n  color: var(--lr-text);\n  text-transform: none;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-switch,\n#deal-list-section .lr-switch,\n#customer-list-section .lr-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-switch input,\n#deal-list-section .lr-switch input,\n#customer-list-section .lr-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#lead-response-section .lr-switch .lr-switch-track,\n#deal-list-section .lr-switch .lr-switch-track,\n#customer-list-section .lr-switch .lr-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#lead-response-section .lr-switch .lr-switch-track::after,\n#deal-list-section .lr-switch .lr-switch-track::after,\n#customer-list-section .lr-switch .lr-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track,\n#deal-list-section .lr-switch input:checked + .lr-switch-track,\n#customer-list-section .lr-switch input:checked + .lr-switch-track {\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track::after,\n#deal-list-section .lr-switch input:checked + .lr-switch-track::after,\n#customer-list-section .lr-switch input:checked + .lr-switch-track::after {\n  transform: translateX(16px);\n}\n#lead-response-section .lr-switch input:focus-visible + .lr-switch-track,\n#deal-list-section .lr-switch input:focus-visible + .lr-switch-track,\n#customer-list-section .lr-switch input:focus-visible + .lr-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#lead-response-section .lr-filter-body,\n#deal-list-section .lr-filter-body,\n#customer-list-section .lr-filter-body {\n  padding: 1.25rem 1.4rem 0.5rem;\n  overflow: visible;\n}\n#lead-response-section .lr-field,\n#deal-list-section .lr-field,\n#customer-list-section .lr-field {\n  margin-bottom: 1.1rem;\n}\n#lead-response-section .lr-field-label,\n#deal-list-section .lr-field-label,\n#customer-list-section .lr-field-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  padding: 0 0.5rem 0 0.4rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  background: var(--lr-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search,\n#lead-response-section .lr-filter-body .v-select .vs__selected,\n#deal-list-section .lr-filter-body .v-select .vs__search,\n#deal-list-section .lr-filter-body .v-select .vs__selected,\n#customer-list-section .lr-filter-body .v-select .vs__search,\n#customer-list-section .lr-filter-body .v-select .vs__selected {\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #deal-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #customer-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::placeholder,\n#deal-list-section .lr-filter-body .v-select .vs__search::placeholder,\n#customer-list-section .lr-filter-body .v-select .vs__search::placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-menu,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-menu,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 4px;\n  padding: 0.3rem 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option {\n  padding: 0.5rem 0.9rem;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-filter-body .v-select .vs__clear,\n#lead-response-section .lr-filter-body .v-select .vs__open-indicator,\n#deal-list-section .lr-filter-body .v-select .vs__clear,\n#deal-list-section .lr-filter-body .v-select .vs__open-indicator,\n#customer-list-section .lr-filter-body .v-select .vs__clear,\n#customer-list-section .lr-filter-body .v-select .vs__open-indicator {\n  fill: var(--lr-muted);\n}\n#lead-response-section .lr-date-range,\n#deal-list-section .lr-date-range,\n#customer-list-section .lr-date-range {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.6rem;\n}\n#lead-response-section .lr-date-field,\n#deal-list-section .lr-date-field,\n#customer-list-section .lr-date-field {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#lead-response-section .lr-date-caption,\n#deal-list-section .lr-date-caption,\n#customer-list-section .lr-date-caption {\n  display: block;\n  margin-bottom: 0.25rem;\n  font-size: 0.758rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-sep,\n#deal-list-section .lr-date-sep,\n#customer-list-section .lr-date-sep {\n  padding-bottom: 0.7rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-field .mx-datepicker,\n#deal-list-section .lr-date-field .mx-datepicker,\n#customer-list-section .lr-date-field .mx-datepicker {\n  width: 100%;\n}\n#lead-response-section .lr-date-field .mx-input,\n#deal-list-section .lr-date-field .mx-input,\n#customer-list-section .lr-date-field .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: none;\n  background: var(--lr-surface) !important;\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-date-field .mx-input:hover,\n#deal-list-section .lr-date-field .mx-input:hover,\n#customer-list-section .lr-date-field .mx-input:hover {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-date-field .mx-input:focus,\n#deal-list-section .lr-date-field .mx-input:focus,\n#customer-list-section .lr-date-field .mx-input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n@media (max-width: 767.98px) {\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n    padding: calc(45px + 1rem) 1rem 2.75rem;\n    height: auto;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n    max-height: 70vh;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n    font-size: 1.616rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n    max-width: none;\n    flex-basis: 100%;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n    justify-content: center;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n    justify-content: center;\n}\n}\n#lead-response-section .smart-view-edit-action:hover,\n#deal-list-section .smart-view-edit-action:hover,\n#customer-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n#lead-response-section .vdpComponent,\n#deal-list-section .vdpComponent,\n#customer-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#lead-response-section .vdpComponent > input,\n#deal-list-section .vdpComponent > input,\n#customer-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.414em;\n}\n#lead-response-section .vdpComponent input,\n#deal-list-section .vdpComponent input,\n#customer-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#lead-response-section .vdpComponent input:-moz-read-only, #deal-list-section .vdpComponent input:-moz-read-only, #customer-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent input:read-only,\n#deal-list-section .vdpComponent input:read-only,\n#customer-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent .vdpTimeUnit,\n#deal-list-section .vdpComponent .vdpTimeUnit,\n#customer-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#lead-response-section .notification-icon-small,\n#deal-list-section .notification-icon-small,\n#customer-list-section .notification-icon-small {\n  font-size: 0.505em;\n  height: 50px;\n  width: 50px;\n}\n#lead-response-section .vdpComponent .vdpClearInput,\n#deal-list-section .vdpComponent .vdpClearInput,\n#customer-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n@keyframes lr-row-flash {\n0% {\n    background-color: #fde68a;\n}\n100% {\n    background-color: #fff8e1;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -222249,7 +222376,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.phone-icon {\n  color: #00c3ff;\n  float: left;\n  /* position: relative; */\n  /* top: 0.2em; */\n  /* padding-right: 1em; */\n}\n.mail-icon {\n  color: #1cd216;\n  float: left;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n/* list cell styles (.lr-*) are shared with the leads listing, see LeadResponseList.vue */\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -276128,6 +276255,66 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CraigslistList_vue_vue_type_style_index_0_id_25465e32_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerList_vue_vue_type_style_index_0_id_397cf207_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerList_vue_vue_type_style_index_0_id_397cf207_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerList_vue_vue_type_style_index_0_id_397cf207_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_style_index_0_id_23cf27cd_scoped_true_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_style_index_0_id_23cf27cd_scoped_true_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_style_index_0_id_23cf27cd_scoped_true_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
 
 /***/ }),
 
@@ -330026,13 +330213,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CustomerList_vue_vue_type_template_id_397cf207__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerList.vue?vue&type=template&id=397cf207 */ "./public/src/components/Customer/CustomerList.vue?vue&type=template&id=397cf207");
 /* harmony import */ var _CustomerList_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CustomerList.vue?vue&type=script&lang=js */ "./public/src/components/Customer/CustomerList.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CustomerList_vue_vue_type_style_index_0_id_397cf207_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss */ "./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CustomerList_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerList_vue_vue_type_template_id_397cf207__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/CustomerList.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CustomerList_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerList_vue_vue_type_template_id_397cf207__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/CustomerList.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -330052,15 +330242,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _CustomerSnapShot_vue_vue_type_template_id_23cf27cd__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerSnapShot.vue?vue&type=template&id=23cf27cd */ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd");
+/* harmony import */ var _CustomerSnapShot_vue_vue_type_template_id_23cf27cd_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true */ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true");
 /* harmony import */ var _CustomerSnapShot_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CustomerSnapShot.vue?vue&type=script&lang=js */ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CustomerSnapShot_vue_vue_type_style_index_0_id_23cf27cd_scoped_true_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss */ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CustomerSnapShot_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerSnapShot_vue_vue_type_template_id_23cf27cd__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/CustomerSnapShot.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CustomerSnapShot_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerSnapShot_vue_vue_type_template_id_23cf27cd_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render],['__scopeId',"data-v-23cf27cd"],['__file',"public/src/components/Customer/CustomerSnapShot.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -342356,18 +342549,18 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd":
-/*!*******************************************************************************************!*\
-  !*** ./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd ***!
-  \*******************************************************************************************/
+/***/ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true":
+/*!*******************************************************************************************************!*\
+  !*** ./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true ***!
+  \*******************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_template_id_23cf27cd__WEBPACK_IMPORTED_MODULE_0__.render)
+/* harmony export */   render: () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_template_id_23cf27cd_scoped_true__WEBPACK_IMPORTED_MODULE_0__.render)
 /* harmony export */ });
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_template_id_23cf27cd__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerSnapShot.vue?vue&type=template&id=23cf27cd */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd");
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_templateLoader_js_ruleSet_1_rules_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_template_id_23cf27cd_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/templateLoader.js??ruleSet[1].rules[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=template&id=23cf27cd&scoped=true");
 
 
 /***/ }),
@@ -346475,6 +346668,32 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CraigslistList_vue_vue_type_style_index_0_id_25465e32_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CraigslistList.vue?vue&type=style&index=0&id=25465e32&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Craigslist/CraigslistList.vue?vue&type=style&index=0&id=25465e32&lang=scss");
+
+
+/***/ }),
+
+/***/ "./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss":
+/*!******************************************************************************************************!*\
+  !*** ./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss ***!
+  \******************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerList_vue_vue_type_style_index_0_id_397cf207_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerList.vue?vue&type=style&index=0&id=397cf207&lang=scss");
+
+
+/***/ }),
+
+/***/ "./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss":
+/*!**********************************************************************************************************************!*\
+  !*** ./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss ***!
+  \**********************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerSnapShot_vue_vue_type_style_index_0_id_23cf27cd_scoped_true_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader/dist/cjs.js!../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/CustomerSnapShot.vue?vue&type=style&index=0&id=23cf27cd&scoped=true&lang=scss");
 
 
 /***/ }),
