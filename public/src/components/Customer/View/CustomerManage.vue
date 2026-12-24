@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{ 'zd-deal-root zd-cust-root': updateView }">
     <div
       class="app-content content fixed-height-block"
       style="overflow: visible"
@@ -11,20 +11,49 @@
         :customer_id="customer_id"
         :show="false"
       ></review-request>
-      <div class="">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item pr-0 pl-0">
+      <div :class="updateView ? 'zd-dh' : 'zd-dc-bar'">
+        <div class="zd-ch" v-if="updateView">
+          <router-link title="Back To List" :to="{ name: 'customer-list' }" class="zd-ch__back" exact>
+            <i class="bx bx-arrow-back"></i>
+          </router-link>
+          <span class="zd-ch__avatar" :class="{ 'is-skel': !header.loaded }">{{ header.loaded ? headerInitials : "" }}</span>
+          <div class="zd-ch__text">
+            <div class="zd-ch__title-row">
+              <h2 class="zd-ch__name" v-if="header.loaded">{{ headerName }}</h2>
+              <span class="zd-ch__skel" style="width: 180px; height: 24px" v-else></span>
+              <span class="zd-ch__pill" v-if="header.loaded">{{ parseInt(header.customer_type) == 1 ? "Company" : "Individual" }}</span>
+              <span class="zd-ch__bar" v-if="parseInt(header.customer_type) != 1 && header.company_name"></span>
+              <span class="zd-ch__chip" v-if="parseInt(header.customer_type) != 1 && header.company_name"><i class="bx bx-buildings"></i>{{ header.company_name }}</span>
+              <span class="zd-ch__bar" v-if="header.city"></span>
+              <span class="zd-ch__chip" v-if="header.city"><i class="bx bx-map"></i>{{ header.city }}</span>
+            </div>
+            <div class="zd-ch__info zd-ch__info--skel" v-if="!header.loaded">
+              <span class="zd-ch__skel" style="width: 130px"></span>
+              <span class="zd-ch__skel" style="width: 190px"></span>
+            </div>
+            <div class="zd-ch__info" v-else>
+              <span v-if="headerPhone"><a class="zd-ch__link" :href="'tel:' + headerPhoneRaw" title="Call"><i class="bx bx-phone-call"></i>{{ headerPhone }}</a></span>
+              <span v-if="header.email"><a class="zd-ch__link" :href="'mailto:' + header.email" title="Send an email"><i class="bx bx-envelope"></i>{{ header.email }}</a></span>
+            </div>
+          </div>
+        </div>
+        <ul class="right-scroll-list nav nav-tabs" :class="{ 'zd-dh-tabs': updateView }" role="tablist">
+          <li class="nav-item pr-0 pl-0 zd-dc-back-item" v-if="!updateView">
             <router-link
               title="Back To List"
               tag="a"
               :to="{ name: 'customer-list' }"
-              class="nav-link pr-0 pl-0 d-flex align-items-center"
+              class="nav-link zd-dc-back"
               exact
             >
-              <i class="bx bx-caret-left" style="font-size: 1.4em"></i>
+              <i class="bx bx-arrow-back"></i>
             </router-link>
           </li>
-          <li class="nav-item">
+          <li class="zd-dc-title" v-if="!updateView">
+            <h2>Add Customer</h2>
+            <p>Enter the customer's details. You can add notes, a credit application and insurance after saving.</p>
+          </li>
+          <li class="nav-item" :class="{ 'zd-dc-tab': !updateView }">
             <a
               class="nav-link d-flex align-items-center active"
               @click="
@@ -39,7 +68,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">{{ tabTitle }}</span>
+              <i class="bx bx-edit"></i><span class="">{{ updateView ? "Details" : tabTitle }}</span>
             </a>
           </li>
 
@@ -53,7 +82,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Activities</span>
+              <i class="bx bx-pulse"></i><span class="">Activities</span>
               <span
                 v-show="activity_count != '0'"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -77,7 +106,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Credit Application</span>
+              <i class="bx bx-credit-card"></i><span class="">Credit Application</span>
             </a>
           </li>
           <li class="nav-item" v-show="updateView">
@@ -95,7 +124,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Notes</span>
+              <i class="bx bx-note"></i><span class="">Notes</span>
             </a>
           </li>
           <li class="nav-item" v-show="updateView">
@@ -113,7 +142,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Insurance</span>
+              <i class="bx bx-shield"></i><span class="">Insurance</span>
             </a>
           </li>
 
@@ -132,7 +161,7 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="">Deals</span>
+              <i class="bx bx-purchase-tag"></i><span class="">Deals</span>
               <span
                 v-show="deal_count != '0'"
                 class="badge badge-light-primary badge-pill badge-round ml-50"
@@ -310,6 +339,7 @@ export default {
       email: null,
       customer_id: null,
       activity_count: 0,
+      header: { first_name: '', last_name: '', company_name: '', customer_type: 0, city: '', phone: '', mobile: '', email: '', loaded: false },
     };
   },
   computed: {
@@ -335,6 +365,26 @@ export default {
       return this.$route.params.id && this.$route.name == "customer-update"
         ? "customer-update"
         : "customer-create";
+    },
+    headerName() {
+      const h = this.header;
+      const person = [h.first_name, h.last_name].filter((x) => x).join(" ");
+      const name = parseInt(h.customer_type) == 1 ? h.company_name || person : person || h.company_name;
+      return name || "Customer";
+    },
+    headerInitials() {
+      const h = this.header;
+      const first = parseInt(h.customer_type) == 1 ? h.company_name : h.first_name;
+      const second = parseInt(h.customer_type) == 1 ? "" : h.last_name;
+      const letters = ((first || "").trim().charAt(0) + (second || "").trim().charAt(0)).toUpperCase();
+      return letters || (this.headerName || "?").charAt(0).toUpperCase();
+    },
+    headerPhoneRaw() {
+      return String(this.header.phone || this.header.mobile || "").replace(/[^\d+]/g, "");
+    },
+    headerPhone() {
+      const raw = this.header.phone || this.header.mobile;
+      return raw ? this.$helpers.formatPhoneNumber(`${raw}`) : "";
     },
     tabTitle() {
       return this.$route.params.id && this.$route.name == "customer-update"
@@ -402,6 +452,13 @@ export default {
   mounted() {
     const vm = this;
 
+    // the customers list highlights this customer's row when the user comes back to it
+    if (this.$route.params.id) {
+      try {
+        sessionStorage.setItem("zd_customer_last_viewed", String(this.$route.params.id));
+      } catch (e) {}
+    }
+
     if (this.updateView) {
       this.commitCurrentEntity(this.$route.params.id);
       this.customer_id = this.$route.params.id;
@@ -467,6 +524,10 @@ export default {
       vm.$data.email = data;
     });
 
+    Event.listen("customer_header", (data) => {
+      vm.header = Object.assign({}, vm.header, data || {}, { loaded: true });
+    });
+
     Event.listen("activity_count", (data) => {
       vm.$data.activity_count = data;
     });
@@ -479,6 +540,37 @@ export default {
     Event.vue.$off("change_customer", null);
     Event.vue.$off("customer_load", null);
     Event.vue.$off("save_credit_application", null);
+    Event.vue.$off("customer_header", null);
   },
 };
 </script>
+
+<style lang="scss">
+/* Customer detail: the shared deal-detail header and tab look, white page behind the other tabs */
+.zd-deal-root.zd-cust-root { background: #ffffff; }
+.zd-cust-root .zd-dh-tabs .nav-link { text-transform: none; }
+
+/* Customer detail header: avatar, name + tags, phone | email (same look as the lead detail header) */
+.zd-cust-root .zd-ch { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border-bottom: 1px solid #f1f5f9; }
+.zd-cust-root .zd-ch__back { width: 34px; height: 34px; flex-shrink: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.zd-cust-root .zd-ch__back:hover { background: #f8fafc; color: #0f172a; }
+.zd-cust-root .zd-ch__avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 11px; background: #eff6ff; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-size: 17.16px; font-weight: 700; letter-spacing: .02em; }
+.zd-cust-root .zd-ch__text { min-width: 0; }
+.zd-cust-root .zd-ch__title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.zd-cust-root .zd-ch__name { margin: 0; font-size: 19.18px; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; line-height: 1.2; }
+.zd-cust-root .zd-ch__pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 6px; font-size: 13.12px; font-weight: 600; background: #eff6ff; color: #1d4ed8; }
+.zd-cust-root .zd-ch__chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; font-size: 13.12px; font-weight: 500; }
+.zd-cust-root .zd-ch__chip i { font-size: 14.13px; }
+.zd-cust-root .zd-ch__bar { width: 1px; height: 16px; background: #cbd5e1; }
+.zd-cust-root .zd-ch__info { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin: 6px 0 0 -14px; clip-path: inset(0 0 0 14px); font-size: 13.12px; color: #475569; }
+.zd-cust-root .zd-ch__info > span { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-left: 1px solid #cbd5e1; line-height: 1.2; white-space: nowrap; }
+.zd-cust-root .zd-ch__info > span i { font-size: 16px; color: #64748b; }
+
+.zd-cust-root .zd-ch__link { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; cursor: pointer; }
+.zd-cust-root .zd-ch__link:hover { color: #2563eb; text-decoration: underline; }
+.zd-cust-root .zd-ch__link:hover i { color: #2563eb; }
+.zd-cust-root .zd-ch__skel { display: inline-block; height: 18px; border-radius: 6px; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: zd-ch-shimmer 1.3s ease infinite; }
+.zd-cust-root .zd-ch__avatar.is-skel { background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: zd-ch-shimmer 1.3s ease infinite; }
+.zd-cust-root .zd-ch__info--skel { clip-path: none; margin-left: 0; gap: 14px; }
+@keyframes zd-ch-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+</style>

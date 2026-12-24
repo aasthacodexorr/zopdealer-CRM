@@ -282,27 +282,13 @@
                       activityMethodLabel
                     }}</label>
                     <div class="ac-select-wrap">
-                      <select
-                        class="custom-select form-control ac-input"
-                        :class="{
-                          'is-invalid': errors.hasOwnProperty('activity_method'),
-                        }"
-                        @keyup="delete errors.activity_method"
-                        :title="errors.activity_method"
-                        v-model="form.activity_method"
+                      <zd-select
                         id="activity_method"
-                      >
-                        <option value="" selected disabled>
-                          Select {{ activityMethodLabel.toLowerCase() }}
-                        </option>
-                        <option
-                          :value="type"
-                          v-for="type in activityMethodTypes"
-                          :key="type"
-                        >
-                          {{ humanize(type) }}
-                        </option>
-                      </select>
+                        v-model="form.activity_method"
+                        :placeholder="'Select ' + activityMethodLabel.toLowerCase()"
+                        :options="methodOptions"
+                        @change="delete errors.activity_method"
+                      ></zd-select>
                     </div>
                   </div>
                   <!-- activity_method : END -->
@@ -395,21 +381,12 @@
                   <!-- status : start -->
                   <div class="ac-field">
                     <label class="ac-label" for="status">Status</label>
-                    <select
+                    <zd-select
                       id="status"
-                      class="custom-select ac-input"
-                      name="status"
                       v-model="form.status"
-                    >
-                      <option disabled value="">Select status</option>
-                      <option
-                        :value="status"
-                        v-for="status in getStatuses"
-                        :key="status"
-                      >
-                        {{ status }}
-                      </option>
-                    </select>
+                      placeholder="Select status"
+                      :options="getStatuses"
+                    ></zd-select>
                     <small id="status-error" class="ac-error" v-if="errors.status">{{
                       errors.status
                     }}</small>
@@ -462,20 +439,12 @@
                   <!-- assignee : start -->
                   <div class="ac-field">
                     <label class="ac-label" for="assignee">Assignee</label>
-                    <select
+                    <zd-select
                       id="assignee"
-                      class="custom-select ac-input"
-                      name="assignee"
                       v-model="form.assignee"
-                    >
-                      <option disabled value="">Select assignee</option>
-                      <option
-                        :value="user.user_id"
-                        v-for="user in allUsers"
-                        :key="user.user_id + '_assignee'"
-                        v-text="user.name"
-                      ></option>
-                    </select>
+                      placeholder="Select assignee"
+                      :options="assigneeOptions"
+                    ></zd-select>
                     <small id="assignee-error" class="ac-error" v-if="errors.assignee">{{
                       errors.assignee
                     }}</small>
@@ -556,26 +525,13 @@
                   >
                     <div class="ac-field">
                       <label class="ac-label" for="notification_at">Notify</label>
-                      <select
-                        class="custom-select form-control ac-input"
-                        :class="{
-                          'is-invalid': errors.hasOwnProperty('notification_at'),
-                        }"
-                        @keyup="delete errors.notification_at"
-                        :title="errors.notification_at"
-                        v-model="form.notification_at"
+                      <zd-select
                         id="notification_at"
+                        v-model="form.notification_at"
+                        placeholder="Prior"
+                        :options="notifyOptions"
                         @change="notificationChange"
-                      >
-                        <option value="" selected disabled>Prior</option>
-                        <option value="10">Before 10 Mins</option>
-                        <option value="15">Before 15 Mins</option>
-                        <option value="30">Before 30 Mins</option>
-                        <option value="45">Before 45 Mins</option>
-                        <option value="60">Before 60 Mins</option>
-                        <option value="at">At</option>
-                        <option value="other">Other</option>
-                      </select>
+                      ></zd-select>
                     </div>
 
                     <!-- notification_date : START -->
@@ -670,6 +626,7 @@ import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import moment from "moment";
 import DatePicker from "../Common/DatePickerAdapter.vue";
+import ZdSelect from "../Common/ZdSelect.vue";
 import "vue-datepicker-next/index.css";
 
 import ActivityMixin from "../../mixins/activity";
@@ -710,6 +667,7 @@ export default {
   },
   mixins: [ActivityMixin],
   components: {
+    "zd-select": ZdSelect,
     DatePicker,
     "v-select": vSelect,
   },
@@ -746,6 +704,23 @@ export default {
     activitiesMapper() {},
   },
   computed: {
+    assigneeOptions() {
+      return (this.allUsers || []).map((u) => ({ value: u.user_id, label: u.name }));
+    },
+    methodOptions() {
+      return (this.activityMethodTypes || []).map((t) => ({ value: t, label: this.humanize(t) }));
+    },
+    notifyOptions() {
+      return [
+        { value: "10", label: "Before 10 Mins" },
+        { value: "15", label: "Before 15 Mins" },
+        { value: "30", label: "Before 30 Mins" },
+        { value: "45", label: "Before 45 Mins" },
+        { value: "60", label: "Before 60 Mins" },
+        { value: "at", label: "At" },
+        { value: "other", label: "Other" },
+      ];
+    },
     ...mapGetters("users", ["allUsers"]),
     ...mapGetters("calendarView", [
       "getViewId",
@@ -1804,6 +1779,7 @@ export default {
   .ac-required {
     color: #c23434;
   }
+  .zd-sel-btn { height: 44px; border: 1px solid var(--ac-border); border-radius: 10px; font-size: 1.0125rem; }
   .ac-input,
   .ac-form-side .custom-select {
     height: 44px;
@@ -1913,9 +1889,16 @@ export default {
     }
     &.active {
       opacity: 1;
-      border-color: currentColor;
-      box-shadow: 0 0 0 1px currentColor inset;
+      border-color: currentColor !important;
+      box-shadow: 0 0 0 1px currentColor inset !important;
+      outline: 0;
     }
+    /* selected border takes the colour of the priority itself (red / orange / green / grey) */
+    &.text-danger.active { border-color: #ea5455 !important; box-shadow: 0 0 0 1px #ea5455 inset !important; }
+    &.text-warning.active { border-color: #ff9f43 !important; box-shadow: 0 0 0 1px #ff9f43 inset !important; }
+    &.text-success.active { border-color: #28c76f !important; box-shadow: 0 0 0 1px #28c76f inset !important; }
+    &.text-secondary.active { border-color: #82868b !important; box-shadow: 0 0 0 1px #82868b inset !important; }
+    &:focus, &:focus-visible { outline: 0; }
   }
 
   .ac-divider {
@@ -1984,7 +1967,7 @@ export default {
       }
     }
     input:checked + .ac-switch-track {
-      background: var(--ac-primary);
+      background: #16a34a;
       &::after {
         transform: translateX(16px);
       }

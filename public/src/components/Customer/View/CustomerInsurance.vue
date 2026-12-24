@@ -8,7 +8,7 @@
     <section id="customer-insurance">
       <div class="row match-height">
         <div class="col-12 col-xs-12">
-          <div class="card" style="min-height:85vh;">
+          <div class="card">
             <div class="card-content">
               <div class="card-body pb-1 mx-25">
                 <h4 class="card-title col-12">
@@ -17,10 +17,10 @@
                 <!-- insurance_company_name : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title">Details</h5>
+                    <h5 class="card-title"><span class="ca-ico ca-ico--blue"><i class="bx bx-shield"></i></span><span>Policy Details</span></h5>
                   </div>
                   <div class="row">
-                    <h5 class="col-12 text-danger" style="font-size: 0.8em;">
+                    <h5 class="col-12 ca-note">
                       Note : This is displayed on paperwork.
                     </h5>
                     <div class="col-xs-12 col-md-4">
@@ -409,3 +409,67 @@ export default {
   },
 };
 </script>
+
+<style lang="scss">
+/* Insurance tab: same card look as the Details tab / Create Lead (presentation only) */
+#customer-insurance-panel {
+  min-height: calc(100vh - 230px);
+  --ca-border: #e6eaf0;
+  --ca-primary: #5a8dee;
+  padding: 12px 16px 90px;
+  background: #f5f7fb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+
+  .row.match-height { margin: 0; > [class*="col-"] { padding: 0; } }
+  .card { background: transparent; border: 0; box-shadow: none; margin: 0; }
+  .card-body { padding: 0 !important; margin: 0 !important; }
+  h4.card-title {
+    margin: 0 0 12px; padding: 0; font-size: 17.16px; font-weight: 700; color: #0f172a; letter-spacing: -0.01em; text-transform: none;
+  }
+  .m-width-s {
+    max-width: none; margin: 0 0 12px; padding: 0 0 6px;
+    background: #fff; border: 1px solid var(--ca-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    > .row { margin: 0 10px; padding-top: 14px; > [class*="col-"] { padding: 0 8px; } }
+  }
+  .m-width-s > .card-header.border-line-bottom-title {
+    display: flex; align-items: center; padding: 10px 18px; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--ca-border); border-radius: 14px 14px 0 0;
+    .card-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; text-transform: none; letter-spacing: 0; }
+  }
+  .ca-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
+    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
+    &--green { background: #e0f6e7; color: #1e8a43; } &--gray { background: #eef1f5; color: #475569; } }
+  hr { border-top: 1px solid var(--ca-border); margin: 4px 0 12px; }
+  /* the template forces a line break after almost every field; drop them so fields flow 3 per row */
+  .m-width-s > .row > .w-100 { display: none; }
+  /* 12-column grid: every col-md-N keeps its width, rows fill the card and gaps are even */
+  .m-width-s > .row { max-width: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 16px; row-gap: 0; align-items: start; margin: 0 18px; padding-top: 16px; }
+  .m-width-s > .row > [class*="col-"] { width: auto; max-width: none; flex: none; padding: 0; grid-column: span 12; }
+  @each $n in 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 {
+    .m-width-s > .row > .col-md-#{$n} { grid-column: span $n; }
+  }
+  @media (max-width: 767.98px) { .m-width-s > .row > [class*="col-md-"] { grid-column: span 12; } }
+  .form-group { margin-bottom: 16px; }
+  fieldset { margin: 0; }
+  /* location search (vue-select) */
+  .v-select { margin-bottom: 16px; font-size: 14.63px; }
+  .v-select .vs__dropdown-toggle { min-height: 38px; height: 38px; padding: 0 6px; border: 1px solid var(--ca-border); border-radius: 9px; background: #fff; }
+  .v-select .vs__selected, .v-select .vs__search { font-size: 14.63px; margin-top: 0; }
+  .v-select.vs--open .vs__dropdown-toggle { border-color: var(--ca-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); }
+
+  label { display: block; font-size: 14.12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #4b5563; margin: 0 0 5px; }
+  .custom-control-label, .form-check-label { display: inline-block; margin: 0; }
+  .form-control, input.form-control:not([type="checkbox"]):not([type="radio"]) {
+    height: 38px; border: 1px solid var(--ca-border); border-radius: 9px; font-size: 14.63px; color: #1f2937; background-color: #fff; box-shadow: none;
+  }
+  textarea.form-control { height: auto; min-height: 90px; }
+  .form-control:focus { border-color: var(--ca-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); outline: 0; }
+  .form-control.is-invalid { border-color: #ef4444; }
+  .mx-datepicker { width: 100%; }
+  .mx-input { height: 38px !important; border: 1px solid var(--ca-border) !important; border-radius: 9px !important; font-size: 14.63px; box-shadow: none !important; }
+  .zd-sel-btn { height: 38px; border: 1px solid var(--ca-border); border-radius: 9px; font-size: 14.63px; }
+  @media (max-width: 767.98px) { padding: 10px 10px 90px; }
+}
+#customer-insurance-panel .m-width-s > .row > .ca-note { grid-column: span 12; margin: 0 0 14px; padding: 10px 16px !important; border-radius: 9px; background: #fff3d1; color: #8a5a00; font-size: 13.62px; font-weight: 500; line-height: 1.4; }
+</style>

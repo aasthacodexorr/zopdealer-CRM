@@ -408,18 +408,7 @@ export default {
   },
   async mounted() {
     await this.getAllUsers();
-    if (Number.isInteger(parseInt(this.getCurrentEntity))) {
-      let rows = document.querySelector("#customer_" + this.getCurrentEntity);
-      if (!rows) return;
-
-      // line is zero-based
-      // line is the row number that you want to see into view after scroll
-      rows.style.background = "#eff6ff";
-      rows.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }
+    // the row of the customer we came back from is highlighted by CustomerItem (row-last-viewed)
 
     var input = document.getElementById("searchText");
 

@@ -6,7 +6,7 @@
     role="tabpanel"
   >
     <!-- form layout section start -->
-    <section id="customer-create-section">
+    <section id="customer-create-section" class="cu-page" :class="{ 'is-loading': showSkeleton }">
       <div class="row match-height">
         <div class="col-md-12 col-12">
           <div class="card shadow-none mb-0">
@@ -16,7 +16,8 @@
                   <div class="form-body">
                     <div class="row">
                       <div class="col-md-12 col-12">
-                        <div class="m-width-s">
+                        <div class="m-width-s cu-card">
+                          <div class="cu-head"><span class="cu-ico cu-ico--blue"><i class="bx bx-user-circle"></i></span><h5>Customer Type</h5><p>Individual or company, and who looks after this customer.</p></div>
                           <div class="row">
                             <div
                               class="col-xs-12 col-md-12 alert alert-danger"
@@ -26,10 +27,8 @@
                               the changes on this form, to enable any changes on
                               the Credit Application for this customer.
                             </div>
-                            <div class="col-md-4 col-xs-12">
-                              <label>Customer is Individual or Company</label>
-                            </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label>Customer is Individual or Company</label>
                               <div class="custom-control custom-switch">
                                 <input
                                   type="checkbox"
@@ -52,22 +51,12 @@
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
                               <label for="assignee">Assignee </label>
-                              <select
+                              <zd-select
                                 id="assignee"
-                                class="custom-select"
-                                name="assignee"
                                 v-model="form.assignee"
-                              >
-                                <option disabled value="">
-                                  -- Select Assignee --
-                                </option>
-                                <option
-                                  :value="user.user_id"
-                                  v-for="user in allUsers"
-                                  :key="user.user_id + '_assignee'"
-                                  v-text="user.name"
-                                ></option>
-                              </select>
+                                placeholder="-- Select Assignee --"
+                                :options="assigneeOptions"
+                              ></zd-select>
 
                               <small
                                 id="assignee-error"
@@ -82,13 +71,14 @@
                         class="col-md-12 col-12"
                         v-show="parseInt(form.customer_type) == 0"
                       >
-                        <div class="m-width-s">
+                        <div class="m-width-s cu-card">
+                          <div class="cu-head"><span class="cu-ico cu-ico--purple"><i class="bx bx-user"></i></span><h5>Personal Details</h5><p>Name, date of birth and ID.</p></div>
                           <div class="row">
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">First Name <span class="cu-req">*</span></label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="First Name *"
                                   v-model="form.first_name"
                                   class="form-control"
                                   :class="{
@@ -104,10 +94,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Last Name</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Last Name"
                                   v-model="form.last_name"
                                   :class="{
                                     'is-invalid':
@@ -120,9 +110,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Date of birth</label>
                               <fieldset class="has-icon-left">
                                 <date-picker
-                                  placeholder="Date of birth"
+                                  placeholder="MM/DD/YYYY"
                                   v-model="form.date_of_birth"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
@@ -137,10 +128,8 @@
                                 </date-picker>
                               </fieldset>
                             </div>
-                            <div class="col-md-2 col-xs-12">
-                              <label>DL or RIN ?</label>
-                            </div>
-                            <div class="col-md-2 col-xs-12 form-group">
+                            <div class="col-md-4 col-xs-12 form-group">
+                              <label>DL or RIN?</label>
                               <div class="custom-control custom-switch">
                                 <input
                                   type="checkbox"
@@ -164,10 +153,10 @@
                               class="col-md-4 col-xs-12 form-group"
                               v-show="parseInt(form.rin_or_dl_flag) == 1"
                             >
+                              <label class="cu-label">Driving License</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Driving License"
                                   v-model="form.driver_licence"
                                   :class="{
                                     'is-invalid':
@@ -186,9 +175,10 @@
                               class="col-md-4 col-xs-12 form-group"
                               v-show="parseInt(form.rin_or_dl_flag) == 1"
                             >
+                              <label class="cu-label">DL Expiry Date</label>
                               <fieldset class="has-icon-left">
                                 <date-picker
-                                  placeholder="DL Expiry Date"
+                                  placeholder="MM/DD/YYYY"
                                   v-model="form.driver_licence_expiry_date"
                                   :format="'MM/DD/YYYY'"
                                   :value-type="'MM/DD/YYYY'"
@@ -210,10 +200,10 @@
                               class="col-md-4 col-xs-12 form-group"
                               v-show="parseInt(form.rin_or_dl_flag) == 0"
                             >
+                              <label class="cu-label">RIN</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="RIN"
                                   v-model="form.rin"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('rin'),
@@ -236,13 +226,14 @@
                         class="col-md-12 col-12"
                         v-show="parseInt(form.customer_type) == 1"
                       >
-                        <div class="m-width-s">
+                        <div class="m-width-s cu-card">
+                          <div class="cu-head"><span class="cu-ico cu-ico--teal"><i class="bx bx-buildings"></i></span><h5>Company Details</h5><p>Company name, registration and contact person.</p></div>
                           <div class="row">
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Company Name</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Company Name"
                                   v-model="form.company_name"
                                   class="form-control"
                                   :class="{
@@ -258,10 +249,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">MVDA #</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="MVDA #"
                                   v-model="form.mvda"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('mvda'),
@@ -278,10 +269,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Year End</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Year End"
                                   v-model="form.year_end"
                                   :class="{
                                     'is-invalid':
@@ -297,10 +288,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">RIN</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="RIN"
                                   v-model="form.rin"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('rin'),
@@ -315,10 +306,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Tax #</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Tax #"
                                   v-model="form.tax_number"
                                   :class="{
                                     'is-invalid':
@@ -336,10 +327,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Salesreport Reg #</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Salesreport Reg #"
                                   v-model="form.sales_person_registration"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty(
@@ -358,10 +349,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Contact First Name <span class="cu-req">*</span></label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Contact First Name *"
                                   v-model="form.first_name"
                                   class="form-control"
                                   :class="{
@@ -377,10 +368,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Contact Last Name</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Contact Last Name"
                                   v-model="form.last_name"
                                   :class="{
                                     'is-invalid':
@@ -401,18 +392,20 @@
                       <!-- Company Section : END -->
                       <!-- Common Section : START -->
                       <div class="col-md-12 col-12">
-                        <div class="m-width-s">
+                        <div class="m-width-s cu-card">
+                          <div class="cu-head"><span class="cu-ico cu-ico--amber"><i class="bx bx-map"></i></span><h5>Address & Contact</h5><p>Where the customer lives and how to reach them.</p></div>
                           <div class="row">
-                            <div class="col-md-12 col-xs-12 py-1">
+                            <div class="col-md-12 col-xs-12 form-group">
+                              <label class="cu-label">Search address</label>
                               <suggest-location
                                 :elementId="'default'"
                               ></suggest-location>
                             </div>
                             <div class="col-md-6 col-xs-12 form-group">
+                              <label class="cu-label">Street Address</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Street Address"
                                   v-model="form.street_address"
                                   :class="{
                                     'is-invalid':
@@ -428,10 +421,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-6 col-xs-12 form-group">
+                              <label class="cu-label">APT No / Suite</label>
                               <fieldset>
                                 <input
                                   type="text"
-                                  placeholder="APT No / Suite"
                                   v-model="form.apt"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('apt'),
@@ -443,10 +436,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-3 col-xs-12 form-group">
+                              <label class="cu-label">City</label>
                               <fieldset>
                                 <input
                                   type="text"
-                                  placeholder="City"
                                   v-model="form.city"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('city'),
@@ -458,10 +451,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-3 col-xs-12 form-group">
+                              <label class="cu-label">Province / State</label>
                               <fieldset>
                                 <input
                                   type="text"
-                                  placeholder="Province / State"
                                   v-model="form.province"
                                   :class="{
                                     'is-invalid':
@@ -474,10 +467,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-3 col-xs-12 form-group">
+                              <label class="cu-label">Country</label>
                               <fieldset>
                                 <input
                                   type="text"
-                                  placeholder="Country"
                                   v-model="form.country"
                                   :class="{
                                     'is-invalid':
@@ -490,10 +483,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-3 col-xs-12 form-group">
+                              <label class="cu-label">Postal Code / ZIP</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Postal Code / ZIP"
                                   v-model="form.postal_code"
                                   :class="{
                                     'is-invalid':
@@ -509,10 +502,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Phone</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="tel"
-                                  placeholder="Phone"
                                   id="phone"
                                   v-model="form.phone"
                                   :class="{
@@ -529,10 +522,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Mobile</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Mobile"
                                   id="mobile"
                                   v-model="form.mobile"
                                   :class="{
@@ -549,10 +542,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Fax</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="email"
-                                  placeholder="Fax"
                                   v-model="form.fax"
                                   :class="{
                                     'is-invalid': errors.hasOwnProperty('fax'),
@@ -567,10 +560,10 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
+                              <label class="cu-label">Email</label>
                               <fieldset class="has-icon-left">
                                 <input
                                   type="text"
-                                  placeholder="Email"
                                   v-model="form.email"
                                   :class="{
                                     'is-invalid':
@@ -591,15 +584,13 @@
                       <!-- Common Section : END -->
                       <!-- Additional Information : START -->
                       <div class="col-md-12 col-12">
-                        <div class="m-width-s">
+                        <div class="m-width-s cu-card">
+                          <div class="cu-head"><span class="cu-ico cu-ico--green"><i class="bx bx-note"></i></span><h5>Additional Information</h5><p>Anything else worth remembering.</p></div>
                           <div class="row">
                             <!-- additional_information : START -->
                             <div class="col-xs-12 col-md-12">
                               <div class="form-group">
-                                <label for="additional_information"
-                                  >Additional Information</label
-                                >
-                                <fieldset class="" style="position: relative">
+                              <fieldset class="" style="position: relative">
                                   <textarea
                                     id="additional_information"
                                     type="text"
@@ -635,11 +626,8 @@
                     </div>
 
                     <!-- row : end -->
-                    <div>
-                      <div class="card-header border-line-bottom-title">
-                        <h6 class="card-title">More Information</h6>
-                      </div>
-                    </div>
+                    <div class="m-width-s cu-card cu-card--more" v-if="hasOtherData">
+                    <div class="cu-head"><span class="cu-ico cu-ico--gray"><i class="bx bx-info-circle"></i></span><h5>More Information</h5><p>Extra details that came in with the lead.</p></div>
                     <!-- row : start -->
 
                     <!-- other Information : START -->
@@ -660,6 +648,7 @@
                       </template>
                     </div>
                     <!-- Other Information : END -->
+                    </div>
                   </div>
                 </form>
               </div>
@@ -671,6 +660,7 @@
   </div>
 </template>
 <script>
+import ZdSelect from "../../Common/ZdSelect.vue";
 import Toast from "../../../library/Toast";
 import DatePicker from "../../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
@@ -721,6 +711,7 @@ export default {
     },
   },
   components: {
+    "zd-select": ZdSelect,
     DatePicker,
     Inputmask,
     SuggestLocation,
@@ -760,6 +751,21 @@ export default {
         assignee: "",
       },
     };
+  },
+  computed: {
+    assigneeOptions() {
+      return (this.allUsers || []).map((u) => ({ value: u.user_id, label: u.name }));
+    },
+    /** the "More Information" card only shows when the lead brought some extra details */
+    hasOtherData() {
+      const data = this.form.other_data;
+      if (!data || typeof data !== "object") return false;
+      return Object.keys(data).some((key) => data[key] != null && data[key] !== "");
+    },
+    /** shimmer placeholders while an existing customer is being fetched */
+    showSkeleton() {
+      return !!this.loading && !!this.$route.params.id && this.$route.name == "customer-update";
+    },
   },
   methods: {
     formatHeader(text) {
@@ -820,12 +826,24 @@ export default {
 
           Event.fire("get_customer_phone", data.mobile);
           Event.fire("get_customer_email", data.email);
+          Event.fire("customer_header", {
+            first_name: data.first_name,
+            last_name: data.last_name,
+            company_name: data.company_name,
+            customer_type: data.customer_type,
+            city: data.city,
+            phone: data.phone,
+            mobile: data.mobile,
+            email: data.email,
+          });
 
           setTimeout(() => {
             vm.loading = false;
           }, 10);
         })
         .catch((e) => {
+          vm.loading = false;
+          Event.fire("customer_header", {});
           console.error("Could not load the customer", e);
           let error =
             "There were some errors in retrieving the customer details.";
@@ -893,6 +911,16 @@ export default {
 
           Event.fire("get_customer_phone", vm.form.mobile);
           Event.fire("get_customer_email", vm.form.email);
+          Event.fire("customer_header", {
+            first_name: vm.form.first_name,
+            last_name: vm.form.last_name,
+            company_name: vm.form.company_name,
+            customer_type: vm.form.customer_type,
+            city: vm.form.city,
+            phone: vm.form.phone,
+            mobile: vm.form.mobile,
+            email: vm.form.email,
+          });
 
           setTimeout(function () {
             Event.fire("save_complete", data);
@@ -993,4 +1021,86 @@ export default {
 input:read-only {
   background: #eee !important;
 }
+
+/* ===== Customer details form: same look as Create Lead / Deals (cards with icon headers, labels above 38px fields) ===== */
+#customer-create-section.cu-page {
+  --cu-border: #e6eaf0;
+  --cu-primary: #5a8dee;
+  padding: 12px 16px 90px;
+  background: #f5f7fb;
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+
+  /* the bootstrap row pulls itself 15px outward: cancel it so the cards sit exactly 16px from the edges, like the header */
+  .row.match-height { margin: 0; }
+  .row.match-height > [class*="col-"] { padding: 0; }
+  .card.shadow-none { background: transparent; border: 0; }
+  .card-body { padding: 0; }
+  .form-body > .row { margin: 0; }
+  .form-body > .row > [class*="col-"] { padding: 0; }
+
+  .cu-card {
+    max-width: none; margin: 0 0 12px; padding: 0 0 6px;
+    background: #fff; border: 1px solid var(--cu-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    > .row { max-width: none; margin: 0 10px; padding-top: 14px;
+      > [class*="col-"] { padding: 0 8px; } }
+    > .alert { margin: 12px 18px 0; }
+  }
+  .cu-head {
+    display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--cu-border);
+    h5 { margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; white-space: nowrap; }
+    p { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .cu-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
+    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
+    &--green { background: #e0f6e7; color: #1e8a43; } &--gray { background: #eef1f5; color: #475569; } }
+
+  .cu-label, .cu-card label:not(.custom-control-label):not(.form-check-label) { display: block; font-size: 14.12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #4b5563; margin: 0 0 5px; }
+  .cu-req { color: #c23434; }
+  .form-group { margin-bottom: 14px; }
+
+  .cu-card input:not([type="checkbox"]):not([type="radio"]):not(.mx-input),
+  .cu-card select, .cu-card .custom-select {
+    height: 38px; border: 1px solid var(--cu-border); border-radius: 9px; font-size: 14.63px; color: #1f2937; background-color: #fff; box-shadow: none; box-sizing: border-box;
+  }
+  /* custom chevron (no native appearance) so the list opens below the field, like the other pages */
+  .cu-card select, .cu-card .custom-select {
+    appearance: none; -webkit-appearance: none; padding-right: 36px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  }
+  .cu-card .zd-sel-btn { height: 38px; border: 1px solid var(--cu-border); border-radius: 9px; font-size: 14.63px; }
+  .cu-card textarea { min-height: 90px; border: 1px solid var(--cu-border); border-radius: 9px; font-size: 14.63px; box-shadow: none; }
+  .cu-card input:focus, .cu-card select:focus, .cu-card textarea:focus { border-color: var(--cu-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); outline: 0; }
+  .cu-card input.is-invalid, .cu-card .is-invalid { border-color: #ef4444; }
+  .cu-card fieldset { position: relative; }
+  .cu-card .mx-datepicker { width: 100%; }
+  .cu-card .mx-input { height: 38px !important; border: 1px solid var(--cu-border) !important; border-radius: 9px !important; font-size: 14.63px; box-shadow: none !important; }
+  .cu-card .v-select { margin-bottom: 14px; font-size: 14.63px; }
+  .cu-card .v-select .vs__dropdown-toggle, .cu-card .vs__dropdown-toggle { min-height: 38px; border: 1px solid var(--cu-border); border-radius: 9px; }
+  .cu-card .custom-switch { min-height: 38px; display: flex; align-items: center; }
+
+  .cu-card--more .col-12 { font-size: 14.13px; color: #334155; }
+  .cu-card--more .row { padding-bottom: 8px; }
+
+  @media (max-width: 767.98px) { padding: 10px 10px 90px; .cu-head p { display: none; } }
+}
+
+/* shimmer while the customer is loading */
+#customer-create-section.cu-page.is-loading {
+  .cu-card input, .cu-card select, .cu-card textarea, .cu-card .mx-input, .cu-card .custom-switch, .cu-card .vs__dropdown-toggle, .cu-card .custom-select, .cu-card .zd-sel-btn {
+    color: transparent !important;
+    border-color: transparent !important;
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;
+    background-size: 400% 100% !important;
+    animation: cu-shimmer 1.3s ease infinite;
+    pointer-events: none;
+    border-radius: 9px;
+  }
+  .cu-card .custom-switch { width: 56px; height: 28px; min-height: 0; margin-top: 4px; }
+  .cu-card .custom-switch * { visibility: hidden; }
+  .cu-card .form-control-position, .cu-card .mx-icon-calendar { visibility: hidden; }
+  .cu-card .mx-input::placeholder, .cu-card input::placeholder { color: transparent; }
+}
+@keyframes cu-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 </style>

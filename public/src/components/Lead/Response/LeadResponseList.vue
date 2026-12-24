@@ -2993,7 +2993,7 @@ export default {
       }
     }
     input:checked + .lr-switch-track {
-      background: var(--lr-primary);
+      background: #16a34a;
       &::after {
         transform: translateX(16px);
       }

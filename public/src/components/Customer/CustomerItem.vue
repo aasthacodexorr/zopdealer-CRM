@@ -1,5 +1,5 @@
 <template>
-  <tr :id="'customer_' + item.id" :class="{ 'is-selected': checkValue == '1' }">
+  <tr :id="'customer_' + item.id" :class="{ 'is-selected': checkValue == '1', 'row-last-viewed': isLastViewed }">
     <td class="lr-col-check" id="d-list">
       <label class="lr-custom-chk-container" @click.stop>
         <input
@@ -203,10 +203,22 @@ export default {
     allUsers: Array,
   },
   data() {
+    let lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_customer_last_viewed") || "";
+    } catch (e) {}
     return {
       checkValue: "0",
       components: components,
+      lastViewedId: lastViewed,
     };
+  },
+  mounted() {
+    if (this.isLastViewed) {
+      this.$nextTick(() => {
+        if (this.$el && this.$el.scrollIntoView) this.$el.scrollIntoView({ block: "center", behavior: "auto" });
+      });
+    }
   },
   watch: {
     childCheck: {
@@ -221,6 +233,9 @@ export default {
   computed: {
     ...mapGetters("customer", ["getIds"]),
     ...mapGetters("customerView", ["list"]),
+    isLastViewed() {
+      return this.lastViewedId !== "" && String(this.item.id) === String(this.lastViewedId);
+    },
     firstVisibleHeader() {
       const first = this.list.find((element) => element.visibility == "1");
       return first ? first.header : "";

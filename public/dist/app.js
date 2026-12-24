@@ -1669,13 +1669,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../library/Toast */ "./public/src/library/Toast.js");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var vue_select__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue-select */ "./public/src/components/Common/VSelectAdapter.vue");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Common/DatePickerAdapter.vue */ "./public/src/components/Common/DatePickerAdapter.vue");
-/* harmony import */ var vue_datepicker_next_index_css__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vue-datepicker-next/index.css */ "./node_modules/vue-datepicker-next/index.css");
-/* harmony import */ var _mixins_activity__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../mixins/activity */ "./public/src/mixins/activity.js");
+/* harmony import */ var _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Common/ZdSelect.vue */ "./public/src/components/Common/ZdSelect.vue");
+/* harmony import */ var vue_datepicker_next_index_css__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! vue-datepicker-next/index.css */ "./node_modules/vue-datepicker-next/index.css");
+/* harmony import */ var _mixins_activity__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../mixins/activity */ "./public/src/mixins/activity.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
@@ -1692,6 +1693,7 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+
 
 
 
@@ -1739,8 +1741,9 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       }
     };
   },
-  mixins: [_mixins_activity__WEBPACK_IMPORTED_MODULE_5__["default"]],
+  mixins: [_mixins_activity__WEBPACK_IMPORTED_MODULE_6__["default"]],
   components: {
+    "zd-select": _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
     DatePicker: _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
     "v-select": vue_select__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
@@ -1771,7 +1774,49 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
     },
     activitiesMapper: function activitiesMapper() {}
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapGetters)("users", ["allUsers"])), (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapGetters)("calendarView", ["getViewId", "getEntities", "getLoadState", "getFilters", "getActivityTypes", "getStatuses", "getPriorities", "getModules", "getFilterFlag", "getNotificationMethods", "getAppointmentMethods", "getLogMethods"])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread({
+    assigneeOptions: function assigneeOptions() {
+      return (this.allUsers || []).map(function (u) {
+        return {
+          value: u.user_id,
+          label: u.name
+        };
+      });
+    },
+    methodOptions: function methodOptions() {
+      var _this = this;
+      return (this.activityMethodTypes || []).map(function (t) {
+        return {
+          value: t,
+          label: _this.humanize(t)
+        };
+      });
+    },
+    notifyOptions: function notifyOptions() {
+      return [{
+        value: "10",
+        label: "Before 10 Mins"
+      }, {
+        value: "15",
+        label: "Before 15 Mins"
+      }, {
+        value: "30",
+        label: "Before 30 Mins"
+      }, {
+        value: "45",
+        label: "Before 45 Mins"
+      }, {
+        value: "60",
+        label: "Before 60 Mins"
+      }, {
+        value: "at",
+        label: "At"
+      }, {
+        value: "other",
+        label: "Other"
+      }];
+    }
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapGetters)("users", ["allUsers"])), (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapGetters)("calendarView", ["getViewId", "getEntities", "getLoadState", "getFilters", "getActivityTypes", "getStatuses", "getPriorities", "getModules", "getFilterFlag", "getNotificationMethods", "getAppointmentMethods", "getLogMethods"])), {}, {
     dateTimeChecker: function dateTimeChecker() {
       var start_date = moment__WEBPACK_IMPORTED_MODULE_2___default()(this.form.start_date, "MM/DD/YYYY HH:mm");
       var end_date = moment__WEBPACK_IMPORTED_MODULE_2___default()(this.form.end_date, "MM/DD/YYYY HH:mm");
@@ -1808,7 +1853,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       return this.form.activity_type == "Task" ? true : false;
     },
     /** Types shown as filter chips: configured types plus any present in the data */activityTypeFilters: function activityTypeFilters() {
-      var _this = this;
+      var _this2 = this;
       var types = _toConsumableArray(this.getActivityTypes || []);
       this.activities.forEach(function (activity) {
         if (activity.activity_type && !types.includes(activity.activity_type)) {
@@ -1816,13 +1861,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
         }
       });
       return types.filter(function (type) {
-        return _this.countByType(type) > 0;
+        return _this2.countByType(type) > 0;
       });
     },
     filteredActivities: function filteredActivities() {
-      var _this2 = this;
+      var _this3 = this;
       return this.type_filter === "" ? this.activities : this.activities.filter(function (activity) {
-        return activity.activity_type === _this2.type_filter;
+        return activity.activity_type === _this3.type_filter;
       });
     },
     upcomingCount: function upcomingCount() {
@@ -1869,7 +1914,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       }
     }
   }),
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapActions)("users", ["getAllUsers"])), (0,vuex__WEBPACK_IMPORTED_MODULE_6__.mapActions)("calendarView", ["commitOnlyEntities", "commitTodayCount", "getSetUpAttributes"])), {}, {
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapActions)("users", ["getAllUsers"])), (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapActions)("calendarView", ["commitOnlyEntities", "commitTodayCount", "getSetUpAttributes"])), {}, {
     countByType: function countByType(type) {
       return this.activities.filter(function (activity) {
         return activity.activity_type === type;
@@ -1986,7 +2031,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       return this.$helpers.changeUTCtoLocalDate(date, "MM/DD/YYYY hh:mm:ss A", this.timeZoneName);
     },
     save: function save() {
-      var _this3 = this;
+      var _this4 = this;
       var vm = this;
       this.errors = [];
       var formData = new FormData();
@@ -2033,7 +2078,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
         toast.success(data.success);
         toast.close();
         vm.commitOnlyEntities();
-        vm.commitTodayCount(_this3.app_metadata.id);
+        vm.commitTodayCount(_this4.app_metadata.id);
       })["catch"](function (error) {
         var update_request = !isNaN(vm.activity_id) && vm.activity_id != null;
         var error_message = update_request ? "There were errors while updating the activity details." : "There were some errors while adding activity details.";
@@ -2062,14 +2107,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
     },
     openActivity: function openActivity(id) {
       var _arguments = arguments,
-        _this4 = this;
+        _this5 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var override_date, vm;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.n) {
             case 0:
               override_date = _arguments.length > 1 && _arguments[1] !== undefined ? _arguments[1] : true;
-              vm = _this4;
+              vm = _this5;
               _context.n = 1;
               return axios({
                 method: "get",
@@ -2086,14 +2131,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
                     vm.form[key] = data[key];
                   }
                 }
-                _this4.form.notification_method = [];
-                if (_this4.$helpers.isValidJsonString(data.notification_method)) {
-                  _this4.form.notification_method = JSON.parse(data.notification_method);
+                _this5.form.notification_method = [];
+                if (_this5.$helpers.isValidJsonString(data.notification_method)) {
+                  _this5.form.notification_method = JSON.parse(data.notification_method);
                 }
                 if (override_date) {
-                  vm.form.start_date = _this4.$helpers.changeUTCtoLocalDate(data.start_date, "MM/DD/YYYY HH:mm", _this4.timeZoneName);
-                  vm.form.end_date = _this4.$helpers.changeUTCtoLocalDate(data.end_date, "MM/DD/YYYY HH:mm", _this4.timeZoneName);
-                  vm.form.notification_date = _this4.$helpers.changeUTCtoLocalDate(data.notification_date, "MM/DD/YYYY HH:mm", _this4.timeZoneName);
+                  vm.form.start_date = _this5.$helpers.changeUTCtoLocalDate(data.start_date, "MM/DD/YYYY HH:mm", _this5.timeZoneName);
+                  vm.form.end_date = _this5.$helpers.changeUTCtoLocalDate(data.end_date, "MM/DD/YYYY HH:mm", _this5.timeZoneName);
+                  vm.form.notification_date = _this5.$helpers.changeUTCtoLocalDate(data.notification_date, "MM/DD/YYYY HH:mm", _this5.timeZoneName);
                 }
                 vm.activity_id = data.id;
                 jQuery("#genericActivityModel").modal("show");
@@ -2110,13 +2155,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       }))();
     },
     deleteActivity: function deleteActivity(id) {
-      var _this5 = this;
+      var _this6 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var vm, toast;
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.n) {
             case 0:
-              vm = _this5;
+              vm = _this6;
               toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"]("Deleting activity ...");
               toast.fire();
               _context2.n = 1;
@@ -2132,7 +2177,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
                 toast.close();
                 vm.fetchAllActivities();
                 vm.commitOnlyEntities();
-                vm.commitTodayCount(_this5.app_metadata.id);
+                vm.commitTodayCount(_this6.app_metadata.id);
               })["catch"](function (_ref4) {
                 var response = _ref4.response;
                 toast.fail(response.data);
@@ -2145,7 +2190,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       }))();
     },
     fetchAllActivities: function fetchAllActivities() {
-      var _this6 = this;
+      var _this7 = this;
       axios({
         method: "get",
         headers: {
@@ -2153,8 +2198,8 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
         },
         url: window.location.origin + "/api/business/activities?paginate=false&column=start_date&order=DESC&zm_module[]=".concat(this.module, "&zm_module_id[]=").concat(this.id)
       }).then(function (response) {
-        _this6.activities = response.data.activity_listing;
-        Event.fire("activity_count", _this6.activities.length);
+        _this7.activities = response.data.activity_listing;
+        Event.fire("activity_count", _this7.activities.length);
       });
     },
     notificationChange: function notificationChange() {
@@ -6594,10 +6639,26 @@ var components = {
     allUsers: Array
   },
   data: function data() {
+    var lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_customer_last_viewed") || "";
+    } catch (e) {}
     return {
       checkValue: "0",
-      components: components
+      components: components,
+      lastViewedId: lastViewed
     };
+  },
+  mounted: function mounted() {
+    var _this = this;
+    if (this.isLastViewed) {
+      this.$nextTick(function () {
+        if (_this.$el && _this.$el.scrollIntoView) _this.$el.scrollIntoView({
+          block: "center",
+          behavior: "auto"
+        });
+      });
+    }
   },
   watch: {
     childCheck: {
@@ -6610,6 +6671,9 @@ var components = {
     }
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)("customer", ["getIds"])), (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)("customerView", ["list"])), {}, {
+    isLastViewed: function isLastViewed() {
+      return this.lastViewedId !== "" && String(this.item.id) === String(this.lastViewedId);
+    },
     firstVisibleHeader: function firstVisibleHeader() {
       var first = this.list.find(function (element) {
         return element.visibility == "1";
@@ -6793,32 +6857,14 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
   mounted: function mounted() {
     var _this = this;
     return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-      var rows, input;
+      var input;
       return _regenerator().w(function (_context) {
         while (1) switch (_context.n) {
           case 0:
             _context.n = 1;
             return _this.getAllUsers();
           case 1:
-            if (!Number.isInteger(parseInt(_this.getCurrentEntity))) {
-              _context.n = 3;
-              break;
-            }
-            rows = document.querySelector("#customer_" + _this.getCurrentEntity);
-            if (rows) {
-              _context.n = 2;
-              break;
-            }
-            return _context.a(2);
-          case 2:
-            // line is zero-based
-            // line is the row number that you want to see into view after scroll
-            rows.style.background = "#eff6ff";
-            rows.scrollIntoView({
-              behavior: "smooth",
-              block: "center"
-            });
-          case 3:
+            // the row of the customer we came back from is highlighted by CustomerItem (row-last-viewed)
             input = document.getElementById("searchText");
             input.addEventListener("keydown", function (event) {
               if (event.keyCode === 13) {
@@ -6826,7 +6872,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
                 this.searchAction();
               }
             });
-          case 4:
+          case 2:
             return _context.a(2);
         }
       }, _callee);
@@ -7143,10 +7189,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../library/Toast */ "./public/src/library/Toast.js");
-/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! inputmask */ "./node_modules/inputmask/index.js");
-/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(inputmask__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../WebComponents/SuggestLocation.vue */ "./public/src/components/WebComponents/SuggestLocation.vue");
+/* harmony import */ var _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Common/ZdSelect.vue */ "./public/src/components/Common/ZdSelect.vue");
+/* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../library/Toast */ "./public/src/library/Toast.js");
+/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! inputmask */ "./node_modules/inputmask/index.js");
+/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(inputmask__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../WebComponents/SuggestLocation.vue */ "./public/src/components/WebComponents/SuggestLocation.vue");
+
 
 
 
@@ -7176,8 +7224,9 @@ __webpack_require__.r(__webpack_exports__);
   },
   name: "CreditApplication",
   components: {
-    Inputmask: (inputmask__WEBPACK_IMPORTED_MODULE_1___default()),
-    SuggestLocation: _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+    "zd-select": _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
+    Inputmask: (inputmask__WEBPACK_IMPORTED_MODULE_2___default()),
+    SuggestLocation: _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
   },
   data: function data() {
     return {
@@ -7352,7 +7401,7 @@ __webpack_require__.r(__webpack_exports__);
 
       //message during request
       var request_message = update_request ? "Updating customer credit application ..." : "Creating new customer credit application ...";
-      var toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](request_message);
+      var toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_1__["default"](request_message);
       toast.fire();
       axios({
         method: "post",
@@ -7427,7 +7476,7 @@ __webpack_require__.r(__webpack_exports__);
     Event.listen("save_credit_application", function (data) {
       vm.save();
     });
-    inputmask__WEBPACK_IMPORTED_MODULE_1___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_2___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7435,7 +7484,7 @@ __webpack_require__.r(__webpack_exports__);
         return pastedValue.replace(/\D/g, "");
       }
     }).mask(document.getElementById("accountant_phone"));
-    inputmask__WEBPACK_IMPORTED_MODULE_1___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_2___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7443,7 +7492,7 @@ __webpack_require__.r(__webpack_exports__);
         return pastedValue.replace(/\D/g, "");
       }
     }).mask(document.getElementById("officer_phone"));
-    inputmask__WEBPACK_IMPORTED_MODULE_1___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_2___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7451,7 +7500,7 @@ __webpack_require__.r(__webpack_exports__);
         return pastedValue.replace(/\D/g, "");
       }
     }).mask(document.getElementById("bank_phone"));
-    inputmask__WEBPACK_IMPORTED_MODULE_1___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_2___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7459,7 +7508,7 @@ __webpack_require__.r(__webpack_exports__);
         return pastedValue.replace(/\D/g, "");
       }
     }).mask(document.getElementById("employer_work_phone"));
-    inputmask__WEBPACK_IMPORTED_MODULE_1___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_2___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7542,17 +7591,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../library/Toast */ "./public/src/library/Toast.js");
-/* harmony import */ var _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../Common/DatePickerAdapter.vue */ "./public/src/components/Common/DatePickerAdapter.vue");
-/* harmony import */ var vue_datepicker_next_index_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! vue-datepicker-next/index.css */ "./node_modules/vue-datepicker-next/index.css");
-/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! inputmask */ "./node_modules/inputmask/index.js");
-/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(inputmask__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../WebComponents/SuggestLocation.vue */ "./public/src/components/WebComponents/SuggestLocation.vue");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+/* harmony import */ var _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../Common/ZdSelect.vue */ "./public/src/components/Common/ZdSelect.vue");
+/* harmony import */ var _library_Toast__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../library/Toast */ "./public/src/library/Toast.js");
+/* harmony import */ var _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../Common/DatePickerAdapter.vue */ "./public/src/components/Common/DatePickerAdapter.vue");
+/* harmony import */ var vue_datepicker_next_index_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vue-datepicker-next/index.css */ "./node_modules/vue-datepicker-next/index.css");
+/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! inputmask */ "./node_modules/inputmask/index.js");
+/* harmony import */ var inputmask__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(inputmask__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../WebComponents/SuggestLocation.vue */ "./public/src/components/WebComponents/SuggestLocation.vue");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+
 
 
 
@@ -7599,9 +7650,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   components: {
-    DatePicker: _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
-    Inputmask: (inputmask__WEBPACK_IMPORTED_MODULE_3___default()),
-    SuggestLocation: _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    "zd-select": _Common_ZdSelect_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
+    DatePicker: _Common_DatePickerAdapter_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    Inputmask: (inputmask__WEBPACK_IMPORTED_MODULE_4___default()),
+    SuggestLocation: _WebComponents_SuggestLocation_vue__WEBPACK_IMPORTED_MODULE_5__["default"]
   },
   data: function data() {
     return {
@@ -7638,6 +7690,26 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         assignee: ""
       }
     };
+  },
+  computed: {
+    assigneeOptions: function assigneeOptions() {
+      return (this.allUsers || []).map(function (u) {
+        return {
+          value: u.user_id,
+          label: u.name
+        };
+      });
+    },
+    /** the "More Information" card only shows when the lead brought some extra details */hasOtherData: function hasOtherData() {
+      var data = this.form.other_data;
+      if (!data || _typeof(data) !== "object") return false;
+      return Object.keys(data).some(function (key) {
+        return data[key] != null && data[key] !== "";
+      });
+    },
+    /** shimmer placeholders while an existing customer is being fetched */showSkeleton: function showSkeleton() {
+      return !!this.loading && !!this.$route.params.id && this.$route.name == "customer-update";
+    }
   },
   methods: {
     formatHeader: function formatHeader(text) {
@@ -7700,13 +7772,25 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 _this.show_alert = false;
                 Event.fire("get_customer_phone", data.mobile);
                 Event.fire("get_customer_email", data.email);
+                Event.fire("customer_header", {
+                  first_name: data.first_name,
+                  last_name: data.last_name,
+                  company_name: data.company_name,
+                  customer_type: data.customer_type,
+                  city: data.city,
+                  phone: data.phone,
+                  mobile: data.mobile,
+                  email: data.email
+                });
                 setTimeout(function () {
                   vm.loading = false;
                 }, 10);
               })["catch"](function (e) {
+                vm.loading = false;
+                Event.fire("customer_header", {});
                 console.error("Could not load the customer", e);
                 var error = "There were some errors in retrieving the customer details.";
-                var toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](error);
+                var toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_1__["default"](error);
                 toast.fire();
                 toast.fail(error);
                 toast.close();
@@ -7746,7 +7830,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 
               //message during request
               request_message = update_request ? "Updating customer details ..." : "Creating new customer ...";
-              toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_0__["default"](request_message);
+              toast = new _library_Toast__WEBPACK_IMPORTED_MODULE_1__["default"](request_message);
               toast.fire();
               _context2.n = 1;
               return axios({
@@ -7764,6 +7848,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 vm.show_alert = false;
                 Event.fire("get_customer_phone", vm.form.mobile);
                 Event.fire("get_customer_email", vm.form.email);
+                Event.fire("customer_header", {
+                  first_name: vm.form.first_name,
+                  last_name: vm.form.last_name,
+                  company_name: vm.form.company_name,
+                  customer_type: vm.form.customer_type,
+                  city: vm.form.city,
+                  phone: vm.form.phone,
+                  mobile: vm.form.mobile,
+                  email: vm.form.email
+                });
                 setTimeout(function () {
                   Event.fire("save_complete", data);
                 }, 500);
@@ -7816,7 +7910,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     };
     setDatePlaceholders();
     window.addEventListener("load", setDatePlaceholders);
-    inputmask__WEBPACK_IMPORTED_MODULE_3___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_4___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7824,7 +7918,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return pastedValue.replace(/\D/g, "");
       }
     }).mask(document.getElementById("phone"));
-    inputmask__WEBPACK_IMPORTED_MODULE_3___default()({
+    inputmask__WEBPACK_IMPORTED_MODULE_4___default()({
       mask: "(999) 999-9999",
       autoUnmask: true,
       onBeforePaste: function onBeforePaste(pastedValue, opts) {
@@ -7877,7 +7971,8 @@ var moment = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js"
   name: "CustomerDeal",
   data: function data() {
     return {
-      deals: []
+      deals: [],
+      loaded: false
     };
   },
   computed: {
@@ -7919,7 +8014,7 @@ var moment = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js"
             var element = deal['inventories'][key];
             if (element.hasOwnProperty('details')) {
               var inventory = element['details'];
-              markup += "<h6\" >".concat(inventory['year'], " ").concat(inventory['make'], " ").concat(inventory['model'], " </h6>\n             <i style=\"position:relative;top:0.1em;\" class=\"bx-info-circle bx\" title=\"VIN \n").concat(inventory['vin'], " \nStock No \n").concat(inventory['stock_no'], "\"></i>");
+              markup += "<h6 class=\"cd-veh\">".concat(inventory['year'], " ").concat(inventory['make'], " ").concat(inventory['model'], " </h6>\n             <i style=\"position:relative;top:0.1em;\" class=\"bx-info-circle bx\" title=\"VIN \n").concat(inventory['vin'], " \nStock No \n").concat(inventory['stock_no'], "\"></i>");
             }
           }
         }
@@ -7951,9 +8046,11 @@ var moment = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js"
       }).then(function (_ref) {
         var data = _ref.data;
         _this.deals = data.deals;
+        _this.loaded = true;
         Event.fire("deal_count", _this.deals.length);
       })["catch"](function (_ref2) {
         var response = _ref2.response;
+        _this.loaded = true;
         console.log(response);
       });
     }
@@ -8210,7 +8307,18 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
       phone: null,
       email: null,
       customer_id: null,
-      activity_count: 0
+      activity_count: 0,
+      header: {
+        first_name: '',
+        last_name: '',
+        company_name: '',
+        customer_type: 0,
+        city: '',
+        phone: '',
+        mobile: '',
+        email: '',
+        loaded: false
+      }
     };
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)("customerView", ["list", "getViewId", "getViewTitle", "getEntities", "getPager", "getSortColumn", "getLoadState", "getEntitiesCount", "getCurrentPage", "getCurrentEntity", "getSearchString", "getSearch"])), (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)("users", ["allUsers"])), {}, {
@@ -8219,6 +8327,28 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
     },
     viewKey: function viewKey() {
       return this.$route.params.id && this.$route.name == "customer-update" ? "customer-update" : "customer-create";
+    },
+    headerName: function headerName() {
+      var h = this.header;
+      var person = [h.first_name, h.last_name].filter(function (x) {
+        return x;
+      }).join(" ");
+      var name = parseInt(h.customer_type) == 1 ? h.company_name || person : person || h.company_name;
+      return name || "Customer";
+    },
+    headerInitials: function headerInitials() {
+      var h = this.header;
+      var first = parseInt(h.customer_type) == 1 ? h.company_name : h.first_name;
+      var second = parseInt(h.customer_type) == 1 ? "" : h.last_name;
+      var letters = ((first || "").trim().charAt(0) + (second || "").trim().charAt(0)).toUpperCase();
+      return letters || (this.headerName || "?").charAt(0).toUpperCase();
+    },
+    headerPhoneRaw: function headerPhoneRaw() {
+      return String(this.header.phone || this.header.mobile || "").replace(/[^\d+]/g, "");
+    },
+    headerPhone: function headerPhone() {
+      var raw = this.header.phone || this.header.mobile;
+      return raw ? this.$helpers.formatPhoneNumber("".concat(raw)) : "";
     },
     tabTitle: function tabTitle() {
       return this.$route.params.id && this.$route.name == "customer-update" ? "Update" : "Create";
@@ -8288,6 +8418,13 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
   mounted: function mounted() {
     var _this2 = this;
     var vm = this;
+
+    // the customers list highlights this customer's row when the user comes back to it
+    if (this.$route.params.id) {
+      try {
+        sessionStorage.setItem("zd_customer_last_viewed", String(this.$route.params.id));
+      } catch (e) {}
+    }
     if (this.updateView) {
       this.commitCurrentEntity(this.$route.params.id);
       this.customer_id = this.$route.params.id;
@@ -8338,6 +8475,11 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
     Event.listen("get_customer_email", function (data) {
       vm.$data.email = data;
     });
+    Event.listen("customer_header", function (data) {
+      vm.header = Object.assign({}, vm.header, data || {}, {
+        loaded: true
+      });
+    });
     Event.listen("activity_count", function (data) {
       vm.$data.activity_count = data;
     });
@@ -8349,6 +8491,7 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
     Event.vue.$off("change_customer", null);
     Event.vue.$off("customer_load", null);
     Event.vue.$off("save_credit_application", null);
+    Event.vue.$off("customer_header", null);
   }
 });
 
@@ -87168,135 +87311,126 @@ var _hoisted_52 = {
 var _hoisted_53 = {
   "class": "ac-select-wrap"
 };
-var _hoisted_54 = ["title"];
-var _hoisted_55 = {
-  value: "",
-  selected: "",
-  disabled: ""
-};
-var _hoisted_56 = ["value"];
-var _hoisted_57 = {
+var _hoisted_54 = {
   "class": "ac-row"
+};
+var _hoisted_55 = {
+  "class": "ac-field"
+};
+var _hoisted_56 = {
+  "class": "ac-label",
+  "for": "start_date"
+};
+var _hoisted_57 = {
+  key: 0,
+  id: "start_date-error",
+  "class": "ac-error"
 };
 var _hoisted_58 = {
   "class": "ac-field"
 };
 var _hoisted_59 = {
-  "class": "ac-label",
-  "for": "start_date"
-};
-var _hoisted_60 = {
-  key: 0,
-  id: "start_date-error",
-  "class": "ac-error"
-};
-var _hoisted_61 = {
-  "class": "ac-field"
-};
-var _hoisted_62 = {
   key: 0,
   id: "end_date-error",
   "class": "ac-error"
 };
-var _hoisted_63 = {
+var _hoisted_60 = {
   "class": "ac-field mb-0"
 };
-var _hoisted_64 = ["title"];
-var _hoisted_65 = {
+var _hoisted_61 = ["title"];
+var _hoisted_62 = {
   key: 0,
   "class": "ac-error"
 };
-var _hoisted_66 = {
+var _hoisted_63 = {
   "class": "ac-form-side"
 };
-var _hoisted_67 = {
+var _hoisted_64 = {
   "class": "ac-field"
 };
-var _hoisted_68 = ["value"];
-var _hoisted_69 = {
+var _hoisted_65 = {
   key: 0,
   id: "status-error",
   "class": "ac-error"
 };
-var _hoisted_70 = {
+var _hoisted_66 = {
   "class": "ac-field"
 };
-var _hoisted_71 = {
+var _hoisted_67 = {
   "class": "ac-priority-picker",
   role: "radiogroup",
   "aria-label": "Priority"
 };
-var _hoisted_72 = ["aria-checked", "onClick"];
-var _hoisted_73 = ["value"];
-var _hoisted_74 = {
+var _hoisted_68 = ["aria-checked", "onClick"];
+var _hoisted_69 = ["value"];
+var _hoisted_70 = {
   key: 0,
   id: "priority-error",
   "class": "ac-error"
 };
-var _hoisted_75 = {
+var _hoisted_71 = {
   "class": "ac-field"
 };
-var _hoisted_76 = ["value", "textContent"];
-var _hoisted_77 = {
+var _hoisted_72 = {
   key: 0,
   id: "assignee-error",
   "class": "ac-error"
 };
-var _hoisted_78 = {
+var _hoisted_73 = {
   "class": "ac-toggle",
   "for": "isPrivate"
 };
-var _hoisted_79 = {
+var _hoisted_74 = {
   "class": "ac-switch"
 };
-var _hoisted_80 = {
+var _hoisted_75 = {
   "class": "ac-toggle",
   "for": "notifySwitch"
 };
-var _hoisted_81 = {
+var _hoisted_76 = {
   "class": "ac-switch"
 };
-var _hoisted_82 = {
+var _hoisted_77 = {
   "class": "ac-toggle",
   "for": "allDay"
 };
-var _hoisted_83 = {
+var _hoisted_78 = {
   "class": "ac-switch"
 };
-var _hoisted_84 = {
+var _hoisted_79 = {
   "class": "ac-reminder"
 };
-var _hoisted_85 = {
+var _hoisted_80 = {
   "class": "ac-field"
 };
-var _hoisted_86 = ["title"];
-var _hoisted_87 = {
+var _hoisted_81 = {
   "class": "ac-field"
 };
-var _hoisted_88 = {
+var _hoisted_82 = {
   key: 0,
   id: "notification_date-error",
   "class": "ac-error"
 };
-var _hoisted_89 = {
+var _hoisted_83 = {
   "class": "ac-field mb-0"
 };
-var _hoisted_90 = {
+var _hoisted_84 = {
   key: 0,
   id: "notification_method-error",
   "class": "ac-error"
 };
-var _hoisted_91 = {
+var _hoisted_85 = {
   "class": "ac-modal-footer"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
+  var _component_zd_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("zd-select");
   var _component_date_picker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("date-picker");
   var _component_v_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("v-select");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Header : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Header : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "ac-title"
   }, "Activities", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activities.length) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activities.length == 1 ? "activity" : "activities") + " ", 1 /* TEXT */), $options.upcomingCount > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" · " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.upcomingCount) + " upcoming", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" · " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.upcomingCount) + " upcoming", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "data-toggle": "modal",
     "data-target": "#genericActivityModel",
@@ -87311,7 +87445,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[0] || (_cache[0] = function ($event) {
       return $data.type_filter = '';
     })
-  }, [_cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" All ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activities.length), 1 /* TEXT */)], 2 /* CLASS */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.activityTypeFilters, function (type) {
+  }, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" All ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activities.length), 1 /* TEXT */)], 2 /* CLASS */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.activityTypeFilters, function (type) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
       type: "button",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["ac-filter-chip", {
@@ -87345,7 +87479,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(activity.status), 11 /* TEXT, CLASS, PROPS */, _hoisted_17), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["ac-priority", $options.changePriorityClass(activity.priority)]),
       title: 'Priority - ' + activity.priority
-    }, [_cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [_cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bxs-flag-alt"
     }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(activity.priority), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_18)])]), $options.showDeleteUpdateButtons(activity.assignee) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
@@ -87354,7 +87488,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
         return $options.openActivity(activity.id);
       }, ["prevent"])
-    }, _toConsumableArray(_cache[31] || (_cache[31] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, _toConsumableArray(_cache[29] || (_cache[29] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-edit-alt"
     }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_20), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
       type: "button",
@@ -87363,22 +87497,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function ($event) {
         return $options.deleteActivity(activity.id);
       }, ["prevent"])
-    }, _toConsumableArray(_cache[32] || (_cache[32] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, _toConsumableArray(_cache[30] || (_cache[30] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-trash"
     }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_21)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), activity.description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", {
       key: 0,
       title: activity.description,
       "class": "ac-item-desc"
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate(activity.description, 250)), 9 /* TEXT, PROPS */, _hoisted_22)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_24, [_cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(_ctx.$helpers.truncate(activity.description, 250)), 9 /* TEXT, PROPS */, _hoisted_22)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_24, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-time-five"
     }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.activityData(activity.start_date)) + " ", 1 /* TEXT */), $options.relativeTime(activity.start_date) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_25, "· " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.relativeTime(activity.start_date)), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_27, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.initialsFor($options.activityAuthor(activity.assignee))), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.activityAuthor(activity.assignee) || "Unassigned"), 1 /* TEXT */)])])])], 2 /* CLASS */);
   }), 128 /* KEYED_FRAGMENT */))])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 2
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Timeline : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [_cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Timeline : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [_cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-empty-icon"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar-check"
-  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.type_filter ? "No " + $options.pluralType($data.type_filter).toLowerCase() + " yet" : "No activities yet"), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_30, " Schedule a task, book an appointment or log a call to keep track of this " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(String($props.module).toLowerCase()) + ". ", 1 /* TEXT */), _cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  })], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.type_filter ? "No " + $options.pluralType($data.type_filter).toLowerCase() + " yet" : "No activities yet"), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_30, " Schedule a task, book an appointment or log a call to keep track of this " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(String($props.module).toLowerCase()) + ". ", 1 /* TEXT */), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "data-toggle": "modal",
     "data-target": "#genericActivityModel",
@@ -87396,7 +87530,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["ac-modal-icon", $options.typeColorClass($data.form.activity_type)])
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["bx", $options.changeIconClass($data.form.activity_type) || 'bx-task'])
-  }, null, 2 /* CLASS */)], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.modalTitle), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activity_id === null ? "Plan what happens next with this " + String($props.module).toLowerCase() + "." : "Update the details of this activity."), 1 /* TEXT */)])]), _cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 2 /* CLASS */)], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_36, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.modalTitle), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_37, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activity_id === null ? "Plan what happens next with this " + String($props.module).toLowerCase() + "." : "Update the details of this activity."), 1 /* TEXT */)])]), _cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     id: "genericActivityModelClose",
     "class": "ac-close",
@@ -87405,8 +87539,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-x"
   })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Main column : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [_cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    onSubmit: _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["prevent"]))
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Main column : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [_cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "activity_type"
   }, "Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getActivityTypes, function (activity) {
@@ -87436,7 +87570,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     id: "activity_type",
     tabindex: "-1",
     "aria-hidden": "true"
-  }, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     value: "",
     disabled: ""
   }, "Type", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getActivityTypes, function (activity) {
@@ -87444,7 +87578,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       value: activity,
       key: activity
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(activity), 9 /* TEXT, PROPS */, _hoisted_45);
-  }), 128 /* KEYED_FRAGMENT */))], 10 /* CLASS, PROPS */, _hoisted_44), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.activity_type]]), $data.errors.activity_type ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.activity_type), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }), 128 /* KEYED_FRAGMENT */))], 10 /* CLASS, PROPS */, _hoisted_44), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.activity_type]]), $data.errors.activity_type ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.activity_type), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "activity_title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Title "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -87463,26 +87597,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     placeholder: "e.g. Follow up on financing options",
     id: "activity_title"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.title]]), $data.errors.title ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.title), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" title : END "), $data.form.is_private === '0' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_50, _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.title]]), $data.errors.title ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.title), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" title : END "), $data.form.is_private === '0' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_50, _toConsumableArray(_cache[38] || (_cache[38] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-group"
-  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" This task can be viewed and modified by other team members. ", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" activity_method : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.activityMethodLabel), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["custom-select form-control ac-input", {
-      'is-invalid': $data.errors.hasOwnProperty('activity_method')
-    }]),
-    onKeyup: _cache[4] || (_cache[4] = function ($event) {
-      return delete $data.errors.activity_method;
-    }),
-    title: $data.errors.activity_method,
-    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" This task can be viewed and modified by other team members. ", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" activity_method : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.activityMethodLabel), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
+    id: "activity_method",
+    modelValue: $data.form.activity_method,
+    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $data.form.activity_method = $event;
     }),
-    id: "activity_method"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", _hoisted_55, " Select " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.activityMethodLabel.toLowerCase()), 1 /* TEXT */), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.activityMethodTypes, function (type) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      value: type,
-      key: type
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.humanize(type)), 9 /* TEXT, PROPS */, _hoisted_56);
-  }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_54), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.activity_method]])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.isTask]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" activity_method : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dates : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" start_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.isTask ? "Due Date" : "Start Date"), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    placeholder: 'Select ' + $options.activityMethodLabel.toLowerCase(),
+    options: $options.methodOptions,
+    onChange: _cache[5] || (_cache[5] = function ($event) {
+      return delete $data.errors.activity_method;
+    })
+  }, null, 8 /* PROPS */, ["modelValue", "placeholder", "options"])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.isTask]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" activity_method : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dates : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" start_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.isTask ? "Due Date" : "Start Date"), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
     format: 'MM/DD/YYYY HH:mm',
     "value-type": 'MM/DD/YYYY HH:mm',
     "minute-step": 5,
@@ -87501,7 +87629,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.start_date;
     }),
     title: $data.errors.start_date
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.start_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_60, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.start_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" start_date : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.start_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_57, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.start_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" start_date : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "end_date"
   }, "End Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
@@ -87523,7 +87651,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.end_date;
     }),
     title: $data.errors.end_date
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.end_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_62, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.end_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.isTask]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end_date : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dates : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" description : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.end_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.end_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$options.isTask]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" end_date : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dates : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" description : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [_cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "activity_description"
   }, "Description", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
@@ -87541,30 +87669,23 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     placeholder: "Add notes, talking points or next steps...",
     id: "activity_description"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_64), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.description]]), $data.errors.description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.description), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" description : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Main column : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Side column : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("aside", _hoisted_66, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.description]]), $data.errors.description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_62, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.description), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" description : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Main column : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Side column : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("aside", _hoisted_63, [_cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "ac-side-heading"
-  }, "Details", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, "Details", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "status"
-  }, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "status",
-    "class": "custom-select ac-input",
-    name: "status",
+    modelValue: $data.form.status,
     "onUpdate:modelValue": _cache[12] || (_cache[12] = function ($event) {
       return $data.form.status = $event;
-    })
-  }, [_cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    disabled: "",
-    value: ""
-  }, "Select status", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getStatuses, function (status) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      value: status,
-      key: status
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(status), 9 /* TEXT, PROPS */, _hoisted_68);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.status]]), $data.errors.status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.status), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" priority : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [_cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }),
+    placeholder: "Select status",
+    options: _ctx.getStatuses
+  }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors.status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.status), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" priority : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "priority"
-  }, "Priority", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.orderedPriorities, function (priority) {
+  }, "Priority", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.orderedPriorities, function (priority) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
       type: "button",
       key: 'prio_' + priority,
@@ -87576,9 +87697,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return $data.form.priority = priority;
       }
-    }, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bxs-flag-alt"
-    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(priority), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_72);
+    }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(priority), 1 /* TEXT */)], 10 /* CLASS, PROPS */, _hoisted_68);
   }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     id: "priority",
     "class": "d-none",
@@ -87588,42 +87709,34 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     tabindex: "-1",
     "aria-hidden": "true"
-  }, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+  }, [_cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
     disabled: "",
     value: ""
   }, "-- Select --", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getPriorities, function (priority) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
       value: priority,
       key: priority
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(priority), 9 /* TEXT, PROPS */, _hoisted_73);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.priority]]), $data.errors.priority ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_74, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.priority), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" priority : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" assignee : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(priority), 9 /* TEXT, PROPS */, _hoisted_69);
+  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.priority]]), $data.errors.priority ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_70, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.priority), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" priority : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" assignee : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "assignee"
-  }, "Assignee", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Assignee", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "assignee",
-    "class": "custom-select ac-input",
-    name: "assignee",
+    modelValue: $data.form.assignee,
     "onUpdate:modelValue": _cache[14] || (_cache[14] = function ($event) {
       return $data.form.assignee = $event;
-    })
-  }, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    disabled: "",
-    value: ""
-  }, "Select assignee", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.allUsers, function (user) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      value: user.user_id,
-      key: user.user_id + '_assignee',
-      textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(user.name)
-    }, null, 8 /* PROPS */, _hoisted_76);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.assignee]]), $data.errors.assignee ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.assignee), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" assignee : end "), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }),
+    placeholder: "Select assignee",
+    options: $options.assigneeOptions
+  }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors.assignee ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.assignee), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" assignee : end "), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ac-divider"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" is_private : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_78, [_cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" is_private : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_73, [_cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-text"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-title"
   }, "Visible to all staff"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-hint"
-  }, "Team members can view and edit")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Team members can view and edit")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     id: "isPrivate",
     name: "is_private",
@@ -87635,15 +87748,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onChange: _cache[16] || (_cache[16] = function () {
       return _ctx.changeActivityIsPrivateDefault && _ctx.changeActivityIsPrivateDefault.apply(_ctx, arguments);
     })
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.is_private]]), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.is_private]]), _cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-switch-track"
-  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" is_private : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notify : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_80, [_cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" is_private : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notify : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_75, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-text"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-title"
   }, "Reminder"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-hint"
-  }, "Get notified before it starts")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "Get notified before it starts")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     id: "notifySwitch",
     name: "Visibility",
@@ -87652,15 +87765,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.notify]]), _cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.notify]]), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-switch-track"
-  }, null, -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.activity_type !== 'Log']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notify : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" allday : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_82, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.activity_type !== 'Log']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notify : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" allday : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_77, [_cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-text"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-title"
   }, "All day"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-toggle-hint"
-  }, "No specific time")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_83, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "No specific time")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     id: "allDay",
     name: "Visibility",
@@ -87669,27 +87782,21 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.all_day]]), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.all_day]]), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ac-switch-track"
-  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" allday : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification settings : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" allday : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification settings : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "notification_at"
-  }, "Notify", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["custom-select form-control ac-input", {
-      'is-invalid': $data.errors.hasOwnProperty('notification_at')
-    }]),
-    onKeyup: _cache[19] || (_cache[19] = function ($event) {
-      return delete $data.errors.notification_at;
-    }),
-    title: $data.errors.notification_at,
-    "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
+  }, "Notify", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
+    id: "notification_at",
+    modelValue: $data.form.notification_at,
+    "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
       return $data.form.notification_at = $event;
     }),
-    id: "notification_at",
-    onChange: _cache[21] || (_cache[21] = function () {
-      return $options.notificationChange && $options.notificationChange.apply($options, arguments);
-    })
-  }, _toConsumableArray(_cache[56] || (_cache[56] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"\" selected disabled>Prior</option><option value=\"10\">Before 10 Mins</option><option value=\"15\">Before 15 Mins</option><option value=\"30\">Before 30 Mins</option><option value=\"45\">Before 45 Mins</option><option value=\"60\">Before 60 Mins</option><option value=\"at\">At</option><option value=\"other\">Other</option>", 8)])), 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_86), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.notification_at]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_87, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    placeholder: "Prior",
+    options: $options.notifyOptions,
+    onChange: $options.notificationChange
+  }, null, 8 /* PROPS */, ["modelValue", "options", "onChange"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_date : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [_cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "notification_date"
   }, "Notification Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
@@ -87700,45 +87807,45 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     clearable: false,
     placeholder: "Notification Date",
     modelValue: $data.form.notification_date,
-    "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
+    "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
       return $data.form.notification_date = $event;
     }),
     id: "notification_date",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["ac-date", {
       'is-invalid': $data.errors.hasOwnProperty('notification_date')
     }]),
-    onChange: _cache[23] || (_cache[23] = function ($event) {
+    onChange: _cache[21] || (_cache[21] = function ($event) {
       return delete $data.errors.notification_date;
     }),
     title: $data.errors.notification_date
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.notification_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_88, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.notification_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_date : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification banner : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"]), $data.errors.notification_date ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_82, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.notification_date), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_date : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification banner : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["ac-reminder-note", $options.showHumanizeClass])
-  }, [_cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-bell"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.showHumanizeDifference), 1 /* TEXT */)], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification banner : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_method : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [_cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.showHumanizeDifference), 1 /* TEXT */)], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification banner : end "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_method : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "ac-label",
     "for": "notification_method"
   }, "Notification Method", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     id: "notification_method",
     placeholder: "Notification Method",
     modelValue: $data.form.notification_method,
-    "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
+    "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
       return $data.form.notification_method = $event;
     }),
     multiple: "",
     options: _ctx.getNotificationMethods,
     clearable: ""
-  }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors.notification_method ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_90, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.notification_method), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_method : end ")], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.activity_type !== 'Log' && $options.showNotificationSection]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification settings : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Side column : END ")])], 32 /* NEED_HYDRATION */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal footer : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_91, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["modelValue", "options"]), $data.errors.notification_method ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.notification_method), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification_method : end ")], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.form.activity_type !== 'Log' && $options.showNotificationSection]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" notification settings : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Side column : END ")])], 32 /* NEED_HYDRATION */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal footer : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "btn ac-ghost-btn",
     "data-dismiss": "modal"
   }, " Cancel ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "btn btn-primary ac-primary-btn",
-    onClick: _cache[26] || (_cache[26] = function () {
+    onClick: _cache[24] || (_cache[24] = function () {
       return $options.save && $options.save.apply($options, arguments);
     })
-  }, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-check"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activity_id === null ? "Save Activity" : "Update Activity"), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal footer : END ")])])], 8 /* PROPS */, _hoisted_31), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Model Activity : END ")]);
 }
@@ -91795,7 +91902,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
     id: 'customer_' + $props.item.id,
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
-      'is-selected': $data.checkValue == '1'
+      'is-selected': $data.checkValue == '1',
+      'row-last-viewed': $options.isLastViewed
     })
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "lr-custom-chk-container",
@@ -92628,12 +92736,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   render: () => (/* binding */ render)
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
-function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
 var _hoisted_1 = {
   "class": "tab-pane",
@@ -94253,13 +94355,18 @@ var _hoisted_484 = {
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_suggest_location = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("suggest-location");
+  var _component_zd_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("zd-select");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" company credit application : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [_cache[231] || (_cache[231] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title col-12"
   }, "Business Credit Application", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [_cache[186] || (_cache[186] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Business")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years at present address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_cache[178] || (_cache[178] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--blue"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-buildings"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Business")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years at present address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_cache[178] || (_cache[178] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "company-years-at-present-address"
   }, "Years at present address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
@@ -94342,7 +94449,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Accountant")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" accountant_firm : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [_cache[188] || (_cache[188] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--purple"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-calculator"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Accountant")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" accountant_firm : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [_cache[188] || (_cache[188] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "accountant_firm"
   }, "Accountant Firm", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "accountant_firm",
@@ -94422,7 +94533,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Ownership")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" principal_owner : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_cache[196] || (_cache[196] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--teal"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-id-card"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Ownership")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" principal_owner : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_cache[196] || (_cache[196] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "principal_owner"
   }, "Principal Owner", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "principal_owner",
@@ -94557,7 +94672,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Banking")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bank_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [_cache[209] || (_cache[209] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--amber"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-wallet"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Banking")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bank_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [_cache[209] || (_cache[209] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "bank_name"
   }, "Bank Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "bank_name",
@@ -94815,49 +94934,47 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.bank_country;
     }),
     title: $data.errors.bank_country
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_158), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.company_credit_application.bank_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_159, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.bank_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bank_country : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Banking details: END ")])])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $props.customer_type == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" company credit application : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" individual credit application : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_163, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_165, [_cache[354] || (_cache[354] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_158), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.company_credit_application.bank_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_159, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.bank_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bank_country : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Banking details: END ")])])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $props.customer_type == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" company credit application : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" individual credit application : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_163, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_165, [_cache[350] || (_cache[350] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
     "class": "card-title col-12"
-  }, "individual Credit Application", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Personal Details : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [_cache[239] || (_cache[239] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, "Individual Credit Application", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Personal Details : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [_cache[236] || (_cache[236] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Personal Details")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salutation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [_cache[233] || (_cache[233] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--purple"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-user"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Personal Details")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salutation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [_cache[232] || (_cache[232] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "salutation"
-  }, "Salutation", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Salutation", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "salutation",
-    "class": "custom-select",
+    modelValue: $data.individual_credit_application.salutation,
     "onUpdate:modelValue": _cache[58] || (_cache[58] = function ($event) {
       return $data.individual_credit_application.salutation = $event;
     }),
-    name: "source"
-  }, _toConsumableArray(_cache[232] || (_cache[232] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option disabled value=\"\"> -- Select Salutation -- </option><option value=\"Mr\">Mr</option><option value=\"Mrs\">Mrs</option><option value=\"Miss\">Miss</option><option value=\"Ms\">Ms</option><option value=\"Dr\">Dr</option><option value=\"Prof\">Prof</option><option value=\"Rev\">Rev</option><option value=\"Other\">Other</option>", 9)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.individual_credit_application.salutation]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_170, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.salutation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salutation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" gender : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_171, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [_cache[235] || (_cache[235] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    placeholder: "-- Select Salutation --",
+    options: ["Mr", "Mrs", "Miss", "Ms", "Dr", "Prof", "Rev", "Other"]
+  }, null, 8 /* PROPS */, ["modelValue"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_170, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.salutation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salutation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" gender : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_171, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [_cache[233] || (_cache[233] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "gender"
-  }, "Gender", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Gender", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "gender",
-    "class": "custom-select",
+    modelValue: $data.individual_credit_application.gender,
     "onUpdate:modelValue": _cache[59] || (_cache[59] = function ($event) {
       return $data.individual_credit_application.gender = $event;
     }),
-    name: "source"
-  }, _toConsumableArray(_cache[234] || (_cache[234] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    disabled: "",
-    value: ""
-  }, "-- Select Gender --", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Male"
-  }, "Male", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Female"
-  }, "Female", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    value: "Other"
-  }, "Other", -1 /* CACHED */)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.individual_credit_application.gender]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_173, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.gender), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" gender : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" marital_status : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_175, [_cache[237] || (_cache[237] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    placeholder: "-- Select Gender --",
+    options: ["Male", "Female", "Other"]
+  }, null, 8 /* PROPS */, ["modelValue"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_173, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.gender), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" gender : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" marital_status : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_175, [_cache[234] || (_cache[234] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "marital_status"
-  }, "Marital Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Marital Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "marital_status",
-    "class": "custom-select",
+    modelValue: $data.individual_credit_application.marital_status,
     "onUpdate:modelValue": _cache[60] || (_cache[60] = function ($event) {
       return $data.individual_credit_application.marital_status = $event;
     }),
-    name: "source"
-  }, _toConsumableArray(_cache[236] || (_cache[236] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option disabled value=\"\"> -- Select Marital Status -- </option><option value=\"Divorced\">Divorced</option><option value=\"Married\">Married</option><option value=\"Common Law\">Common Law</option><option value=\"Widow/Widower\">Widow/Widower</option><option value=\"Separated\">Separated</option><option value=\"Single\">Single</option>", 7)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.individual_credit_application.marital_status]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_176, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.marital_status), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" marital_status : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_177, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" sin : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_178, [_cache[238] || (_cache[238] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    placeholder: "-- Select Marital Status --",
+    options: ["Divorced", "Married", "Common Law", "Widow/Widower", "Separated", "Single"]
+  }, null, 8 /* PROPS */, ["modelValue"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_176, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.marital_status), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" marital_status : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_177, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" sin : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_178, [_cache[235] || (_cache[235] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "sin"
   }, "SIN / SSN", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
@@ -94875,22 +94992,27 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     title: $data.errors.sin,
     "aria-describedby": "SIN / SSN",
     placeholder: "SIN / SSN"
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_179), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.sin]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_180, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.sin), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" sin : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Personal Details : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Home / Mortgage : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_181, [_cache[258] || (_cache[258] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_179), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.sin]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_180, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.sin), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" sin : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Personal Details : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Home / Mortgage : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_181, [_cache[254] || (_cache[254] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Home/Mortgage Details")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_182, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Residence Ownership : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_183, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_184, [_cache[241] || (_cache[241] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--blue"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-home"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Home/Mortgage Details")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_182, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Residence Ownership : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_183, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_184, [_cache[237] || (_cache[237] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "residence_ownership"
-  }, "Residence Ownership", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Residence Ownership", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "residence_ownership",
-    "class": "custom-select",
+    modelValue: $data.individual_credit_application.residence_ownership,
     "onUpdate:modelValue": _cache[63] || (_cache[63] = function ($event) {
       return $data.individual_credit_application.residence_ownership = $event;
     }),
-    name: "source"
-  }, _toConsumableArray(_cache[240] || (_cache[240] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"\" disabled> -- Select Ownership -- </option><option value=\"Rent\">Rent</option><option value=\"Own\">Own</option><option value=\"Own Free Clear\">Own Free Clear</option><option value=\"With Family\">With Family</option><option value=\"Other\">Other</option>", 6)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.individual_credit_application.residence_ownership]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_185, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.residence_ownership), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Residence Ownership : END "), _cache[254] || (_cache[254] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    placeholder: "-- Select Ownership --",
+    options: ["Rent", "Own", "Own Free Clear", "With Family", "Other"]
+  }, null, 8 /* PROPS */, ["modelValue"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_185, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.residence_ownership), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Residence Ownership : END "), _cache[250] || (_cache[250] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" market_value : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_186, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_187, [_cache[243] || (_cache[243] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" market_value : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_186, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_187, [_cache[239] || (_cache[239] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "market_value"
   }, "Market Value", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_188, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "market_value",
@@ -94906,11 +95028,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.market_value;
     }),
     title: $data.errors.market_value
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_189), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.market_value]]), _cache[242] || (_cache[242] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_189), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.market_value]]), _cache[238] || (_cache[238] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_190, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.market_value), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" market_value : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_amount : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_191, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_192, [_cache[245] || (_cache[245] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_190, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.market_value), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" market_value : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_amount : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_191, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_192, [_cache[241] || (_cache[241] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "mortgage_amount"
   }, "Mortgage Amount", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_193, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "mortgage_amount",
@@ -94926,11 +95048,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.mortgage_amount;
     }),
     title: $data.errors.mortgage_amount
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_194), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.mortgage_amount]]), _cache[244] || (_cache[244] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_194), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.mortgage_amount]]), _cache[240] || (_cache[240] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_195, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.mortgage_amount), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_amount : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_196, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_197, [_cache[247] || (_cache[247] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_195, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.mortgage_amount), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_amount : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_196, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_197, [_cache[243] || (_cache[243] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "monthly_payment"
   }, "Monthly Payment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_198, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "monthly_payment",
@@ -94946,13 +95068,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.monthly_payment;
     }),
     title: $data.errors.monthly_payment
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_199), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.monthly_payment]]), _cache[246] || (_cache[246] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_199), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.monthly_payment]]), _cache[242] || (_cache[242] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_200, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.monthly_payment), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_payment : END "), _cache[255] || (_cache[255] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_200, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.monthly_payment), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_payment : END "), _cache[251] || (_cache[251] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_bank : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_201, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_202, [_cache[249] || (_cache[249] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_bank : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_201, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_202, [_cache[245] || (_cache[245] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "mortgage_bank"
   }, "Mortgage Bank", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_203, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "mortgage_bank",
@@ -94968,13 +95090,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.mortgage_bank;
     }),
     title: $data.errors.mortgage_bank
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_204), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.mortgage_bank]]), _cache[248] || (_cache[248] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_204), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.mortgage_bank]]), _cache[244] || (_cache[244] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-bank font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_205, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.mortgage_bank), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_bank : END "), _cache[256] || (_cache[256] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_205, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.mortgage_bank), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Own']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" mortgage_bank : END "), _cache[252] || (_cache[252] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_in_business : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_206, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_207, [_cache[251] || (_cache[251] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_in_business : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_206, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_207, [_cache[247] || (_cache[247] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "property_owner"
   }, "Property Owner", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_208, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "property_owner",
@@ -94990,13 +95112,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.property_owner;
     }),
     title: $data.errors.property_owner
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_209), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.property_owner]]), _cache[250] || (_cache[250] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_209), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.property_owner]]), _cache[246] || (_cache[246] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-user-badge font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_210, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.property_owner), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Rent']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" property_owner : END "), _cache[257] || (_cache[257] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_210, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.property_owner), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.residence_ownership == 'Rent']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" property_owner : END "), _cache[253] || (_cache[253] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_at_present_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_211, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_212, [_cache[253] || (_cache[253] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_at_present_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_211, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_212, [_cache[249] || (_cache[249] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "company_years_at_present_address"
   }, "Years at Present Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_213, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "company_years_at_present_address",
@@ -95012,17 +95134,21 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.years_at_present_address;
     }),
     title: $data.errors.years_at_present_address
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_214), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.years_at_present_address]]), _cache[252] || (_cache[252] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_214), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.years_at_present_address]]), _cache[248] || (_cache[248] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_215, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.years_at_present_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_at_present_address : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Home / Mortgage : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Previous Address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_216, [_cache[270] || (_cache[270] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_215, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.years_at_present_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" years_at_present_address : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Home / Mortgage : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Previous Address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_216, [_cache[266] || (_cache[266] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, " Previous Address (If less than 2 years at Current Residence) ")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_217, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_218, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--amber"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-map"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Previous Address (If less than 2 years at Current Residence)")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_217, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_218, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
     elementId: 'previous_address'
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_219, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_220, [_cache[260] || (_cache[260] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_219, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_220, [_cache[256] || (_cache[256] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_address"
   }, "Street Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_221, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_address",
@@ -95038,11 +95164,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_address;
     }),
     title: $data.errors.previous_address
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_222), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address]]), _cache[259] || (_cache[259] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_222), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address]]), _cache[255] || (_cache[255] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-directions font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_223, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_224, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_225, [_cache[261] || (_cache[261] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_223, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_224, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_225, [_cache[257] || (_cache[257] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_address_city"
   }, "City", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_226, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_address_city",
@@ -95058,7 +95184,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_address_city;
     }),
     title: $data.errors.previous_address_city
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_227), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_228, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_229, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_230, [_cache[262] || (_cache[262] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_227), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_228, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_229, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_230, [_cache[258] || (_cache[258] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_address_province"
   }, "Province / State", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_231, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_address_province",
@@ -95074,7 +95200,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_address_province;
     }),
     title: $data.errors.previous_address_province
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_232), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_233, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_234, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_235, [_cache[263] || (_cache[263] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_232), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_233, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_234, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_235, [_cache[259] || (_cache[259] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_address_postal_code"
   }, "Postal Code / ZIP", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_236, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_address_postal_code",
@@ -95090,7 +95216,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_address_postal_code;
     }),
     title: $data.errors.previous_address_postal_code
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_237), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_238, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_239, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_240, [_cache[265] || (_cache[265] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_237), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_address_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_238, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_address_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_address_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_239, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_240, [_cache[261] || (_cache[261] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_residence_monthly_payment"
   }, "Monthly Payment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_241, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_residence_monthly_payment",
@@ -95106,11 +95232,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_residence_monthly_payment;
     }),
     title: $data.errors.previous_residence_monthly_payment
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_242), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_monthly_payment]]), _cache[264] || (_cache[264] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_242), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_monthly_payment]]), _cache[260] || (_cache[260] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_243, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_monthly_payment), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_monthly_payment : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_address_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_244, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_245, [_cache[267] || (_cache[267] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_243, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_monthly_payment), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_monthly_payment : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_address_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_244, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_245, [_cache[263] || (_cache[263] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_residence_address_period_years"
   }, "Residence Years", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_246, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_residence_address_period_years",
@@ -95126,11 +95252,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_residence_address_period_years;
     }),
     title: $data.errors.previous_residence_address_period_years
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_247), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_address_period_years]]), _cache[266] || (_cache[266] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_247), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_address_period_years]]), _cache[262] || (_cache[262] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_248, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_address_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_address_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_249, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_250, [_cache[269] || (_cache[269] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_248, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_address_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_address_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_249, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_250, [_cache[265] || (_cache[265] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_residence_period_months"
   }, "Residence Months", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_251, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_residence_period_months",
@@ -95146,15 +95272,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_residence_period_months;
     }),
     title: $data.errors.previous_residence_period_months
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_252), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_period_months]]), _cache[268] || (_cache[268] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_252), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_residence_period_months]]), _cache[264] || (_cache[264] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_253, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_period_months : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Previous Address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Primary Employment & Income : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_254, [_cache[300] || (_cache[300] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_253, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_residence_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_residence_period_months : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Previous Address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Primary Employment & Income : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_254, [_cache[296] || (_cache[296] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Employment & Income")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_255, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_256, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_257, [_cache[271] || (_cache[271] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--teal"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-briefcase"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Employment & Income")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_255, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_256, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_257, [_cache[267] || (_cache[267] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employment_type"
   }, "Employment Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_258, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employment_type",
@@ -95170,7 +95300,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employment_type;
     }),
     title: $data.errors.employment_type
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_259), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_260, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_type), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" job_title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_261, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_262, [_cache[273] || (_cache[273] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_259), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_260, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_type), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" job_title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_261, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_262, [_cache[269] || (_cache[269] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "job_title"
   }, "Job Title", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_263, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "job_title",
@@ -95186,11 +95316,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.job_title;
     }),
     title: $data.errors.job_title
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_264), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.job_title]]), _cache[272] || (_cache[272] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_264), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.job_title]]), _cache[268] || (_cache[268] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-briefcase-alt-2 font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_265, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.job_title), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" job_title : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" occupation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_266, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_267, [_cache[275] || (_cache[275] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_265, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.job_title), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" job_title : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" occupation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_266, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_267, [_cache[271] || (_cache[271] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "occupation"
   }, "Occupation", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_268, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "occupation",
@@ -95206,11 +95336,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.occupation;
     }),
     title: $data.errors.occupation
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_269), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.occupation]]), _cache[274] || (_cache[274] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_269), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.occupation]]), _cache[270] || (_cache[270] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-user-badge font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_270, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.occupation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" occupation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_271, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_272, [_cache[277] || (_cache[277] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_270, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.occupation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" occupation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_271, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_272, [_cache[273] || (_cache[273] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_name"
   }, "Employer Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_273, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_name",
@@ -95226,11 +95356,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_name;
     }),
     title: $data.errors.employer_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_274), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_name]]), _cache[276] || (_cache[276] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_274), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_name]]), _cache[272] || (_cache[272] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-id-card font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_275, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_name), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_name : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_276, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_277, [_cache[279] || (_cache[279] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_275, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_name), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_name : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_276, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_277, [_cache[275] || (_cache[275] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_work_phone"
   }, "Work Phone", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_278, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_work_phone",
@@ -95246,11 +95376,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_work_phone;
     }),
     title: $data.errors.employer_work_phone
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_279), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_work_phone]]), _cache[278] || (_cache[278] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_279), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_work_phone]]), _cache[274] || (_cache[274] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-phone font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_280, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_work_phone), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone_ext : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_281, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_282, [_cache[280] || (_cache[280] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_280, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_work_phone), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone_ext : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_281, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_282, [_cache[276] || (_cache[276] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_work_phone_ext"
   }, "Work Ext", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_283, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_work_phone_ext",
@@ -95266,7 +95396,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_work_phone_ext;
     }),
     title: $data.errors.employer_work_phone_ext
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_284), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_work_phone_ext]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_285, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_work_phone_ext), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone_ext : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_286, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_287, [_cache[282] || (_cache[282] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_284), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_work_phone_ext]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_285, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_work_phone_ext), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_work_phone_ext : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_286, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_287, [_cache[278] || (_cache[278] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employment_period_years"
   }, "Employment Years", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_288, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employment_period_years",
@@ -95282,11 +95412,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employment_period_years;
     }),
     title: $data.errors.employment_period_years
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_289), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_period_years]]), _cache[281] || (_cache[281] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_289), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_period_years]]), _cache[277] || (_cache[277] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_290, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_291, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_292, [_cache[284] || (_cache[284] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_290, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_291, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_292, [_cache[280] || (_cache[280] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employment_period_months"
   }, "Employment Months", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_293, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employment_period_months",
@@ -95302,15 +95432,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employment_period_months;
     }),
     title: $data.errors.employment_period_months
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_294), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_period_months]]), _cache[283] || (_cache[283] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_294), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employment_period_months]]), _cache[279] || (_cache[279] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_295, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_months : END "), _cache[299] || (_cache[299] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_295, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employment_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employment_period_months : END "), _cache[295] || (_cache[295] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_296, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
     elementId: 'employer_address'
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_297, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_298, [_cache[286] || (_cache[286] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_297, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_298, [_cache[282] || (_cache[282] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_address"
   }, "Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_299, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_address",
@@ -95326,11 +95456,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_address;
     }),
     title: $data.errors.employer_address
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_300), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_address]]), _cache[285] || (_cache[285] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_300), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_address]]), _cache[281] || (_cache[281] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-directions font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_301, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_302, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_303, [_cache[287] || (_cache[287] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_301, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_302, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_303, [_cache[283] || (_cache[283] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_city"
   }, "City", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_304, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_city",
@@ -95346,7 +95476,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_city;
     }),
     title: $data.errors.employer_city
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_305), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_306, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_307, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_308, [_cache[288] || (_cache[288] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_305), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_306, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_307, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_308, [_cache[284] || (_cache[284] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_province"
   }, "Province / State", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_309, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_province",
@@ -95362,7 +95492,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_province;
     }),
     title: $data.errors.employer_province
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_310), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_311, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_312, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_313, [_cache[289] || (_cache[289] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_310), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_311, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_312, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_313, [_cache[285] || (_cache[285] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_postal_code"
   }, "Postal Code / ZIP", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_314, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_postal_code",
@@ -95378,7 +95508,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_postal_code;
     }),
     title: $data.errors.employer_postal_code
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_315), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_316, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_country : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_317, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_318, [_cache[290] || (_cache[290] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_315), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_316, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_country : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_317, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_318, [_cache[286] || (_cache[286] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "employer_country"
   }, "Country", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_319, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "employer_country",
@@ -95394,7 +95524,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.employer_country;
     }),
     title: $data.errors.employer_country
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_320), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_321, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_country : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_322, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_323, [_cache[292] || (_cache[292] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_320), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.employer_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_321, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.employer_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" employer_country : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_322, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_323, [_cache[288] || (_cache[288] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "rate_per_hour"
   }, "Rate Per Hour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_324, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "rate_per_hour",
@@ -95410,11 +95540,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.rate_per_hour;
     }),
     title: $data.errors.rate_per_hour
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_325), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.rate_per_hour]]), _cache[291] || (_cache[291] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_325), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.rate_per_hour]]), _cache[287] || (_cache[287] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_326, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_327, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_328, [_cache[294] || (_cache[294] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_326, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_327, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_328, [_cache[290] || (_cache[290] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "hours_per_week"
   }, "Hours Per Week", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_329, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "hours_per_week",
@@ -95430,11 +95560,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.hours_per_week;
     }),
     title: $data.errors.hours_per_week
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_330), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.hours_per_week]]), _cache[293] || (_cache[293] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_330), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.hours_per_week]]), _cache[289] || (_cache[289] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_331, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_332, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_333, [_cache[296] || (_cache[296] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_331, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_332, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_333, [_cache[292] || (_cache[292] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "monthly_gross"
   }, "Monthly Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_334, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "monthly_gross",
@@ -95450,11 +95580,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.monthly_gross;
     }),
     title: $data.errors.monthly_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_335), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.monthly_gross]]), _cache[295] || (_cache[295] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_335), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.monthly_gross]]), _cache[291] || (_cache[291] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_336, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_337, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_338, [_cache[298] || (_cache[298] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_336, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_337, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_338, [_cache[294] || (_cache[294] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "annual_gross"
   }, "Annual Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_339, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "annual_gross",
@@ -95470,15 +95600,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.annual_gross;
     }),
     title: $data.errors.annual_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_340), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.annual_gross]]), _cache[297] || (_cache[297] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_340), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.annual_gross]]), _cache[293] || (_cache[293] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_341, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Primary Employment & Income : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Secondary Employment & Income : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_342, [_cache[330] || (_cache[330] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_341, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Primary Employment & Income : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Secondary Employment & Income : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_342, [_cache[326] || (_cache[326] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Previous Employment & Income")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_343, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_344, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_345, [_cache[301] || (_cache[301] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--gray"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-history"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Previous Employment & Income")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_343, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_type : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_344, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_345, [_cache[297] || (_cache[297] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employment_type"
   }, "Employment Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_346, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employment_type",
@@ -95494,7 +95628,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employment_type;
     }),
     title: $data.errors.previous_employment_type
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_347), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_348, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_type), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_job_title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_349, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_350, [_cache[303] || (_cache[303] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_347), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_type]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_348, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_type), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_job_title : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_349, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_350, [_cache[299] || (_cache[299] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_job_title"
   }, "Job Title", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_351, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_job_title",
@@ -95510,11 +95644,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_job_title;
     }),
     title: $data.errors.previous_job_title
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_352), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_job_title]]), _cache[302] || (_cache[302] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_352), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_job_title]]), _cache[298] || (_cache[298] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-briefcase-alt-2 font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_353, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_job_title), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_job_title : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_occupation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_354, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_355, [_cache[305] || (_cache[305] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_353, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_job_title), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_job_title : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_occupation : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_354, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_355, [_cache[301] || (_cache[301] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_occupation"
   }, "Occupation", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_356, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_occupation",
@@ -95530,11 +95664,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_occupation;
     }),
     title: $data.errors.previous_occupation
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_357), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_occupation]]), _cache[304] || (_cache[304] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_357), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_occupation]]), _cache[300] || (_cache[300] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-user-badge font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_358, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_occupation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_occupation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_359, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_360, [_cache[307] || (_cache[307] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_358, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_occupation), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_occupation : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_name : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_359, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_360, [_cache[303] || (_cache[303] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_name"
   }, "Employer Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_361, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_name",
@@ -95550,11 +95684,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_name;
     }),
     title: $data.errors.previous_employer_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_362), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_name]]), _cache[306] || (_cache[306] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_362), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_name]]), _cache[302] || (_cache[302] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-id-card font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_363, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_name), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_name : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_364, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_365, [_cache[309] || (_cache[309] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_363, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_name), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_name : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_364, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_365, [_cache[305] || (_cache[305] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_work_phone"
   }, "Work Phone", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_366, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_work_phone",
@@ -95570,11 +95704,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_work_phone;
     }),
     title: $data.errors.previous_employer_work_phone
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_367), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_work_phone]]), _cache[308] || (_cache[308] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_367), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_work_phone]]), _cache[304] || (_cache[304] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-phone font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_368, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_work_phone), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone_ext : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_369, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_370, [_cache[310] || (_cache[310] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_368, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_work_phone), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone_ext : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_369, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_370, [_cache[306] || (_cache[306] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_work_phone_ext"
   }, "Work Ext", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_371, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_work_phone_ext",
@@ -95590,7 +95724,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_work_phone_ext;
     }),
     title: $data.errors.previous_employer_work_phone_ext
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_372), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_work_phone_ext]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_373, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_work_phone_ext), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone_ext : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_374, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_375, [_cache[312] || (_cache[312] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_372), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_work_phone_ext]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_373, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_work_phone_ext), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_work_phone_ext : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_years : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_374, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_375, [_cache[308] || (_cache[308] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employment_period_years"
   }, "Employment Years", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_376, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employment_period_years",
@@ -95606,11 +95740,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employment_period_years;
     }),
     title: $data.errors.previous_employment_period_years
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_377), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_period_years]]), _cache[311] || (_cache[311] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_377), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_period_years]]), _cache[307] || (_cache[307] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_378, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_379, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_380, [_cache[314] || (_cache[314] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_378, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_period_years), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_years : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_months : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_379, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_380, [_cache[310] || (_cache[310] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employment_period_months"
   }, "Employment Months", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_381, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employment_period_months",
@@ -95626,15 +95760,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employment_period_months;
     }),
     title: $data.errors.previous_employment_period_months
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_382), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_period_months]]), _cache[313] || (_cache[313] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_382), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employment_period_months]]), _cache[309] || (_cache[309] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_383, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_months : END "), _cache[329] || (_cache[329] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_383, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employment_period_months), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employment_period_months : END "), _cache[325] || (_cache[325] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_384, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
     elementId: 'previous_employer_address'
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_385, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_386, [_cache[316] || (_cache[316] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_address : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_385, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_386, [_cache[312] || (_cache[312] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_address"
   }, "Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_387, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_address",
@@ -95650,11 +95784,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_address;
     }),
     title: $data.errors.previous_employer_address
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_388), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_address]]), _cache[315] || (_cache[315] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_388), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_address]]), _cache[311] || (_cache[311] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-directions font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_389, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_390, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_391, [_cache[317] || (_cache[317] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_389, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_address), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_address : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_city : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_390, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_391, [_cache[313] || (_cache[313] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_city"
   }, "City", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_392, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_city",
@@ -95670,7 +95804,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_city;
     }),
     title: $data.errors.previous_employer_city
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_393), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_394, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_395, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_396, [_cache[318] || (_cache[318] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_393), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_city]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_394, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_city), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_city : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_province : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_395, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_396, [_cache[314] || (_cache[314] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_province"
   }, "Province / State", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_397, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_province",
@@ -95686,7 +95820,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_province;
     }),
     title: $data.errors.previous_employer_province
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_398), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_399, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_400, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_401, [_cache[319] || (_cache[319] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_398), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_province]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_399, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_province), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_province : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_postal_code : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_400, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_401, [_cache[315] || (_cache[315] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_postal_code"
   }, "Postal Code / ZIP", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_402, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_postal_code",
@@ -95702,7 +95836,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_postal_code;
     }),
     title: $data.errors.previous_employer_postal_code
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_403), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_404, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_country : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_405, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_406, [_cache[320] || (_cache[320] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_403), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_postal_code]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_404, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_postal_code), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_postal_code : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_country : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_405, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_406, [_cache[316] || (_cache[316] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_employer_country"
   }, "Country", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_407, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_employer_country",
@@ -95718,7 +95852,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_employer_country;
     }),
     title: $data.errors.previous_employer_country
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_408), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_409, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_country : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_410, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_411, [_cache[322] || (_cache[322] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_408), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_employer_country]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_409, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_employer_country), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_employer_country : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_410, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_411, [_cache[318] || (_cache[318] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_rate_per_hour"
   }, "Rate Per Hour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_412, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_rate_per_hour",
@@ -95734,11 +95868,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_rate_per_hour;
     }),
     title: $data.errors.previous_rate_per_hour
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_413), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_rate_per_hour]]), _cache[321] || (_cache[321] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_413), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_rate_per_hour]]), _cache[317] || (_cache[317] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_414, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_415, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_416, [_cache[324] || (_cache[324] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_414, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_415, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_416, [_cache[320] || (_cache[320] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_hours_per_week"
   }, "Hours Per Week", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_417, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_hours_per_week",
@@ -95754,11 +95888,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_hours_per_week;
     }),
     title: $data.errors.previous_hours_per_week
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_418), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_hours_per_week]]), _cache[323] || (_cache[323] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_418), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_hours_per_week]]), _cache[319] || (_cache[319] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_419, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_420, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_421, [_cache[326] || (_cache[326] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_419, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_420, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_421, [_cache[322] || (_cache[322] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_monthly_gross"
   }, "Monthly Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_422, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_monthly_gross",
@@ -95774,11 +95908,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_monthly_gross;
     }),
     title: $data.errors.previous_monthly_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_423), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_monthly_gross]]), _cache[325] || (_cache[325] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_423), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_monthly_gross]]), _cache[321] || (_cache[321] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_424, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_425, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_426, [_cache[328] || (_cache[328] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_424, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_425, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_426, [_cache[324] || (_cache[324] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_annual_gross"
   }, "Annual Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_427, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "previous_annual_gross",
@@ -95794,15 +95928,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_annual_gross;
     }),
     title: $data.errors.previous_annual_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_428), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_annual_gross]]), _cache[327] || (_cache[327] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_428), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_annual_gross]]), _cache[323] || (_cache[323] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_429, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Secondary Employment & Income : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Source : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_430, [_cache[340] || (_cache[340] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_429, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Secondary Employment & Income : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Source : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_430, [_cache[336] || (_cache[336] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Other Income Source")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_431, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_income_source : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_432, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_433, [_cache[331] || (_cache[331] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--green"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-dollar-circle"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Other Income Source")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_431, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_income_source : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_432, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_433, [_cache[327] || (_cache[327] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "other_income_source"
   }, "Other Source", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_434, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "other_income_source",
@@ -95818,7 +95956,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.other_income_source;
     }),
     title: $data.errors.other_income_source
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_435), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_income_source]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_436, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_income_source), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_income_source : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_437, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_438, [_cache[333] || (_cache[333] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_435), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_income_source]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_436, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_income_source), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_income_source : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_rate_per_hour : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_437, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_438, [_cache[329] || (_cache[329] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "other_rate_per_hour"
   }, "Rate Per Hour", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_439, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "other_rate_per_hour",
@@ -95834,11 +95972,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.other_rate_per_hour;
     }),
     title: $data.errors.other_rate_per_hour
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_440), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_rate_per_hour]]), _cache[332] || (_cache[332] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_440), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_rate_per_hour]]), _cache[328] || (_cache[328] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_441, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_442, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_443, [_cache[335] || (_cache[335] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_441, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_rate_per_hour), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_rate_per_hour : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_hours_per_week : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_442, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_443, [_cache[331] || (_cache[331] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "other_hours_per_week"
   }, "Hours Per Week", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_444, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "other_hours_per_week",
@@ -95854,11 +95992,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.other_hours_per_week;
     }),
     title: $data.errors.other_hours_per_week
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_445), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_hours_per_week]]), _cache[334] || (_cache[334] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_445), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_hours_per_week]]), _cache[330] || (_cache[330] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_446, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_447, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_448, [_cache[337] || (_cache[337] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_446, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_hours_per_week), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_hours_per_week : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_monthly_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_447, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_448, [_cache[333] || (_cache[333] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "other_monthly_gross"
   }, "Monthly Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_449, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "other_monthly_gross",
@@ -95874,11 +96012,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.other_monthly_gross;
     }),
     title: $data.errors.other_monthly_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_450), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_monthly_gross]]), _cache[336] || (_cache[336] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_450), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_monthly_gross]]), _cache[332] || (_cache[332] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_451, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_452, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_453, [_cache[339] || (_cache[339] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_451, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_monthly_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_monthly_gross : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_annual_gross : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_452, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_453, [_cache[335] || (_cache[335] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "other_annual_gross"
   }, "Annual Gross", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_454, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "other_annual_gross",
@@ -95894,15 +96032,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.other_annual_gross;
     }),
     title: $data.errors.other_annual_gross
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_455), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_annual_gross]]), _cache[338] || (_cache[338] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_455), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.other_annual_gross]]), _cache[334] || (_cache[334] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-dollar-circle font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_456, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Source : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other details : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_457, [_cache[353] || (_cache[353] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_456, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.other_annual_gross), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other_annual_gross : END ")])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Source : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other details : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_457, [_cache[349] || (_cache[349] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Other Details")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_458, [_cache[349] || (_cache[349] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--gray"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-info-circle"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Other Details")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_458, [_cache[345] || (_cache[345] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "col-xs-12 col-md-3"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Bankrupcy Declared ?")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy declaration flag : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_459, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_460, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_461, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_462, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
@@ -95914,14 +96056,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.individual_credit_application.bankruptcy_declared]]), _cache[341] || (_cache[341] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.individual_credit_application.bankruptcy_declared]]), _cache[337] || (_cache[337] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "custom-control-label",
     "for": "bankruptcy_declared"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-left"
   }, " YES"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-right"
-  }, "NO")], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy declaration flag : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_463, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_464, [_cache[342] || (_cache[342] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, "NO")], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy declaration flag : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_463, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_464, [_cache[338] || (_cache[338] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "bankruptcy_information"
   }, "Bankrupcy Information", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
     id: "bankruptcy_information",
@@ -95936,9 +96078,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.bankruptcy_information;
     }),
     title: $data.errors.bankruptcy_information
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_465), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.bankruptcy_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_466, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.bankruptcy_information), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.bankruptcy_declared == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy information : END "), _cache[350] || (_cache[350] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_465), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.bankruptcy_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_466, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.bankruptcy_information), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.bankruptcy_declared == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" bankrupcy information : END "), _cache[346] || (_cache[346] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), _cache[351] || (_cache[351] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, -1 /* CACHED */)), _cache[347] || (_cache[347] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "col-xs-12 col-md-3"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Previous Collections or Write Offs ?")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off flag : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_467, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_468, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_469, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_470, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
@@ -95950,14 +96092,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "true-value": '1',
     "false-value": '0'
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.individual_credit_application.previous_write_off]]), _cache[343] || (_cache[343] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.individual_credit_application.previous_write_off]]), _cache[339] || (_cache[339] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "custom-control-label",
     "for": "previous_write_off"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-left"
   }, " YES"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-right"
-  }, "NO")], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off flag : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off_information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_471, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_472, [_cache[344] || (_cache[344] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, "NO")], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off flag : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off_information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_471, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_472, [_cache[340] || (_cache[340] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "previous_write_off_information"
   }, "Details", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
     id: "previous_write_off_information",
@@ -95972,9 +96114,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.previous_write_off_information;
     }),
     title: $data.errors.previous_write_off_information
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_473), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_write_off_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_474, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_write_off_information), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.previous_write_off == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off_information : END "), _cache[352] || (_cache[352] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_473), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.previous_write_off_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_474, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.previous_write_off_information), 1 /* TEXT */)])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.individual_credit_application.previous_write_off == '1']]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" previous_write_off_information : END "), _cache[348] || (_cache[348] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-100"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" financial_institution : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_475, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_476, [_cache[346] || (_cache[346] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" financial_institution : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_475, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_476, [_cache[342] || (_cache[342] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "financial_institution"
   }, "Financial Institution", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_477, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "financial_institution",
@@ -95990,11 +96132,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.financial_institution;
     }),
     title: $data.errors.financial_institution
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_478), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.financial_institution]]), _cache[345] || (_cache[345] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_478), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.financial_institution]]), _cache[341] || (_cache[341] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-landmark font-medium-3"
-  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_479, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.financial_institution), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" financial_institution : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" desired_monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_480, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_481, [_cache[348] || (_cache[348] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  })], -1 /* CACHED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_479, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.financial_institution), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" financial_institution : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" desired_monthly_payment : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_480, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_481, [_cache[344] || (_cache[344] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "desired_monthly_payment"
   }, "Desired Monthly Payment", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_482, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "desired_monthly_payment",
@@ -96010,7 +96152,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.desired_monthly_payment;
     }),
     title: $data.errors.desired_monthly_payment
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_483), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.desired_monthly_payment]]), _cache[347] || (_cache[347] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_483), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.individual_credit_application.desired_monthly_payment]]), _cache[343] || (_cache[343] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-money font-medium-3"
@@ -96039,195 +96181,195 @@ var _hoisted_1 = {
   role: "tabpanel"
 };
 var _hoisted_2 = {
-  id: "customer-create-section"
-};
-var _hoisted_3 = {
   "class": "row match-height"
 };
-var _hoisted_4 = {
+var _hoisted_3 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_5 = {
+var _hoisted_4 = {
   "class": "card shadow-none mb-0"
 };
-var _hoisted_6 = {
+var _hoisted_5 = {
   "class": "card-content"
 };
-var _hoisted_7 = {
+var _hoisted_6 = {
   "class": "card-body"
 };
-var _hoisted_8 = {
+var _hoisted_7 = {
   "class": "form form-horizontal webapp-form"
 };
-var _hoisted_9 = {
+var _hoisted_8 = {
   "class": "form-body"
 };
-var _hoisted_10 = {
+var _hoisted_9 = {
   "class": "row"
+};
+var _hoisted_10 = {
+  "class": "col-md-12 col-12"
 };
 var _hoisted_11 = {
-  "class": "col-md-12 col-12"
+  "class": "m-width-s cu-card"
 };
 var _hoisted_12 = {
-  "class": "m-width-s"
+  "class": "row"
 };
 var _hoisted_13 = {
-  "class": "row"
-};
-var _hoisted_14 = {
   "class": "col-xs-12 col-md-12 alert alert-danger"
 };
-var _hoisted_15 = {
+var _hoisted_14 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_16 = {
+var _hoisted_15 = {
   "class": "custom-control custom-switch"
 };
-var _hoisted_17 = {
+var _hoisted_16 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_18 = ["value", "textContent"];
-var _hoisted_19 = {
+var _hoisted_17 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_20 = {
-  "class": "m-width-s"
+var _hoisted_18 = {
+  "class": "m-width-s cu-card"
 };
-var _hoisted_21 = {
+var _hoisted_19 = {
   "class": "row"
 };
-var _hoisted_22 = {
+var _hoisted_20 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_21 = {
+  "class": "has-icon-left"
+};
+var _hoisted_22 = ["title"];
 var _hoisted_23 = {
-  "class": "has-icon-left"
-};
-var _hoisted_24 = ["title"];
-var _hoisted_25 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_26 = {
+var _hoisted_24 = {
   "class": "has-icon-left"
 };
-var _hoisted_27 = ["title"];
+var _hoisted_25 = ["title"];
+var _hoisted_26 = {
+  "class": "col-md-4 col-xs-12 form-group"
+};
+var _hoisted_27 = {
+  "class": "has-icon-left"
+};
 var _hoisted_28 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
 var _hoisted_29 = {
-  "class": "has-icon-left"
-};
-var _hoisted_30 = {
-  "class": "col-md-2 col-xs-12 form-group"
-};
-var _hoisted_31 = {
   "class": "custom-control custom-switch"
 };
-var _hoisted_32 = {
+var _hoisted_30 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_33 = {
+var _hoisted_31 = {
   "class": "has-icon-left"
 };
-var _hoisted_34 = ["title"];
+var _hoisted_32 = ["title"];
+var _hoisted_33 = {
+  "class": "col-md-4 col-xs-12 form-group"
+};
+var _hoisted_34 = {
+  "class": "has-icon-left"
+};
 var _hoisted_35 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
 var _hoisted_36 = {
   "class": "has-icon-left"
 };
-var _hoisted_37 = {
-  "class": "col-md-4 col-xs-12 form-group"
-};
+var _hoisted_37 = ["title"];
 var _hoisted_38 = {
-  "class": "has-icon-left"
-};
-var _hoisted_39 = ["title"];
-var _hoisted_40 = {
   "class": "col-md-12 col-12"
+};
+var _hoisted_39 = {
+  "class": "m-width-s cu-card"
+};
+var _hoisted_40 = {
+  "class": "row"
 };
 var _hoisted_41 = {
-  "class": "m-width-s"
+  "class": "col-md-4 col-xs-12 form-group"
 };
 var _hoisted_42 = {
-  "class": "row"
+  "class": "has-icon-left"
 };
-var _hoisted_43 = {
-  "class": "col-md-4 col-xs-12 form-group"
-};
+var _hoisted_43 = ["title"];
 var _hoisted_44 = {
-  "class": "has-icon-left"
-};
-var _hoisted_45 = ["title"];
-var _hoisted_46 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_45 = {
+  "class": "has-icon-left"
+};
+var _hoisted_46 = ["title"];
 var _hoisted_47 = {
-  "class": "has-icon-left"
-};
-var _hoisted_48 = ["title"];
-var _hoisted_49 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_48 = {
+  "class": "has-icon-left"
+};
+var _hoisted_49 = ["title"];
 var _hoisted_50 = {
-  "class": "has-icon-left"
-};
-var _hoisted_51 = ["title"];
-var _hoisted_52 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_51 = {
+  "class": "has-icon-left"
+};
+var _hoisted_52 = ["title"];
 var _hoisted_53 = {
-  "class": "has-icon-left"
-};
-var _hoisted_54 = ["title"];
-var _hoisted_55 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_54 = {
+  "class": "has-icon-left"
+};
+var _hoisted_55 = ["title"];
 var _hoisted_56 = {
-  "class": "has-icon-left"
-};
-var _hoisted_57 = ["title"];
-var _hoisted_58 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_57 = {
+  "class": "has-icon-left"
+};
+var _hoisted_58 = ["title"];
 var _hoisted_59 = {
-  "class": "has-icon-left"
-};
-var _hoisted_60 = ["title"];
-var _hoisted_61 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_60 = {
+  "class": "has-icon-left"
+};
+var _hoisted_61 = ["title"];
 var _hoisted_62 = {
-  "class": "has-icon-left"
-};
-var _hoisted_63 = ["title"];
-var _hoisted_64 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_65 = {
+var _hoisted_63 = {
   "class": "has-icon-left"
 };
-var _hoisted_66 = ["title"];
-var _hoisted_67 = {
+var _hoisted_64 = ["title"];
+var _hoisted_65 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_68 = {
-  "class": "m-width-s"
+var _hoisted_66 = {
+  "class": "m-width-s cu-card"
 };
-var _hoisted_69 = {
+var _hoisted_67 = {
   "class": "row"
 };
-var _hoisted_70 = {
-  "class": "col-md-12 col-xs-12 py-1"
+var _hoisted_68 = {
+  "class": "col-md-12 col-xs-12 form-group"
 };
-var _hoisted_71 = {
+var _hoisted_69 = {
   "class": "col-md-6 col-xs-12 form-group"
 };
-var _hoisted_72 = {
+var _hoisted_70 = {
   "class": "has-icon-left"
+};
+var _hoisted_71 = ["title"];
+var _hoisted_72 = {
+  "class": "col-md-6 col-xs-12 form-group"
 };
 var _hoisted_73 = ["title"];
 var _hoisted_74 = {
-  "class": "col-md-6 col-xs-12 form-group"
+  "class": "col-md-3 col-xs-12 form-group"
 };
 var _hoisted_75 = ["title"];
 var _hoisted_76 = {
@@ -96241,83 +96383,93 @@ var _hoisted_79 = ["title"];
 var _hoisted_80 = {
   "class": "col-md-3 col-xs-12 form-group"
 };
-var _hoisted_81 = ["title"];
-var _hoisted_82 = {
-  "class": "col-md-3 col-xs-12 form-group"
+var _hoisted_81 = {
+  "class": "has-icon-left"
 };
+var _hoisted_82 = ["title"];
 var _hoisted_83 = {
-  "class": "has-icon-left"
-};
-var _hoisted_84 = ["title"];
-var _hoisted_85 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_84 = {
+  "class": "has-icon-left"
+};
+var _hoisted_85 = ["title"];
 var _hoisted_86 = {
-  "class": "has-icon-left"
-};
-var _hoisted_87 = ["title"];
-var _hoisted_88 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_87 = {
+  "class": "has-icon-left"
+};
+var _hoisted_88 = ["title"];
 var _hoisted_89 = {
-  "class": "has-icon-left"
-};
-var _hoisted_90 = ["title"];
-var _hoisted_91 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
+var _hoisted_90 = {
+  "class": "has-icon-left"
+};
+var _hoisted_91 = ["title"];
 var _hoisted_92 = {
-  "class": "has-icon-left"
-};
-var _hoisted_93 = ["title"];
-var _hoisted_94 = {
   "class": "col-md-4 col-xs-12 form-group"
 };
-var _hoisted_95 = {
+var _hoisted_93 = {
   "class": "has-icon-left"
 };
-var _hoisted_96 = ["title"];
-var _hoisted_97 = {
+var _hoisted_94 = ["title"];
+var _hoisted_95 = {
   "class": "col-md-12 col-12"
 };
-var _hoisted_98 = {
-  "class": "m-width-s"
+var _hoisted_96 = {
+  "class": "m-width-s cu-card"
 };
-var _hoisted_99 = {
+var _hoisted_97 = {
   "class": "row"
 };
-var _hoisted_100 = {
+var _hoisted_98 = {
   "class": "col-xs-12 col-md-12"
 };
-var _hoisted_101 = {
+var _hoisted_99 = {
   "class": "form-group"
 };
-var _hoisted_102 = {
+var _hoisted_100 = {
   "class": "",
   style: {
     "position": "relative"
   }
 };
-var _hoisted_103 = ["title"];
-var _hoisted_104 = {
+var _hoisted_101 = ["title"];
+var _hoisted_102 = {
   id: "additional_information-error",
   "class": "form-text invalid-feedback"
 };
-var _hoisted_105 = {
+var _hoisted_103 = {
+  key: 0,
+  "class": "m-width-s cu-card cu-card--more"
+};
+var _hoisted_104 = {
   "class": "row"
 };
-var _hoisted_106 = {
+var _hoisted_105 = {
   "class": "font-small-3 col-12 text-capitalize text-bold-600 font-small-3 m-1 border-bottom p-0"
 };
-var _hoisted_107 = {
+var _hoisted_106 = {
   "class": "col-12"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
+  var _component_zd_select = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("zd-select");
   var _component_date_picker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("date-picker");
   var _component_suggest_location = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("suggest-location");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, " You have changed the customer type. Please save the changes on this form, to enable any changes on the Credit Application for this customer. ", 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_alert]]), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-4 col-xs-12"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Customer is Individual or Company")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", {
+    id: "customer-create-section",
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["cu-page", {
+      'is-loading': $options.showSkeleton
+    }])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--blue"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-user-circle"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "Customer Type"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Individual or company, and who looks after this customer.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, " You have changed the customer type. Please save the changes on this form, to enable any changes on the Credit Application for this customer. ", 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_alert]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Customer is Individual or Company", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     id: "switchForIndividualOrCompany",
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
@@ -96335,30 +96487,31 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "switch-icon-left"
   }, "CMP"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-right"
-  }, "IND")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, "IND")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "assignee"
-  }, "Assignee ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, "Assignee ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_zd_select, {
     id: "assignee",
-    "class": "custom-select",
-    name: "assignee",
+    modelValue: $data.form.assignee,
     "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $data.form.assignee = $event;
-    })
-  }, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
-    disabled: "",
-    value: ""
-  }, " -- Select Assignee -- ", -1 /* CACHED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($props.allUsers, function (user) {
-    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
-      value: user.user_id,
-      key: user.user_id + '_assignee',
-      textContent: (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(user.name)
-    }, null, 8 /* PROPS */, _hoisted_18);
-  }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.form.assignee]]), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", {
+    }),
+    placeholder: "-- Select Assignee --",
+    options: $options.assigneeOptions
+  }, null, 8 /* PROPS */, ["modelValue", "options"]), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", {
     id: "assignee-error",
     "class": "form-text invalid-feedback"
-  }, null, -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Customer Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Customer Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--purple"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-user"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "Personal Details"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Name, date of birth and ID.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [_cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("First Name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-req"
+  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "First Name *",
     "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $data.form.first_name = $event;
     }),
@@ -96369,13 +96522,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.first_name;
     }),
     title: $data.errors.first_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_24), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.first_name]]), _cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_22), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.first_name]]), _cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-user font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Last Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Last Name",
     "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $data.form.last_name = $event;
     }),
@@ -96386,8 +96540,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.last_name;
     }),
     title: $data.errors.last_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_27), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.last_name]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
-    placeholder: "Date of birth",
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_25), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.last_name]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Date of birth", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    placeholder: "MM/DD/YYYY",
     modelValue: $data.form.date_of_birth,
     "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
       return $data.form.date_of_birth = $event;
@@ -96402,9 +96558,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.date_of_birth;
     }),
     title: $data.errors.date_of_birth
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])]), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-2 col-xs-12"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "DL or RIN ?")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "DL or RIN?", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     id: "switchForDLorRIN",
     "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
@@ -96414,16 +96568,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "true-value": "1",
     "false-value": "0",
     "class": "custom-control-input"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.rin_or_dl_flag]]), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.form.rin_or_dl_flag]]), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "switchForDLorRIN",
     "class": "custom-control-label"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-left"
   }, "DL"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch-icon-right"
-  }, "RIN")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, "RIN")], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Driving License", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Driving License",
     "onUpdate:modelValue": _cache[9] || (_cache[9] = function ($event) {
       return $data.form.driver_licence = $event;
     }),
@@ -96434,12 +96589,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.driver_licence;
     }),
     title: $data.errors.driver_licence
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_34), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.driver_licence]]), _cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_32), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.driver_licence]]), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-id-card font-medium-3"
-  })], -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
-    placeholder: "DL Expiry Date",
+  })], -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "DL Expiry Date", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    placeholder: "MM/DD/YYYY",
     modelValue: $data.form.driver_licence_expiry_date,
     "onUpdate:modelValue": _cache[11] || (_cache[11] = function ($event) {
       return $data.form.driver_licence_expiry_date = $event;
@@ -96454,9 +96611,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.driver_licence_expiry_date;
     }),
     title: $data.errors.driver_licence_expiry_date
-  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 8 /* PROPS */, ["modelValue", "class", "title"])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "RIN", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "RIN",
     "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
       return $data.form.rin = $event;
     }),
@@ -96467,13 +96625,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.rin;
     }),
     title: $data.errors.rin
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_39), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.rin]]), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_37), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.rin]]), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-id-card font-medium-3"
-  })], -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 0]])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.customer_type) == 0]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Customer Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Company Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.rin_or_dl_flag) == 0]])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.customer_type) == 0]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Customer Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Company Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--teal"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-buildings"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "Company Details"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Company name, registration and contact person.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Company Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_42, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Company Name",
     "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
       return $data.form.company_name = $event;
     }),
@@ -96484,13 +96649,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.company_name;
     }),
     title: $data.errors.company_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_45), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.company_name]]), _cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_43), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.company_name]]), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-factory font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [_cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "MVDA #", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "MVDA #",
     "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
       return $data.form.mvda = $event;
     }),
@@ -96501,13 +96667,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.mvda;
     }),
     title: $data.errors.mvda
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.mvda]]), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_46), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.mvda]]), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-spreadsheet font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Year End", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Year End",
     "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
       return $data.form.year_end = $event;
     }),
@@ -96518,13 +96685,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.year_end;
     }),
     title: $data.errors.year_end
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_51), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.year_end]]), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_49), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.year_end]]), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-calendar font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [_cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "RIN", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "RIN",
     "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
       return $data.form.rin = $event;
     }),
@@ -96535,13 +96703,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.rin;
     }),
     title: $data.errors.rin
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_54), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.rin]]), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_52), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.rin]]), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-id-card font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Tax #", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Tax #",
     "onUpdate:modelValue": _cache[23] || (_cache[23] = function ($event) {
       return $data.form.tax_number = $event;
     }),
@@ -96552,13 +96721,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.tax_number;
     }),
     title: $data.errors.tax_number
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_57), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.tax_number]]), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_55), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.tax_number]]), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-spreadsheet font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [_cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Salesreport Reg #", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Salesreport Reg #",
     "onUpdate:modelValue": _cache[25] || (_cache[25] = function ($event) {
       return $data.form.sales_person_registration = $event;
     }),
@@ -96569,13 +96739,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.sales_person_registration;
     }),
     title: $data.errors.sales_person_registration
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_60), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.sales_person_registration]]), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_58), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.sales_person_registration]]), _cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-report font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [_cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Contact First Name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-req"
+  }, "*")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Contact First Name *",
     "onUpdate:modelValue": _cache[27] || (_cache[27] = function ($event) {
       return $data.form.first_name = $event;
     }),
@@ -96586,13 +96759,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.first_name;
     }),
     title: $data.errors.first_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_63), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.first_name]]), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.first_name]]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-user font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Contact Last Name", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Contact Last Name",
     "onUpdate:modelValue": _cache[29] || (_cache[29] = function ($event) {
       return $data.form.last_name = $event;
     }),
@@ -96603,11 +96777,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.last_name;
     }),
     title: $data.errors.last_name
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_66), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.last_name]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bxs-user font-medium-3\"></i>\n                                </div> ")])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.customer_type) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Company Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Common Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_64), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.last_name]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bxs-user font-medium-3\"></i>\n                                </div> ")])])])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, parseInt($data.form.customer_type) == 1]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Company Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Common Section : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--amber"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-map"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "Address & Contact"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Where the customer lives and how to reach them.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_68, [_cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Search address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_suggest_location, {
     elementId: 'default'
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [_cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Street Address", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Street Address",
     "onUpdate:modelValue": _cache[31] || (_cache[31] = function ($event) {
       return $data.form.street_address = $event;
     }),
@@ -96618,13 +96801,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.street_address;
     }),
     title: $data.errors.street_address
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_73), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.street_address]]), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_71), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.street_address]]), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-directions font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_72, [_cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "APT No / Suite", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "APT No / Suite",
     "onUpdate:modelValue": _cache[33] || (_cache[33] = function ($event) {
       return $data.form.apt = $event;
     }),
@@ -96635,9 +96819,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.apt;
     }),
     title: $data.errors.apt
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_75), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.apt]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_73), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.apt]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [_cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "City", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "City",
     "onUpdate:modelValue": _cache[35] || (_cache[35] = function ($event) {
       return $data.form.city = $event;
     }),
@@ -96648,9 +96833,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.city;
     }),
     title: $data.errors.city
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_77), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.city]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_75), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.city]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [_cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Province / State", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Province / State",
     "onUpdate:modelValue": _cache[37] || (_cache[37] = function ($event) {
       return $data.form.province = $event;
     }),
@@ -96661,9 +96847,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.province;
     }),
     title: $data.errors.province
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.province]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_77), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.province]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Country", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Country",
     "onUpdate:modelValue": _cache[39] || (_cache[39] = function ($event) {
       return $data.form.country = $event;
     }),
@@ -96674,9 +96861,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.country;
     }),
     title: $data.errors.country
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_81), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.country]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_83, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.country]])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Postal Code / ZIP", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Postal Code / ZIP",
     "onUpdate:modelValue": _cache[41] || (_cache[41] = function ($event) {
       return $data.form.postal_code = $event;
     }),
@@ -96687,13 +96875,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.postal_code;
     }),
     title: $data.errors.postal_code
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_84), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.postal_code]]), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_82), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.postal_code]]), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-map font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_86, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [_cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Phone", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "tel",
-    placeholder: "Phone",
     id: "phone",
     "onUpdate:modelValue": _cache[43] || (_cache[43] = function ($event) {
       return $data.form.phone = $event;
@@ -96705,13 +96894,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.phone;
     }),
     title: $data.errors.phone
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_87), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.phone]]), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_85), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.phone]]), _cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-phone font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_86, [_cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Mobile", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_87, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Mobile",
     id: "mobile",
     "onUpdate:modelValue": _cache[45] || (_cache[45] = function ($event) {
       return $data.form.mobile = $event;
@@ -96723,13 +96913,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.mobile;
     }),
     title: $data.errors.mobile
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_90), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.mobile]]), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_88), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.mobile]]), _cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-mobile font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_91, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Fax", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "email",
-    placeholder: "Fax",
     "onUpdate:modelValue": _cache[47] || (_cache[47] = function ($event) {
       return $data.form.fax = $event;
     }),
@@ -96740,13 +96931,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.fax;
     }),
     title: $data.errors.fax
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_93), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.fax]]), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_91), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.fax]]), _cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-printer font-medium-3"
-  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  })], -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [_cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "cu-label"
+  }, "Email", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "text",
-    placeholder: "Email",
     "onUpdate:modelValue": _cache[49] || (_cache[49] = function ($event) {
       return $data.form.email = $event;
     }),
@@ -96757,13 +96949,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.email;
     }),
     title: $data.errors.email
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_96), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.email]]), _cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_94), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.email]]), _cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "form-control-position"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bxs-envelope font-medium-3"
-  })], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Common Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Additional Information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_99, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" additional_information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_101, [_cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-    "for": "additional_information"
-  }, "Additional Information", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
+  })], -1 /* CACHED */))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Common Section : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Additional Information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_96, [_cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--green"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-note"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "Additional Information"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Anything else worth remembering.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" additional_information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_99, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_100, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
     id: "additional_information",
     type: "text",
     placeholder: "Additional Information",
@@ -96777,16 +96973,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return delete $data.errors.additional_information;
     }),
     title: $data.errors.additional_information
-  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_103), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.additional_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_104, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.additional_information), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" additional_information : END ")])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Additional Information : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" row : end "), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "card-header border-line-bottom-title"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h6", {
-    "class": "card-title"
-  }, "More Information")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" row : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other Information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.form.other_data, function (each_data, index) {
+  }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_101), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.form.additional_information]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"form-control-position\">\n                                  <i class=\"bx bx-calendar font-medium-3\"></i>\n                                </div> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("small", _hoisted_102, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.additional_information), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" additional_information : END ")])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Additional Information : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" row : end "), $options.hasOtherData ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_103, [_cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "cu-head"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "cu-ico cu-ico--gray"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-info-circle"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", null, "More Information"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Extra details that came in with the lead.")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" row : start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" other Information : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_104, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.form.other_data, function (each_data, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [each_data != null && each_data != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       "class": "col-12 col-md-4",
       key: 'other_data_' + index
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(index)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(each_data), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 256 /* UNKEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Information : END ")])])])])])])])])]);
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(index)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(each_data), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 256 /* UNKEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Other Information : END ")])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])])])])])], 2 /* CLASS */)]);
 }
 
 /***/ }),
@@ -96803,6 +97001,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   render: () => (/* binding */ render)
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
+function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
 var _hoisted_1 = {
   "class": "tab-pane",
@@ -96814,61 +97018,98 @@ var _hoisted_2 = {
   id: "customer-deals"
 };
 var _hoisted_3 = {
-  "class": "row match-height m-1"
+  "class": "row match-height cd-page"
 };
 var _hoisted_4 = {
   "class": "col-12 col-xs-12"
 };
 var _hoisted_5 = {
-  "class": "table-responsive"
+  "class": "cd-card table-responsive"
 };
 var _hoisted_6 = {
-  "class": "table"
+  "class": "table cd-table"
 };
-var _hoisted_7 = ["innerHTML"];
+var _hoisted_7 = {
+  key: 0
+};
 var _hoisted_8 = {
-  "class": "text-center"
+  key: 1
 };
-var _hoisted_9 = {
-  "class": "text-center"
-};
+var _hoisted_9 = ["innerHTML"];
 var _hoisted_10 = ["innerHTML"];
 var _hoisted_11 = {
-  "class": "text-center"
+  "class": "cd-actions"
 };
 var _hoisted_12 = {
   key: 0
 };
+var _hoisted_13 = {
+  key: 0,
+  "class": "cd-empty"
+};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_router_link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("router-link");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [_cache[0] || (_cache[0] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [_cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", {
+    "class": "cd-title"
+  }, "Customer Deals", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_6, [_cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+    scope: "col"
   }, "Inventory Details"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
+    scope: "col"
   }, "Type"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
+    scope: "col"
   }, "Wh/Retail"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
+    scope: "col"
   }, "Status"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
+    scope: "col"
   }, "Date"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-    scope: "col",
-    "class": "text-center"
-  })])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.deals, function (deal) {
+    scope: "col"
+  })])], -1 /* CACHED */)), !$data.loaded ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tbody", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(3, function (n) {
+    return (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
+      key: 'skel_' + n,
+      "class": "cd-skel-row"
+    }, _toConsumableArray(_cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "70%"
+      }
+    })], -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "60px"
+      }
+    })], -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "70px"
+      }
+    })], -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "76px",
+        "height": "24px"
+      }
+    })], -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "90px"
+      }
+    })], -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+      "class": "cd-actions"
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      "class": "cd-skel",
+      style: {
+        "width": "34px",
+        "height": "34px"
+      }
+    })], -1 /* CACHED */)])));
+  }), 64 /* STABLE_FRAGMENT */))])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tbody", _hoisted_8, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.deals, function (deal) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: "deal_" + deal.id
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-      "class": "text-center",
       innerHTML: $options.inventoryDetails(deal)
-    }, null, 8 /* PROPS */, _hoisted_7), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.type), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.RtlWh(deal.retail_or_wholesale_flag)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-      "class": "text-center",
+    }, null, 8 /* PROPS */, _hoisted_9), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(deal.type), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.RtlWh(deal.retail_or_wholesale_flag)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
       innerHTML: $options.switchStatus(deal.status)
-    }, null, 8 /* PROPS */, _hoisted_10), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.parseDate(deal.date)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(deal.inventories, function (inventory) {
+    }, null, 8 /* PROPS */, _hoisted_10), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.parseDate(deal.date)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(deal.inventories, function (inventory) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
         key: "inventory" + inventory.id
       }, [$options.inventoryHasDetails(inventory) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
@@ -96885,7 +97126,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           }
         },
         exact: "",
-        "class": "bx bx-car btn btn-info"
+        "class": "bx bx-car cd-act"
       }, null, 8 /* PROPS */, ["to"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
     }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.hasInventories(deal)]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
       tag: "i",
@@ -96901,9 +97142,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         }
       },
       exact: "",
-      "class": "bx bxs-briefcase-alt-2 btn btn-primary"
+      "class": "bx bxs-briefcase-alt-2 cd-act cd-act--primary"
     }, null, 8 /* PROPS */, ["to"])])]);
-  }), 128 /* KEYED_FRAGMENT */))])])])])])])]);
+  }), 128 /* KEYED_FRAGMENT */))]))]), $data.loaded && (!$data.deals || $data.deals.length === 0) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_13, _toConsumableArray(_cache[2] || (_cache[2] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-purchase-tag-alt"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "No deals for this customer yet.", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])])]);
 }
 
 /***/ }),
@@ -96937,10 +97180,7 @@ var _hoisted_4 = {
   "class": "col-12 col-xs-12"
 };
 var _hoisted_5 = {
-  "class": "card",
-  style: {
-    "min-height": "85vh"
-  }
+  "class": "card"
 };
 var _hoisted_6 = {
   "class": "card-content"
@@ -97063,11 +97303,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "card-header border-line-bottom-title"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
     "class": "card-title"
-  }, "Details")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
-    "class": "col-12 text-danger",
-    style: {
-      "font-size": "0.8em"
-    }
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "ca-ico ca-ico--blue"
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-shield"
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Policy Details")])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", {
+    "class": "col-12 ca-note"
   }, " Note : This is displayed on paperwork. ", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [_cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "for": "insurance_company_name"
   }, "Insurance Company", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -97213,26 +97454,79 @@ var _hoisted_1 = {
   }
 };
 var _hoisted_2 = {
-  "class": ""
+  key: 0,
+  "class": "zd-ch"
 };
 var _hoisted_3 = {
-  "class": "right-scroll-list nav nav-tabs",
-  role: "tablist"
+  "class": "zd-ch__text"
 };
 var _hoisted_4 = {
-  "class": "nav-item pr-0 pl-0"
+  "class": "zd-ch__title-row"
 };
 var _hoisted_5 = {
-  "class": "nav-item"
+  key: 0,
+  "class": "zd-ch__name"
 };
 var _hoisted_6 = {
-  "class": ""
+  key: 1,
+  "class": "zd-ch__skel",
+  style: {
+    "width": "180px",
+    "height": "24px"
+  }
 };
 var _hoisted_7 = {
-  key: 0,
-  "class": "nav-item"
+  key: 2,
+  "class": "zd-ch__pill"
 };
 var _hoisted_8 = {
+  key: 3,
+  "class": "zd-ch__bar"
+};
+var _hoisted_9 = {
+  key: 4,
+  "class": "zd-ch__chip"
+};
+var _hoisted_10 = {
+  key: 5,
+  "class": "zd-ch__bar"
+};
+var _hoisted_11 = {
+  key: 6,
+  "class": "zd-ch__chip"
+};
+var _hoisted_12 = {
+  key: 0,
+  "class": "zd-ch__info zd-ch__info--skel"
+};
+var _hoisted_13 = {
+  key: 1,
+  "class": "zd-ch__info"
+};
+var _hoisted_14 = {
+  key: 0
+};
+var _hoisted_15 = ["href"];
+var _hoisted_16 = {
+  key: 1
+};
+var _hoisted_17 = ["href"];
+var _hoisted_18 = {
+  key: 0,
+  "class": "nav-item pr-0 pl-0 zd-dc-back-item"
+};
+var _hoisted_19 = {
+  key: 1,
+  "class": "zd-dc-title"
+};
+var _hoisted_20 = {
+  "class": ""
+};
+var _hoisted_21 = {
+  key: 2,
+  "class": "nav-item"
+};
+var _hoisted_22 = {
   "class": "nav-link d-flex align-items-center",
   id: "generic-view-activities-nav",
   "data-toggle": "tab",
@@ -97241,46 +97535,46 @@ var _hoisted_8 = {
   role: "tab",
   "aria-selected": "true"
 };
-var _hoisted_9 = {
+var _hoisted_23 = {
   "class": "nav-item"
 };
-var _hoisted_10 = {
+var _hoisted_24 = {
   "class": "nav-item"
 };
-var _hoisted_11 = {
+var _hoisted_25 = {
   "class": "nav-item"
 };
-var _hoisted_12 = {
+var _hoisted_26 = {
   "class": "nav-item"
 };
-var _hoisted_13 = {
+var _hoisted_27 = {
   "class": "app-content content"
 };
-var _hoisted_14 = {
+var _hoisted_28 = {
   "class": ""
 };
-var _hoisted_15 = {
+var _hoisted_29 = {
   "class": "content-body mb-3"
 };
-var _hoisted_16 = {
+var _hoisted_30 = {
   "class": "tab-content"
 };
-var _hoisted_17 = {
+var _hoisted_31 = {
   "class": "nav nav-tabs p-50 custom-footer-fixed-action-bar",
   role: "tablist"
 };
-var _hoisted_18 = {
+var _hoisted_32 = {
   key: 0,
   "class": "btn-group mr-1",
   role: "group"
 };
-var _hoisted_19 = {
+var _hoisted_33 = {
   "class": "dropdown-menu",
   "aria-labelledby": "btnGroupDrop1"
 };
-var _hoisted_20 = ["disabled"];
-var _hoisted_21 = ["disabled"];
-var _hoisted_22 = ["disabled"];
+var _hoisted_34 = ["disabled"];
+var _hoisted_35 = ["disabled"];
+var _hoisted_36 = ["disabled"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_review_request = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("review-request");
   var _component_router_link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("router-link");
@@ -97292,30 +97586,86 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_customer_deal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("customer-deal");
   var _component_s_m_s_conversation = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("s-m-s-conversation");
   var _component_review_request_c_t_a = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("review-request-c-t-a");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_review_request, {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
+      'zd-deal-root zd-cust-root': $options.updateView
+    })
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_review_request, {
     phone: $data.phone,
     email: $data.email,
     customer_id: $data.customer_id,
     show: false
-  }, null, 8 /* PROPS */, ["phone", "email", "customer_id"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
+  }, null, 8 /* PROPS */, ["phone", "email", "customer_id"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.updateView ? 'zd-dh' : 'zd-dc-bar')
+  }, [$options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
+    title: "Back To List",
+    to: {
+      name: 'customer-list'
+    },
+    "class": "zd-ch__back",
+    exact: ""
+  }, {
+    "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+      return _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+        "class": "bx bx-arrow-back"
+      }, null, -1 /* CACHED */)]));
+    }),
+    _: 1 /* STABLE */
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["zd-ch__avatar", {
+      'is-skel': !$data.header.loaded
+    }])
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.header.loaded ? $options.headerInitials : ""), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [$data.header.loaded ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h2", _hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.headerName), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_6)), $data.header.loaded ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(parseInt($data.header.customer_type) == 1 ? "Company" : "Individual"), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), parseInt($data.header.customer_type) != 1 && $data.header.company_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_8)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), parseInt($data.header.customer_type) != 1 && $data.header.company_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_9, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-buildings"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.header.company_name), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.header.city ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_10)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.header.city ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_11, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-map"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.header.city), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), !$data.header.loaded ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ch__skel",
+    style: {
+      "width": "130px"
+    }
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "zd-ch__skel",
+    style: {
+      "width": "190px"
+    }
+  }, null, -1 /* CACHED */)])))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_13, [$options.headerPhone ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "zd-ch__link",
+    href: 'tel:' + $options.headerPhoneRaw,
+    title: "Call"
+  }, [_cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-phone-call"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.headerPhone), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_15)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.header.email ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    "class": "zd-ch__link",
+    href: 'mailto:' + $data.header.email,
+    title: "Send an email"
+  }, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-envelope"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.header.email), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_17)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["right-scroll-list nav nav-tabs", {
+      'zd-dh-tabs': $options.updateView
+    }]),
+    role: "tablist"
+  }, [!$options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_link, {
     title: "Back To List",
     tag: "a",
     to: {
       name: 'customer-list'
     },
-    "class": "nav-link pr-0 pl-0 d-flex align-items-center",
+    "class": "nav-link zd-dc-back",
     exact: ""
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _toConsumableArray(_cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-        "class": "bx bx-caret-left",
-        style: {
-          "font-size": "1.4em"
-        }
+      return _toConsumableArray(_cache[16] || (_cache[16] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+        "class": "bx bx-arrow-back"
       }, null, -1 /* CACHED */)]));
     }),
     _: 1 /* STABLE */
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  })])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_19, _toConsumableArray(_cache[17] || (_cache[17] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", null, "Add Customer", -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Enter the customer's details. You can add notes, a credit application and insurance after saving.", -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["nav-item", {
+      'zd-dc-tab': !$options.updateView
+    }])
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "nav-link d-flex align-items-center active",
     onClick: _cache[0] || (_cache[0] = function ($event) {
       $data.show_general_submit_button = true;
@@ -97328,11 +97678,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-controls": "information",
     role: "tab",
     "aria-selected": "true"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.tabTitle), 1 /* TEXT */)])]), $options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_8, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-edit"
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.updateView ? "Details" : $options.tabTitle), 1 /* TEXT */)])], 2 /* CLASS */), $options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_22, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-pulse"
+  }, null, -1 /* CACHED */)), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": ""
   }, "Activities", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "badge badge-light-primary badge-pill badge-round ml-50"
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activity_count), 513 /* TEXT, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.activity_count != '0']])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.activity_count), 513 /* TEXT, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.activity_count != '0']])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "nav-link d-flex align-items-center",
     onClick: _cache[1] || (_cache[1] = function ($event) {
       $data.show_general_submit_button = false;
@@ -97345,9 +97699,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-controls": "Credit Application",
     role: "tab",
     "aria-selected": "true"
-  }, _toConsumableArray(_cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, _toConsumableArray(_cache[21] || (_cache[21] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-credit-card"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": ""
-  }, "Credit Application", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }, "Credit Application", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "nav-link d-flex align-items-center",
     onClick: _cache[2] || (_cache[2] = function ($event) {
       $data.show_general_submit_button = false;
@@ -97360,9 +97716,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-controls": "Notes",
     role: "tab",
     "aria-selected": "true"
-  }, _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, _toConsumableArray(_cache[22] || (_cache[22] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-note"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": ""
-  }, "Notes", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }, "Notes", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "nav-link d-flex align-items-center",
     onClick: _cache[3] || (_cache[3] = function ($event) {
       $data.show_general_submit_button = false;
@@ -97375,9 +97733,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-controls": "Customer Insurance",
     role: "tab",
     "aria-selected": "true"
-  }, _toConsumableArray(_cache[14] || (_cache[14] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, _toConsumableArray(_cache[23] || (_cache[23] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-shield"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": ""
-  }, "Insurance", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }, "Insurance", -1 /* CACHED */)])))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "nav-link d-flex align-items-center",
     onClick: _cache[4] || (_cache[4] = function ($event) {
       $data.show_general_submit_button = false;
@@ -97390,13 +97750,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-controls": "Customer Deals",
     role: "tab",
     "aria-selected": "true"
-  }, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [_cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-purchase-tag"
+  }, null, -1 /* CACHED */)), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": ""
   }, "Deals", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "badge badge-light-primary badge-pill badge-round ml-50"
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.deal_count), 513 /* TEXT, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.deal_count != '0']])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [_cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.deal_count), 513 /* TEXT, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.deal_count != '0']])])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $options.updateView]])], 2 /* CLASS */)], 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "content-overlay"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_customer_create, {
+  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_customer_create, {
     allUsers: _ctx.allUsers,
     app_metadata: $props.app_metadata,
     key: $options.viewKey
@@ -97420,7 +97782,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     application: $props.application,
     phone_no: $data.phone,
     time_zone: $options.timeZoneName
-  }, null, 8 /* PROPS */, ["app_metadata", "user_metadata", "application", "phone_no", "time_zone"])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" END: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Action Bar : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dropdown menu : START "), $options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_18, [_cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 8 /* PROPS */, ["app_metadata", "user_metadata", "application", "phone_no", "time_zone"])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" END: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Action Bar : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" dropdown menu : START "), $options.updateView ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_32, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     id: "customerActionDropDown",
     style: {
       "line-height": "1.2em"
@@ -97432,7 +97794,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "aria-expanded": "false"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-printer mr-50"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Print ")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Print ")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "dropdown-item",
     onClick: _cache[5] || (_cache[5] = function ($event) {
       return $options.downloadPDF('test-drive');
@@ -97458,7 +97820,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     exact: ""
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _toConsumableArray(_cache[18] || (_cache[18] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      return _toConsumableArray(_cache[28] || (_cache[28] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
         "class": "btn btn-secondary"
       }, "Create Deal", -1 /* CACHED */)]));
     }),
@@ -97470,21 +97832,21 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[7] || (_cache[7] = function () {
       return $options.createEvent && $options.createEvent.apply($options, arguments);
     })
-  }, " Save ", 8 /* PROPS */, _hoisted_20), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_general_submit_button]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, " Save ", 8 /* PROPS */, _hoisted_34), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_general_submit_button]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "submit",
     "class": "btn btn-primary ml-4 mr-1",
     disabled: !$data.submit_button,
     onClick: _cache[8] || (_cache[8] = function () {
       return $options.createCreditApplicationEvent && $options.createCreditApplicationEvent.apply($options, arguments);
     })
-  }, " Save ", 8 /* PROPS */, _hoisted_21), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_credit_application_submit_button]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, " Save ", 8 /* PROPS */, _hoisted_35), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_credit_application_submit_button]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "submit",
     "class": "btn btn-primary ml-4 mr-1",
     disabled: !$data.submit_button,
     onClick: _cache[9] || (_cache[9] = function () {
       return $options.createCustomerInsurance && $options.createCustomerInsurance.apply($options, arguments);
     })
-  }, " Save ", 8 /* PROPS */, _hoisted_22), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_insurance_submit_button]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Action Bar : END")]);
+  }, " Save ", 8 /* PROPS */, _hoisted_36), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.show_insurance_submit_button]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Action Bar : END")], 2 /* CLASS */);
 }
 
 /***/ }),
@@ -218968,7 +219330,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "/* ==========================================================================\n   Activities tab + Add/Edit Activity modal. Scoped to #generic-view-activities\n   (shared by Lead and Customer detail pages).\n   ========================================================================== */\n#generic-view-activities {\n  --ac-border: #e6eaf0;\n  --ac-surface: #ffffff;\n  --ac-bg: #f6f8fb;\n  --ac-text: #1f2937;\n  --ac-text-2: #4b5563;\n  --ac-muted: #8a94a6;\n  --ac-primary: #5a8dee;\n  --ac-primary-soft: #eef4ff;\n  /* Header */\n  /* Filter chips */\n  /* Type colours */\n  /* Timeline */\n  /* Empty state */\n  /* ---------- Modal ---------- */\n  /* Segmented type control */\n  /* Priority picker */\n  /* Toggle rows */\n  /* Reminder panel */\n  /* Date pickers & v-select inside the modal */\n}\n#generic-view-activities .ac-page {\n  padding: 1.5rem 1.75rem 6rem;\n  background: var(--ac-bg);\n  min-height: 100%;\n}\n#generic-view-activities .ac-card {\n  background: var(--ac-surface);\n  border: 1px solid var(--ac-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#generic-view-activities .ac-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1.2rem 1.4rem 0.9rem;\n}\n#generic-view-activities .ac-title {\n  margin: 0;\n  font-size: 1.3125rem;\n  font-weight: 700;\n  letter-spacing: -0.01em;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.9375rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-primary-btn {\n  height: 40px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.1rem;\n  border-radius: 10px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n}\n#generic-view-activities .ac-primary-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.2125rem;\n  line-height: 1;\n}\n#generic-view-activities .ac-outline-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.3rem;\n  border-radius: 10px;\n}\n#generic-view-activities .ac-outline-btn i {\n  position: static;\n  top: 0;\n}\n#generic-view-activities .ac-ghost-btn {\n  height: 40px;\n  padding: 0 1rem;\n  border-radius: 10px;\n  border: 1px solid var(--ac-border);\n  background: var(--ac-surface);\n  color: var(--ac-text-2);\n  font-weight: 500;\n}\n#generic-view-activities .ac-ghost-btn:hover {\n  background: #f6f8fb;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-filters {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n  padding: 0 1.4rem 1rem;\n  border-bottom: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-filter-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.75rem;\n  border-radius: 999px;\n  border: 1px solid var(--ac-border);\n  background: var(--ac-surface);\n  color: var(--ac-text-2);\n  font-size: 0.9125rem;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#generic-view-activities .ac-filter-chip i {\n  font-size: 1.0625rem;\n}\n#generic-view-activities .ac-filter-chip:hover {\n  border-color: #d6dce5;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-filter-chip.active {\n  background: var(--ac-primary-soft);\n  border-color: var(--ac-primary);\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-chip-count {\n  min-width: 20px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 999px;\n  background: #eef1f5;\n  color: var(--ac-text-2);\n  font-size: 0.7825rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#generic-view-activities .ac-filter-chip.active .ac-chip-count {\n  background: #fff;\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-type--task {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#generic-view-activities .ac-type--appointment {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#generic-view-activities .ac-type--log {\n  background: #def6f3;\n  color: #11806f;\n}\n#generic-view-activities .ac-type--other {\n  background: #f1f4f8;\n  color: #5b6575;\n}\n#generic-view-activities .ac-timeline {\n  list-style: none;\n  margin: 0;\n  padding: 1.2rem 1.4rem 1.4rem;\n}\n#generic-view-activities .ac-item {\n  position: relative;\n  display: flex;\n  gap: 1rem;\n  padding-bottom: 1rem;\n}\n#generic-view-activities .ac-item::before {\n  content: \"\";\n  position: absolute;\n  left: 19px;\n  top: 42px;\n  bottom: 0;\n  width: 2px;\n  background: #eef1f5;\n}\n#generic-view-activities .ac-item:last-child {\n  padding-bottom: 0;\n}\n#generic-view-activities .ac-item:last-child::before {\n  display: none;\n}\n#generic-view-activities .ac-item.is-done .ac-item-title {\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-node {\n  position: relative;\n  z-index: 1;\n  width: 40px;\n  height: 40px;\n  flex-shrink: 0;\n  border-radius: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 1.3125rem;\n  box-shadow: 0 0 0 4px var(--ac-surface);\n}\n#generic-view-activities .ac-item-card {\n  flex: 1 1 auto;\n  min-width: 0;\n  padding: 0.9rem 1rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 12px;\n  background: var(--ac-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-item-card:hover {\n  border-color: #d6dce5;\n  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);\n}\n#generic-view-activities .ac-item-card:hover .ac-item-actions {\n  opacity: 1;\n}\n#generic-view-activities .ac-item-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 0.75rem;\n}\n#generic-view-activities .ac-item-heading {\n  min-width: 0;\n}\n#generic-view-activities .ac-item-title {\n  margin: 0 0 0.4rem;\n  font-size: 1.0625rem;\n  font-weight: 600;\n  color: var(--ac-text);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#generic-view-activities .ac-item-tags {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 0.4rem;\n}\n#generic-view-activities .ac-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.18rem 0.55rem;\n  border-radius: 6px;\n  font-size: 0.8425rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-tag--plain {\n  background: #f1f4f8;\n  color: var(--ac-text-2);\n}\n#generic-view-activities .ac-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.18rem 0.55rem;\n  border-radius: 6px;\n  font-size: 0.8425rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#generic-view-activities .ac-pill--blue {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#generic-view-activities .ac-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#generic-view-activities .ac-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#generic-view-activities .ac-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#generic-view-activities .ac-priority {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n  font-size: 0.8625rem;\n  font-weight: 600;\n}\n#generic-view-activities .ac-priority i {\n  font-size: 1.0125rem;\n}\n#generic-view-activities .ac-item-actions {\n  display: flex;\n  gap: 0.25rem;\n  flex-shrink: 0;\n  opacity: 0.65;\n  transition: opacity 0.15s;\n}\n#generic-view-activities .ac-icon-btn {\n  width: 32px;\n  height: 32px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--ac-text-2);\n  font-size: 1.2125rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#generic-view-activities .ac-icon-btn:hover {\n  background: var(--ac-primary-soft);\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-icon-btn--danger:hover {\n  background: #fde6e6;\n  color: #c23434;\n}\n#generic-view-activities .ac-item-desc {\n  margin: 0.65rem 0 0;\n  color: var(--ac-text-2);\n  font-size: 0.9625rem;\n  line-height: 1.5;\n  white-space: pre-line;\n}\n#generic-view-activities .ac-item-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem 1rem;\n  margin-top: 0.75rem;\n  padding-top: 0.65rem;\n  border-top: 1px dashed var(--ac-border);\n}\n#generic-view-activities .ac-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-size: 0.9125rem;\n  color: var(--ac-text-2);\n}\n#generic-view-activities .ac-meta i {\n  font-size: 1.1125rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-when {\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  background: var(--ac-primary-soft);\n  color: #2f62d6;\n  font-size: 0.7125rem;\n  font-weight: 600;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#generic-view-activities .ac-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  padding: 3rem 1.5rem 3.25rem;\n  border-top: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-empty-icon {\n  width: 56px;\n  height: 56px;\n  border-radius: 16px;\n  background: var(--ac-primary-soft);\n  color: var(--ac-primary);\n  font-size: 1.7625rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 0.75rem;\n}\n#generic-view-activities .ac-empty-title {\n  margin: 0;\n  font-size: 1.1125rem;\n  font-weight: 600;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-empty-text {\n  margin: 0.3rem 0 1rem;\n  max-width: 380px;\n  color: var(--ac-muted);\n  font-size: 0.9625rem;\n}\n#generic-view-activities .ac-modal .modal-dialog {\n  max-width: 980px;\n}\n#generic-view-activities .ac-modal .modal-content {\n  border: 1px solid var(--ac-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n}\n#generic-view-activities .ac-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1.2rem 1.5rem 1rem;\n  border-bottom: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-modal-heading {\n  display: flex;\n  align-items: center;\n  gap: 0.85rem;\n}\n#generic-view-activities .ac-modal-icon {\n  width: 42px;\n  height: 42px;\n  border-radius: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 1.3625rem;\n}\n#generic-view-activities .ac-modal-title {\n  margin: 0;\n  font-size: 1.2625rem;\n  font-weight: 600;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-modal-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.9125rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-close {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--ac-muted);\n  font-size: 1.4625rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#generic-view-activities .ac-close:hover {\n  background: #f1f4f8;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-modal-body {\n  padding: 0;\n}\n#generic-view-activities .ac-form-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 320px;\n}\n#generic-view-activities .ac-form-main {\n  padding: 1.3rem 1.5rem 1.5rem;\n}\n#generic-view-activities .ac-form-side {\n  padding: 1.3rem 1.4rem 1.5rem;\n  background: var(--ac-bg);\n  border-left: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-side-heading {\n  margin: 0 0 0.85rem;\n  font-size: 0.7825rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-field {\n  margin-bottom: 1.05rem;\n}\n#generic-view-activities .ac-row {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 0 1rem;\n}\n#generic-view-activities .ac-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.9125rem;\n  font-weight: 500;\n  color: var(--ac-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#generic-view-activities .ac-required {\n  color: #c23434;\n}\n#generic-view-activities .ac-input,\n#generic-view-activities .ac-form-side .custom-select {\n  height: 44px;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  background-color: var(--ac-surface);\n  color: var(--ac-text);\n  font-size: 1.0125rem;\n  box-shadow: none;\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-input:hover,\n#generic-view-activities .ac-form-side .custom-select:hover {\n  border-color: #d6dce5;\n}\n#generic-view-activities .ac-input:focus,\n#generic-view-activities .ac-form-side .custom-select:focus {\n  border-color: var(--ac-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#generic-view-activities .ac-input.is-invalid,\n#generic-view-activities .ac-form-side .custom-select.is-invalid {\n  border-color: #e05252;\n}\n#generic-view-activities .ac-textarea {\n  height: auto;\n  min-height: 120px;\n  padding: 0.7rem 0.9rem;\n  line-height: 1.5;\n  resize: vertical;\n}\n#generic-view-activities .ac-error {\n  display: block;\n  margin-top: 0.3rem;\n  font-size: 0.8625rem;\n  color: #c23434;\n}\n#generic-view-activities .ac-notice {\n  display: flex;\n  align-items: center;\n  gap: 0.45rem;\n  margin: -0.25rem 0 1rem;\n  padding: 0.55rem 0.8rem;\n  border-radius: 10px;\n  background: #fff3d1;\n  color: #8a5a00;\n  font-size: 0.9125rem;\n}\n#generic-view-activities .ac-notice i {\n  font-size: 1.1625rem;\n}\n#generic-view-activities .ac-segmented {\n  display: inline-flex;\n  gap: 0.25rem;\n  padding: 0.25rem;\n  border-radius: 12px;\n  background: #f1f4f8;\n}\n#generic-view-activities .ac-segment {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 36px;\n  padding: 0 1rem;\n  border: 0;\n  border-radius: 9px;\n  background: transparent;\n  color: var(--ac-text-2);\n  font-weight: 500;\n  font-size: 0.9625rem;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-segment i {\n  font-size: 1.1625rem;\n}\n#generic-view-activities .ac-segment:hover {\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-segment.active {\n  background: var(--ac-surface);\n  color: var(--ac-primary);\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);\n}\n#generic-view-activities .ac-priority-picker {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 0.4rem;\n}\n#generic-view-activities .ac-priority-option {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 0.25rem;\n  height: 36px;\n  border: 1px solid var(--ac-border);\n  border-radius: 9px;\n  background: var(--ac-surface);\n  font-size: 0.9125rem;\n  font-weight: 600;\n  cursor: pointer;\n  opacity: 0.7;\n  transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-priority-option:hover {\n  opacity: 1;\n}\n#generic-view-activities .ac-priority-option.active {\n  opacity: 1;\n  border-color: currentColor;\n  box-shadow: 0 0 0 1px currentColor inset;\n}\n#generic-view-activities .ac-divider {\n  height: 1px;\n  margin: 0.4rem 0 0.6rem;\n  background: var(--ac-border);\n}\n#generic-view-activities .ac-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  margin: 0;\n  padding: 0.6rem 0;\n  cursor: pointer;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#generic-view-activities .ac-toggle-text {\n  display: flex;\n  flex-direction: column;\n}\n#generic-view-activities .ac-toggle-title {\n  font-size: 0.9625rem;\n  font-weight: 500;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-toggle-hint {\n  font-size: 0.8425rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-switch {\n  position: relative;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#generic-view-activities .ac-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#generic-view-activities .ac-switch .ac-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#generic-view-activities .ac-switch .ac-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#generic-view-activities .ac-switch input:checked + .ac-switch-track {\n  background: var(--ac-primary);\n}\n#generic-view-activities .ac-switch input:checked + .ac-switch-track::after {\n  transform: translateX(16px);\n}\n#generic-view-activities .ac-switch input:focus-visible + .ac-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#generic-view-activities .ac-reminder {\n  margin-top: 0.6rem;\n  padding: 0.9rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 12px;\n  background: var(--ac-surface);\n}\n#generic-view-activities .ac-reminder-note {\n  display: flex;\n  align-items: flex-start;\n  gap: 0.35rem;\n  margin: -0.35rem 0 0.9rem;\n  font-size: 0.8625rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-reminder-note i {\n  font-size: 1.0625rem;\n}\n#generic-view-activities .ac-date,\n#generic-view-activities .ac-date.mx-datepicker {\n  width: 100%;\n}\n#generic-view-activities .ac-date .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  box-shadow: none;\n  font-size: 1.0125rem;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-date .mx-input:hover {\n  border-color: #d6dce5;\n}\n#generic-view-activities .ac-date .mx-input:focus {\n  border-color: var(--ac-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#generic-view-activities .ac-date.is-invalid .mx-input {\n  border-color: #e05252;\n}\n#generic-view-activities .ac-reminder .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  padding: 0 0.4rem;\n}\n#generic-view-activities .ac-reminder .v-select .vs__selected {\n  border: 0;\n  border-radius: 6px;\n  background: var(--ac-primary-soft);\n  color: #2f62d6;\n  font-size: 0.8625rem;\n}\n#generic-view-activities .ac-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.5rem;\n  border-top: 1px solid var(--ac-border);\n}\n@media (max-width: 991.98px) {\n#generic-view-activities .ac-form-grid {\n    grid-template-columns: 1fr;\n}\n#generic-view-activities .ac-form-side {\n    border-left: 0;\n    border-top: 1px solid var(--ac-border);\n}\n}\n@media (max-width: 767.98px) {\n#generic-view-activities .ac-page {\n    padding: 1rem 1rem 6rem;\n}\n#generic-view-activities .ac-row {\n    grid-template-columns: 1fr;\n}\n#generic-view-activities .ac-item-actions {\n    opacity: 1;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "/* ==========================================================================\n   Activities tab + Add/Edit Activity modal. Scoped to #generic-view-activities\n   (shared by Lead and Customer detail pages).\n   ========================================================================== */\n#generic-view-activities {\n  --ac-border: #e6eaf0;\n  --ac-surface: #ffffff;\n  --ac-bg: #f6f8fb;\n  --ac-text: #1f2937;\n  --ac-text-2: #4b5563;\n  --ac-muted: #8a94a6;\n  --ac-primary: #5a8dee;\n  --ac-primary-soft: #eef4ff;\n  /* Header */\n  /* Filter chips */\n  /* Type colours */\n  /* Timeline */\n  /* Empty state */\n  /* ---------- Modal ---------- */\n  /* Segmented type control */\n  /* Priority picker */\n  /* Toggle rows */\n  /* Reminder panel */\n  /* Date pickers & v-select inside the modal */\n}\n#generic-view-activities .ac-page {\n  padding: 1.5rem 1.75rem 6rem;\n  background: var(--ac-bg);\n  min-height: 100%;\n}\n#generic-view-activities .ac-card {\n  background: var(--ac-surface);\n  border: 1px solid var(--ac-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#generic-view-activities .ac-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1.2rem 1.4rem 0.9rem;\n}\n#generic-view-activities .ac-title {\n  margin: 0;\n  font-size: 1.3125rem;\n  font-weight: 700;\n  letter-spacing: -0.01em;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.9375rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-primary-btn {\n  height: 40px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.1rem;\n  border-radius: 10px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n}\n#generic-view-activities .ac-primary-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.2125rem;\n  line-height: 1;\n}\n#generic-view-activities .ac-outline-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.3rem;\n  border-radius: 10px;\n}\n#generic-view-activities .ac-outline-btn i {\n  position: static;\n  top: 0;\n}\n#generic-view-activities .ac-ghost-btn {\n  height: 40px;\n  padding: 0 1rem;\n  border-radius: 10px;\n  border: 1px solid var(--ac-border);\n  background: var(--ac-surface);\n  color: var(--ac-text-2);\n  font-weight: 500;\n}\n#generic-view-activities .ac-ghost-btn:hover {\n  background: #f6f8fb;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-filters {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.5rem;\n  padding: 0 1.4rem 1rem;\n  border-bottom: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-filter-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.75rem;\n  border-radius: 999px;\n  border: 1px solid var(--ac-border);\n  background: var(--ac-surface);\n  color: var(--ac-text-2);\n  font-size: 0.9125rem;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#generic-view-activities .ac-filter-chip i {\n  font-size: 1.0625rem;\n}\n#generic-view-activities .ac-filter-chip:hover {\n  border-color: #d6dce5;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-filter-chip.active {\n  background: var(--ac-primary-soft);\n  border-color: var(--ac-primary);\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-chip-count {\n  min-width: 20px;\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 999px;\n  background: #eef1f5;\n  color: var(--ac-text-2);\n  font-size: 0.7825rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#generic-view-activities .ac-filter-chip.active .ac-chip-count {\n  background: #fff;\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-type--task {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#generic-view-activities .ac-type--appointment {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#generic-view-activities .ac-type--log {\n  background: #def6f3;\n  color: #11806f;\n}\n#generic-view-activities .ac-type--other {\n  background: #f1f4f8;\n  color: #5b6575;\n}\n#generic-view-activities .ac-timeline {\n  list-style: none;\n  margin: 0;\n  padding: 1.2rem 1.4rem 1.4rem;\n}\n#generic-view-activities .ac-item {\n  position: relative;\n  display: flex;\n  gap: 1rem;\n  padding-bottom: 1rem;\n}\n#generic-view-activities .ac-item::before {\n  content: \"\";\n  position: absolute;\n  left: 19px;\n  top: 42px;\n  bottom: 0;\n  width: 2px;\n  background: #eef1f5;\n}\n#generic-view-activities .ac-item:last-child {\n  padding-bottom: 0;\n}\n#generic-view-activities .ac-item:last-child::before {\n  display: none;\n}\n#generic-view-activities .ac-item.is-done .ac-item-title {\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-node {\n  position: relative;\n  z-index: 1;\n  width: 40px;\n  height: 40px;\n  flex-shrink: 0;\n  border-radius: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 1.3125rem;\n  box-shadow: 0 0 0 4px var(--ac-surface);\n}\n#generic-view-activities .ac-item-card {\n  flex: 1 1 auto;\n  min-width: 0;\n  padding: 0.9rem 1rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 12px;\n  background: var(--ac-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-item-card:hover {\n  border-color: #d6dce5;\n  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);\n}\n#generic-view-activities .ac-item-card:hover .ac-item-actions {\n  opacity: 1;\n}\n#generic-view-activities .ac-item-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 0.75rem;\n}\n#generic-view-activities .ac-item-heading {\n  min-width: 0;\n}\n#generic-view-activities .ac-item-title {\n  margin: 0 0 0.4rem;\n  font-size: 1.0625rem;\n  font-weight: 600;\n  color: var(--ac-text);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#generic-view-activities .ac-item-tags {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 0.4rem;\n}\n#generic-view-activities .ac-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.18rem 0.55rem;\n  border-radius: 6px;\n  font-size: 0.8425rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-tag--plain {\n  background: #f1f4f8;\n  color: var(--ac-text-2);\n}\n#generic-view-activities .ac-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.18rem 0.55rem;\n  border-radius: 6px;\n  font-size: 0.8425rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#generic-view-activities .ac-pill--blue {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#generic-view-activities .ac-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#generic-view-activities .ac-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#generic-view-activities .ac-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#generic-view-activities .ac-priority {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n  font-size: 0.8625rem;\n  font-weight: 600;\n}\n#generic-view-activities .ac-priority i {\n  font-size: 1.0125rem;\n}\n#generic-view-activities .ac-item-actions {\n  display: flex;\n  gap: 0.25rem;\n  flex-shrink: 0;\n  opacity: 0.65;\n  transition: opacity 0.15s;\n}\n#generic-view-activities .ac-icon-btn {\n  width: 32px;\n  height: 32px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--ac-text-2);\n  font-size: 1.2125rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#generic-view-activities .ac-icon-btn:hover {\n  background: var(--ac-primary-soft);\n  color: var(--ac-primary);\n}\n#generic-view-activities .ac-icon-btn--danger:hover {\n  background: #fde6e6;\n  color: #c23434;\n}\n#generic-view-activities .ac-item-desc {\n  margin: 0.65rem 0 0;\n  color: var(--ac-text-2);\n  font-size: 0.9625rem;\n  line-height: 1.5;\n  white-space: pre-line;\n}\n#generic-view-activities .ac-item-meta {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem 1rem;\n  margin-top: 0.75rem;\n  padding-top: 0.65rem;\n  border-top: 1px dashed var(--ac-border);\n}\n#generic-view-activities .ac-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-size: 0.9125rem;\n  color: var(--ac-text-2);\n}\n#generic-view-activities .ac-meta i {\n  font-size: 1.1125rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-when {\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  background: var(--ac-primary-soft);\n  color: #2f62d6;\n  font-size: 0.7125rem;\n  font-weight: 600;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#generic-view-activities .ac-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n  padding: 3rem 1.5rem 3.25rem;\n  border-top: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-empty-icon {\n  width: 56px;\n  height: 56px;\n  border-radius: 16px;\n  background: var(--ac-primary-soft);\n  color: var(--ac-primary);\n  font-size: 1.7625rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 0.75rem;\n}\n#generic-view-activities .ac-empty-title {\n  margin: 0;\n  font-size: 1.1125rem;\n  font-weight: 600;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-empty-text {\n  margin: 0.3rem 0 1rem;\n  max-width: 380px;\n  color: var(--ac-muted);\n  font-size: 0.9625rem;\n}\n#generic-view-activities .ac-modal .modal-dialog {\n  max-width: 980px;\n}\n#generic-view-activities .ac-modal .modal-content {\n  border: 1px solid var(--ac-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n}\n#generic-view-activities .ac-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1.2rem 1.5rem 1rem;\n  border-bottom: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-modal-heading {\n  display: flex;\n  align-items: center;\n  gap: 0.85rem;\n}\n#generic-view-activities .ac-modal-icon {\n  width: 42px;\n  height: 42px;\n  border-radius: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 1.3625rem;\n}\n#generic-view-activities .ac-modal-title {\n  margin: 0;\n  font-size: 1.2625rem;\n  font-weight: 600;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-modal-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.9125rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-close {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--ac-muted);\n  font-size: 1.4625rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#generic-view-activities .ac-close:hover {\n  background: #f1f4f8;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-modal-body {\n  padding: 0;\n}\n#generic-view-activities .ac-form-grid {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 320px;\n}\n#generic-view-activities .ac-form-main {\n  padding: 1.3rem 1.5rem 1.5rem;\n}\n#generic-view-activities .ac-form-side {\n  padding: 1.3rem 1.4rem 1.5rem;\n  background: var(--ac-bg);\n  border-left: 1px solid var(--ac-border);\n}\n#generic-view-activities .ac-side-heading {\n  margin: 0 0 0.85rem;\n  font-size: 0.7825rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-field {\n  margin-bottom: 1.05rem;\n}\n#generic-view-activities .ac-row {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 0 1rem;\n}\n#generic-view-activities .ac-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.9125rem;\n  font-weight: 500;\n  color: var(--ac-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#generic-view-activities .ac-required {\n  color: #c23434;\n}\n#generic-view-activities .zd-sel-btn {\n  height: 44px;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  font-size: 1.0125rem;\n}\n#generic-view-activities .ac-input,\n#generic-view-activities .ac-form-side .custom-select {\n  height: 44px;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  background-color: var(--ac-surface);\n  color: var(--ac-text);\n  font-size: 1.0125rem;\n  box-shadow: none;\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-input:hover,\n#generic-view-activities .ac-form-side .custom-select:hover {\n  border-color: #d6dce5;\n}\n#generic-view-activities .ac-input:focus,\n#generic-view-activities .ac-form-side .custom-select:focus {\n  border-color: var(--ac-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#generic-view-activities .ac-input.is-invalid,\n#generic-view-activities .ac-form-side .custom-select.is-invalid {\n  border-color: #e05252;\n}\n#generic-view-activities .ac-textarea {\n  height: auto;\n  min-height: 120px;\n  padding: 0.7rem 0.9rem;\n  line-height: 1.5;\n  resize: vertical;\n}\n#generic-view-activities .ac-error {\n  display: block;\n  margin-top: 0.3rem;\n  font-size: 0.8625rem;\n  color: #c23434;\n}\n#generic-view-activities .ac-notice {\n  display: flex;\n  align-items: center;\n  gap: 0.45rem;\n  margin: -0.25rem 0 1rem;\n  padding: 0.55rem 0.8rem;\n  border-radius: 10px;\n  background: #fff3d1;\n  color: #8a5a00;\n  font-size: 0.9125rem;\n}\n#generic-view-activities .ac-notice i {\n  font-size: 1.1625rem;\n}\n#generic-view-activities .ac-segmented {\n  display: inline-flex;\n  gap: 0.25rem;\n  padding: 0.25rem;\n  border-radius: 12px;\n  background: #f1f4f8;\n}\n#generic-view-activities .ac-segment {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 36px;\n  padding: 0 1rem;\n  border: 0;\n  border-radius: 9px;\n  background: transparent;\n  color: var(--ac-text-2);\n  font-weight: 500;\n  font-size: 0.9625rem;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, box-shadow 0.15s;\n}\n#generic-view-activities .ac-segment i {\n  font-size: 1.1625rem;\n}\n#generic-view-activities .ac-segment:hover {\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-segment.active {\n  background: var(--ac-surface);\n  color: var(--ac-primary);\n  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);\n}\n#generic-view-activities .ac-priority-picker {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 0.4rem;\n}\n#generic-view-activities .ac-priority-option {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 0.25rem;\n  height: 36px;\n  border: 1px solid var(--ac-border);\n  border-radius: 9px;\n  background: var(--ac-surface);\n  font-size: 0.9125rem;\n  font-weight: 600;\n  cursor: pointer;\n  opacity: 0.7;\n  transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s;\n  /* selected border takes the colour of the priority itself (red / orange / green / grey) */\n}\n#generic-view-activities .ac-priority-option:hover {\n  opacity: 1;\n}\n#generic-view-activities .ac-priority-option.active {\n  opacity: 1;\n  border-color: currentColor !important;\n  box-shadow: 0 0 0 1px currentColor inset !important;\n  outline: 0;\n}\n#generic-view-activities .ac-priority-option.text-danger.active {\n  border-color: #ea5455 !important;\n  box-shadow: 0 0 0 1px #ea5455 inset !important;\n}\n#generic-view-activities .ac-priority-option.text-warning.active {\n  border-color: #ff9f43 !important;\n  box-shadow: 0 0 0 1px #ff9f43 inset !important;\n}\n#generic-view-activities .ac-priority-option.text-success.active {\n  border-color: #28c76f !important;\n  box-shadow: 0 0 0 1px #28c76f inset !important;\n}\n#generic-view-activities .ac-priority-option.text-secondary.active {\n  border-color: #82868b !important;\n  box-shadow: 0 0 0 1px #82868b inset !important;\n}\n#generic-view-activities .ac-priority-option:focus, #generic-view-activities .ac-priority-option:focus-visible {\n  outline: 0;\n}\n#generic-view-activities .ac-divider {\n  height: 1px;\n  margin: 0.4rem 0 0.6rem;\n  background: var(--ac-border);\n}\n#generic-view-activities .ac-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  margin: 0;\n  padding: 0.6rem 0;\n  cursor: pointer;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#generic-view-activities .ac-toggle-text {\n  display: flex;\n  flex-direction: column;\n}\n#generic-view-activities .ac-toggle-title {\n  font-size: 0.9625rem;\n  font-weight: 500;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-toggle-hint {\n  font-size: 0.8425rem;\n  color: var(--ac-muted);\n}\n#generic-view-activities .ac-switch {\n  position: relative;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#generic-view-activities .ac-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#generic-view-activities .ac-switch .ac-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#generic-view-activities .ac-switch .ac-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#generic-view-activities .ac-switch input:checked + .ac-switch-track {\n  background: #16a34a;\n}\n#generic-view-activities .ac-switch input:checked + .ac-switch-track::after {\n  transform: translateX(16px);\n}\n#generic-view-activities .ac-switch input:focus-visible + .ac-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#generic-view-activities .ac-reminder {\n  margin-top: 0.6rem;\n  padding: 0.9rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 12px;\n  background: var(--ac-surface);\n}\n#generic-view-activities .ac-reminder-note {\n  display: flex;\n  align-items: flex-start;\n  gap: 0.35rem;\n  margin: -0.35rem 0 0.9rem;\n  font-size: 0.8625rem;\n  font-weight: 500;\n}\n#generic-view-activities .ac-reminder-note i {\n  font-size: 1.0625rem;\n}\n#generic-view-activities .ac-date,\n#generic-view-activities .ac-date.mx-datepicker {\n  width: 100%;\n}\n#generic-view-activities .ac-date .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  box-shadow: none;\n  font-size: 1.0125rem;\n  color: var(--ac-text);\n}\n#generic-view-activities .ac-date .mx-input:hover {\n  border-color: #d6dce5;\n}\n#generic-view-activities .ac-date .mx-input:focus {\n  border-color: var(--ac-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#generic-view-activities .ac-date.is-invalid .mx-input {\n  border-color: #e05252;\n}\n#generic-view-activities .ac-reminder .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  border: 1px solid var(--ac-border);\n  border-radius: 10px;\n  padding: 0 0.4rem;\n}\n#generic-view-activities .ac-reminder .v-select .vs__selected {\n  border: 0;\n  border-radius: 6px;\n  background: var(--ac-primary-soft);\n  color: #2f62d6;\n  font-size: 0.8625rem;\n}\n#generic-view-activities .ac-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.5rem;\n  border-top: 1px solid var(--ac-border);\n}\n@media (max-width: 991.98px) {\n#generic-view-activities .ac-form-grid {\n    grid-template-columns: 1fr;\n}\n#generic-view-activities .ac-form-side {\n    border-left: 0;\n    border-top: 1px solid var(--ac-border);\n}\n}\n@media (max-width: 767.98px) {\n#generic-view-activities .ac-page {\n    padding: 1rem 1rem 6rem;\n}\n#generic-view-activities .ac-row {\n    grid-template-columns: 1fr;\n}\n#generic-view-activities .ac-item-actions {\n    opacity: 1;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -219167,6 +219529,30 @@ ___CSS_LOADER_EXPORT___.push([module.id, ".customizer.zd-lead-snapshot-drawer[da
 
 /***/ }),
 
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Credit Application tab: same card look as the Details tab / Create Lead (presentation only) */\n#customer-credit-application-panel {\n  min-height: calc(100vh - 230px);\n  --ca-border: #e6eaf0;\n  --ca-primary: #5a8dee;\n  padding: 12px 16px 90px;\n  background: #f5f7fb;\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  /* the template forces a line break after almost every field; drop them so fields flow 3 per row */\n  /* 12-column grid: every col-md-N keeps its width, rows fill the card and gaps are even */\n  /* location search (vue-select) */\n}\n#customer-credit-application-panel .row.match-height {\n  margin: 0;\n}\n#customer-credit-application-panel .row.match-height > [class*=col-] {\n  padding: 0;\n}\n#customer-credit-application-panel .card {\n  background: transparent;\n  border: 0;\n  box-shadow: none;\n  margin: 0;\n}\n#customer-credit-application-panel .card-body {\n  padding: 0 !important;\n  margin: 0 !important;\n}\n#customer-credit-application-panel h4.card-title {\n  margin: 0 0 12px;\n  padding: 0;\n  font-size: 17.16px;\n  font-weight: 700;\n  color: #0f172a;\n  letter-spacing: -0.01em;\n  text-transform: none;\n}\n#customer-credit-application-panel .m-width-s {\n  max-width: none;\n  margin: 0 0 12px;\n  padding: 0 0 6px;\n  background: #fff;\n  border: 1px solid var(--ca-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#customer-credit-application-panel .m-width-s > .row {\n  margin: 0 10px;\n  padding-top: 14px;\n}\n#customer-credit-application-panel .m-width-s > .row > [class*=col-] {\n  padding: 0 8px;\n}\n#customer-credit-application-panel .m-width-s > .card-header.border-line-bottom-title {\n  display: flex;\n  align-items: center;\n  padding: 10px 18px;\n  margin: 0;\n  background: transparent;\n  border: 0;\n  border-bottom: 1px solid var(--ca-border);\n  border-radius: 14px 14px 0 0;\n}\n#customer-credit-application-panel .m-width-s > .card-header.border-line-bottom-title .card-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 15.64px;\n  font-weight: 600;\n  color: #1f2937;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#customer-credit-application-panel .ca-ico {\n  width: 30px;\n  height: 30px;\n  flex-shrink: 0;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n#customer-credit-application-panel .ca-ico--blue {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#customer-credit-application-panel .ca-ico--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#customer-credit-application-panel .ca-ico--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#customer-credit-application-panel .ca-ico--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#customer-credit-application-panel .ca-ico--green {\n  background: #e0f6e7;\n  color: #1e8a43;\n}\n#customer-credit-application-panel .ca-ico--gray {\n  background: #eef1f5;\n  color: #475569;\n}\n#customer-credit-application-panel hr {\n  border-top: 1px solid var(--ca-border);\n  margin: 4px 0 12px;\n}\n#customer-credit-application-panel .m-width-s > .row > .w-100 {\n  display: none;\n}\n#customer-credit-application-panel .m-width-s > .row {\n  max-width: none;\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  -moz-column-gap: 16px;\n       column-gap: 16px;\n  row-gap: 0;\n  align-items: start;\n  margin: 0 18px;\n  padding-top: 16px;\n}\n#customer-credit-application-panel .m-width-s > .row > [class*=col-] {\n  width: auto;\n  max-width: none;\n  flex: none;\n  padding: 0;\n  grid-column: span 12;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-1 {\n  grid-column: span 1;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-2 {\n  grid-column: span 2;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-3 {\n  grid-column: span 3;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-4 {\n  grid-column: span 4;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-5 {\n  grid-column: span 5;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-6 {\n  grid-column: span 6;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-7 {\n  grid-column: span 7;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-8 {\n  grid-column: span 8;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-9 {\n  grid-column: span 9;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-10 {\n  grid-column: span 10;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-11 {\n  grid-column: span 11;\n}\n#customer-credit-application-panel .m-width-s > .row > .col-md-12 {\n  grid-column: span 12;\n}\n@media (max-width: 767.98px) {\n#customer-credit-application-panel .m-width-s > .row > [class*=col-md-] {\n    grid-column: span 12;\n}\n}\n#customer-credit-application-panel .form-group {\n  margin-bottom: 16px;\n}\n#customer-credit-application-panel fieldset {\n  margin: 0;\n}\n#customer-credit-application-panel .v-select {\n  margin-bottom: 16px;\n  font-size: 14.63px;\n}\n#customer-credit-application-panel .v-select .vs__dropdown-toggle {\n  min-height: 38px;\n  height: 38px;\n  padding: 0 6px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  background: #fff;\n}\n#customer-credit-application-panel .v-select .vs__selected, #customer-credit-application-panel .v-select .vs__search {\n  font-size: 14.63px;\n  margin-top: 0;\n}\n#customer-credit-application-panel .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--ca-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#customer-credit-application-panel label {\n  display: block;\n  font-size: 14.12px;\n  font-weight: 500;\n  letter-spacing: 0;\n  text-transform: none;\n  color: #4b5563;\n  margin: 0 0 5px;\n}\n#customer-credit-application-panel .custom-control-label, #customer-credit-application-panel .form-check-label {\n  display: inline-block;\n  margin: 0;\n}\n#customer-credit-application-panel .form-control, #customer-credit-application-panel input.form-control:not([type=checkbox]):not([type=radio]) {\n  height: 38px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n  color: #1f2937;\n  background-color: #fff;\n  box-shadow: none;\n}\n#customer-credit-application-panel textarea.form-control {\n  height: auto;\n  min-height: 90px;\n}\n#customer-credit-application-panel .form-control:focus {\n  border-color: var(--ca-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n  outline: 0;\n}\n#customer-credit-application-panel .form-control.is-invalid {\n  border-color: #ef4444;\n}\n#customer-credit-application-panel .mx-datepicker {\n  width: 100%;\n}\n#customer-credit-application-panel .mx-input {\n  height: 38px !important;\n  border: 1px solid var(--ca-border) !important;\n  border-radius: 9px !important;\n  font-size: 14.63px;\n  box-shadow: none !important;\n}\n#customer-credit-application-panel .zd-sel-btn {\n  height: 38px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n}\n@media (max-width: 767.98px) {\n#customer-credit-application-panel {\n    padding: 10px 10px 90px;\n}\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
 /***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss":
 /*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss ***!
@@ -219184,7 +219570,79 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "#customer-create-panel .vdpComponent input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n}\ninput:-moz-read-only {\n  background: #eee !important;\n}\ninput:read-only {\n  background: #eee !important;\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "#customer-create-panel .vdpComponent input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n}\ninput:-moz-read-only {\n  background: #eee !important;\n}\ninput:read-only {\n  background: #eee !important;\n}\n\n/* ===== Customer details form: same look as Create Lead / Deals (cards with icon headers, labels above 38px fields) ===== */\n#customer-create-section.cu-page {\n  --cu-border: #e6eaf0;\n  --cu-primary: #5a8dee;\n  padding: 12px 16px 90px;\n  background: #f5f7fb;\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  /* the bootstrap row pulls itself 15px outward: cancel it so the cards sit exactly 16px from the edges, like the header */\n  /* custom chevron (no native appearance) so the list opens below the field, like the other pages */\n}\n#customer-create-section.cu-page .row.match-height {\n  margin: 0;\n}\n#customer-create-section.cu-page .row.match-height > [class*=col-] {\n  padding: 0;\n}\n#customer-create-section.cu-page .card.shadow-none {\n  background: transparent;\n  border: 0;\n}\n#customer-create-section.cu-page .card-body {\n  padding: 0;\n}\n#customer-create-section.cu-page .form-body > .row {\n  margin: 0;\n}\n#customer-create-section.cu-page .form-body > .row > [class*=col-] {\n  padding: 0;\n}\n#customer-create-section.cu-page .cu-card {\n  max-width: none;\n  margin: 0 0 12px;\n  padding: 0 0 6px;\n  background: #fff;\n  border: 1px solid var(--cu-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#customer-create-section.cu-page .cu-card > .row {\n  max-width: none;\n  margin: 0 10px;\n  padding-top: 14px;\n}\n#customer-create-section.cu-page .cu-card > .row > [class*=col-] {\n  padding: 0 8px;\n}\n#customer-create-section.cu-page .cu-card > .alert {\n  margin: 12px 18px 0;\n}\n#customer-create-section.cu-page .cu-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 18px;\n  border-bottom: 1px solid var(--cu-border);\n}\n#customer-create-section.cu-page .cu-head h5 {\n  margin: 0;\n  font-size: 15.64px;\n  font-weight: 600;\n  color: #1f2937;\n  white-space: nowrap;\n}\n#customer-create-section.cu-page .cu-head p {\n  margin: 0;\n  font-size: 13.62px;\n  color: #8a94a6;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#customer-create-section.cu-page .cu-ico {\n  width: 30px;\n  height: 30px;\n  flex-shrink: 0;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n#customer-create-section.cu-page .cu-ico--blue {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#customer-create-section.cu-page .cu-ico--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#customer-create-section.cu-page .cu-ico--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#customer-create-section.cu-page .cu-ico--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#customer-create-section.cu-page .cu-ico--green {\n  background: #e0f6e7;\n  color: #1e8a43;\n}\n#customer-create-section.cu-page .cu-ico--gray {\n  background: #eef1f5;\n  color: #475569;\n}\n#customer-create-section.cu-page .cu-label, #customer-create-section.cu-page .cu-card label:not(.custom-control-label):not(.form-check-label) {\n  display: block;\n  font-size: 14.12px;\n  font-weight: 500;\n  letter-spacing: 0;\n  text-transform: none;\n  color: #4b5563;\n  margin: 0 0 5px;\n}\n#customer-create-section.cu-page .cu-req {\n  color: #c23434;\n}\n#customer-create-section.cu-page .form-group {\n  margin-bottom: 14px;\n}\n#customer-create-section.cu-page .cu-card input:not([type=checkbox]):not([type=radio]):not(.mx-input),\n#customer-create-section.cu-page .cu-card select, #customer-create-section.cu-page .cu-card .custom-select {\n  height: 38px;\n  border: 1px solid var(--cu-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n  color: #1f2937;\n  background-color: #fff;\n  box-shadow: none;\n  box-sizing: border-box;\n}\n#customer-create-section.cu-page .cu-card select, #customer-create-section.cu-page .cu-card .custom-select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n  padding-right: 36px;\n  background: #fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") no-repeat right 14px center;\n}\n#customer-create-section.cu-page .cu-card .zd-sel-btn {\n  height: 38px;\n  border: 1px solid var(--cu-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n}\n#customer-create-section.cu-page .cu-card textarea {\n  min-height: 90px;\n  border: 1px solid var(--cu-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n  box-shadow: none;\n}\n#customer-create-section.cu-page .cu-card input:focus, #customer-create-section.cu-page .cu-card select:focus, #customer-create-section.cu-page .cu-card textarea:focus {\n  border-color: var(--cu-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n  outline: 0;\n}\n#customer-create-section.cu-page .cu-card input.is-invalid, #customer-create-section.cu-page .cu-card .is-invalid {\n  border-color: #ef4444;\n}\n#customer-create-section.cu-page .cu-card fieldset {\n  position: relative;\n}\n#customer-create-section.cu-page .cu-card .mx-datepicker {\n  width: 100%;\n}\n#customer-create-section.cu-page .cu-card .mx-input {\n  height: 38px !important;\n  border: 1px solid var(--cu-border) !important;\n  border-radius: 9px !important;\n  font-size: 14.63px;\n  box-shadow: none !important;\n}\n#customer-create-section.cu-page .cu-card .v-select {\n  margin-bottom: 14px;\n  font-size: 14.63px;\n}\n#customer-create-section.cu-page .cu-card .v-select .vs__dropdown-toggle, #customer-create-section.cu-page .cu-card .vs__dropdown-toggle {\n  min-height: 38px;\n  border: 1px solid var(--cu-border);\n  border-radius: 9px;\n}\n#customer-create-section.cu-page .cu-card .custom-switch {\n  min-height: 38px;\n  display: flex;\n  align-items: center;\n}\n#customer-create-section.cu-page .cu-card--more .col-12 {\n  font-size: 14.13px;\n  color: #334155;\n}\n#customer-create-section.cu-page .cu-card--more .row {\n  padding-bottom: 8px;\n}\n@media (max-width: 767.98px) {\n#customer-create-section.cu-page {\n    padding: 10px 10px 90px;\n}\n#customer-create-section.cu-page .cu-head p {\n    display: none;\n}\n}\n\n/* shimmer while the customer is loading */\n#customer-create-section.cu-page.is-loading .cu-card input, #customer-create-section.cu-page.is-loading .cu-card select, #customer-create-section.cu-page.is-loading .cu-card textarea, #customer-create-section.cu-page.is-loading .cu-card .mx-input, #customer-create-section.cu-page.is-loading .cu-card .custom-switch, #customer-create-section.cu-page.is-loading .cu-card .vs__dropdown-toggle, #customer-create-section.cu-page.is-loading .cu-card .custom-select, #customer-create-section.cu-page.is-loading .cu-card .zd-sel-btn {\n  color: transparent !important;\n  border-color: transparent !important;\n  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;\n  background-size: 400% 100% !important;\n  animation: cu-shimmer 1.3s ease infinite;\n  pointer-events: none;\n  border-radius: 9px;\n}\n#customer-create-section.cu-page.is-loading .cu-card .custom-switch {\n  width: 56px;\n  height: 28px;\n  min-height: 0;\n  margin-top: 4px;\n}\n#customer-create-section.cu-page.is-loading .cu-card .custom-switch * {\n  visibility: hidden;\n}\n#customer-create-section.cu-page.is-loading .cu-card .form-control-position, #customer-create-section.cu-page.is-loading .cu-card .mx-icon-calendar {\n  visibility: hidden;\n}\n#customer-create-section.cu-page.is-loading .cu-card .mx-input::-moz-placeholder, #customer-create-section.cu-page.is-loading .cu-card input::-moz-placeholder {\n  color: transparent;\n}\n#customer-create-section.cu-page.is-loading .cu-card .mx-input::placeholder, #customer-create-section.cu-page.is-loading .cu-card input::placeholder {\n  color: transparent;\n}\n@keyframes cu-shimmer {\n0% {\n    background-position: 100% 50%;\n}\n100% {\n    background-position: 0 50%;\n}\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Deals tab: same card + table look as the Customers / Leads lists */\n#customer-deals-panel {\n  min-height: calc(100vh - 230px);\n  padding: 12px 16px 90px;\n  background: #f5f7fb;\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n}\n#customer-deals-panel .cd-page {\n  margin: 0;\n}\n#customer-deals-panel .cd-page > [class*=col-] {\n  padding: 0;\n}\n#customer-deals-panel .cd-title {\n  margin: 0 0 12px;\n  font-size: 17.16px;\n  font-weight: 700;\n  color: #0f172a;\n  letter-spacing: -0.01em;\n}\n#customer-deals-panel .cd-card {\n  background: #fff;\n  border: 1px solid #e6eaf0;\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n}\n#customer-deals-panel .cd-table {\n  margin: 0;\n  width: 100%;\n}\n#customer-deals-panel .cd-table thead th {\n  padding: 12px 16px;\n  background: #f8fafc;\n  border: 0;\n  border-bottom: 1px solid #e6eaf0;\n  font-size: 12.6px;\n  font-weight: 600;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n  color: #64748b;\n  white-space: nowrap;\n}\n#customer-deals-panel .cd-table tbody td {\n  padding: 14px 16px;\n  border: 0;\n  border-bottom: 1px solid #eef2f6;\n  vertical-align: middle;\n  color: #1f2937;\n  font-size: 14.13px;\n}\n#customer-deals-panel .cd-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n#customer-deals-panel .cd-table tbody tr:hover td {\n  background: #fafbfd;\n}\n#customer-deals-panel .cd-veh {\n  display: inline;\n  margin: 0 6px 0 0;\n  font-size: 14.63px;\n  font-weight: 600;\n  color: #0f172a;\n}\n#customer-deals-panel .cd-table .bx-info-circle {\n  color: #94a3b8;\n  cursor: help;\n}\n#customer-deals-panel .badge {\n  display: inline-flex;\n  align-items: center;\n  padding: 3px 10px;\n  border-radius: 6px;\n  font-size: 13.12px;\n  font-weight: 600;\n}\n#customer-deals-panel .badge-light-success {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#customer-deals-panel .badge-light-primary {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#customer-deals-panel .badge-light-danger {\n  background: #fde6e6;\n  color: #c23434;\n}\n#customer-deals-panel .badge-light-secondary {\n  background: #f1f5f9;\n  color: #475569;\n}\n#customer-deals-panel .cd-actions {\n  text-align: right;\n  white-space: nowrap;\n}\n#customer-deals-panel .cd-act {\n  width: 34px;\n  height: 34px;\n  margin-left: 6px;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  background: #fff;\n  color: #334155;\n  display: inline-flex !important;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n  text-decoration: none;\n  cursor: pointer;\n}\n#customer-deals-panel .cd-act:hover {\n  background: #f8fafc;\n  color: #0f172a;\n}\n#customer-deals-panel .cd-act--primary {\n  color: #2563eb;\n  border-color: #cfe0ff;\n  background: #f3f8ff;\n}\n#customer-deals-panel .cd-act--primary:hover {\n  background: #e6efff;\n  color: #1d4ed8;\n}\n#customer-deals-panel .cd-skel {\n  display: inline-block;\n  height: 16px;\n  border-radius: 6px;\n  vertical-align: middle;\n  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: cd-shimmer 1.3s ease infinite;\n}\n#customer-deals-panel .cd-skel-row:hover td {\n  background: transparent;\n}\n#customer-deals-panel .cd-empty {\n  padding: 36px 16px;\n  text-align: center;\n  color: #94a3b8;\n}\n#customer-deals-panel .cd-empty i {\n  font-size: 34px;\n  display: block;\n  margin-bottom: 6px;\n}\n#customer-deals-panel .cd-empty p {\n  margin: 0;\n  font-size: 14.13px;\n}\n@media (max-width: 767.98px) {\n#customer-deals-panel {\n    padding: 10px 10px 90px;\n}\n}\n@keyframes cd-shimmer {\n0% {\n    background-position: 100% 50%;\n}\n100% {\n    background-position: 0 50%;\n}\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Insurance tab: same card look as the Details tab / Create Lead (presentation only) */\n#customer-insurance-panel {\n  min-height: calc(100vh - 230px);\n  --ca-border: #e6eaf0;\n  --ca-primary: #5a8dee;\n  padding: 12px 16px 90px;\n  background: #f5f7fb;\n  font-family: var(--zd-font-family);\n  font-size: 14.13px;\n  /* the template forces a line break after almost every field; drop them so fields flow 3 per row */\n  /* 12-column grid: every col-md-N keeps its width, rows fill the card and gaps are even */\n  /* location search (vue-select) */\n}\n#customer-insurance-panel .row.match-height {\n  margin: 0;\n}\n#customer-insurance-panel .row.match-height > [class*=col-] {\n  padding: 0;\n}\n#customer-insurance-panel .card {\n  background: transparent;\n  border: 0;\n  box-shadow: none;\n  margin: 0;\n}\n#customer-insurance-panel .card-body {\n  padding: 0 !important;\n  margin: 0 !important;\n}\n#customer-insurance-panel h4.card-title {\n  margin: 0 0 12px;\n  padding: 0;\n  font-size: 17.16px;\n  font-weight: 700;\n  color: #0f172a;\n  letter-spacing: -0.01em;\n  text-transform: none;\n}\n#customer-insurance-panel .m-width-s {\n  max-width: none;\n  margin: 0 0 12px;\n  padding: 0 0 6px;\n  background: #fff;\n  border: 1px solid var(--ca-border);\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#customer-insurance-panel .m-width-s > .row {\n  margin: 0 10px;\n  padding-top: 14px;\n}\n#customer-insurance-panel .m-width-s > .row > [class*=col-] {\n  padding: 0 8px;\n}\n#customer-insurance-panel .m-width-s > .card-header.border-line-bottom-title {\n  display: flex;\n  align-items: center;\n  padding: 10px 18px;\n  margin: 0;\n  background: transparent;\n  border: 0;\n  border-bottom: 1px solid var(--ca-border);\n  border-radius: 14px 14px 0 0;\n}\n#customer-insurance-panel .m-width-s > .card-header.border-line-bottom-title .card-title {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 0;\n  font-size: 15.64px;\n  font-weight: 600;\n  color: #1f2937;\n  text-transform: none;\n  letter-spacing: 0;\n}\n#customer-insurance-panel .ca-ico {\n  width: 30px;\n  height: 30px;\n  flex-shrink: 0;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n#customer-insurance-panel .ca-ico--blue {\n  background: #e6efff;\n  color: #2f62d6;\n}\n#customer-insurance-panel .ca-ico--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#customer-insurance-panel .ca-ico--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#customer-insurance-panel .ca-ico--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#customer-insurance-panel .ca-ico--green {\n  background: #e0f6e7;\n  color: #1e8a43;\n}\n#customer-insurance-panel .ca-ico--gray {\n  background: #eef1f5;\n  color: #475569;\n}\n#customer-insurance-panel hr {\n  border-top: 1px solid var(--ca-border);\n  margin: 4px 0 12px;\n}\n#customer-insurance-panel .m-width-s > .row > .w-100 {\n  display: none;\n}\n#customer-insurance-panel .m-width-s > .row {\n  max-width: none;\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  -moz-column-gap: 16px;\n       column-gap: 16px;\n  row-gap: 0;\n  align-items: start;\n  margin: 0 18px;\n  padding-top: 16px;\n}\n#customer-insurance-panel .m-width-s > .row > [class*=col-] {\n  width: auto;\n  max-width: none;\n  flex: none;\n  padding: 0;\n  grid-column: span 12;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-1 {\n  grid-column: span 1;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-2 {\n  grid-column: span 2;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-3 {\n  grid-column: span 3;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-4 {\n  grid-column: span 4;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-5 {\n  grid-column: span 5;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-6 {\n  grid-column: span 6;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-7 {\n  grid-column: span 7;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-8 {\n  grid-column: span 8;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-9 {\n  grid-column: span 9;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-10 {\n  grid-column: span 10;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-11 {\n  grid-column: span 11;\n}\n#customer-insurance-panel .m-width-s > .row > .col-md-12 {\n  grid-column: span 12;\n}\n@media (max-width: 767.98px) {\n#customer-insurance-panel .m-width-s > .row > [class*=col-md-] {\n    grid-column: span 12;\n}\n}\n#customer-insurance-panel .form-group {\n  margin-bottom: 16px;\n}\n#customer-insurance-panel fieldset {\n  margin: 0;\n}\n#customer-insurance-panel .v-select {\n  margin-bottom: 16px;\n  font-size: 14.63px;\n}\n#customer-insurance-panel .v-select .vs__dropdown-toggle {\n  min-height: 38px;\n  height: 38px;\n  padding: 0 6px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  background: #fff;\n}\n#customer-insurance-panel .v-select .vs__selected, #customer-insurance-panel .v-select .vs__search {\n  font-size: 14.63px;\n  margin-top: 0;\n}\n#customer-insurance-panel .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--ca-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#customer-insurance-panel label {\n  display: block;\n  font-size: 14.12px;\n  font-weight: 500;\n  letter-spacing: 0;\n  text-transform: none;\n  color: #4b5563;\n  margin: 0 0 5px;\n}\n#customer-insurance-panel .custom-control-label, #customer-insurance-panel .form-check-label {\n  display: inline-block;\n  margin: 0;\n}\n#customer-insurance-panel .form-control, #customer-insurance-panel input.form-control:not([type=checkbox]):not([type=radio]) {\n  height: 38px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n  color: #1f2937;\n  background-color: #fff;\n  box-shadow: none;\n}\n#customer-insurance-panel textarea.form-control {\n  height: auto;\n  min-height: 90px;\n}\n#customer-insurance-panel .form-control:focus {\n  border-color: var(--ca-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n  outline: 0;\n}\n#customer-insurance-panel .form-control.is-invalid {\n  border-color: #ef4444;\n}\n#customer-insurance-panel .mx-datepicker {\n  width: 100%;\n}\n#customer-insurance-panel .mx-input {\n  height: 38px !important;\n  border: 1px solid var(--ca-border) !important;\n  border-radius: 9px !important;\n  font-size: 14.63px;\n  box-shadow: none !important;\n}\n#customer-insurance-panel .zd-sel-btn {\n  height: 38px;\n  border: 1px solid var(--ca-border);\n  border-radius: 9px;\n  font-size: 14.63px;\n}\n@media (max-width: 767.98px) {\n#customer-insurance-panel {\n    padding: 10px 10px 90px;\n}\n}\n#customer-insurance-panel .m-width-s > .row > .ca-note {\n  grid-column: span 12;\n  margin: 0 0 14px;\n  padding: 10px 16px !important;\n  border-radius: 9px;\n  background: #fff3d1;\n  color: #8a5a00;\n  font-size: 13.62px;\n  font-weight: 500;\n  line-height: 1.4;\n}", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js */ "./node_modules/laravel-mix/node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "/* Customer detail: the shared deal-detail header and tab look, white page behind the other tabs */\n.zd-deal-root.zd-cust-root {\n  background: #ffffff;\n}\n.zd-cust-root .zd-dh-tabs .nav-link {\n  text-transform: none;\n}\n\n/* Customer detail header: avatar, name + tags, phone | email (same look as the lead detail header) */\n.zd-cust-root .zd-ch {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 14px 16px;\n  background: #fff;\n  border-bottom: 1px solid #f1f5f9;\n}\n.zd-cust-root .zd-ch__back {\n  width: 34px;\n  height: 34px;\n  flex-shrink: 0;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  background: #fff;\n  color: #334155;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 18px;\n}\n.zd-cust-root .zd-ch__back:hover {\n  background: #f8fafc;\n  color: #0f172a;\n}\n.zd-cust-root .zd-ch__avatar {\n  width: 44px;\n  height: 44px;\n  flex-shrink: 0;\n  border-radius: 11px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-size: 17.16px;\n  font-weight: 700;\n  letter-spacing: 0.02em;\n}\n.zd-cust-root .zd-ch__text {\n  min-width: 0;\n}\n.zd-cust-root .zd-ch__title-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-bottom: 4px;\n}\n.zd-cust-root .zd-ch__name {\n  margin: 0;\n  font-size: 19.18px;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  color: #0f172a;\n  line-height: 1.2;\n}\n.zd-cust-root .zd-ch__pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 9px;\n  border-radius: 6px;\n  font-size: 13.12px;\n  font-weight: 600;\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n.zd-cust-root .zd-ch__chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 2px 9px;\n  border-radius: 6px;\n  background: #f1f5f9;\n  color: #334155;\n  font-size: 13.12px;\n  font-weight: 500;\n}\n.zd-cust-root .zd-ch__chip i {\n  font-size: 14.13px;\n}\n.zd-cust-root .zd-ch__bar {\n  width: 1px;\n  height: 16px;\n  background: #cbd5e1;\n}\n.zd-cust-root .zd-ch__info {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  row-gap: 6px;\n  margin: 6px 0 0 -14px;\n  clip-path: inset(0 0 0 14px);\n  font-size: 13.12px;\n  color: #475569;\n}\n.zd-cust-root .zd-ch__info > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 0 14px;\n  border-left: 1px solid #cbd5e1;\n  line-height: 1.2;\n  white-space: nowrap;\n}\n.zd-cust-root .zd-ch__info > span i {\n  font-size: 16px;\n  color: #64748b;\n}\n.zd-cust-root .zd-ch__link {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: inherit;\n  text-decoration: none;\n  cursor: pointer;\n}\n.zd-cust-root .zd-ch__link:hover {\n  color: #2563eb;\n  text-decoration: underline;\n}\n.zd-cust-root .zd-ch__link:hover i {\n  color: #2563eb;\n}\n.zd-cust-root .zd-ch__skel {\n  display: inline-block;\n  height: 18px;\n  border-radius: 6px;\n  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-ch-shimmer 1.3s ease infinite;\n}\n.zd-cust-root .zd-ch__avatar.is-skel {\n  background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);\n  background-size: 400% 100%;\n  animation: zd-ch-shimmer 1.3s ease infinite;\n}\n.zd-cust-root .zd-ch__info--skel {\n  clip-path: none;\n  margin-left: 0;\n  gap: 14px;\n}\n@keyframes zd-ch-shimmer {\n0% {\n    background-position: 100% 50%;\n}\n100% {\n    background-position: 0 50%;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -220888,7 +221346,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Leads listing — modern table layout\n   Rules are scoped to #lead-response-section, #deal-list-section and #customer-list-section (Deals\n   and Customers listings reuse the same lr-* classes) so other modules are untouched.\n   ========================================================================== */\n#lead-response-section,\n#deal-list-section,\n#customer-list-section {\n  --lr-bg: #f5f7fb;\n  --lr-surface: #ffffff;\n  --lr-border: #e2e8f0;\n  --lr-border-strong: #cbd5e1;\n  --lr-head-bg: #ffffff;\n  --lr-text: #0f172a;\n  --lr-text-2: #334155;\n  --lr-muted: #64748b;\n  --lr-primary: #2563eb;\n  --lr-primary-hover: #1d4ed8;\n  --lr-primary-soft: #eff6ff;\n  --lr-row-hover: #f8fafc;\n  --lr-radius: 12px;\n  font-family: var(--zd-font-family);\n  font-size: 14.14px;\n  color: var(--lr-text);\n  /* ---------- KPI strip + actions (matching Inventory listing) ---------- */\n  /* ---------- Toolbar ---------- */\n  /* Views dropdown */\n  /* ---------- Bulk bar (shown in place of the toolbar) ---------- */\n  /* ---------- Table card ---------- */\n  /* Cells */\n  /* Status pills */\n  /* Inline editors (status / assignee) */\n  /* Row actions */\n  /* Empty state */\n  /* Compact mode */\n  /* ---------- Footer / pagination ---------- */\n  /* ---------- Modals (Columns / Filters) ---------- */\n  /* Filters: let dropdown menus and date popups extend past the dialog */\n  /* Column list */\n  /* Toggle switch (wraps the existing checkbox) */\n  /* Filters */\n  /* ---------- Responsive ---------- */\n  /* ---------- Legacy rules kept for modals / date pickers ---------- */\n}\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n  /* top padding clears the fixed theme navbar (~45px + 1px border + 8px gap), matching Inventory */\n  padding: 54px 12px 0.85rem;\n  background: var(--lr-bg);\n  /* full-height column: header/toolbar fixed, table area takes the rest and scrolls */\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-row,\n#deal-list-section .lr-kpi-row,\n#customer-list-section .lr-kpi-row {\n  display: flex;\n  align-items: stretch;\n  gap: 12px;\n  margin-bottom: 0.75rem;\n  flex-wrap: wrap;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-kpi-strip,\n#deal-list-section .lr-kpi-strip,\n#customer-list-section .lr-kpi-strip {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: stretch;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-item,\n#deal-list-section .lr-kpi-item,\n#customer-list-section .lr-kpi-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 5px 14px;\n  min-height: 44px;\n  position: relative;\n}\n#lead-response-section .lr-kpi-item + .lr-kpi-item::before,\n#deal-list-section .lr-kpi-item + .lr-kpi-item::before,\n#customer-list-section .lr-kpi-item + .lr-kpi-item::before {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--lr-border);\n}\n#lead-response-section .lr-kpi-icon,\n#deal-list-section .lr-kpi-icon,\n#customer-list-section .lr-kpi-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  font-size: 17.17px;\n}\n#lead-response-section .lr-kpi-icon--blue,\n#deal-list-section .lr-kpi-icon--blue,\n#customer-list-section .lr-kpi-icon--blue {\n  background: #eaf1ff;\n  color: #2563eb;\n}\n#lead-response-section .lr-kpi-icon--green,\n#deal-list-section .lr-kpi-icon--green,\n#customer-list-section .lr-kpi-icon--green {\n  background: #e9f9ef;\n  color: #16a34a;\n}\n#lead-response-section .lr-kpi-icon--purple,\n#deal-list-section .lr-kpi-icon--purple,\n#customer-list-section .lr-kpi-icon--purple {\n  background: #f3edff;\n  color: #7c3aed;\n}\n#lead-response-section .lr-kpi-icon--orange,\n#deal-list-section .lr-kpi-icon--orange,\n#customer-list-section .lr-kpi-icon--orange {\n  background: #fff3e6;\n  color: #ea7a12;\n}\n#lead-response-section .lr-kpi-icon--red,\n#deal-list-section .lr-kpi-icon--red,\n#customer-list-section .lr-kpi-icon--red {\n  background: #ffecec;\n  color: #dc2626;\n}\n#lead-response-section .lr-kpi-text,\n#deal-list-section .lr-kpi-text,\n#customer-list-section .lr-kpi-text {\n  min-width: 0;\n}\n#lead-response-section .lr-kpi-value,\n#deal-list-section .lr-kpi-value,\n#customer-list-section .lr-kpi-value {\n  font-size: 17.17px;\n  font-weight: 700;\n  color: var(--lr-text);\n  line-height: 1.1;\n}\n#lead-response-section .lr-kpi-label,\n#deal-list-section .lr-kpi-label,\n#customer-list-section .lr-kpi-label {\n  font-size: 12.12px;\n  line-height: 1.2;\n  color: var(--lr-text-2);\n  white-space: normal;\n}\n#lead-response-section .lr-header,\n#deal-list-section .lr-header,\n#customer-list-section .lr-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n  font-size: 1.364rem;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  color: var(--lr-text);\n  margin: 0;\n  line-height: 1.2;\n}\n#lead-response-section .lr-subtitle,\n#deal-list-section .lr-subtitle,\n#customer-list-section .lr-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-subtitle-sep,\n#deal-list-section .lr-subtitle-sep,\n#customer-list-section .lr-subtitle-sep {\n  margin: 0 0.35rem;\n}\n#lead-response-section .lr-header-actions,\n#deal-list-section .lr-header-actions,\n#customer-list-section .lr-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-icon-btn,\n#deal-list-section .lr-icon-btn,\n#customer-list-section .lr-icon-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 44px;\n  height: 44px;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 1.212rem;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-icon-btn:hover,\n#deal-list-section .lr-icon-btn:hover,\n#customer-list-section .lr-icon-btn:hover {\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n  background: #f8fafc;\n}\n#lead-response-section .lr-icon-btn.is-active,\n#deal-list-section .lr-icon-btn.is-active,\n#customer-list-section .lr-icon-btn.is-active {\n  color: var(--lr-primary);\n  border-color: #bfdbfe;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-dot,\n#deal-list-section .lr-dot,\n#customer-list-section .lr-dot {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-primary-btn,\n#deal-list-section .lr-primary-btn,\n#customer-list-section .lr-primary-btn {\n  height: 44px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.05rem;\n  border-radius: 10px;\n  background: var(--lr-primary) !important;\n  border-color: var(--lr-primary) !important;\n  color: #ffffff !important;\n  font-size: 13.635px;\n  font-weight: 600;\n  white-space: nowrap;\n  line-height: 1;\n  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);\n  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-primary-btn:hover,\n#deal-list-section .lr-primary-btn:hover,\n#customer-list-section .lr-primary-btn:hover {\n  background: var(--lr-primary-hover) !important;\n  border-color: var(--lr-primary-hover) !important;\n}\n#lead-response-section .lr-primary-btn i,\n#deal-list-section .lr-primary-btn i,\n#customer-list-section .lr-primary-btn i {\n  /* theme sets `.btn i { position: relative; top: 3px }` — reset so the icon centres with the label */\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n  line-height: 1;\n  display: inline-flex;\n}\n#lead-response-section .lr-bulk-actions .btn i,\n#lead-response-section .lr-icon-btn i,\n#deal-list-section .lr-bulk-actions .btn i,\n#deal-list-section .lr-icon-btn i,\n#customer-list-section .lr-bulk-actions .btn i,\n#customer-list-section .lr-icon-btn i {\n  position: static;\n  top: 0;\n  line-height: 1;\n}\n#lead-response-section .lr-toolbar,\n#deal-list-section .lr-toolbar,\n#customer-list-section .lr-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 0.55rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n  position: relative;\n  flex: 1 1 300px;\n  max-width: 480px;\n}\n#lead-response-section .lr-search i,\n#deal-list-section .lr-search i,\n#customer-list-section .lr-search i {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  font-size: 1.111rem;\n  color: #94a3b8;\n  pointer-events: none;\n}\n#lead-response-section .lr-search input,\n#deal-list-section .lr-search input,\n#customer-list-section .lr-search input {\n  width: 100%;\n  height: 36px;\n  padding: 0 0.85rem 0 2.3rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text);\n  font-size: 13.13px;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-search input::-moz-placeholder, #deal-list-section .lr-search input::-moz-placeholder, #customer-list-section .lr-search input::-moz-placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input::placeholder,\n#deal-list-section .lr-search input::placeholder,\n#customer-list-section .lr-search input::placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input:focus,\n#deal-list-section .lr-search input:focus,\n#customer-list-section .lr-search input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-wrap,\n#deal-list-section .lr-select-wrap,\n#customer-list-section .lr-select-wrap {\n  position: relative;\n  display: inline-block;\n}\n#lead-response-section .lr-select,\n#deal-list-section .lr-select,\n#customer-list-section .lr-select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n  height: 36px;\n  min-width: 155px;\n  max-width: 220px;\n  padding: 0 2rem 0 0.85rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 13.13px;\n  font-weight: 500;\n  cursor: pointer;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n#lead-response-section .lr-select:hover,\n#deal-list-section .lr-select:hover,\n#customer-list-section .lr-select:hover {\n  border-color: var(--lr-border-strong);\n  background: #f8fafc;\n}\n#lead-response-section .lr-select:focus,\n#deal-list-section .lr-select:focus,\n#customer-list-section .lr-select:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-btn,\n#deal-list-section .lr-select-btn,\n#customer-list-section .lr-select-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  text-align: left;\n}\n#lead-response-section .lr-select-btn span,\n#deal-list-section .lr-select-btn span,\n#customer-list-section .lr-select-btn span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n#lead-response-section .lr-select-icon,\n#deal-list-section .lr-select-icon,\n#customer-list-section .lr-select-icon {\n  color: var(--lr-muted);\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-chevron,\n#deal-list-section .lr-chevron,\n#customer-list-section .lr-chevron {\n  position: absolute;\n  right: 12px;\n  top: 50%;\n  transform: translateY(calc(-50% - 1px));\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  line-height: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n}\n#lead-response-section .lr-select-sm,\n#deal-list-section .lr-select-sm,\n#customer-list-section .lr-select-sm {\n  height: 30px;\n  min-width: 68px;\n  font-size: 0.858rem;\n  padding: 2px 24px 2px 8px;\n}\n#lead-response-section .lr-link-btn,\n#deal-list-section .lr-link-btn,\n#customer-list-section .lr-link-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-primary);\n  font-size: 0.909rem;\n  font-weight: 500;\n  padding: 0.25rem 0.4rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n}\n#lead-response-section .lr-link-btn:hover,\n#deal-list-section .lr-link-btn:hover,\n#customer-list-section .lr-link-btn:hover {\n  text-decoration: underline;\n}\n#lead-response-section .lr-views-menu,\n#deal-list-section .lr-views-menu,\n#customer-list-section .lr-views-menu {\n  min-width: 270px;\n  padding: 0.4rem 0;\n  border: 1px solid var(--lr-border);\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 6px;\n}\n#lead-response-section .lr-menu-heading,\n#deal-list-section .lr-menu-heading,\n#customer-list-section .lr-menu-heading {\n  margin: 0.35rem 0 0.15rem;\n  padding: 0.25rem 1rem;\n  font-size: 0.727rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-menu-empty,\n#deal-list-section .lr-menu-empty,\n#customer-list-section .lr-menu-empty {\n  margin: 0;\n  padding: 0.4rem 1rem;\n  font-size: 0.858rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-views-scroll,\n#deal-list-section .lr-views-scroll,\n#customer-list-section .lr-views-scroll {\n  max-height: 200px;\n  overflow-y: auto;\n}\n#lead-response-section .lr-view-item,\n#deal-list-section .lr-view-item,\n#customer-list-section .lr-view-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-view-item.is-current,\n#deal-list-section .lr-view-item.is-current,\n#customer-list-section .lr-view-item.is-current {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n  font-weight: 500;\n}\n#lead-response-section .lr-view-edit,\n#deal-list-section .lr-view-edit,\n#customer-list-section .lr-view-edit {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-view-edit:hover,\n#deal-list-section .lr-view-edit:hover,\n#customer-list-section .lr-view-edit:hover {\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-menu-footer,\n#deal-list-section .lr-menu-footer,\n#customer-list-section .lr-menu-footer {\n  border-top: 1px solid var(--lr-border);\n  margin-top: 0.4rem;\n  padding: 0.6rem 0.75rem 0.25rem;\n}\n#lead-response-section .lr-bulkbar,\n#deal-list-section .lr-bulkbar,\n#customer-list-section .lr-bulkbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  min-height: 48px;\n  padding: 0.4rem 0.75rem;\n  margin-bottom: 0.75rem;\n  background: var(--lr-primary-soft);\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#lead-response-section .lr-bulk-actions,\n#deal-list-section .lr-bulk-actions,\n#customer-list-section .lr-bulk-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-bulk-count,\n#deal-list-section .lr-bulk-count,\n#customer-list-section .lr-bulk-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border: 1px solid #bfdbfe;\n  border-radius: 6px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 12.625px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n#lead-response-section .lr-bulk-count i,\n#deal-list-section .lr-bulk-count i,\n#customer-list-section .lr-bulk-count i {\n  font-size: 1.01rem;\n}\n#lead-response-section .lr-bulk-btn,\n#deal-list-section .lr-bulk-btn,\n#customer-list-section .lr-bulk-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border-radius: 6px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  font-size: 13.13px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  text-decoration: none !important;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-bulk-btn i,\n#deal-list-section .lr-bulk-btn i,\n#customer-list-section .lr-bulk-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.01rem;\n  line-height: 1;\n}\n#lead-response-section .lr-bulk-btn--danger,\n#deal-list-section .lr-bulk-btn--danger,\n#customer-list-section .lr-bulk-btn--danger {\n  border-color: #f3b4b4;\n  color: #d64545;\n}\n#lead-response-section .lr-bulk-btn--danger:hover,\n#deal-list-section .lr-bulk-btn--danger:hover,\n#customer-list-section .lr-bulk-btn--danger:hover {\n  background: #fdeeee;\n  border-color: #e05252;\n  color: #c23434;\n}\n#lead-response-section .lr-bulk-btn--primary,\n#deal-list-section .lr-bulk-btn--primary,\n#customer-list-section .lr-bulk-btn--primary {\n  border-color: #bfdbfe;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--primary:hover,\n#deal-list-section .lr-bulk-btn--primary:hover,\n#customer-list-section .lr-bulk-btn--primary:hover {\n  background: var(--lr-primary-soft);\n  border-color: var(--lr-primary);\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--ghost,\n#deal-list-section .lr-bulk-btn--ghost,\n#customer-list-section .lr-bulk-btn--ghost {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-bulk-btn--ghost:hover,\n#deal-list-section .lr-bulk-btn--ghost:hover,\n#customer-list-section .lr-bulk-btn--ghost:hover {\n  background: #f8fafc;\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n}\n#lead-response-section .lr-card,\n#deal-list-section .lr-card,\n#customer-list-section .lr-card {\n  position: relative;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n  flex: 1 1 auto;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay,\n#deal-list-section .lr-card .zd-leads-loading-overlay,\n#customer-list-section .lr-card .zd-leads-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: var(--lr-radius);\n  pointer-events: all;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #ffffff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #2563eb;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n  flex: 1 1 auto;\n  min-height: 240px;\n  overflow: auto;\n}\n#lead-response-section .lr-header,\n#lead-response-section .lr-toolbar,\n#lead-response-section .lr-bulkbar,\n#lead-response-section .lr-footer,\n#deal-list-section .lr-header,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-header,\n#customer-list-section .lr-toolbar,\n#customer-list-section .lr-bulkbar,\n#customer-list-section .lr-footer {\n  flex-shrink: 0;\n}\n#lead-response-section .lr-table,\n#deal-list-section .lr-table,\n#customer-list-section .lr-table {\n  width: 100%;\n  border-collapse: separate;\n  border-spacing: 0;\n  font-size: 14.625px;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table thead th,\n#deal-list-section .lr-table thead th,\n#customer-list-section .lr-table thead th {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  background: var(--lr-head-bg);\n  color: var(--lr-text);\n  font-weight: 700;\n  font-size: 11.11px;\n  text-align: left;\n  text-transform: uppercase;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  padding: 11px 10px;\n  border-bottom: 1px solid #e2e8f0;\n  min-width: 150px;\n}\n#lead-response-section .lr-table thead th.lr-col-wide,\n#deal-list-section .lr-table thead th.lr-col-wide,\n#customer-list-section .lr-table thead th.lr-col-wide {\n  min-width: 230px;\n}\n#lead-response-section .lr-table thead th.is-sorted,\n#deal-list-section .lr-table thead th.is-sorted,\n#customer-list-section .lr-table thead th.is-sorted {\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table th.lr-col-check,\n#lead-response-section .lr-table td.lr-col-check,\n#deal-list-section .lr-table th.lr-col-check,\n#deal-list-section .lr-table td.lr-col-check,\n#customer-list-section .lr-table th.lr-col-check,\n#customer-list-section .lr-table td.lr-col-check {\n  width: 44px;\n  min-width: 44px;\n  padding-left: 1rem;\n  padding-right: 0.25rem;\n}\n#lead-response-section .lr-table th.lr-col-avatar,\n#lead-response-section .lr-table td.lr-col-avatar,\n#deal-list-section .lr-table th.lr-col-avatar,\n#deal-list-section .lr-table td.lr-col-avatar,\n#customer-list-section .lr-table th.lr-col-avatar,\n#customer-list-section .lr-table td.lr-col-avatar {\n  width: 82px;\n  min-width: 82px;\n}\n#lead-response-section .lr-table th.lr-col-actions,\n#lead-response-section .lr-table td.lr-col-actions,\n#deal-list-section .lr-table th.lr-col-actions,\n#deal-list-section .lr-table td.lr-col-actions,\n#customer-list-section .lr-table th.lr-col-actions,\n#customer-list-section .lr-table td.lr-col-actions {\n  width: 50px;\n  min-width: 50px;\n  text-align: center;\n}\n#lead-response-section .lr-table .lr-sort,\n#deal-list-section .lr-table .lr-sort,\n#customer-list-section .lr-table .lr-sort {\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-table .lr-sort > span,\n#deal-list-section .lr-table .lr-sort > span,\n#customer-list-section .lr-table .lr-sort > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n}\n#lead-response-section .lr-table .lr-sort i,\n#deal-list-section .lr-table .lr-sort i,\n#customer-list-section .lr-table .lr-sort i {\n  font-size: 1.01rem;\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-table .lr-sort .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort .lr-sort-idle {\n  color: #b4bccb;\n}\n#lead-response-section .lr-table .lr-sort:hover .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort:hover .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort:hover .lr-sort-idle {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-table tbody tr,\n#deal-list-section .lr-table tbody tr,\n#customer-list-section .lr-table tbody tr {\n  transition: background 0.12s;\n  /* Row of the lead the user just came back from */\n}\n#lead-response-section .lr-table tbody tr:hover,\n#deal-list-section .lr-table tbody tr:hover,\n#customer-list-section .lr-table tbody tr:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-table tbody tr.is-selected,\n#deal-list-section .lr-table tbody tr.is-selected,\n#customer-list-section .lr-table tbody tr.is-selected {\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed,\n#deal-list-section .lr-table tbody tr.row-last-viewed,\n#customer-list-section .lr-table tbody tr.row-last-viewed {\n  background: #fff8e1;\n  animation: lr-row-flash 1.6s ease-out 1;\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed td:first-child,\n#deal-list-section .lr-table tbody tr.row-last-viewed td:first-child,\n#customer-list-section .lr-table tbody tr.row-last-viewed td:first-child {\n  box-shadow: inset 3px 0 0 #f59e0b;\n}\n#lead-response-section .lr-table tbody td,\n#deal-list-section .lr-table tbody td,\n#customer-list-section .lr-table tbody td {\n  padding: 9px 10px;\n  border-bottom: 1px solid #f1f5f9;\n  vertical-align: middle;\n  text-align: left;\n  font-size: 14.625px;\n  color: #1e293b;\n  line-height: 1.35;\n}\n#lead-response-section .lr-table tbody tr:last-child td,\n#deal-list-section .lr-table tbody tr:last-child td,\n#customer-list-section .lr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n#lead-response-section .lr-checkbox,\n#lead-response-section .lr-table .select_check,\n#deal-list-section .lr-checkbox,\n#deal-list-section .lr-table .select_check,\n#customer-list-section .lr-checkbox,\n#customer-list-section .lr-table .select_check {\n  width: 18px;\n  height: 18px;\n  cursor: pointer;\n  accent-color: var(--lr-primary);\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container,\n#deal-list-section .lr-custom-chk-container,\n#customer-list-section .lr-custom-chk-container {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  position: relative;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n  margin: 0;\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box {\n  background-color: #2563eb;\n  border-color: #2563eb;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after {\n  display: block;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box {\n  position: relative;\n  display: inline-block;\n  height: 16px;\n  width: 16px;\n  background-color: #ffffff;\n  border: 1.5px solid #cbd5e1;\n  border-radius: 4px;\n  transition: all 0.15s ease;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n  left: 4.5px;\n  top: 1.5px;\n  width: 4.5px;\n  height: 8.5px;\n  border: solid #ffffff;\n  border-width: 0 2px 2px 0;\n  transform: rotate(45deg);\n}\n#lead-response-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container:hover .lr-custom-chk-box {\n  border-color: #94a3b8;\n}\n#lead-response-section .lr-lead-cell,\n#deal-list-section .lr-lead-cell,\n#customer-list-section .lr-lead-cell {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-vehicle-cell,\n#deal-list-section .lr-vehicle-cell,\n#customer-list-section .lr-vehicle-cell {\n  display: inline-flex;\n  flex-direction: column;\n  line-height: 1.3;\n}\n#lead-response-section .lr-vehicle-cell small,\n#deal-list-section .lr-vehicle-cell small,\n#customer-list-section .lr-vehicle-cell small {\n  color: var(--lr-muted);\n  font-size: 0.75rem;\n}\n#lead-response-section .lr-avatar,\n#deal-list-section .lr-avatar,\n#customer-list-section .lr-avatar {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 600;\n  font-size: 0.788rem;\n  letter-spacing: 0.02em;\n  flex-shrink: 0;\n  cursor: pointer;\n}\n#lead-response-section .lr-avatar-sm,\n#deal-list-section .lr-avatar-sm,\n#customer-list-section .lr-avatar-sm {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  font-size: 0.687rem;\n  cursor: inherit;\n}\n#lead-response-section .lr-snapshot-btn,\n#deal-list-section .lr-snapshot-btn,\n#customer-list-section .lr-snapshot-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n}\n#lead-response-section .lr-snapshot-btn:hover,\n#deal-list-section .lr-snapshot-btn:hover,\n#customer-list-section .lr-snapshot-btn:hover {\n  color: var(--lr-primary);\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-cell-strong,\n#deal-list-section .lr-cell-strong,\n#customer-list-section .lr-cell-strong {\n  font-weight: 400;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-cell-muted,\n#deal-list-section .lr-cell-muted,\n#customer-list-section .lr-cell-muted {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-cell-icon,\n#deal-list-section .lr-cell-icon,\n#customer-list-section .lr-cell-icon {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-cell-icon i,\n#deal-list-section .lr-cell-icon i,\n#customer-list-section .lr-cell-icon i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-icon-phone,\n#deal-list-section .lr-icon-phone,\n#customer-list-section .lr-icon-phone {\n  color: #0ea5c6;\n}\n#lead-response-section .lr-icon-mail,\n#deal-list-section .lr-icon-mail,\n#customer-list-section .lr-icon-mail {\n  color: #22a35a;\n}\n#lead-response-section .lr-date,\n#deal-list-section .lr-date,\n#customer-list-section .lr-date {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n#lead-response-section .lr-date small,\n#deal-list-section .lr-date small,\n#customer-list-section .lr-date small {\n  color: var(--lr-muted);\n  font-size: 0.808rem;\n}\n#lead-response-section .lr-mono,\n#deal-list-section .lr-mono,\n#customer-list-section .lr-mono {\n  font-variant-numeric: tabular-nums;\n  color: var(--lr-text-2);\n  letter-spacing: 0.01em;\n}\n#lead-response-section .lr-user,\n#deal-list-section .lr-user,\n#customer-list-section .lr-user {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-unassigned,\n#deal-list-section .lr-unassigned,\n#customer-list-section .lr-unassigned {\n  color: var(--lr-muted);\n  font-style: italic;\n}\n#lead-response-section .lr-pill,\n#deal-list-section .lr-pill,\n#customer-list-section .lr-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.3rem 0.7rem;\n  border-radius: 7px;\n  font-size: 14.625px;\n  font-weight: 500;\n  white-space: nowrap;\n  line-height: 1.2;\n  background: #eef1f5;\n  color: #4b5563;\n}\n#lead-response-section .lr-pill--blue,\n#deal-list-section .lr-pill--blue,\n#customer-list-section .lr-pill--blue {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-pill--green,\n#deal-list-section .lr-pill--green,\n#customer-list-section .lr-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#lead-response-section .lr-pill--amber,\n#deal-list-section .lr-pill--amber,\n#customer-list-section .lr-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#lead-response-section .lr-pill--red,\n#deal-list-section .lr-pill--red,\n#customer-list-section .lr-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#lead-response-section .lr-pill--purple,\n#deal-list-section .lr-pill--purple,\n#customer-list-section .lr-pill--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#lead-response-section .lr-pill--teal,\n#deal-list-section .lr-pill--teal,\n#customer-list-section .lr-pill--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#lead-response-section .lr-pill--gray,\n#deal-list-section .lr-pill--gray,\n#customer-list-section .lr-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#lead-response-section .lr-inline-edit,\n#deal-list-section .lr-inline-edit,\n#customer-list-section .lr-inline-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-inline-edit .lr-edit-hint,\n#deal-list-section .lr-inline-edit .lr-edit-hint,\n#customer-list-section .lr-inline-edit .lr-edit-hint {\n  font-size: 1.01rem;\n  color: var(--lr-muted);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n#lead-response-section .lr-inline-edit:hover .lr-edit-hint,\n#deal-list-section .lr-inline-edit:hover .lr-edit-hint,\n#customer-list-section .lr-inline-edit:hover .lr-edit-hint {\n  opacity: 1;\n}\n#lead-response-section .lr-inline-form,\n#deal-list-section .lr-inline-form,\n#customer-list-section .lr-inline-form {\n  display: flex;\n  align-items: center;\n  gap: 0.35rem;\n}\n#lead-response-section .lr-inline-form select,\n#deal-list-section .lr-inline-form select,\n#customer-list-section .lr-inline-form select {\n  height: 36px;\n  min-width: 160px;\n  border-radius: 8px;\n  font-size: 0.909rem;\n}\n#lead-response-section .lr-inline-form i,\n#deal-list-section .lr-inline-form i,\n#customer-list-section .lr-inline-form i {\n  font-size: 1.364rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn,\n#deal-list-section .lr-row-menu-btn,\n#customer-list-section .lr-row-menu-btn {\n  border: 0;\n  background: transparent;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  color: var(--lr-text-2);\n  font-size: 1.313rem;\n  line-height: 1;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn:hover,\n#deal-list-section .lr-row-menu-btn:hover,\n#customer-list-section .lr-row-menu-btn:hover {\n  background: #eef1f5;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-row-menu,\n#deal-list-section .lr-row-menu,\n#customer-list-section .lr-row-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);\n  padding: 0.35rem 0;\n}\n#lead-response-section .lr-row-menu .dropdown-item,\n#deal-list-section .lr-row-menu .dropdown-item,\n#customer-list-section .lr-row-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-empty,\n#deal-list-section .lr-empty,\n#customer-list-section .lr-empty {\n  padding: 3.5rem 1rem;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-empty i,\n#deal-list-section .lr-empty i,\n#customer-list-section .lr-empty i {\n  font-size: 2.525rem;\n  color: #c3cad6;\n}\n#lead-response-section .lr-empty p,\n#deal-list-section .lr-empty p,\n#customer-list-section .lr-empty p {\n  margin: 0.5rem 0 0.2rem;\n  font-size: 1.06rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-empty-row:hover,\n#deal-list-section .lr-empty-row:hover,\n#customer-list-section .lr-empty-row:hover {\n  background: transparent !important;\n}\n#lead-response-section .compact .lr-table,\n#deal-list-section .compact .lr-table,\n#customer-list-section .compact .lr-table {\n  font-size: 0.833rem;\n}\n#lead-response-section .compact .lr-table thead th,\n#deal-list-section .compact .lr-table thead th,\n#customer-list-section .compact .lr-table thead th {\n  padding-top: 0.35rem;\n  padding-bottom: 0.35rem;\n}\n#lead-response-section .compact .lr-table tbody td,\n#deal-list-section .compact .lr-table tbody td,\n#customer-list-section .compact .lr-table tbody td {\n  padding-top: 0.25rem;\n  padding-bottom: 0.25rem;\n}\n#lead-response-section .compact .lr-table .lr-avatar,\n#deal-list-section .compact .lr-table .lr-avatar,\n#customer-list-section .compact .lr-table .lr-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  font-size: 0.687rem;\n}\n#lead-response-section .compact .lr-table .lr-date small,\n#deal-list-section .compact .lr-table .lr-date small,\n#customer-list-section .compact .lr-table .lr-date small {\n  display: none;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  padding: 0.4rem 1.25rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-footer-info,\n#deal-list-section .lr-footer-info,\n#customer-list-section .lr-footer-info {\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n  display: flex;\n  align-items: center;\n  gap: 1.25rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-pagination,\n#deal-list-section .lr-pagination,\n#customer-list-section .lr-pagination {\n  display: flex;\n  align-items: center;\n  gap: 0.2rem;\n  list-style: none;\n  margin: 0;\n  padding: 0.15rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n}\n#lead-response-section .lr-page-btn,\n#deal-list-section .lr-page-btn,\n#customer-list-section .lr-page-btn {\n  min-width: 30px;\n  height: 30px;\n  padding: 0 0.45rem;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#lead-response-section .lr-page-btn i,\n#deal-list-section .lr-page-btn i,\n#customer-list-section .lr-page-btn i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-page-btn:hover:not(:disabled):not(.active),\n#deal-list-section .lr-page-btn:hover:not(:disabled):not(.active),\n#customer-list-section .lr-page-btn:hover:not(:disabled):not(.active) {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-page-btn.active,\n#deal-list-section .lr-page-btn.active,\n#customer-list-section .lr-page-btn.active {\n  border-color: var(--lr-primary);\n  color: #ffffff;\n  background: var(--lr-primary);\n  font-weight: 600;\n}\n#lead-response-section .lr-page-btn:disabled,\n#deal-list-section .lr-page-btn:disabled,\n#customer-list-section .lr-page-btn:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#lead-response-section .lr-page-gap,\n#deal-list-section .lr-page-gap,\n#customer-list-section .lr-page-gap {\n  display: inline-block;\n  min-width: 20px;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-per-page,\n#deal-list-section .lr-per-page,\n#customer-list-section .lr-per-page {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin: 0;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  text-transform: none;\n}\n#lead-response-section .lr-modal .modal-content,\n#deal-list-section .lr-modal .modal-content,\n#customer-list-section .lr-modal .modal-content {\n  border: 1px solid var(--lr-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n  overflow: hidden;\n}\n#lead-response-section .lr-modal .modal-dialog,\n#deal-list-section .lr-modal .modal-dialog,\n#customer-list-section .lr-modal .modal-dialog {\n  max-width: 520px;\n}\n#lead-response-section .lr-modal .lr-modal-sm,\n#deal-list-section .lr-modal .lr-modal-sm,\n#customer-list-section .lr-modal .lr-modal-sm {\n  max-width: 400px;\n}\n#lead-response-section #filters .modal-content,\n#deal-list-section #filters .modal-content,\n#customer-list-section #filters .modal-content {\n  overflow: visible;\n}\n#lead-response-section #filters .lr-modal-header,\n#deal-list-section #filters .lr-modal-header,\n#customer-list-section #filters .lr-modal-header {\n  border-radius: 16px 16px 0 0;\n}\n#lead-response-section #filters .lr-modal-footer,\n#deal-list-section #filters .lr-modal-footer,\n#customer-list-section #filters .lr-modal-footer {\n  border-radius: 0 0 16px 16px;\n}\n#lead-response-section #filters .lr-modal-body,\n#deal-list-section #filters .lr-modal-body,\n#customer-list-section #filters .lr-modal-body {\n  max-height: none;\n}\n#lead-response-section .lr-modal-header,\n#deal-list-section .lr-modal-header,\n#customer-list-section .lr-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1rem 1.35rem;\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid #dbeafe;\n}\n#lead-response-section .lr-modal-title,\n#deal-list-section .lr-modal-title,\n#customer-list-section .lr-modal-title {\n  margin: 0;\n  font-size: 1.313rem;\n  font-weight: 600;\n  color: var(--lr-text);\n  letter-spacing: -0.01em;\n}\n#lead-response-section .lr-modal-subtitle,\n#deal-list-section .lr-modal-subtitle,\n#customer-list-section .lr-modal-subtitle {\n  margin: 0.2rem 0 0;\n  font-size: 0.884rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-modal-close,\n#deal-list-section .lr-modal-close,\n#customer-list-section .lr-modal-close {\n  flex-shrink: 0;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.414rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#lead-response-section .lr-modal-close:hover,\n#deal-list-section .lr-modal-close:hover,\n#customer-list-section .lr-modal-close:hover {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-modal-close i,\n#deal-list-section .lr-modal-close i,\n#customer-list-section .lr-modal-close i {\n  position: static;\n  top: 0;\n}\n#lead-response-section .lr-modal-meta,\n#deal-list-section .lr-modal-meta,\n#customer-list-section .lr-modal-meta {\n  padding: 0.6rem 1.4rem;\n  font-size: 0.808rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid var(--lr-border);\n}\n#lead-response-section .lr-modal-body,\n#deal-list-section .lr-modal-body,\n#customer-list-section .lr-modal-body {\n  max-height: 60vh;\n}\n#lead-response-section .lr-modal-footer,\n#deal-list-section .lr-modal-footer,\n#customer-list-section .lr-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.4rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-modal-footer--split,\n#deal-list-section .lr-modal-footer--split,\n#customer-list-section .lr-modal-footer--split {\n  justify-content: space-between;\n}\n#lead-response-section .lr-modal-btn,\n#deal-list-section .lr-modal-btn,\n#customer-list-section .lr-modal-btn {\n  height: 40px;\n  padding: 0 1.25rem;\n  border-radius: 10px;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost,\n#deal-list-section .lr-btn-ghost,\n#customer-list-section .lr-btn-ghost {\n  height: 40px;\n  padding: 0 0.9rem;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost i,\n#deal-list-section .lr-btn-ghost i,\n#customer-list-section .lr-btn-ghost i {\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-btn-ghost:hover,\n#deal-list-section .lr-btn-ghost:hover,\n#customer-list-section .lr-btn-ghost:hover {\n  background: #f8fafc;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-column-list,\n#deal-list-section .lr-column-list,\n#customer-list-section .lr-column-list {\n  list-style: none;\n  margin: 0;\n  padding: 0.4rem 0;\n}\n#lead-response-section .lr-column-item,\n#deal-list-section .lr-column-item,\n#customer-list-section .lr-column-item {\n  display: flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.55rem 1.4rem 0.55rem 1rem;\n  background: var(--lr-surface);\n  transition: background 0.12s;\n}\n#lead-response-section .lr-column-item:hover,\n#deal-list-section .lr-column-item:hover,\n#customer-list-section .lr-column-item:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-column-item.is-hidden .lr-column-label,\n#deal-list-section .lr-column-item.is-hidden .lr-column-label,\n#customer-list-section .lr-column-item.is-hidden .lr-column-label {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-column-item.ghost,\n#deal-list-section .lr-column-item.ghost,\n#customer-list-section .lr-column-item.ghost {\n  opacity: 0.6;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-drag-handle,\n#deal-list-section .lr-drag-handle,\n#customer-list-section .lr-drag-handle {\n  cursor: grab;\n  color: #b4bccb;\n  font-size: 1.212rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n}\n#lead-response-section .lr-drag-handle:hover,\n#deal-list-section .lr-drag-handle:hover,\n#customer-list-section .lr-drag-handle:hover {\n  color: var(--lr-text-2);\n  background: #eef1f5;\n}\n#lead-response-section .lr-drag-handle:active,\n#deal-list-section .lr-drag-handle:active,\n#customer-list-section .lr-drag-handle:active {\n  cursor: grabbing;\n}\n#lead-response-section .lr-column-label,\n#deal-list-section .lr-column-label,\n#customer-list-section .lr-column-label {\n  flex: 1 1 auto;\n  margin: 0;\n  font-size: 0.959rem;\n  font-weight: 500;\n  color: var(--lr-text);\n  text-transform: none;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-switch,\n#deal-list-section .lr-switch,\n#customer-list-section .lr-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-switch input,\n#deal-list-section .lr-switch input,\n#customer-list-section .lr-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#lead-response-section .lr-switch .lr-switch-track,\n#deal-list-section .lr-switch .lr-switch-track,\n#customer-list-section .lr-switch .lr-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#lead-response-section .lr-switch .lr-switch-track::after,\n#deal-list-section .lr-switch .lr-switch-track::after,\n#customer-list-section .lr-switch .lr-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track,\n#deal-list-section .lr-switch input:checked + .lr-switch-track,\n#customer-list-section .lr-switch input:checked + .lr-switch-track {\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track::after,\n#deal-list-section .lr-switch input:checked + .lr-switch-track::after,\n#customer-list-section .lr-switch input:checked + .lr-switch-track::after {\n  transform: translateX(16px);\n}\n#lead-response-section .lr-switch input:focus-visible + .lr-switch-track,\n#deal-list-section .lr-switch input:focus-visible + .lr-switch-track,\n#customer-list-section .lr-switch input:focus-visible + .lr-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#lead-response-section .lr-filter-body,\n#deal-list-section .lr-filter-body,\n#customer-list-section .lr-filter-body {\n  padding: 1.25rem 1.4rem 0.5rem;\n  overflow: visible;\n}\n#lead-response-section .lr-field,\n#deal-list-section .lr-field,\n#customer-list-section .lr-field {\n  margin-bottom: 1.1rem;\n}\n#lead-response-section .lr-field-label,\n#deal-list-section .lr-field-label,\n#customer-list-section .lr-field-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  padding: 0 0.5rem 0 0.4rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  background: var(--lr-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search,\n#lead-response-section .lr-filter-body .v-select .vs__selected,\n#deal-list-section .lr-filter-body .v-select .vs__search,\n#deal-list-section .lr-filter-body .v-select .vs__selected,\n#customer-list-section .lr-filter-body .v-select .vs__search,\n#customer-list-section .lr-filter-body .v-select .vs__selected {\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #deal-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #customer-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::placeholder,\n#deal-list-section .lr-filter-body .v-select .vs__search::placeholder,\n#customer-list-section .lr-filter-body .v-select .vs__search::placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-menu,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-menu,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 4px;\n  padding: 0.3rem 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option {\n  padding: 0.5rem 0.9rem;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-filter-body .v-select .vs__clear,\n#lead-response-section .lr-filter-body .v-select .vs__open-indicator,\n#deal-list-section .lr-filter-body .v-select .vs__clear,\n#deal-list-section .lr-filter-body .v-select .vs__open-indicator,\n#customer-list-section .lr-filter-body .v-select .vs__clear,\n#customer-list-section .lr-filter-body .v-select .vs__open-indicator {\n  fill: var(--lr-muted);\n}\n#lead-response-section .lr-date-range,\n#deal-list-section .lr-date-range,\n#customer-list-section .lr-date-range {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.6rem;\n}\n#lead-response-section .lr-date-field,\n#deal-list-section .lr-date-field,\n#customer-list-section .lr-date-field {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#lead-response-section .lr-date-caption,\n#deal-list-section .lr-date-caption,\n#customer-list-section .lr-date-caption {\n  display: block;\n  margin-bottom: 0.25rem;\n  font-size: 0.758rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-sep,\n#deal-list-section .lr-date-sep,\n#customer-list-section .lr-date-sep {\n  padding-bottom: 0.7rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-field .mx-datepicker,\n#deal-list-section .lr-date-field .mx-datepicker,\n#customer-list-section .lr-date-field .mx-datepicker {\n  width: 100%;\n}\n#lead-response-section .lr-date-field .mx-input,\n#deal-list-section .lr-date-field .mx-input,\n#customer-list-section .lr-date-field .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: none;\n  background: var(--lr-surface) !important;\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-date-field .mx-input:hover,\n#deal-list-section .lr-date-field .mx-input:hover,\n#customer-list-section .lr-date-field .mx-input:hover {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-date-field .mx-input:focus,\n#deal-list-section .lr-date-field .mx-input:focus,\n#customer-list-section .lr-date-field .mx-input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n@media (max-width: 767.98px) {\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n    padding: calc(45px + 1rem) 1rem 2.75rem;\n    height: auto;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n    max-height: 70vh;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n    font-size: 1.616rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n    max-width: none;\n    flex-basis: 100%;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n    justify-content: center;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n    justify-content: center;\n}\n}\n#lead-response-section .smart-view-edit-action:hover,\n#deal-list-section .smart-view-edit-action:hover,\n#customer-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n#lead-response-section .vdpComponent,\n#deal-list-section .vdpComponent,\n#customer-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#lead-response-section .vdpComponent > input,\n#deal-list-section .vdpComponent > input,\n#customer-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.414em;\n}\n#lead-response-section .vdpComponent input,\n#deal-list-section .vdpComponent input,\n#customer-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#lead-response-section .vdpComponent input:-moz-read-only, #deal-list-section .vdpComponent input:-moz-read-only, #customer-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent input:read-only,\n#deal-list-section .vdpComponent input:read-only,\n#customer-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent .vdpTimeUnit,\n#deal-list-section .vdpComponent .vdpTimeUnit,\n#customer-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#lead-response-section .notification-icon-small,\n#deal-list-section .notification-icon-small,\n#customer-list-section .notification-icon-small {\n  font-size: 0.505em;\n  height: 50px;\n  width: 50px;\n}\n#lead-response-section .vdpComponent .vdpClearInput,\n#deal-list-section .vdpComponent .vdpClearInput,\n#customer-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n@keyframes lr-row-flash {\n0% {\n    background-color: #fde68a;\n}\n100% {\n    background-color: #fff8e1;\n}\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "@charset \"UTF-8\";\n/* ==========================================================================\n   Leads listing — modern table layout\n   Rules are scoped to #lead-response-section, #deal-list-section and #customer-list-section (Deals\n   and Customers listings reuse the same lr-* classes) so other modules are untouched.\n   ========================================================================== */\n#lead-response-section,\n#deal-list-section,\n#customer-list-section {\n  --lr-bg: #f5f7fb;\n  --lr-surface: #ffffff;\n  --lr-border: #e2e8f0;\n  --lr-border-strong: #cbd5e1;\n  --lr-head-bg: #ffffff;\n  --lr-text: #0f172a;\n  --lr-text-2: #334155;\n  --lr-muted: #64748b;\n  --lr-primary: #2563eb;\n  --lr-primary-hover: #1d4ed8;\n  --lr-primary-soft: #eff6ff;\n  --lr-row-hover: #f8fafc;\n  --lr-radius: 12px;\n  font-family: var(--zd-font-family);\n  font-size: 14.14px;\n  color: var(--lr-text);\n  /* ---------- KPI strip + actions (matching Inventory listing) ---------- */\n  /* ---------- Toolbar ---------- */\n  /* Views dropdown */\n  /* ---------- Bulk bar (shown in place of the toolbar) ---------- */\n  /* ---------- Table card ---------- */\n  /* Cells */\n  /* Status pills */\n  /* Inline editors (status / assignee) */\n  /* Row actions */\n  /* Empty state */\n  /* Compact mode */\n  /* ---------- Footer / pagination ---------- */\n  /* ---------- Modals (Columns / Filters) ---------- */\n  /* Filters: let dropdown menus and date popups extend past the dialog */\n  /* Column list */\n  /* Toggle switch (wraps the existing checkbox) */\n  /* Filters */\n  /* ---------- Responsive ---------- */\n  /* ---------- Legacy rules kept for modals / date pickers ---------- */\n}\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n  /* top padding clears the fixed theme navbar (~45px + 1px border + 8px gap), matching Inventory */\n  padding: 54px 12px 0.85rem;\n  background: var(--lr-bg);\n  /* full-height column: header/toolbar fixed, table area takes the rest and scrolls */\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  box-sizing: border-box;\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-row,\n#deal-list-section .lr-kpi-row,\n#customer-list-section .lr-kpi-row {\n  display: flex;\n  align-items: stretch;\n  gap: 12px;\n  margin-bottom: 0.75rem;\n  flex-wrap: wrap;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-kpi-strip,\n#deal-list-section .lr-kpi-strip,\n#customer-list-section .lr-kpi-strip {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: stretch;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n}\n#lead-response-section .lr-kpi-item,\n#deal-list-section .lr-kpi-item,\n#customer-list-section .lr-kpi-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 5px 14px;\n  min-height: 44px;\n  position: relative;\n}\n#lead-response-section .lr-kpi-item + .lr-kpi-item::before,\n#deal-list-section .lr-kpi-item + .lr-kpi-item::before,\n#customer-list-section .lr-kpi-item + .lr-kpi-item::before {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  top: 10px;\n  bottom: 10px;\n  width: 1px;\n  background: var(--lr-border);\n}\n#lead-response-section .lr-kpi-icon,\n#deal-list-section .lr-kpi-icon,\n#customer-list-section .lr-kpi-icon {\n  flex: 0 0 auto;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  font-size: 17.17px;\n}\n#lead-response-section .lr-kpi-icon--blue,\n#deal-list-section .lr-kpi-icon--blue,\n#customer-list-section .lr-kpi-icon--blue {\n  background: #eaf1ff;\n  color: #2563eb;\n}\n#lead-response-section .lr-kpi-icon--green,\n#deal-list-section .lr-kpi-icon--green,\n#customer-list-section .lr-kpi-icon--green {\n  background: #e9f9ef;\n  color: #16a34a;\n}\n#lead-response-section .lr-kpi-icon--purple,\n#deal-list-section .lr-kpi-icon--purple,\n#customer-list-section .lr-kpi-icon--purple {\n  background: #f3edff;\n  color: #7c3aed;\n}\n#lead-response-section .lr-kpi-icon--orange,\n#deal-list-section .lr-kpi-icon--orange,\n#customer-list-section .lr-kpi-icon--orange {\n  background: #fff3e6;\n  color: #ea7a12;\n}\n#lead-response-section .lr-kpi-icon--red,\n#deal-list-section .lr-kpi-icon--red,\n#customer-list-section .lr-kpi-icon--red {\n  background: #ffecec;\n  color: #dc2626;\n}\n#lead-response-section .lr-kpi-text,\n#deal-list-section .lr-kpi-text,\n#customer-list-section .lr-kpi-text {\n  min-width: 0;\n}\n#lead-response-section .lr-kpi-value,\n#deal-list-section .lr-kpi-value,\n#customer-list-section .lr-kpi-value {\n  font-size: 17.17px;\n  font-weight: 700;\n  color: var(--lr-text);\n  line-height: 1.1;\n}\n#lead-response-section .lr-kpi-label,\n#deal-list-section .lr-kpi-label,\n#customer-list-section .lr-kpi-label {\n  font-size: 12.12px;\n  line-height: 1.2;\n  color: var(--lr-text-2);\n  white-space: normal;\n}\n#lead-response-section .lr-header,\n#deal-list-section .lr-header,\n#customer-list-section .lr-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n  font-size: 1.364rem;\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  color: var(--lr-text);\n  margin: 0;\n  line-height: 1.2;\n}\n#lead-response-section .lr-subtitle,\n#deal-list-section .lr-subtitle,\n#customer-list-section .lr-subtitle {\n  margin: 0.15rem 0 0;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-subtitle-sep,\n#deal-list-section .lr-subtitle-sep,\n#customer-list-section .lr-subtitle-sep {\n  margin: 0 0.35rem;\n}\n#lead-response-section .lr-header-actions,\n#deal-list-section .lr-header-actions,\n#customer-list-section .lr-header-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-icon-btn,\n#deal-list-section .lr-icon-btn,\n#customer-list-section .lr-icon-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 44px;\n  height: 44px;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 1.212rem;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  cursor: pointer;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-icon-btn:hover,\n#deal-list-section .lr-icon-btn:hover,\n#customer-list-section .lr-icon-btn:hover {\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n  background: #f8fafc;\n}\n#lead-response-section .lr-icon-btn.is-active,\n#deal-list-section .lr-icon-btn.is-active,\n#customer-list-section .lr-icon-btn.is-active {\n  color: var(--lr-primary);\n  border-color: #bfdbfe;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-dot,\n#deal-list-section .lr-dot,\n#customer-list-section .lr-dot {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: var(--lr-primary);\n}\n#lead-response-section .lr-primary-btn,\n#deal-list-section .lr-primary-btn,\n#customer-list-section .lr-primary-btn {\n  height: 44px;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  padding: 0 1.05rem;\n  border-radius: 10px;\n  background: var(--lr-primary) !important;\n  border-color: var(--lr-primary) !important;\n  color: #ffffff !important;\n  font-size: 13.635px;\n  font-weight: 600;\n  white-space: nowrap;\n  line-height: 1;\n  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);\n  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-primary-btn:hover,\n#deal-list-section .lr-primary-btn:hover,\n#customer-list-section .lr-primary-btn:hover {\n  background: var(--lr-primary-hover) !important;\n  border-color: var(--lr-primary-hover) !important;\n}\n#lead-response-section .lr-primary-btn i,\n#deal-list-section .lr-primary-btn i,\n#customer-list-section .lr-primary-btn i {\n  /* theme sets `.btn i { position: relative; top: 3px }` — reset so the icon centres with the label */\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n  line-height: 1;\n  display: inline-flex;\n}\n#lead-response-section .lr-bulk-actions .btn i,\n#lead-response-section .lr-icon-btn i,\n#deal-list-section .lr-bulk-actions .btn i,\n#deal-list-section .lr-icon-btn i,\n#customer-list-section .lr-bulk-actions .btn i,\n#customer-list-section .lr-icon-btn i {\n  position: static;\n  top: 0;\n  line-height: 1;\n}\n#lead-response-section .lr-toolbar,\n#deal-list-section .lr-toolbar,\n#customer-list-section .lr-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 0.55rem;\n  flex-wrap: wrap;\n  margin-bottom: 0.75rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n  position: relative;\n  flex: 1 1 300px;\n  max-width: 480px;\n}\n#lead-response-section .lr-search i,\n#deal-list-section .lr-search i,\n#customer-list-section .lr-search i {\n  position: absolute;\n  left: 12px;\n  top: 50%;\n  transform: translateY(-50%);\n  font-size: 1.111rem;\n  color: #94a3b8;\n  pointer-events: none;\n}\n#lead-response-section .lr-search input,\n#deal-list-section .lr-search input,\n#customer-list-section .lr-search input {\n  width: 100%;\n  height: 36px;\n  padding: 0 0.85rem 0 2.3rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text);\n  font-size: 13.13px;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-search input::-moz-placeholder, #deal-list-section .lr-search input::-moz-placeholder, #customer-list-section .lr-search input::-moz-placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input::placeholder,\n#deal-list-section .lr-search input::placeholder,\n#customer-list-section .lr-search input::placeholder {\n  color: #94a3b8;\n}\n#lead-response-section .lr-search input:focus,\n#deal-list-section .lr-search input:focus,\n#customer-list-section .lr-search input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-wrap,\n#deal-list-section .lr-select-wrap,\n#customer-list-section .lr-select-wrap {\n  position: relative;\n  display: inline-block;\n}\n#lead-response-section .lr-select,\n#deal-list-section .lr-select,\n#customer-list-section .lr-select {\n  -moz-appearance: none;\n       appearance: none;\n  -webkit-appearance: none;\n  height: 36px;\n  min-width: 155px;\n  max-width: 220px;\n  padding: 0 2rem 0 0.85rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  font-size: 13.13px;\n  font-weight: 500;\n  cursor: pointer;\n  outline: none;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n#lead-response-section .lr-select:hover,\n#deal-list-section .lr-select:hover,\n#customer-list-section .lr-select:hover {\n  border-color: var(--lr-border-strong);\n  background: #f8fafc;\n}\n#lead-response-section .lr-select:focus,\n#deal-list-section .lr-select:focus,\n#customer-list-section .lr-select:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);\n}\n#lead-response-section .lr-select-btn,\n#deal-list-section .lr-select-btn,\n#customer-list-section .lr-select-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  text-align: left;\n}\n#lead-response-section .lr-select-btn span,\n#deal-list-section .lr-select-btn span,\n#customer-list-section .lr-select-btn span {\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n#lead-response-section .lr-select-icon,\n#deal-list-section .lr-select-icon,\n#customer-list-section .lr-select-icon {\n  color: var(--lr-muted);\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-chevron,\n#deal-list-section .lr-chevron,\n#customer-list-section .lr-chevron {\n  position: absolute;\n  right: 12px;\n  top: 50%;\n  transform: translateY(calc(-50% - 1px));\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  line-height: 1;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n}\n#lead-response-section .lr-select-sm,\n#deal-list-section .lr-select-sm,\n#customer-list-section .lr-select-sm {\n  height: 30px;\n  min-width: 68px;\n  font-size: 0.858rem;\n  padding: 2px 24px 2px 8px;\n}\n#lead-response-section .lr-link-btn,\n#deal-list-section .lr-link-btn,\n#customer-list-section .lr-link-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-primary);\n  font-size: 0.909rem;\n  font-weight: 500;\n  padding: 0.25rem 0.4rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.2rem;\n}\n#lead-response-section .lr-link-btn:hover,\n#deal-list-section .lr-link-btn:hover,\n#customer-list-section .lr-link-btn:hover {\n  text-decoration: underline;\n}\n#lead-response-section .lr-views-menu,\n#deal-list-section .lr-views-menu,\n#customer-list-section .lr-views-menu {\n  min-width: 270px;\n  padding: 0.4rem 0;\n  border: 1px solid var(--lr-border);\n  border-radius: 12px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 6px;\n}\n#lead-response-section .lr-menu-heading,\n#deal-list-section .lr-menu-heading,\n#customer-list-section .lr-menu-heading {\n  margin: 0.35rem 0 0.15rem;\n  padding: 0.25rem 1rem;\n  font-size: 0.727rem;\n  font-weight: 600;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-menu-empty,\n#deal-list-section .lr-menu-empty,\n#customer-list-section .lr-menu-empty {\n  margin: 0;\n  padding: 0.4rem 1rem;\n  font-size: 0.858rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-views-scroll,\n#deal-list-section .lr-views-scroll,\n#customer-list-section .lr-views-scroll {\n  max-height: 200px;\n  overflow-y: auto;\n}\n#lead-response-section .lr-view-item,\n#deal-list-section .lr-view-item,\n#customer-list-section .lr-view-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-view-item.is-current,\n#deal-list-section .lr-view-item.is-current,\n#customer-list-section .lr-view-item.is-current {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n  font-weight: 500;\n}\n#lead-response-section .lr-view-edit,\n#deal-list-section .lr-view-edit,\n#customer-list-section .lr-view-edit {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-view-edit:hover,\n#deal-list-section .lr-view-edit:hover,\n#customer-list-section .lr-view-edit:hover {\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-menu-footer,\n#deal-list-section .lr-menu-footer,\n#customer-list-section .lr-menu-footer {\n  border-top: 1px solid var(--lr-border);\n  margin-top: 0.4rem;\n  padding: 0.6rem 0.75rem 0.25rem;\n}\n#lead-response-section .lr-bulkbar,\n#deal-list-section .lr-bulkbar,\n#customer-list-section .lr-bulkbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  min-height: 48px;\n  padding: 0.4rem 0.75rem;\n  margin-bottom: 0.75rem;\n  background: var(--lr-primary-soft);\n  border: 1px solid #bfdbfe;\n  border-radius: 10px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n}\n#lead-response-section .lr-bulk-actions,\n#deal-list-section .lr-bulk-actions,\n#customer-list-section .lr-bulk-actions {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-bulk-count,\n#deal-list-section .lr-bulk-count,\n#customer-list-section .lr-bulk-count {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border: 1px solid #bfdbfe;\n  border-radius: 6px;\n  background: #dbeafe;\n  color: #1d4ed8;\n  font-size: 12.625px;\n  font-weight: 600;\n  white-space: nowrap;\n}\n#lead-response-section .lr-bulk-count i,\n#deal-list-section .lr-bulk-count i,\n#customer-list-section .lr-bulk-count i {\n  font-size: 1.01rem;\n}\n#lead-response-section .lr-bulk-btn,\n#deal-list-section .lr-bulk-btn,\n#customer-list-section .lr-bulk-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  height: 32px;\n  padding: 0 0.85rem;\n  border-radius: 6px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  font-size: 13.13px;\n  font-weight: 500;\n  line-height: 1;\n  white-space: nowrap;\n  cursor: pointer;\n  text-decoration: none !important;\n  transition: background 0.15s, border-color 0.15s, color 0.15s;\n}\n#lead-response-section .lr-bulk-btn i,\n#deal-list-section .lr-bulk-btn i,\n#customer-list-section .lr-bulk-btn i {\n  position: static;\n  top: 0;\n  font-size: 1.01rem;\n  line-height: 1;\n}\n#lead-response-section .lr-bulk-btn--danger,\n#deal-list-section .lr-bulk-btn--danger,\n#customer-list-section .lr-bulk-btn--danger {\n  border-color: #f3b4b4;\n  color: #d64545;\n}\n#lead-response-section .lr-bulk-btn--danger:hover,\n#deal-list-section .lr-bulk-btn--danger:hover,\n#customer-list-section .lr-bulk-btn--danger:hover {\n  background: #fdeeee;\n  border-color: #e05252;\n  color: #c23434;\n}\n#lead-response-section .lr-bulk-btn--primary,\n#deal-list-section .lr-bulk-btn--primary,\n#customer-list-section .lr-bulk-btn--primary {\n  border-color: #bfdbfe;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--primary:hover,\n#deal-list-section .lr-bulk-btn--primary:hover,\n#customer-list-section .lr-bulk-btn--primary:hover {\n  background: var(--lr-primary-soft);\n  border-color: var(--lr-primary);\n  color: #1d4ed8;\n}\n#lead-response-section .lr-bulk-btn--ghost,\n#deal-list-section .lr-bulk-btn--ghost,\n#customer-list-section .lr-bulk-btn--ghost {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-bulk-btn--ghost:hover,\n#deal-list-section .lr-bulk-btn--ghost:hover,\n#customer-list-section .lr-bulk-btn--ghost:hover {\n  background: #f8fafc;\n  border-color: var(--lr-border-strong);\n  color: var(--lr-text);\n}\n#lead-response-section .lr-card,\n#deal-list-section .lr-card,\n#customer-list-section .lr-card {\n  position: relative;\n  background: var(--lr-surface);\n  border: 1px solid var(--lr-border);\n  border-radius: var(--lr-radius);\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);\n  overflow: hidden;\n  flex: 1 1 auto;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay,\n#deal-list-section .lr-card .zd-leads-loading-overlay,\n#customer-list-section .lr-card .zd-leads-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  z-index: 50;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: var(--lr-radius);\n  pointer-events: all;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #ffffff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#lead-response-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#deal-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i,\n#customer-list-section .lr-card .zd-leads-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #2563eb;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n  flex: 1 1 auto;\n  min-height: 240px;\n  overflow: auto;\n}\n#lead-response-section .lr-header,\n#lead-response-section .lr-toolbar,\n#lead-response-section .lr-bulkbar,\n#lead-response-section .lr-footer,\n#deal-list-section .lr-header,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-header,\n#customer-list-section .lr-toolbar,\n#customer-list-section .lr-bulkbar,\n#customer-list-section .lr-footer {\n  flex-shrink: 0;\n}\n#lead-response-section .lr-table,\n#deal-list-section .lr-table,\n#customer-list-section .lr-table {\n  width: 100%;\n  border-collapse: separate;\n  border-spacing: 0;\n  font-size: 14.625px;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table thead th,\n#deal-list-section .lr-table thead th,\n#customer-list-section .lr-table thead th {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  background: var(--lr-head-bg);\n  color: var(--lr-text);\n  font-weight: 700;\n  font-size: 11.11px;\n  text-align: left;\n  text-transform: uppercase;\n  letter-spacing: 0.02em;\n  white-space: nowrap;\n  padding: 11px 10px;\n  border-bottom: 1px solid #e2e8f0;\n  min-width: 150px;\n}\n#lead-response-section .lr-table thead th.lr-col-wide,\n#deal-list-section .lr-table thead th.lr-col-wide,\n#customer-list-section .lr-table thead th.lr-col-wide {\n  min-width: 230px;\n}\n#lead-response-section .lr-table thead th.is-sorted,\n#deal-list-section .lr-table thead th.is-sorted,\n#customer-list-section .lr-table thead th.is-sorted {\n  color: var(--lr-text);\n}\n#lead-response-section .lr-table th.lr-col-check,\n#lead-response-section .lr-table td.lr-col-check,\n#deal-list-section .lr-table th.lr-col-check,\n#deal-list-section .lr-table td.lr-col-check,\n#customer-list-section .lr-table th.lr-col-check,\n#customer-list-section .lr-table td.lr-col-check {\n  width: 44px;\n  min-width: 44px;\n  padding-left: 1rem;\n  padding-right: 0.25rem;\n}\n#lead-response-section .lr-table th.lr-col-avatar,\n#lead-response-section .lr-table td.lr-col-avatar,\n#deal-list-section .lr-table th.lr-col-avatar,\n#deal-list-section .lr-table td.lr-col-avatar,\n#customer-list-section .lr-table th.lr-col-avatar,\n#customer-list-section .lr-table td.lr-col-avatar {\n  width: 82px;\n  min-width: 82px;\n}\n#lead-response-section .lr-table th.lr-col-actions,\n#lead-response-section .lr-table td.lr-col-actions,\n#deal-list-section .lr-table th.lr-col-actions,\n#deal-list-section .lr-table td.lr-col-actions,\n#customer-list-section .lr-table th.lr-col-actions,\n#customer-list-section .lr-table td.lr-col-actions {\n  width: 50px;\n  min-width: 50px;\n  text-align: center;\n}\n#lead-response-section .lr-table .lr-sort,\n#deal-list-section .lr-table .lr-sort,\n#customer-list-section .lr-table .lr-sort {\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-table .lr-sort > span,\n#deal-list-section .lr-table .lr-sort > span,\n#customer-list-section .lr-table .lr-sort > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.25rem;\n}\n#lead-response-section .lr-table .lr-sort i,\n#deal-list-section .lr-table .lr-sort i,\n#customer-list-section .lr-table .lr-sort i {\n  font-size: 1.01rem;\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-table .lr-sort .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort .lr-sort-idle {\n  color: #b4bccb;\n}\n#lead-response-section .lr-table .lr-sort:hover .lr-sort-idle,\n#deal-list-section .lr-table .lr-sort:hover .lr-sort-idle,\n#customer-list-section .lr-table .lr-sort:hover .lr-sort-idle {\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-table tbody tr,\n#deal-list-section .lr-table tbody tr,\n#customer-list-section .lr-table tbody tr {\n  transition: background 0.12s;\n  /* Row of the lead the user just came back from */\n}\n#lead-response-section .lr-table tbody tr:hover,\n#deal-list-section .lr-table tbody tr:hover,\n#customer-list-section .lr-table tbody tr:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-table tbody tr.is-selected,\n#deal-list-section .lr-table tbody tr.is-selected,\n#customer-list-section .lr-table tbody tr.is-selected {\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed,\n#deal-list-section .lr-table tbody tr.row-last-viewed,\n#customer-list-section .lr-table tbody tr.row-last-viewed {\n  background: #fff8e1;\n  animation: lr-row-flash 1.6s ease-out 1;\n}\n#lead-response-section .lr-table tbody tr.row-last-viewed td:first-child,\n#deal-list-section .lr-table tbody tr.row-last-viewed td:first-child,\n#customer-list-section .lr-table tbody tr.row-last-viewed td:first-child {\n  box-shadow: inset 3px 0 0 #f59e0b;\n}\n#lead-response-section .lr-table tbody td,\n#deal-list-section .lr-table tbody td,\n#customer-list-section .lr-table tbody td {\n  padding: 9px 10px;\n  border-bottom: 1px solid #f1f5f9;\n  vertical-align: middle;\n  text-align: left;\n  font-size: 14.625px;\n  color: #1e293b;\n  line-height: 1.35;\n}\n#lead-response-section .lr-table tbody tr:last-child td,\n#deal-list-section .lr-table tbody tr:last-child td,\n#customer-list-section .lr-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n#lead-response-section .lr-checkbox,\n#lead-response-section .lr-table .select_check,\n#deal-list-section .lr-checkbox,\n#deal-list-section .lr-table .select_check,\n#customer-list-section .lr-checkbox,\n#customer-list-section .lr-table .select_check {\n  width: 18px;\n  height: 18px;\n  cursor: pointer;\n  accent-color: var(--lr-primary);\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container,\n#deal-list-section .lr-custom-chk-container,\n#customer-list-section .lr-custom-chk-container {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  position: relative;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n  margin: 0;\n  vertical-align: middle;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input {\n  position: absolute;\n  opacity: 0;\n  cursor: pointer;\n  height: 0;\n  width: 0;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box {\n  background-color: #2563eb;\n  border-color: #2563eb;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-input:checked ~ .lr-custom-chk-box:after {\n  display: block;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box {\n  position: relative;\n  display: inline-block;\n  height: 16px;\n  width: 16px;\n  background-color: #ffffff;\n  border: 1.5px solid #cbd5e1;\n  border-radius: 4px;\n  transition: all 0.15s ease;\n}\n#lead-response-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#deal-list-section .lr-custom-chk-container .lr-custom-chk-box:after,\n#customer-list-section .lr-custom-chk-container .lr-custom-chk-box:after {\n  content: \"\";\n  position: absolute;\n  display: none;\n  left: 4.5px;\n  top: 1.5px;\n  width: 4.5px;\n  height: 8.5px;\n  border: solid #ffffff;\n  border-width: 0 2px 2px 0;\n  transform: rotate(45deg);\n}\n#lead-response-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#deal-list-section .lr-custom-chk-container:hover .lr-custom-chk-box,\n#customer-list-section .lr-custom-chk-container:hover .lr-custom-chk-box {\n  border-color: #94a3b8;\n}\n#lead-response-section .lr-lead-cell,\n#deal-list-section .lr-lead-cell,\n#customer-list-section .lr-lead-cell {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n#lead-response-section .lr-vehicle-cell,\n#deal-list-section .lr-vehicle-cell,\n#customer-list-section .lr-vehicle-cell {\n  display: inline-flex;\n  flex-direction: column;\n  line-height: 1.3;\n}\n#lead-response-section .lr-vehicle-cell small,\n#deal-list-section .lr-vehicle-cell small,\n#customer-list-section .lr-vehicle-cell small {\n  color: var(--lr-muted);\n  font-size: 0.75rem;\n}\n#lead-response-section .lr-avatar,\n#deal-list-section .lr-avatar,\n#customer-list-section .lr-avatar {\n  width: 30px;\n  height: 30px;\n  border-radius: 7px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  font-weight: 600;\n  font-size: 0.788rem;\n  letter-spacing: 0.02em;\n  flex-shrink: 0;\n  cursor: pointer;\n}\n#lead-response-section .lr-avatar-sm,\n#deal-list-section .lr-avatar-sm,\n#customer-list-section .lr-avatar-sm {\n  width: 24px;\n  height: 24px;\n  border-radius: 50%;\n  font-size: 0.687rem;\n  cursor: inherit;\n}\n#lead-response-section .lr-snapshot-btn,\n#deal-list-section .lr-snapshot-btn,\n#customer-list-section .lr-snapshot-btn {\n  border: 0;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.161rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n  cursor: pointer;\n  line-height: 1;\n}\n#lead-response-section .lr-snapshot-btn:hover,\n#deal-list-section .lr-snapshot-btn:hover,\n#customer-list-section .lr-snapshot-btn:hover {\n  color: var(--lr-primary);\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-cell-strong,\n#deal-list-section .lr-cell-strong,\n#customer-list-section .lr-cell-strong {\n  font-weight: 400;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-cell-muted,\n#deal-list-section .lr-cell-muted,\n#customer-list-section .lr-cell-muted {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-cell-icon,\n#deal-list-section .lr-cell-icon,\n#customer-list-section .lr-cell-icon {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.4rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-cell-icon i,\n#deal-list-section .lr-cell-icon i,\n#customer-list-section .lr-cell-icon i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-icon-phone,\n#deal-list-section .lr-icon-phone,\n#customer-list-section .lr-icon-phone {\n  color: #0ea5c6;\n}\n#lead-response-section .lr-icon-mail,\n#deal-list-section .lr-icon-mail,\n#customer-list-section .lr-icon-mail {\n  color: #22a35a;\n}\n#lead-response-section .lr-date,\n#deal-list-section .lr-date,\n#customer-list-section .lr-date {\n  display: flex;\n  flex-direction: column;\n  line-height: 1.25;\n  white-space: nowrap;\n}\n#lead-response-section .lr-date small,\n#deal-list-section .lr-date small,\n#customer-list-section .lr-date small {\n  color: var(--lr-muted);\n  font-size: 0.808rem;\n}\n#lead-response-section .lr-mono,\n#deal-list-section .lr-mono,\n#customer-list-section .lr-mono {\n  font-variant-numeric: tabular-nums;\n  color: var(--lr-text-2);\n  letter-spacing: 0.01em;\n}\n#lead-response-section .lr-user,\n#deal-list-section .lr-user,\n#customer-list-section .lr-user {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.45rem;\n  white-space: nowrap;\n}\n#lead-response-section .lr-unassigned,\n#deal-list-section .lr-unassigned,\n#customer-list-section .lr-unassigned {\n  color: var(--lr-muted);\n  font-style: italic;\n}\n#lead-response-section .lr-pill,\n#deal-list-section .lr-pill,\n#customer-list-section .lr-pill {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.3rem 0.7rem;\n  border-radius: 7px;\n  font-size: 14.625px;\n  font-weight: 500;\n  white-space: nowrap;\n  line-height: 1.2;\n  background: #eef1f5;\n  color: #4b5563;\n}\n#lead-response-section .lr-pill--blue,\n#deal-list-section .lr-pill--blue,\n#customer-list-section .lr-pill--blue {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n#lead-response-section .lr-pill--green,\n#deal-list-section .lr-pill--green,\n#customer-list-section .lr-pill--green {\n  background: #e3f6e8;\n  color: #1e8a43;\n}\n#lead-response-section .lr-pill--amber,\n#deal-list-section .lr-pill--amber,\n#customer-list-section .lr-pill--amber {\n  background: #fff3d1;\n  color: #a26a00;\n}\n#lead-response-section .lr-pill--red,\n#deal-list-section .lr-pill--red,\n#customer-list-section .lr-pill--red {\n  background: #fde6e6;\n  color: #c23434;\n}\n#lead-response-section .lr-pill--purple,\n#deal-list-section .lr-pill--purple,\n#customer-list-section .lr-pill--purple {\n  background: #efe8ff;\n  color: #6b46c1;\n}\n#lead-response-section .lr-pill--teal,\n#deal-list-section .lr-pill--teal,\n#customer-list-section .lr-pill--teal {\n  background: #def6f3;\n  color: #11806f;\n}\n#lead-response-section .lr-pill--gray,\n#deal-list-section .lr-pill--gray,\n#customer-list-section .lr-pill--gray {\n  background: #eef1f5;\n  color: #5b6575;\n}\n#lead-response-section .lr-inline-edit,\n#deal-list-section .lr-inline-edit,\n#customer-list-section .lr-inline-edit {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-inline-edit .lr-edit-hint,\n#deal-list-section .lr-inline-edit .lr-edit-hint,\n#customer-list-section .lr-inline-edit .lr-edit-hint {\n  font-size: 1.01rem;\n  color: var(--lr-muted);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n#lead-response-section .lr-inline-edit:hover .lr-edit-hint,\n#deal-list-section .lr-inline-edit:hover .lr-edit-hint,\n#customer-list-section .lr-inline-edit:hover .lr-edit-hint {\n  opacity: 1;\n}\n#lead-response-section .lr-inline-form,\n#deal-list-section .lr-inline-form,\n#customer-list-section .lr-inline-form {\n  display: flex;\n  align-items: center;\n  gap: 0.35rem;\n}\n#lead-response-section .lr-inline-form select,\n#deal-list-section .lr-inline-form select,\n#customer-list-section .lr-inline-form select {\n  height: 36px;\n  min-width: 160px;\n  border-radius: 8px;\n  font-size: 0.909rem;\n}\n#lead-response-section .lr-inline-form i,\n#deal-list-section .lr-inline-form i,\n#customer-list-section .lr-inline-form i {\n  font-size: 1.364rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn,\n#deal-list-section .lr-row-menu-btn,\n#customer-list-section .lr-row-menu-btn {\n  border: 0;\n  background: transparent;\n  width: 32px;\n  height: 32px;\n  border-radius: 8px;\n  color: var(--lr-text-2);\n  font-size: 1.313rem;\n  line-height: 1;\n  cursor: pointer;\n}\n#lead-response-section .lr-row-menu-btn:hover,\n#deal-list-section .lr-row-menu-btn:hover,\n#customer-list-section .lr-row-menu-btn:hover {\n  background: #eef1f5;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-row-menu,\n#deal-list-section .lr-row-menu,\n#customer-list-section .lr-row-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);\n  padding: 0.35rem 0;\n}\n#lead-response-section .lr-row-menu .dropdown-item,\n#deal-list-section .lr-row-menu .dropdown-item,\n#customer-list-section .lr-row-menu .dropdown-item {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.5rem 1rem;\n  cursor: pointer;\n}\n#lead-response-section .lr-empty,\n#deal-list-section .lr-empty,\n#customer-list-section .lr-empty {\n  padding: 3.5rem 1rem;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-empty i,\n#deal-list-section .lr-empty i,\n#customer-list-section .lr-empty i {\n  font-size: 2.525rem;\n  color: #c3cad6;\n}\n#lead-response-section .lr-empty p,\n#deal-list-section .lr-empty p,\n#customer-list-section .lr-empty p {\n  margin: 0.5rem 0 0.2rem;\n  font-size: 1.06rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n}\n#lead-response-section .lr-empty-row:hover,\n#deal-list-section .lr-empty-row:hover,\n#customer-list-section .lr-empty-row:hover {\n  background: transparent !important;\n}\n#lead-response-section .compact .lr-table,\n#deal-list-section .compact .lr-table,\n#customer-list-section .compact .lr-table {\n  font-size: 0.833rem;\n}\n#lead-response-section .compact .lr-table thead th,\n#deal-list-section .compact .lr-table thead th,\n#customer-list-section .compact .lr-table thead th {\n  padding-top: 0.35rem;\n  padding-bottom: 0.35rem;\n}\n#lead-response-section .compact .lr-table tbody td,\n#deal-list-section .compact .lr-table tbody td,\n#customer-list-section .compact .lr-table tbody td {\n  padding-top: 0.25rem;\n  padding-bottom: 0.25rem;\n}\n#lead-response-section .compact .lr-table .lr-avatar,\n#deal-list-section .compact .lr-table .lr-avatar,\n#customer-list-section .compact .lr-table .lr-avatar {\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  font-size: 0.687rem;\n}\n#lead-response-section .compact .lr-table .lr-date small,\n#deal-list-section .compact .lr-table .lr-date small,\n#customer-list-section .compact .lr-table .lr-date small {\n  display: none;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  padding: 0.4rem 1.25rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-footer-info,\n#deal-list-section .lr-footer-info,\n#customer-list-section .lr-footer-info {\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n  display: flex;\n  align-items: center;\n  gap: 1.25rem;\n  flex-wrap: wrap;\n}\n#lead-response-section .lr-pagination,\n#deal-list-section .lr-pagination,\n#customer-list-section .lr-pagination {\n  display: flex;\n  align-items: center;\n  gap: 0.2rem;\n  list-style: none;\n  margin: 0;\n  padding: 0.15rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 8px;\n}\n#lead-response-section .lr-page-btn,\n#deal-list-section .lr-page-btn,\n#customer-list-section .lr-page-btn {\n  min-width: 30px;\n  height: 30px;\n  padding: 0 0.45rem;\n  border: 1px solid transparent;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n#lead-response-section .lr-page-btn i,\n#deal-list-section .lr-page-btn i,\n#customer-list-section .lr-page-btn i {\n  font-size: 1.06rem;\n}\n#lead-response-section .lr-page-btn:hover:not(:disabled):not(.active),\n#deal-list-section .lr-page-btn:hover:not(:disabled):not(.active),\n#customer-list-section .lr-page-btn:hover:not(:disabled):not(.active) {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-page-btn.active,\n#deal-list-section .lr-page-btn.active,\n#customer-list-section .lr-page-btn.active {\n  border-color: var(--lr-primary);\n  color: #ffffff;\n  background: var(--lr-primary);\n  font-weight: 600;\n}\n#lead-response-section .lr-page-btn:disabled,\n#deal-list-section .lr-page-btn:disabled,\n#customer-list-section .lr-page-btn:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n#lead-response-section .lr-page-gap,\n#deal-list-section .lr-page-gap,\n#customer-list-section .lr-page-gap {\n  display: inline-block;\n  min-width: 20px;\n  text-align: center;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-per-page,\n#deal-list-section .lr-per-page,\n#customer-list-section .lr-per-page {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.5rem;\n  margin: 0;\n  color: var(--lr-text-2);\n  font-size: 0.884rem;\n  text-transform: none;\n}\n#lead-response-section .lr-modal .modal-content,\n#deal-list-section .lr-modal .modal-content,\n#customer-list-section .lr-modal .modal-content {\n  border: 1px solid var(--lr-border);\n  border-radius: 16px;\n  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);\n  overflow: hidden;\n}\n#lead-response-section .lr-modal .modal-dialog,\n#deal-list-section .lr-modal .modal-dialog,\n#customer-list-section .lr-modal .modal-dialog {\n  max-width: 520px;\n}\n#lead-response-section .lr-modal .lr-modal-sm,\n#deal-list-section .lr-modal .lr-modal-sm,\n#customer-list-section .lr-modal .lr-modal-sm {\n  max-width: 400px;\n}\n#lead-response-section #filters .modal-content,\n#deal-list-section #filters .modal-content,\n#customer-list-section #filters .modal-content {\n  overflow: visible;\n}\n#lead-response-section #filters .lr-modal-header,\n#deal-list-section #filters .lr-modal-header,\n#customer-list-section #filters .lr-modal-header {\n  border-radius: 16px 16px 0 0;\n}\n#lead-response-section #filters .lr-modal-footer,\n#deal-list-section #filters .lr-modal-footer,\n#customer-list-section #filters .lr-modal-footer {\n  border-radius: 0 0 16px 16px;\n}\n#lead-response-section #filters .lr-modal-body,\n#deal-list-section #filters .lr-modal-body,\n#customer-list-section #filters .lr-modal-body {\n  max-height: none;\n}\n#lead-response-section .lr-modal-header,\n#deal-list-section .lr-modal-header,\n#customer-list-section .lr-modal-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 1rem;\n  padding: 1rem 1.35rem;\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid #dbeafe;\n}\n#lead-response-section .lr-modal-title,\n#deal-list-section .lr-modal-title,\n#customer-list-section .lr-modal-title {\n  margin: 0;\n  font-size: 1.313rem;\n  font-weight: 600;\n  color: var(--lr-text);\n  letter-spacing: -0.01em;\n}\n#lead-response-section .lr-modal-subtitle,\n#deal-list-section .lr-modal-subtitle,\n#customer-list-section .lr-modal-subtitle {\n  margin: 0.2rem 0 0;\n  font-size: 0.884rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-modal-close,\n#deal-list-section .lr-modal-close,\n#customer-list-section .lr-modal-close {\n  flex-shrink: 0;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--lr-muted);\n  font-size: 1.414rem;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n}\n#lead-response-section .lr-modal-close:hover,\n#deal-list-section .lr-modal-close:hover,\n#customer-list-section .lr-modal-close:hover {\n  background: #f1f4f8;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-modal-close i,\n#deal-list-section .lr-modal-close i,\n#customer-list-section .lr-modal-close i {\n  position: static;\n  top: 0;\n}\n#lead-response-section .lr-modal-meta,\n#deal-list-section .lr-modal-meta,\n#customer-list-section .lr-modal-meta {\n  padding: 0.6rem 1.4rem;\n  font-size: 0.808rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  background: var(--lr-head-bg);\n  border-bottom: 1px solid var(--lr-border);\n}\n#lead-response-section .lr-modal-body,\n#deal-list-section .lr-modal-body,\n#customer-list-section .lr-modal-body {\n  max-height: 60vh;\n}\n#lead-response-section .lr-modal-footer,\n#deal-list-section .lr-modal-footer,\n#customer-list-section .lr-modal-footer {\n  display: flex;\n  justify-content: flex-end;\n  align-items: center;\n  gap: 0.5rem;\n  padding: 0.9rem 1.4rem;\n  border-top: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n}\n#lead-response-section .lr-modal-footer--split,\n#deal-list-section .lr-modal-footer--split,\n#customer-list-section .lr-modal-footer--split {\n  justify-content: space-between;\n}\n#lead-response-section .lr-modal-btn,\n#deal-list-section .lr-modal-btn,\n#customer-list-section .lr-modal-btn {\n  height: 40px;\n  padding: 0 1.25rem;\n  border-radius: 10px;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost,\n#deal-list-section .lr-btn-ghost,\n#customer-list-section .lr-btn-ghost {\n  height: 40px;\n  padding: 0 0.9rem;\n  border-radius: 10px;\n  border: 1px solid var(--lr-border);\n  background: var(--lr-surface);\n  color: var(--lr-text-2);\n  display: inline-flex;\n  align-items: center;\n  gap: 0.35rem;\n  font-weight: 500;\n}\n#lead-response-section .lr-btn-ghost i,\n#deal-list-section .lr-btn-ghost i,\n#customer-list-section .lr-btn-ghost i {\n  position: static;\n  top: 0;\n  font-size: 1.111rem;\n}\n#lead-response-section .lr-btn-ghost:hover,\n#deal-list-section .lr-btn-ghost:hover,\n#customer-list-section .lr-btn-ghost:hover {\n  background: #f8fafc;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-column-list,\n#deal-list-section .lr-column-list,\n#customer-list-section .lr-column-list {\n  list-style: none;\n  margin: 0;\n  padding: 0.4rem 0;\n}\n#lead-response-section .lr-column-item,\n#deal-list-section .lr-column-item,\n#customer-list-section .lr-column-item {\n  display: flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.55rem 1.4rem 0.55rem 1rem;\n  background: var(--lr-surface);\n  transition: background 0.12s;\n}\n#lead-response-section .lr-column-item:hover,\n#deal-list-section .lr-column-item:hover,\n#customer-list-section .lr-column-item:hover {\n  background: var(--lr-row-hover);\n}\n#lead-response-section .lr-column-item.is-hidden .lr-column-label,\n#deal-list-section .lr-column-item.is-hidden .lr-column-label,\n#customer-list-section .lr-column-item.is-hidden .lr-column-label {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-column-item.ghost,\n#deal-list-section .lr-column-item.ghost,\n#customer-list-section .lr-column-item.ghost {\n  opacity: 0.6;\n  background: var(--lr-primary-soft);\n}\n#lead-response-section .lr-drag-handle,\n#deal-list-section .lr-drag-handle,\n#customer-list-section .lr-drag-handle {\n  cursor: grab;\n  color: #b4bccb;\n  font-size: 1.212rem;\n  padding: 0.2rem;\n  border-radius: 6px;\n}\n#lead-response-section .lr-drag-handle:hover,\n#deal-list-section .lr-drag-handle:hover,\n#customer-list-section .lr-drag-handle:hover {\n  color: var(--lr-text-2);\n  background: #eef1f5;\n}\n#lead-response-section .lr-drag-handle:active,\n#deal-list-section .lr-drag-handle:active,\n#customer-list-section .lr-drag-handle:active {\n  cursor: grabbing;\n}\n#lead-response-section .lr-column-label,\n#deal-list-section .lr-column-label,\n#customer-list-section .lr-column-label {\n  flex: 1 1 auto;\n  margin: 0;\n  font-size: 0.959rem;\n  font-weight: 500;\n  color: var(--lr-text);\n  text-transform: none;\n  cursor: pointer;\n  -webkit-user-select: none;\n     -moz-user-select: none;\n          user-select: none;\n}\n#lead-response-section .lr-switch,\n#deal-list-section .lr-switch,\n#customer-list-section .lr-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 22px;\n  flex-shrink: 0;\n}\n#lead-response-section .lr-switch input,\n#deal-list-section .lr-switch input,\n#customer-list-section .lr-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 1;\n}\n#lead-response-section .lr-switch .lr-switch-track,\n#deal-list-section .lr-switch .lr-switch-track,\n#customer-list-section .lr-switch .lr-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: 999px;\n  background: #d6dce5;\n  transition: background 0.15s;\n}\n#lead-response-section .lr-switch .lr-switch-track::after,\n#deal-list-section .lr-switch .lr-switch-track::after,\n#customer-list-section .lr-switch .lr-switch-track::after {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);\n  transition: transform 0.15s;\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track,\n#deal-list-section .lr-switch input:checked + .lr-switch-track,\n#customer-list-section .lr-switch input:checked + .lr-switch-track {\n  background: #16a34a;\n}\n#lead-response-section .lr-switch input:checked + .lr-switch-track::after,\n#deal-list-section .lr-switch input:checked + .lr-switch-track::after,\n#customer-list-section .lr-switch input:checked + .lr-switch-track::after {\n  transform: translateX(16px);\n}\n#lead-response-section .lr-switch input:focus-visible + .lr-switch-track,\n#deal-list-section .lr-switch input:focus-visible + .lr-switch-track,\n#customer-list-section .lr-switch input:focus-visible + .lr-switch-track {\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);\n}\n#lead-response-section .lr-filter-body,\n#deal-list-section .lr-filter-body,\n#customer-list-section .lr-filter-body {\n  padding: 1.25rem 1.4rem 0.5rem;\n  overflow: visible;\n}\n#lead-response-section .lr-field,\n#deal-list-section .lr-field,\n#customer-list-section .lr-field {\n  margin-bottom: 1.1rem;\n}\n#lead-response-section .lr-field-label,\n#deal-list-section .lr-field-label,\n#customer-list-section .lr-field-label {\n  display: block;\n  margin-bottom: 0.4rem;\n  font-size: 0.858rem;\n  font-weight: 500;\n  color: var(--lr-text-2);\n  text-transform: none;\n  letter-spacing: 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-toggle {\n  min-height: 44px;\n  padding: 0 0.5rem 0 0.4rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  background: var(--lr-surface);\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n#lead-response-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select:hover .vs__dropdown-toggle {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#deal-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle,\n#customer-list-section .lr-filter-body .v-select.vs--open .vs__dropdown-toggle {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search,\n#lead-response-section .lr-filter-body .v-select .vs__selected,\n#deal-list-section .lr-filter-body .v-select .vs__search,\n#deal-list-section .lr-filter-body .v-select .vs__selected,\n#customer-list-section .lr-filter-body .v-select .vs__search,\n#customer-list-section .lr-filter-body .v-select .vs__selected {\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #deal-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder, #customer-list-section .lr-filter-body .v-select .vs__search::-moz-placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__search::placeholder,\n#deal-list-section .lr-filter-body .v-select .vs__search::placeholder,\n#customer-list-section .lr-filter-body .v-select .vs__search::placeholder {\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-menu,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-menu,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-menu {\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);\n  margin-top: 4px;\n  padding: 0.3rem 0;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option {\n  padding: 0.5rem 0.9rem;\n}\n#lead-response-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#deal-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight,\n#customer-list-section .lr-filter-body .v-select .vs__dropdown-option--highlight {\n  background: var(--lr-primary-soft);\n  color: var(--lr-primary);\n}\n#lead-response-section .lr-filter-body .v-select .vs__clear,\n#lead-response-section .lr-filter-body .v-select .vs__open-indicator,\n#deal-list-section .lr-filter-body .v-select .vs__clear,\n#deal-list-section .lr-filter-body .v-select .vs__open-indicator,\n#customer-list-section .lr-filter-body .v-select .vs__clear,\n#customer-list-section .lr-filter-body .v-select .vs__open-indicator {\n  fill: var(--lr-muted);\n}\n#lead-response-section .lr-date-range,\n#deal-list-section .lr-date-range,\n#customer-list-section .lr-date-range {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.6rem;\n}\n#lead-response-section .lr-date-field,\n#deal-list-section .lr-date-field,\n#customer-list-section .lr-date-field {\n  flex: 1 1 0;\n  min-width: 0;\n}\n#lead-response-section .lr-date-caption,\n#deal-list-section .lr-date-caption,\n#customer-list-section .lr-date-caption {\n  display: block;\n  margin-bottom: 0.25rem;\n  font-size: 0.758rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-sep,\n#deal-list-section .lr-date-sep,\n#customer-list-section .lr-date-sep {\n  padding-bottom: 0.7rem;\n  color: var(--lr-muted);\n}\n#lead-response-section .lr-date-field .mx-datepicker,\n#deal-list-section .lr-date-field .mx-datepicker,\n#customer-list-section .lr-date-field .mx-datepicker {\n  width: 100%;\n}\n#lead-response-section .lr-date-field .mx-input,\n#deal-list-section .lr-date-field .mx-input,\n#customer-list-section .lr-date-field .mx-input {\n  height: 44px;\n  padding: 0 2.2rem 0 0.9rem;\n  border: 1px solid var(--lr-border);\n  border-radius: 10px;\n  box-shadow: none;\n  background: var(--lr-surface) !important;\n  font-size: 0.959rem;\n  color: var(--lr-text);\n}\n#lead-response-section .lr-date-field .mx-input:hover,\n#deal-list-section .lr-date-field .mx-input:hover,\n#customer-list-section .lr-date-field .mx-input:hover {\n  border-color: var(--lr-border-strong);\n}\n#lead-response-section .lr-date-field .mx-input:focus,\n#deal-list-section .lr-date-field .mx-input:focus,\n#customer-list-section .lr-date-field .mx-input:focus {\n  border-color: var(--lr-primary);\n  box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);\n}\n@media (max-width: 767.98px) {\n#lead-response-section .lr-page,\n#deal-list-section .lr-page,\n#customer-list-section .lr-page {\n    padding: calc(45px + 1rem) 1rem 2.75rem;\n    height: auto;\n}\n#lead-response-section .lr-table-wrap,\n#deal-list-section .lr-table-wrap,\n#customer-list-section .lr-table-wrap {\n    max-height: 70vh;\n}\n#lead-response-section .lr-title,\n#deal-list-section .lr-title,\n#customer-list-section .lr-title {\n    font-size: 1.616rem;\n}\n#lead-response-section .lr-search,\n#deal-list-section .lr-search,\n#customer-list-section .lr-search {\n    max-width: none;\n    flex-basis: 100%;\n}\n#lead-response-section .lr-footer,\n#deal-list-section .lr-footer,\n#customer-list-section .lr-footer {\n    justify-content: center;\n}\n#lead-response-section .lr-footer-right,\n#deal-list-section .lr-footer-right,\n#customer-list-section .lr-footer-right {\n    justify-content: center;\n}\n}\n#lead-response-section .smart-view-edit-action:hover,\n#deal-list-section .smart-view-edit-action:hover,\n#customer-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n#lead-response-section .vdpComponent,\n#deal-list-section .vdpComponent,\n#customer-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#lead-response-section .vdpComponent > input,\n#deal-list-section .vdpComponent > input,\n#customer-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.414em;\n}\n#lead-response-section .vdpComponent input,\n#deal-list-section .vdpComponent input,\n#customer-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#lead-response-section .vdpComponent input:-moz-read-only, #deal-list-section .vdpComponent input:-moz-read-only, #customer-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent input:read-only,\n#deal-list-section .vdpComponent input:read-only,\n#customer-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.414em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#lead-response-section .vdpComponent .vdpTimeUnit,\n#deal-list-section .vdpComponent .vdpTimeUnit,\n#customer-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#lead-response-section .notification-icon-small,\n#deal-list-section .notification-icon-small,\n#customer-list-section .notification-icon-small {\n  font-size: 0.505em;\n  height: 50px;\n  width: 50px;\n}\n#lead-response-section .vdpComponent .vdpClearInput,\n#deal-list-section .vdpComponent .vdpClearInput,\n#customer-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n@keyframes lr-row-flash {\n0% {\n    background-color: #fde68a;\n}\n100% {\n    background-color: #fff8e1;\n}\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -276318,6 +276776,36 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CreditApplication_vue_vue_type_style_index_0_id_7d1e8890_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CreditApplication_vue_vue_type_style_index_0_id_7d1e8890_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CreditApplication_vue_vue_type_style_index_0_id_7d1e8890_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss":
 /*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss ***!
@@ -276345,6 +276833,96 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerCreate_vue_vue_type_style_index_0_id_4d52aeae_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerDeal_vue_vue_type_style_index_0_id_38108d59_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerDeal_vue_vue_type_style_index_0_id_38108d59_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerDeal_vue_vue_type_style_index_0_id_38108d59_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerInsurance_vue_vue_type_style_index_0_id_23885586_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerInsurance_vue_vue_type_style_index_0_id_23885586_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerInsurance_vue_vue_type_style_index_0_id_23885586_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerManage_vue_vue_type_style_index_0_id_1c654892_lang_scss__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss */ "./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerManage_vue_vue_type_style_index_0_id_1c654892_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerManage_vue_vue_type_style_index_0_id_1c654892_lang_scss__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
 
 /***/ }),
 
@@ -330275,13 +330853,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CreditApplication_vue_vue_type_template_id_7d1e8890__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CreditApplication.vue?vue&type=template&id=7d1e8890 */ "./public/src/components/Customer/View/CreditApplication.vue?vue&type=template&id=7d1e8890");
 /* harmony import */ var _CreditApplication_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CreditApplication.vue?vue&type=script&lang=js */ "./public/src/components/Customer/View/CreditApplication.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CreditApplication_vue_vue_type_style_index_0_id_7d1e8890_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss */ "./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CreditApplication_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CreditApplication_vue_vue_type_template_id_7d1e8890__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CreditApplication.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CreditApplication_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CreditApplication_vue_vue_type_template_id_7d1e8890__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CreditApplication.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -330334,13 +330915,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CustomerDeal_vue_vue_type_template_id_38108d59__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerDeal.vue?vue&type=template&id=38108d59 */ "./public/src/components/Customer/View/CustomerDeal.vue?vue&type=template&id=38108d59");
 /* harmony import */ var _CustomerDeal_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CustomerDeal.vue?vue&type=script&lang=js */ "./public/src/components/Customer/View/CustomerDeal.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CustomerDeal_vue_vue_type_style_index_0_id_38108d59_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss */ "./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CustomerDeal_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerDeal_vue_vue_type_template_id_38108d59__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerDeal.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CustomerDeal_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerDeal_vue_vue_type_template_id_38108d59__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerDeal.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -330362,13 +330946,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CustomerInsurance_vue_vue_type_template_id_23885586__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerInsurance.vue?vue&type=template&id=23885586 */ "./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=template&id=23885586");
 /* harmony import */ var _CustomerInsurance_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CustomerInsurance.vue?vue&type=script&lang=js */ "./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CustomerInsurance_vue_vue_type_style_index_0_id_23885586_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss */ "./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CustomerInsurance_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerInsurance_vue_vue_type_template_id_23885586__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerInsurance.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CustomerInsurance_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerInsurance_vue_vue_type_template_id_23885586__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerInsurance.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -330390,13 +330977,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _CustomerManage_vue_vue_type_template_id_1c654892__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./CustomerManage.vue?vue&type=template&id=1c654892 */ "./public/src/components/Customer/View/CustomerManage.vue?vue&type=template&id=1c654892");
 /* harmony import */ var _CustomerManage_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CustomerManage.vue?vue&type=script&lang=js */ "./public/src/components/Customer/View/CustomerManage.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _CustomerManage_vue_vue_type_style_index_0_id_1c654892_lang_scss__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss */ "./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_CustomerManage_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerManage_vue_vue_type_template_id_1c654892__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerManage.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_CustomerManage_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_CustomerManage_vue_vue_type_template_id_1c654892__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"public/src/components/Customer/View/CustomerManage.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -346698,6 +347288,19 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss":
+/*!****************************************************************************************************************!*\
+  !*** ./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss ***!
+  \****************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CreditApplication_vue_vue_type_style_index_0_id_7d1e8890_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CreditApplication.vue?vue&type=style&index=0&id=7d1e8890&lang=scss");
+
+
+/***/ }),
+
 /***/ "./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss":
 /*!*************************************************************************************************************!*\
   !*** ./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss ***!
@@ -346707,6 +347310,45 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerCreate_vue_vue_type_style_index_0_id_4d52aeae_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerCreate.vue?vue&type=style&index=0&id=4d52aeae&lang=scss");
+
+
+/***/ }),
+
+/***/ "./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss":
+/*!***********************************************************************************************************!*\
+  !*** ./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss ***!
+  \***********************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerDeal_vue_vue_type_style_index_0_id_38108d59_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerDeal.vue?vue&type=style&index=0&id=38108d59&lang=scss");
+
+
+/***/ }),
+
+/***/ "./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss":
+/*!****************************************************************************************************************!*\
+  !*** ./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss ***!
+  \****************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerInsurance_vue_vue_type_style_index_0_id_23885586_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerInsurance.vue?vue&type=style&index=0&id=23885586&lang=scss");
+
+
+/***/ }),
+
+/***/ "./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss":
+/*!*************************************************************************************************************!*\
+  !*** ./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss ***!
+  \*************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_laravel_mix_node_modules_css_loader_dist_cjs_js_clonedRuleSet_12_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_12_use_2_node_modules_sass_loader_dist_cjs_js_clonedRuleSet_12_use_3_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_CustomerManage_vue_vue_type_style_index_0_id_1c654892_lang_scss__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader/dist/cjs.js!../../../../../node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!../../../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!../../../../../node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!../../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss */ "./node_modules/style-loader/dist/cjs.js!./node_modules/laravel-mix/node_modules/css-loader/dist/cjs.js??clonedRuleSet-12.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-12.use[2]!./node_modules/sass-loader/dist/cjs.js??clonedRuleSet-12.use[3]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./public/src/components/Customer/View/CustomerManage.vue?vue&type=style&index=0&id=1c654892&lang=scss");
 
 
 /***/ }),
