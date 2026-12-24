@@ -130,6 +130,13 @@
           <!-- Table card : START -->
           <div class="lr-card">
             <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
+              <!-- Loading overlay (same as the Deals list) -->
+              <div v-if="!getLoadState" class="zd-deal-loading-overlay">
+                <div class="zd-loading-indicator-card">
+                  <i class="bx bx-loader-alt bx-spin"></i>
+                  <span>Loading customers...</span>
+                </div>
+              </div>
               <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
                 <thead>
                   <tr>
@@ -442,5 +449,19 @@ export default {
   }
   .lr-kpi-row .lr-header-actions { margin-left: auto; }
   .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
+}
+
+#customer-list-section .lr-table-wrap { position: relative; min-height: 320px; }
+#customer-list-section .zd-deal-loading-overlay {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; border-radius: 12px;
+  .zd-loading-indicator-card {
+    display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.85rem 1.6rem;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    color: #374151; font-size: 0.959rem; font-weight: 600;
+    i { font-size: 1.464rem; color: #5a8dee; }
+  }
 }
 </style>
