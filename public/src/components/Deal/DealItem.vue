@@ -235,7 +235,7 @@ export default {
   name: "DealItem",
   props: {
     item: Object,
-    childCheck: String,
+    childCheck: [String, Number],
     allUsers: Array,
   },
   data() {

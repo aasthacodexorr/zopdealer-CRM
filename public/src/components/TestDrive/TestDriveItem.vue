@@ -1,5 +1,5 @@
 <template>
-  <tr :id="'test_drive_' + item.id" :class="{ 'is-selected': checkValue == '1' }">
+  <tr :id="'test_drive_' + item.id" :class="{ 'is-selected': checkValue == '1', 'row-last-viewed': isLastViewed }">
     <td class="lr-col-check" id="d-list">
       <label class="lr-custom-chk-container" @click.stop>
         <input
@@ -98,7 +98,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
             ? ""
-            : this.text[0].toUpperCase() + this.text.substring(1);
+            : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
       },
       template:
@@ -117,7 +117,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
               ? ""
-              : this.text[0].toUpperCase() + this.text.substring(1);
+              : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
       },
       template:
@@ -162,7 +162,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
               ? ""
-              : this.text[0].toUpperCase() + this.text.substring(1);
+              : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
         showTemplate() {
           return this.text == null || this.text == "" ? false : true;
@@ -177,11 +177,31 @@ var components = {
     component: {
       props: {
         text: {
-          required: true,
+          required: false,
+        },
+      },
+      computed: {
+        pillClass() {
+          switch (String(this.text).toLowerCase()) {
+            case "completed":
+              return "lr-pill--green";
+            case "in_progress":
+              return "lr-pill--amber";
+            case "pending":
+              return "lr-pill--blue";
+            case "cancelled":
+              return "lr-pill--red";
+            default:
+              return "lr-pill--gray";
+          }
+        },
+        label() {
+          const text = String(this.text || "").replace(/_/g, " ");
+          return text.charAt(0).toUpperCase() + text.substring(1);
         },
       },
       template:
-          "<span v-if='!text' class='lr-cell-muted'>—</span><span v-else><span class='badge badge-light-success'>{{text}}</span></span>",
+        "<span v-if='!text' class='lr-cell-muted'>—</span><span v-else class='lr-pill' :class='pillClass'>{{label}}</span>",
     },
   },
 };
@@ -189,14 +209,27 @@ export default {
   name: "TestDriveItem",
   props: {
     item: Object,
-    childCheck: [String], // @todo verify reason for character
+    childCheck: [String, Number], // @todo verify reason for character
     allUsers: Array, 
   },
   data() {
+    let lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_test_drive_last_viewed") || "";
+    } catch (e) {}
     return {
       checkValue: "0",
       components: components,
+      lastViewedId: lastViewed,
     };
+  },
+  mounted() {
+    // coming back from the detail page: bring the opened row into view
+    if (this.isLastViewed) {
+      this.$nextTick(() => {
+        if (this.$el && this.$el.scrollIntoView) this.$el.scrollIntoView({ block: "center", behavior: "auto" });
+      });
+    }
   },
   watch: {
     childCheck: {
@@ -206,10 +239,20 @@ export default {
         this.getCheckValue();
       },
     },
+    /* "Cancel Selection" empties the store, so untick this row as well */
+    isChosen(chosen) {
+      if (!chosen && this.checkValue == "1") this.checkValue = "0";
+    },
   },
   computed: {
     ...mapGetters("testDrive", ["getTestDriveIds"]),
     ...mapGetters("testDriveView", ["list"]),
+    isLastViewed() {
+      return this.lastViewedId !== "" && String(this.item.id) === String(this.lastViewedId);
+    },
+    isChosen() {
+      return this.getTestDriveIds.includes(this.item.id);
+    },
     salespersonName() {
       return this.$helpers.assigneeName(this.allUsers, this.item.sales_rep_id, "");
     },    

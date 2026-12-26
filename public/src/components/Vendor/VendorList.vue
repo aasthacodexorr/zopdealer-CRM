@@ -9,7 +9,7 @@
           <!-- Search + actions : START -->
           <div class="lr-kpi-row">
             <div class="lr-search lr-search--head">
-              <i class="bx bx-search"></i>
+              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
               <input
                 type="text"
                 id="searchText"
@@ -129,14 +129,14 @@
 
           <!-- Table card : START -->
           <div class="lr-card">
-            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
-              <!-- Loading overlay (same as the Deals list) -->
-              <div v-if="!getLoadState" class="zd-deal-loading-overlay">
-                <div class="zd-loading-indicator-card">
-                  <i class="bx bx-loader-alt bx-spin"></i>
-                  <span>Loading vendors...</span>
-                </div>
+            <!-- Loading overlay (same as Inventory): shown for every load, search, filter and page change -->
+            <div v-if="isTableLoading" class="zd-deal-loading-overlay">
+              <div class="zd-loading-indicator-card">
+                <i class="bx bx-loader-alt bx-spin"></i>
+                <span>Loading vendors...</span>
               </div>
+            </div>
+            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
               <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
                 <thead>
                   <tr>
@@ -194,12 +194,12 @@
                     :childCheck="bulk_select"
                     v-bind:key="item.id + '_item_listing_view'"
                   ></vendor-item>
-                  <tr v-if="getLoadState && getEntities.length == 0" class="lr-empty-row">
+                  <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
                     <td :colspan="visibleColumnCount + 2">
                       <div class="lr-empty">
                         <i class="bx bx-buildings"></i>
-                        <p>No vendors found</p>
-                        <span v-if="getSearch">Try a different search.</span>
+                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No vendors found" }}</p>
+                        <span v-if="!loadFailed && (getSearch)">Try a different search.</span>
                       </div>
                     </td>
                   </tr>
@@ -268,6 +268,7 @@
   <!-- END: Content-->
 </template>
 <script>
+import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
 import VendorItem from "./VendorItem";
@@ -276,6 +277,7 @@ import { mapGetters, mapActions } from "vuex";
 export default {
   props: ["application", "app_metadata"],
   name: "VendorList",
+  mixins: [ListLoaderMixin],
   components: {
     VendorItem,
     draggable,
@@ -419,7 +421,7 @@ export default {
     },
     searchVendors(search) {
       let vm = this;
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -446,7 +448,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      });
+      }));
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -547,7 +549,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -564,12 +566,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -586,13 +588,13 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     vendorListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
-        axios({
+        this.withLoader(axios({
           method: "get",
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -615,8 +617,8 @@ export default {
 
           this.updateView(Object.values(response.data.view));
           this.vendor_view_default = JSON.parse(JSON.stringify(Object.values(response.data.view)));
-        });
-        this.commitLoadState(true);
+          this.commitLoadState(true);
+        }));
       }
     },
     clearBulkSelection() {
@@ -691,17 +693,7 @@ export default {
     this.vendorListing();
   },
   mounted() {
-    // scroll back to (and highlight) the vendor we came back from; guarded: the row may not be in the DOM yet
-    if (Number.isInteger(parseInt(this.getCurrentEntity))) {
-      let rows = document.querySelector("#vendor_" + this.getCurrentEntity);
-      if (rows) {
-        rows.style.background = "#e7e7e7";
-        rows.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-      }
-    }
+    // the row we came back from is highlighted by the item component (row-last-viewed)
 
     // Enter in the search box must not submit the form (the debounced search handles the query)
     var input = document.getElementById("searchText");
@@ -737,7 +729,8 @@ export default {
   .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
-#vendor-list-section .lr-table-wrap { position: relative; min-height: 320px; }
+#vendor-list-section .lr-card { position: relative; }
+#vendor-list-section .lr-table-wrap { min-height: 320px; }
 #vendor-list-section .zd-deal-loading-overlay {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);

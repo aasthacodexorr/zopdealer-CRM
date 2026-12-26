@@ -3,160 +3,105 @@
   <div class="app-content content" v-if="isAuthorized">
     <div class="content-overlay"></div>
     <!-- form layout section start -->
-    <div class="content-body">
-      <form class="webapp-form">
-        <section id="table-transactions">
-          <div
-              class="border-bottom mt-3 bg-white header-navbar set-dable-layer"
-              style="background-color: transparent"
-          >
-            <div class="content-wrapper pt-0 pb-1 mt-0">
-              <div class="card shadow-none mb-0">
-                <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
-                    <!-- bulk update buttons -->
-                    <div
-                        class="ml-0 mt-1 list-group list-group-horizontal"
-                        role="alert"
-                        :style="{
-                        visibility:
-                          getTestDrivesCustomerIds.length != 0 ? 'visible' : 'hidden',
-                      }"
-                    >
-                      <div class="d-inline-block mr-1">
-                        <ul class="bulk-list" style="margin-bottom: 0px">
-                          <li class="d-inline-block mr-1">
-                            <span
-                                class="form-control btn-outline-danger"
-                                style="cursor: pointer"
-                                @click="confirmDeleteAction"
-                            >
-                              Delete
-                            </span>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                    <!-- end bulk update buttons -->
-                  </div>
-                  <div class="col-md-5 col-xs-12">
-                    <div class="col-12">
-                      <fieldset
-                          class="
-                          form-label-group form-group
-                          position-relative
-                          has-icon-right
-                          mt-1
-                        "
-                      >
-                        <input
-                            type="text"
-                            id="searchText"
-                            v-debounce:1000ms="searchAction"
-                            v-model="searchString"
-                            class="form-control round"
-                            style="height: 2.6em"
-                            placeholder="Search Anything ..."
-                        />
-
-                        <div class="form-control-position">
-                          <i class="bx bx-search"></i>
-                        </div>
-                      </fieldset>
-                    </div>
-                  </div>
-                  <div class="col-md-4 col-12">
-                    <ul class="ml-1 mt-1">
-                      <li class="d-inline-block">
-                        <div
-                            class="btn-feild-box"
-                            style="top: 16px; right: 15px"
-                        >
-                          <ul>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                  href="#"
-                                  class="list-space border bx bxs-grid"
-                                  data-toggle="modal"
-                                  data-target="#grid-list"
-                                  title="Modify View"
-                              ></span>
-                            </li>
-                            <li class="d-inline-block" @click="changeCompact">
-                              <span
-                                  title="Compact View"
-                                  class="list-space border bx"
-                                  :class="
-                                  getCompact ? 'bx-expand' : 'bx-collapse'
-                                "
-                              ></span>
-                            </li>
-                          </ul>
-                        </div>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+    <div class="content-body" id="test-drive-customer-list-section">
+      <form class="webapp-form" @submit.prevent>
+        <section id="table-transactions" class="lr-page">
+          <!-- Search + actions : START -->
+          <div class="lr-kpi-row">
+            <div class="lr-search lr-search--head">
+              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
+              <input
+                type="text"
+                id="searchText"
+                v-debounce:1000ms="searchAction"
+                v-model="searchString"
+                placeholder="Search customers by name, phone, email or license..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="lr-header-actions">
+              <button
+                type="button"
+                class="lr-icon-btn d-none d-md-inline-flex"
+                data-toggle="modal"
+                data-target="#grid-list"
+                title="Modify View"
+              >
+                <i class="bx bx-columns"></i>
+              </button>
+              <button
+                type="button"
+                class="lr-icon-btn"
+                :title="getCompact ? 'Comfortable View' : 'Compact View'"
+                @click="changeCompact"
+              >
+                <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
+              </button>
+              <router-link :to="{ name: 'test-drive-list' }" class="lr-icon-btn" title="Back To Test Drives" exact>
+                <i class="bx bx-car"></i>
+              </router-link>
             </div>
           </div>
+          <!-- Search + actions : END -->
+
+          <!-- Bulk action bar : START -->
+          <div class="lr-bulkbar" v-if="getTestDrivesCustomerIds.length > 0">
+            <div class="lr-bulk-actions">
+              <span class="lr-bulk-count">
+                <i class="bx bx-check-circle"></i>
+                {{ getTestDrivesCustomerIds.length }} selected
+              </span>
+              <button type="button" class="lr-bulk-btn lr-bulk-btn--danger" @click="confirmDeleteAction">
+                <i class="bx bx-trash"></i> Delete
+              </button>
+            </div>
+            <button type="button" class="lr-bulk-btn lr-bulk-btn--ghost" @click="clearBulkSelection">
+              <i class="bx bx-x"></i> Cancel Selection
+            </button>
+          </div>
+          <!-- Bulk action bar : END -->
+
           <!--grid list modal -->
           <div
-              class="modal fade text-left"
-              id="grid-list"
-              tabindex="-1"
-              role="dialog"
-              aria-labelledby="myModalLabel19"
-              aria-hidden="true"
+            class="modal fade text-left lr-modal"
+            id="grid-list"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="lrColumnsTitle"
+            aria-hidden="true"
           >
-            <div
-                class="
-                modal-dialog
-                modal-dialog-centered
-                modal-dialog-scrollable
-                modal-sm
-              "
-                role="document"
-            >
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable lr-modal-sm" role="document">
               <div class="modal-content">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title" id="myModalLabel19">
-                    Column List
-                  </h3>
-                  <button
-                      type="button"
-                      class="close"
-                      data-dismiss="modal"
-                      aria-label="Close"
-                  >
+                <div class="lr-modal-header">
+                  <div>
+                    <h3 class="lr-modal-title" id="lrColumnsTitle">Columns</h3>
+                    <p class="lr-modal-subtitle">Drag to reorder · switch to show or hide</p>
+                  </div>
+                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
                     <i class="bx bx-x"></i>
                   </button>
                 </div>
-                <div class="modal-body p-0">
-                  <!-- Draggable List : OPEN -->
+                <div class="lr-modal-meta">
+                  <span>{{ visibleColumnCount }} of {{ list.length }} columns visible</span>
+                </div>
+                <div class="modal-body lr-modal-body p-0">
                   <draggable
                     tag="transition-group"
-                    :component-data="{
-                      tag: 'ul',
-                      type: 'transition',
-                      name: 'flip-list'
-                    }"
+                    :component-data="{ tag: 'ul', type: 'transition', name: 'flip-list' }"
                     :list="list"
                     v-bind="dragOptions"
                     @start="isDragging = true"
                     @end="isDragging = false"
-                    class="list-group"
+                    class="lr-column-list"
                     @change="unsavedView"
                     handle=".handle"
                     item-key="header"
                   >
                     <template #item="{ element, index }">
-                      <li class="list-group-item">
-                        <span
-                          style="cursor: pointer"
-                          class="bx bx-grid-vertical pr-1 handle"
-                        ></span>
-                        <div class="checkbox">
+                      <li class="lr-column-item" :class="{ 'is-hidden': element.visibility != '1' }">
+                        <span class="bx bx-grid-vertical handle lr-drag-handle" title="Drag to reorder"></span>
+                        <label class="lr-column-label" :for="'dragging_' + index">{{ formatHeader(element.header) }}</label>
+                        <span class="lr-switch">
                           <input
                             type="checkbox"
                             @change="unsavedView"
@@ -166,214 +111,153 @@
                             :id="'dragging_' + index"
                             :true-value="'1'"
                             :false-value="'0'"
+                            :aria-label="'Show ' + formatHeader(element.header)"
                           />
-                          <label :for="'dragging_' + index">{{
-                            element.header
-                          }}</label>
-                        </div>
+                          <span class="lr-switch-track"></span>
+                        </span>
                       </li>
                     </template>
                   </draggable>
                 </div>
+                <div class="lr-modal-footer">
+                  <button type="button" class="btn btn-primary lr-modal-btn" data-dismiss="modal">Done</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="pr-0 pl-0">
-            <div class="content-body">
-              <div class="card shadow-none mb-0">
-                <div
-                    class="table-responsive tab-wid check-bulk"
-                    :class="getCompact ? 'compact' : ''"
-                    style="height: 70vh"
-                >
-                  <table
-                      id="table-extended-transactions"
-                      class="list-page-content-p mt-0 mb-0"
-                  >
-                    <thead>
-                    <tr class="bg-grey">
-                      <th
-                          class="left-space-box"
-                          id="d-list"
-                          style="width: 40px"
-                      >
+          <!-- Table card : START -->
+          <div class="lr-card">
+            <!-- Loading overlay (same as Inventory): shown for every load, search, filter and page change -->
+            <div v-if="isTableLoading" class="zd-deal-loading-overlay">
+              <div class="zd-loading-indicator-card">
+                <i class="bx bx-loader-alt bx-spin"></i>
+                <span>Loading customers...</span>
+              </div>
+            </div>
+            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
+              <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
+                <thead>
+                  <tr>
+                    <th class="lr-col-check" id="d-list">
+                      <label class="lr-custom-chk-container">
                         <input
-                            class="select_check"
-                            type="checkbox"
-                            v-model="bulk_select"
-                            :true-value="'1'"
-                            :false-value="'0'"
+                          class="select_check lr-custom-chk-input"
+                          type="checkbox"
+                          v-model="bulk_select"
+                          :true-value="'1'"
+                          :false-value="'0'"
+                          aria-label="Select all customers on this page"
                         />
-                      </th>
-                      <template v-for="element in list">
-                        <th
-                            class="text-center"
-                            style="min-width: 150px"
-                            :style="{
-                              'min-width':
-                                element.header == 'EMAIL'
-                                  ? '250px'
-                                  : '150px',
-                            }"
-                            :key="element.header"
-                            v-if="element.visibility == '1'"
-                        >
-                            <span
-                                style="cursor: pointer"
-                                class="btn btn-link p-0"
-                                v-if="
-                                getSortColumn.hasOwnProperty(element.column)
-                              "
-                            >
-                              <span
-                                  @click="updateSortColumn(element.column, 'ASC')"
-                                  v-if="getSortColumn[element.column] == 'DESC'"
-                              >{{ element.header }}
-                                <i class="bx bx-sort-down"></i>
-                              </span>
-                              <span
-                                  @click="
-                                  updateSortColumn(element.column, 'DESC')
-                                "
-                                  v-else-if="
-                                  getSortColumn[element.column] == 'ASC'
-                                "
-                              >{{ element.header }}
-                                <i class="bx bx-sort-up"></i>
-                              </span>
-                            </span>
-                          <span
-                              style="cursor: pointer"
-                              class="btn btn-link p-0"
-                              @click="updateSortColumn(element.column, 'ASC')"
-                              v-else
-                          >{{ element.header }} <i class="bx bx-menu"></i>
-                            </span>
-                        </th>
-                      </template>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <test-drive-customer-item
-                        v-for="item in getEntities"
-                        :item="item"
-                        :childCheck="bulk_select"
-                        v-bind:key="item.id + '_item_listing_view'"
-                    ></test-drive-customer-item>
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- Navigation Pagination : START -->
-                <div class="row content-wrapper pt-0 mt-1">
-                  <div class="col-sm-4">
-                    <div
-                        class="dataTables_info"
-                        id="table-extended-transactions_info"
-                        role="status"
-                        aria-live="polite"
-                    >
-                      Total Records {{ getPager.total }}
-                    </div>
-                  </div>
-                  <div class="col-sm-5 text-right d-list-box">
-                    <div
-                        class="dataTables_length"
-                        id="table-extended-transactions_length"
-                    >
-                      <label>
-                        <select
-                            v-model="getNumberOfEntities"
-                            name="table-extended-transactions_length"
-                            aria-controls="table-extended-transactions"
-                            class="
-                            custom-select custom-select-sm
-                            form-control form-control-sm
-                          "
-                        >
-                          <option value="10">10</option>
-                          <option value="25">25</option>
-                          <option value="50">50</option>
-                          <option value="100">100</option>
-                          <option value="200">200</option>
-                          <option value="250">250</option>
-                        </select>
-                        per Page
+                        <span class="lr-custom-chk-box"></span>
                       </label>
-                    </div>
-                  </div>
-                  <div class="col-sm-3 text-right">
-                    <div
-                        class="dataTables_paginate paging_simple_numbers"
-                        id="table-extended-transactions_paginate"
-                    >
-                      <ul class="pagination">
-                        <li
-                            style="cursor: pointer; padding-right: 0.2em"
-                            class="paginate_button page-item previous"
-                            @click="paginationWithUrl(getPager.previous)"
-                            :class="{ disabled: getPager.previous == null }"
-                            id="table-extended-transactions_previous"
-                        >
-                          <a
-                              aria-controls="table-extended-transactions"
-                              data-dt-idx="0"
-                              tabindex="0"
-                              class="page-link"
-                          >&lt;</a
-                          >
-                        </li>
-                        <li
-                            style="cursor: pointer; padding-right: 0.2em"
-                            class="paginate_button page-item"
-                            :class="{ active: n === getCurrentPage }"
-                            v-for="n in getPager.pageCount"
-                            v-show="
-                            n >= getCurrentPage - 2 && n <= getCurrentPage + 2
-                          "
-                            :key="'nav_id' + n"
-                        >
-                          <a
-                              aria-controls="table-extended-transactions"
-                              @click="pagination(n)"
-                              :data-dt-idx="n"
-                              tabindex="0"
-                              class="page-link"
-                          >{{ n }}</a
-                          >
-                        </li>
-                        <li
-                            style="cursor: pointer; padding-right: 0.2em"
-                            class="paginate_button page-item next"
-                            :class="{ disabled: getPager.next == null }"
-                            id="table-extended-transactions_next"
-                        >
-                          <a
-                              aria-controls="table-extended-transactions"
-                              @click="paginationWithUrl(getPager.next)"
-                              data-dt-idx="3"
-                              tabindex="0"
-                              class="page-link"
-                          >&gt;</a
-                          >
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-                <!-- Navigation Pagination : END -->
+                    </th>
+                    <template v-for="element in list">
+                      <th
+                        :class="{
+                          'lr-col-wide': element.header == 'EMAIL',
+                          'is-sorted': getSortColumn.hasOwnProperty(element.column),
+                        }"
+                        :key="element.header"
+                        v-if="element.visibility == '1'"
+                      >
+                        <span class="lr-sort" v-if="getSortColumn.hasOwnProperty(element.column)">
+                          <span
+                            @click="updateSortColumn(element.column, 'ASC')"
+                            v-if="getSortColumn[element.column] == 'DESC'"
+                            title="Sorted descending — click to sort ascending"
+                            >{{ formatHeader(element.header) }}
+                            <i class="bx bx-down-arrow-alt"></i>
+                          </span>
+                          <span
+                            @click="updateSortColumn(element.column, 'DESC')"
+                            v-else-if="getSortColumn[element.column] == 'ASC'"
+                            title="Sorted ascending — click to sort descending"
+                            >{{ formatHeader(element.header) }}
+                            <i class="bx bx-up-arrow-alt"></i>
+                          </span>
+                        </span>
+                        <span class="lr-sort" @click="updateSortColumn(element.column, 'ASC')" v-else title="Sort"
+                          >{{ formatHeader(element.header) }}
+                          <i class="bx bx-sort lr-sort-idle"></i>
+                        </span>
+                      </th>
+                    </template>
+                    <th class="lr-col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <test-drive-customer-item
+                    v-for="item in getEntities"
+                    :item="item"
+                    :childCheck="bulk_select"
+                    v-bind:key="item.id + '_item_listing_view'"
+                  ></test-drive-customer-item>
+                  <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
+                    <td :colspan="visibleColumnCount + 2">
+                      <div class="lr-empty">
+                        <i class="bx bx-group"></i>
+                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No test drive customers found" }}</p>
+                        <span v-if="!loadFailed && (getSearch)">Try a different search.</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Navigation Pagination : START -->
+            <div class="lr-footer">
+              <div class="lr-footer-info" id="table-extended-transactions_info" role="status" aria-live="polite">
+                <template v-if="totalRecords > 0">
+                  Showing {{ rangeStart }}–{{ rangeEnd }} of {{ totalRecords }} customers
+                </template>
+                <template v-else>Total Records 0</template>
+              </div>
+              <div class="lr-footer-right">
+                <ul class="lr-pagination" id="table-extended-transactions_paginate">
+                  <li>
+                    <button type="button" class="lr-page-btn" :disabled="getPager.previous == null" @click="paginationWithUrl(getPager.previous)" aria-label="Previous page">
+                      <i class="bx bx-chevron-left"></i>
+                    </button>
+                  </li>
+                  <li v-for="(n, idx) in pageList" :key="'nav_id' + idx">
+                    <span v-if="n === '…'" class="lr-page-gap">…</span>
+                    <button v-else type="button" class="lr-page-btn" :class="{ active: n === getCurrentPage }" @click="pagination(n)">{{ n }}</button>
+                  </li>
+                  <li>
+                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
+                      <i class="bx bx-chevron-right"></i>
+                    </button>
+                  </li>
+                </ul>
+                <label class="lr-per-page" id="table-extended-transactions_length">
+                  <span>Rows per page</span>
+                  <span class="lr-select-wrap">
+                    <select v-model="getNumberOfEntities" name="table-extended-transactions_length" aria-controls="table-extended-transactions" class="lr-select lr-select-sm">
+                      <option value="10">10</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                      <option value="200">200</option>
+                      <option value="250">250</option>
+                    </select>
+                    <i class="bx bx-chevron-down lr-chevron"></i>
+                  </span>
+                </label>
               </div>
             </div>
+            <!-- Navigation Pagination : END -->
           </div>
+          <!-- Table card : END -->
         </section>
       </form>
     </div>
   </div>
   <!-- END: Content-->
 </template>
-
 <script>
+import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
 import TestDriveCustomerItem from "./TestDriveCustomerItem";
@@ -382,6 +266,7 @@ import {mapGetters, mapActions} from "vuex";
 export default {
   props: ["application", "app_metadata"],
   name: "TestDriveCustomerList",
+  mixins: [ListLoaderMixin],
   components: {
     TestDriveCustomerItem,
     draggable,
@@ -421,6 +306,40 @@ export default {
       "getSearch",
       "getCompact",
     ]),
+    totalRecords() {
+      return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
+    },
+    rangeStart() {
+      if (this.totalRecords == 0) return 0;
+      return (parseInt(this.getCurrentPage) - 1) * parseInt(this.getEntitiesCount) + 1;
+    },
+    rangeEnd() {
+      return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
+    },
+    visibleColumnCount() {
+      return this.list.filter((element) => element.visibility == "1").length;
+    },
+    /** Page numbers with gaps, e.g. [1, 2, 3, 4, 5, "…", 19] */
+    pageList() {
+      const total = parseInt(this.getPager.pageCount) || 0;
+      const current = parseInt(this.getCurrentPage) || 1;
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      const pages = [1];
+      let start = Math.max(2, current - 1);
+      let end = Math.min(total - 1, current + 1);
+      if (current <= 4) {
+        start = 2;
+        end = 5;
+      } else if (current >= total - 3) {
+        start = total - 4;
+        end = total - 1;
+      }
+      if (start > 2) pages.push("…");
+      for (let n = start; n <= end; n++) pages.push(n);
+      if (end < total - 1) pages.push("…");
+      pages.push(total);
+      return pages;
+    },
     dragOptions() {
       return {
         animation: 0,
@@ -451,6 +370,18 @@ export default {
     },
   },
   methods: {
+    /** "STOCK#" -> "Stock#", "FIRST NAME" -> "First Name", keeps short acronyms (VIN) as-is */
+    formatHeader(header) {
+      if (!header) return "";
+      return String(header)
+        .split(" ")
+        .map((word) =>
+          word.length <= 3 && word === word.toUpperCase() && word !== "NO"
+            ? word
+            : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        )
+        .join(" ");
+    },
     ...mapActions("testDriveCustomer", ["removeAllTestDrivesCustomerId", "addNewTestDrivesCustomerId"]),
     ...mapActions("testDriveCustomerView", [
       "updateView",
@@ -480,7 +411,7 @@ export default {
     },
     searchCustomers(search) {
       let vm = this;
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -503,7 +434,7 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-        this.commitSortColumn(JSON.parse(JSON.stringify(response.data.test_drives_customers_view_sort)));
+        this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
 
         this.$swal({
           showConfirmButton: false,
@@ -513,7 +444,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      });
+      }));
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -617,7 +548,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -638,12 +569,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -664,13 +595,13 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     customerListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
-        axios({
+        this.withLoader(axios({
           method: "get",
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -678,7 +609,7 @@ export default {
           url: window.location.origin + `/api/business/user/test-drives-customer`,
         }).then((response) => {
           this.commitViewId(response.data.test_drives_customers_view_id);
-          this.commitViewTitle(response.data.test_drives_customers_view_title);
+          this.commitViewTitle(response.data.header);
           this.commitViewEntities(response.data.test_drives_customers_listing);
           this.commitRequestUrl(
               window.location.origin + `/api/business/user/test-drives-customer`
@@ -695,14 +626,14 @@ export default {
           this.commitViewPager(pager);
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
-          this.commitSortColumn(JSON.parse(JSON.stringify(response.data.test_drives_customers_view_sort)));
+          this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
 
-          this.updateView(Object.values(response.data.test_drives_customers_view));
+          this.updateView(Object.values(response.data.view));
           this.test_drives_customers_view_default = JSON.parse(
-              JSON.stringify(Object.values(response.data.test_drives_customers_view))
+              JSON.stringify(Object.values(response.data.view))
           );
-        });
-        this.commitLoadState(true);
+          this.commitLoadState(true);
+        }));
       }
     },
     clearBulkSelection() {
@@ -800,4 +731,40 @@ export default {
 };
 </script>
 
-<style scoped></style>
+<style lang="scss">
+/* Test Drive Customers listing uses the same lr-* look as Leads, Deals and Customers (rules live in LeadResponseList.vue) */
+#test-drive-customer-list-section {
+  padding-left: 0;
+  padding-right: 0;
+  .lr-page {
+    padding: 54px 16px 0.85rem;
+    width: 100%;
+    margin: 0;
+  }
+  .lr-kpi-row,
+  .lr-toolbar,
+  .lr-bulkbar,
+  .lr-card {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .lr-kpi-row .lr-header-actions { margin-left: auto; }
+  .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
+}
+
+#test-drive-customer-list-section .lr-card { position: relative; }
+#test-drive-customer-list-section .lr-table-wrap { min-height: 320px; }
+#test-drive-customer-list-section .zd-deal-loading-overlay {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; border-radius: 12px;
+  .zd-loading-indicator-card {
+    display: inline-flex; align-items: center; gap: 0.65rem; padding: 0.85rem 1.6rem;
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    color: #374151; font-size: 0.959rem; font-weight: 600;
+    i { font-size: 1.464rem; color: #5a8dee; }
+  }
+}
+</style>
+

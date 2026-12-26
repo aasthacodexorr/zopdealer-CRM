@@ -1,4 +1,7 @@
+import ListLoaderMixin from "./listLoader";
+
 export default {
+  mixins: [ListLoaderMixin],
   data() {
     return {
       form: {},
@@ -73,7 +76,7 @@ export default {
           }
         }
       }
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -107,7 +110,7 @@ export default {
           position: "bottom",
           title: `${this.entity_label}(s) have been filtered.`,
         });
-      });
+      }));
     },
     searchAction(value, e) {
       if (value.length >= 3) {
@@ -232,7 +235,7 @@ export default {
         }
       }
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -265,7 +268,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      });
+      }));
     },
     pagination(n = 1) {
       const vm = this;
@@ -298,7 +301,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -321,12 +324,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -349,13 +352,13 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     async currentUserSelectedViewEntityListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
-        await axios({
+        await this.withLoader(axios({
           method: "get",
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -388,7 +391,7 @@ export default {
           this.view_default = JSON.parse(
             JSON.stringify(Object.values(response.data.view)),
           );
-        });
+        }));
 
         this.commitLoadState(true);
       }
@@ -411,7 +414,7 @@ export default {
       this.view_id = id;
       let vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -462,7 +465,7 @@ export default {
             title: `${this.entity_label} view changed.`,
           });
         });
-      });
+      }));
     },
     applyBulkOptions() {
       const vm = this;

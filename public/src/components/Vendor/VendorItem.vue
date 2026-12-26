@@ -1,5 +1,5 @@
 <template>
-  <tr :id="'vendor_' + item.id" :class="{ 'is-selected': checkValue == '1' }">
+  <tr :id="'vendor_' + item.id" :class="{ 'is-selected': checkValue == '1', 'row-last-viewed': isLastViewed }">
     <td class="lr-col-check" id="d-list">
       <label class="lr-custom-chk-container" @click.stop>
         <input
@@ -93,7 +93,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
             ? ""
-            : this.text[0].toUpperCase() + this.text.substring(1);
+            : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
       },
       template:
@@ -136,7 +136,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
             ? ""
-            : this.text[0].toUpperCase() + this.text.substring(1);
+            : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
         showTemplate() {
           return this.text == null || this.text == "" ? false : true;
@@ -158,7 +158,7 @@ var components = {
         pascalCase() {
           return this.text == null || this.text == ""
             ? ""
-            : this.text[0].toUpperCase() + this.text.substring(1);
+            : String(this.text)[0].toUpperCase() + String(this.text).substring(1);
         },
       },
       template:
@@ -185,10 +185,23 @@ export default {
     childCheck: [String, Number], // Number: the list sets it to integer 0 after a bulk delete so rows react
   },
   data() {
+    let lastViewed = "";
+    try {
+      lastViewed = sessionStorage.getItem("zd_vendor_last_viewed") || "";
+    } catch (e) {}
     return {
       checkValue: "0",
       components: components,
+      lastViewedId: lastViewed,
     };
+  },
+  mounted() {
+    // coming back from the detail page: bring the opened row into view
+    if (this.isLastViewed) {
+      this.$nextTick(() => {
+        if (this.$el && this.$el.scrollIntoView) this.$el.scrollIntoView({ block: "center", behavior: "auto" });
+      });
+    }
   },
   watch: {
     childCheck: {
@@ -199,10 +212,20 @@ export default {
         this.getCheckValue();
       },
     },
+    /* "Cancel Selection" empties the store, so untick this row as well */
+    isChosen(chosen) {
+      if (!chosen && this.checkValue == "1") this.checkValue = "0";
+    },
   },
   computed: {
     ...mapGetters("vendor", ["getVendorIds"]),
     ...mapGetters("vendorView", ["list"]),
+    isLastViewed() {
+      return this.lastViewedId !== "" && String(this.item.id) === String(this.lastViewedId);
+    },
+    isChosen() {
+      return this.getVendorIds.includes(this.item.id);
+    },
   },
   methods: {
     ...mapActions("vendor", ["addVendorId", "removeVendorId"]),

@@ -1622,6 +1622,18 @@ export default {
       ) {
         return "Customers";
       }
+      if (this.$route && ["vendor-list", "vendor-create", "vendor-update"].includes(this.$route.name)) {
+        return "Vendors";
+      }
+      if (this.$route && ["test-drive-list", "test-drive-detail"].includes(this.$route.name)) {
+        return "Test Drives";
+      }
+      if (this.$route && this.$route.name === "test-drive-customer-list") {
+        return "Test Drive Customers";
+      }
+      if (this.$route && ["dvi", "dvi-update", "dvi-view-create", "dvi-view-update"].includes(this.$route.name)) {
+        return "DVI";
+      }
       return "";
     },
     userInitials() {

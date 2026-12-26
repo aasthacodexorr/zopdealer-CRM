@@ -9,7 +9,7 @@
           <!-- Search + actions : START -->
           <div class="lr-kpi-row">
             <div class="lr-search lr-search--head">
-              <i class="bx bx-search"></i>
+              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
               <input
                 type="text"
                 id="searchText"
@@ -129,14 +129,14 @@
 
           <!-- Table card : START -->
           <div class="lr-card">
-            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
-              <!-- Loading overlay (same as the Deals list) -->
-              <div v-if="!getLoadState" class="zd-deal-loading-overlay">
-                <div class="zd-loading-indicator-card">
-                  <i class="bx bx-loader-alt bx-spin"></i>
-                  <span>Loading customers...</span>
-                </div>
+            <!-- Loading overlay (same as Inventory): shown for every load, search, filter and page change -->
+            <div v-if="isTableLoading" class="zd-deal-loading-overlay">
+              <div class="zd-loading-indicator-card">
+                <i class="bx bx-loader-alt bx-spin"></i>
+                <span>Loading customers...</span>
               </div>
+            </div>
+            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
               <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
                 <thead>
                   <tr>
@@ -195,12 +195,12 @@
                     :childCheck="bulk_select"
                     v-bind:key="item.id + '_item_listing_view'"
                   ></customer-item>
-                  <tr v-if="getLoadState && getEntities.length == 0" class="lr-empty-row">
+                  <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
                     <td :colspan="visibleColumnCount + 2">
                       <div class="lr-empty">
                         <i class="bx bx-group"></i>
-                        <p>No customers found</p>
-                        <span v-if="getSearch">Try a different search.</span>
+                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No customers found" }}</p>
+                        <span v-if="!loadFailed && (getSearch)">Try a different search.</span>
                       </div>
                     </td>
                   </tr>
@@ -451,7 +451,8 @@ export default {
   .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
-#customer-list-section .lr-table-wrap { position: relative; min-height: 320px; }
+#customer-list-section .lr-card { position: relative; }
+#customer-list-section .lr-table-wrap { min-height: 320px; }
 #customer-list-section .zd-deal-loading-overlay {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);

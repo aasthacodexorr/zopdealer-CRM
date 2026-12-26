@@ -18,7 +18,19 @@ class BaseSecureModel extends  ExactSearchableModel
     public function __construct()
     {
         parent::__construct();
-        $this->encrypter = Services::encrypter();
+    }
+
+    /**
+     * Created on first use, so a missing encryption.key does not stop the whole module from loading.
+     * Saving a protected field without the key still fails: it must never be stored unencrypted.
+     */
+    protected function encrypter()
+    {
+        if ($this->encrypter === null) {
+            $this->encrypter = Services::encrypter();
+        }
+
+        return $this->encrypter;
     }
 
     /**
@@ -31,7 +43,7 @@ class BaseSecureModel extends  ExactSearchableModel
         }
 
         return base64_encode(
-            $this->encrypter->encrypt($value)
+            $this->encrypter()->encrypt($value)
         );
     }
 
@@ -45,7 +57,7 @@ class BaseSecureModel extends  ExactSearchableModel
         }
 
         try {
-            return $this->encrypter->decrypt(
+            return $this->encrypter()->decrypt(
                 base64_decode($value)
             );
         } catch (\Exception $e) {

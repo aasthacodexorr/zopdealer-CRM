@@ -1796,7 +1796,9 @@ export default {
 #deal-list-section,
 #customer-list-section,
 #test-drive-list-section,
-#vendor-list-section {
+#vendor-list-section,
+#test-drive-customer-list-section,
+#dvi-list-section {
   --lr-bg: #f5f7fb;
   --lr-surface: #ffffff;
   --lr-border: #e2e8f0;
@@ -2006,6 +2008,8 @@ export default {
   }
   .lr-search {
     position: relative;
+    /* the spin animation replaces the translateY below, so centre the spinner without it */
+    i.bx-spin { top: calc(50% - 0.5em); line-height: 1; }
     flex: 1 1 300px;
     max-width: 480px;
     i {

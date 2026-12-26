@@ -573,6 +573,7 @@ export default {
 }
 
 .zd-ls-card {
+  flex-shrink: 0; /* scroll the panel instead of cutting the cards on short screens */
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;

@@ -89,7 +89,7 @@
           <!-- Toolbar : START -->
           <div class="lr-toolbar" v-show="getIds.length == 0">
             <div class="lr-search">
-              <i class="bx bx-search"></i>
+              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
               <input
                 type="text"
                 id="searchText"
@@ -514,13 +514,14 @@
 
           <!-- Table card : START -->
           <div class="lr-card">
-            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
-              <div v-if="!getLoadState" class="zd-deal-loading-overlay">
-                <div class="zd-loading-indicator-card">
-                  <i class="bx bx-loader-alt bx-spin"></i>
-                  <span>Loading deals...</span>
-                </div>
+            <!-- Loading overlay (same as Inventory): shown for every load, search, filter and page change -->
+            <div v-if="isTableLoading" class="zd-deal-loading-overlay">
+              <div class="zd-loading-indicator-card">
+                <i class="bx bx-loader-alt bx-spin"></i>
+                <span>Loading deals...</span>
               </div>
+            </div>
+            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
               <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
                 <thead>
                   <tr>
@@ -579,12 +580,12 @@
                       :childCheck="bulk_select"
                       v-bind:key="item.id + '_item_listing_view'"
                     ></deal-item>
-                    <tr v-if="getLoadState && getEntities.length == 0" class="lr-empty-row">
+                    <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
                       <td :colspan="visibleColumnCount + 2">
                         <div class="lr-empty">
                           <i class="bx bx-purchase-tag"></i>
-                          <p>No deals found</p>
-                          <span v-if="getSearch || getFilterState">Try a different search or clear the filters.</span>
+                          <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No deals found" }}</p>
+                          <span v-if="!loadFailed && (getSearch || getFilterState)">Try a different search or clear the filters.</span>
                         </div>
                       </td>
                     </tr>
@@ -645,6 +646,7 @@
   <!-- END: Content-->
 </template>
 <script>
+import ListLoaderMixin from "../../mixins/listLoader";
 import draggable from "vuedraggable";
 import DealItem from "./DealItem";
 import { mapGetters, mapActions } from "vuex";
@@ -655,6 +657,7 @@ import "vue-datepicker-next/index.css";
 
 export default {
   name: "DealList",
+  mixins: [ListLoaderMixin],
   components: {
     DealItem,
     draggable,
@@ -870,7 +873,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions("deal", ["removeOldId", "addAllId"]),
+    ...mapActions("deal", ["removeEveryId"]),
     ...mapActions("dealView", [
       "updateView",
       "commitViewId",
@@ -916,7 +919,7 @@ export default {
         }
       }
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -947,7 +950,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      });
+      }));
     },
     /** "SALES PERSON" -> "Sales Person", keeps short acronyms like VIN as-is */
     formatHeader(header) {
@@ -1076,7 +1079,7 @@ export default {
           }
         }
       }
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -1108,7 +1111,7 @@ export default {
           position: "bottom",
           title: `Deal has been filtered.`,
         });
-      });
+      }));
     },
     resetFilters() {
       this.commitFilters({ name: "type", value: "" });
@@ -1147,7 +1150,7 @@ export default {
       this.deal_view_id = id;
       let vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -1198,7 +1201,7 @@ export default {
             title: "Deal View Changed.",
           });
         });
-      });
+      }));
     },
 
     pagination(n = 1) {
@@ -1232,7 +1235,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -1253,12 +1256,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -1279,7 +1282,7 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     dealViews(refresh = false) {
       let vm = this;
@@ -1297,7 +1300,7 @@ export default {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
-        await axios({
+        await this.withLoader(axios({
           method: "get",
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -1328,14 +1331,18 @@ export default {
           this.deal_view_default = JSON.parse(
             JSON.stringify(Object.values(response.data.view))
           );
-        });
+        }));
 
         this.commitLoadState(true);
       }
     },
     clearBulkSelection() {
-      this.bulk_select = "0";
-      this.removeOldId();
+      /** Toggle through 0 (integer) so row checkboxes always receive the reset, then back to "0" (same as Leads). */
+      this.bulk_select = 0;
+      this.removeEveryId();
+      this.$nextTick(() => {
+        this.bulk_select = "0";
+      });
     },
     resetBulkColumns() {
       Object.keys(this.form).forEach((key) => {
@@ -1569,7 +1576,8 @@ export default {
   }
 }
 
-#deal-list-section .lr-table-wrap { position: relative; min-height: 320px; }
+#deal-list-section .lr-card { position: relative; }
+#deal-list-section .lr-table-wrap { min-height: 320px; }
 #deal-list-section .zd-deal-loading-overlay {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);

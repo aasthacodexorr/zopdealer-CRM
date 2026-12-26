@@ -706,6 +706,7 @@ $client_routes->group('api', function ($client_routes) {
         /** DVI Routes */
         $client_routes->get('dvi', 'DigitalVehicleInspectionController::index');
         $client_routes->post('dvi/clone', 'DigitalVehicleInspectionController::clone');
+        $client_routes->post('dvi/deletes', 'DigitalVehicleInspectionController::multipleDeletes', ['filter' => 'auth-elevated-access']);
         $client_routes->get('dvi/render/(:alphanum)', 'DigitalVehicleInspectionController::render/$1');
         $client_routes->post('dvi/partial/update', 'DigitalVehicleInspectionController::partialUpdate');
         $client_routes->post('dvi/(:alphanum)/item/update/(:alphanum)', 'DigitalVehicleInspectionController::updateItem/$1/$2');

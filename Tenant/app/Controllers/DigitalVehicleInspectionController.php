@@ -119,6 +119,21 @@ class DigitalVehicleInspectionController extends \App\Controllers\BaseController
         }
     }
 
+    /**
+     * multipleDeletes Soft deletes the selected DVIs (bulk delete on the DVI list).
+     */
+    public function multipleDeletes()
+    {
+        $ids = array_filter(explode(',', (string) $this->request->getPost('digital_vehicle_inspection_ids')), 'ctype_digit');
+
+        if (count($ids) > 0) {
+            $this->repository->delete(array_values($ids));
+            $this->response->setContentType('application/json')->setJSON(["success" => "Selected data has been deleted."])->send();
+        } else {
+            $this->response->setContentType('application/json')->setStatusCode('400')->setJSON(["error" => "There were some errors in deleting data."])->send();
+        }
+    }
+
     public function render($id)
     {
         $response = $this->dvi_composite->render($id);

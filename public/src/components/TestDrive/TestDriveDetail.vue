@@ -1,297 +1,244 @@
 <template>
-  <div v-if="isAuthorized">
-    <div class="app-content content fixed-height-block">
-      <div class="">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item pr-0 pl-0">
-            <router-link
-                title="Back To List"
-                tag="a"
-                :to="{ name: 'test-drive-list' }"
-                class="nav-link pr-0 pl-0 d-flex align-items-center"
-                exact
-            >
-              <i class="bx bx-caret-left" style="font-size: 1.4em"></i>
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <a
-                class="nav-link d-flex align-items-center active"
-                id="test-drive-detail-tab"
-                data-toggle="tab"
-                href="#test-drive-detail"
-                aria-controls="test-drive-detail"
-                role="tab"
-                aria-selected="true"
-            >
-              <span class="">Test Drive Details</span>
-            </a>
-          </li>
-        </ul>
+  <div v-if="isAuthorized" class="vd-root tdd-root">
+    <div class="app-content content fixed-height-block" style="overflow: visible">
+      <div class="vd-bar">
+        <router-link title="Back To List" :to="{ name: 'test-drive-list' }" class="vd-back" exact>
+          <i class="bx bx-arrow-back"></i>
+        </router-link>
+        <div class="vd-title">
+          <h2>{{ printData ? vehicleTitle : "Test Drive Details" }}</h2>
+          <p v-if="printData">
+            Stock # {{ vehicle.stock_no || "N/A" }} · VIN {{ vehicle.vin || "N/A" }} · Created
+            {{ formatDateTime(dateOf(printData.test_drive.created_at)) }} · Updated
+            {{ formatDateTime(dateOf(printData.test_drive.updated_at)) }}
+          </p>
+          <p v-else>Vehicle, customer, photos and documents of this test drive.</p>
+        </div>
+        <div class="tdd-actions" v-if="printData">
+          <span class="lr-pill tdd-cap" :class="getStatusClass(printData.test_drive.status)">{{
+            statusText(printData.test_drive.status)
+          }}</span>
+          <button type="button" @click="exportCSV" class="btn btn-light-secondary">
+            <i class="bx bx-export"></i> Export CSV
+          </button>
+          <button type="button" @click="exportPDF" class="btn btn-primary">
+            <i class="bx bxs-file-pdf"></i> Export PDF
+          </button>
+        </div>
       </div>
     </div>
     <div class="app-content content">
       <div class="content-overlay"></div>
-      <div class="">
-        <div class="content-body mb-3">
-          <div class="tab-content">
-            <div
-                class="tab-pane active"
-                id="test-drive-detail"
-                aria-labelledby="test-drive-detail"
-                role="tabpanel"
-            >
-              <!-- Loading -->
-              <div v-if="isLoadingPrintData" class="text-center py-5">
-                <div class="spinner-border text-primary" role="status">
-                  <span class="sr-only">Loading...</span>
-                </div>
-                <p class="mt-2 text-muted">Loading test drive details...</p>
-              </div>
-
-              <!-- Full detail view using printData -->
-              <section v-else-if="printData">
-                <div class="row">
-                  <!-- Page header -->
-                  <div class="col-12 mb-2">
-                    <h3 class="m-width-s display-8 ml-1" style="vertical-align: super">
-                      <i data-v-c6dd3404="" data-icon="inventory" class="bx bxs-car bx-md mr-1"></i>
-                      {{ getVehicleDescription(printData.inventory) }} #{{ printData.inventory.stock_no || 'N/A' }}
-                      ({{ printData.inventory.vin || 'N/A' }})
-                      <span class="pl-1" style="font-size: 0.4em">Created At : {{
-                          printData.test_drive.created_at.date
-                        }} Last Updated : {{ printData.test_drive.updated_at.date }}</span>
-                    </h3>
-
-                    <span class="badge mr-2"
-                          :class="getStatusClass(printData.test_drive.status)">{{ printData.test_drive.status }}</span>
-                    <button @click="exportCSV" class="btn btn-sm btn-outline-secondary">
-                      <i class="bx bx-export"></i> Export CSV
-                    </button>
-                    <button @click="exportPDF" class="btn btn-sm btn-outline-primary ml-1">
-                      <i class="bx bx-file-pdf"></i> Export PDF
-                    </button>
-                  </div>
-
-                  <!-- 1. Test Drive Information -->
-                  <div class="col-12 mb-2">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">
-                        Test Drive Information</h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Start Time</label>
-                          <p>{{ formatDateTime(printData.test_drive.start_time) }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">End Time</label>
-                          <p>{{ formatDateTime(printData.test_drive.end_time) }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Total Duration</label>
-                          <p>{{ printData.duration_minutes || 'N/A' }} minutes</p></div>
-                        <!--                            <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Sales Rep</label><p>{{ printData.sales_person.name || 'N/A' }}</p></div>-->
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Starting Odometer</label>
-                          <p>{{ formatNumber(printData.test_drive.odo_start) }} km</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Ending Odometer</label>
-                          <p>{{ formatNumber(printData.test_drive.odo_end) }} km</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Distance Traveled</label>
-                          <p>{{ getDistanceTraveled() }} km</p></div>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <!-- 2. Customer Information -->
-                  <div class="col-12 mb-2" v-if="printData.customer">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">Customer Information</h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Name</label>
-                          <p>{{ getCustomerName(printData.customer) }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Phone</label>
-                          <p>{{ printData.customer.phone || 'N/A' }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Email</label>
-                          <p>{{ printData.customer.email || 'N/A' }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Driver License</label>
-                          <p>{{ printData.customer.driver_license || 'N/A' }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Driver License Expiry</label>
-                          <p>{{ formatDateTime(printData.customer.license_expiry) || 'N/A' }}</p></div>
-                        <div class="col-12 col-md-4 mb-1">
-                          <label class="text-bold-500">Address</label>
-                          <p>{{ printData.customer.apt }} , {{ printData.customer.street_address || 'N/A' }} </p>
-                          <p>{{
-                              [printData.customer.city, printData.customer.province, printData.customer.postal_code].filter(Boolean).join(', ') || ''
-                            }}</p>
-                        </div>
-                      </div>
-
-                      <div class="row">
-                        <div class="col-4 col-md-4 mb-2">
-                          <div class="photo-item">
-                            <p class="mb-1"><strong>Driver License (Front)</strong></p>
-                            <div class="image-box"
-                                 style="width: 100%;height: 300px; overflow: hidden; border-radius: 6px; background: #f8f9fa;">
-                              <img :src="parseAbsoluteOrRelativeUrl(printData.customer.license_front)" alt="photo"
-                                   style="width: 100%;height: 100%; object-fit: contain; display: block;"/>
-                            </div>
-                            <p class="text-muted small mb-0">Uploaded:
-                              {{ formatDateTime(printData.customer.created_at.date) }}</p>
-                          </div>
-                        </div>
-
-                        <div class="col-4 col-md-4 mb-2">
-                          <div class="photo-item">
-                            <p class="mb-1"><strong>Driver License (Back)</strong></p>
-                            <div class="image-box"
-                                 style="width: 100%;height: 300px; overflow: hidden; border-radius: 6px; background: #f8f9fa;">
-                              <img :src="parseAbsoluteOrRelativeUrl(printData.customer.license_back)" alt="photo"
-                                   style="width: 100%;height: 100%; object-fit: contain; display: block;"/>
-                            </div>
-                            <p class="text-muted small mb-0">Uploaded:
-                              {{ formatDateTime(printData.customer.created_at.date) }}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <!-- 6. Photos -->
-                  <div class="col-12 mb-2" v-if="printData.photos && printData.photos.length > 0">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">Photos</h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-2 col-md-2 mb-2" v-for="photo in printData.photos" :key="photo.id">
-                          <div class="photo-item">
-                            <p class="mb-1"><strong>{{ photo.photo_type === 'pre' ? 'Pre-Drive' : 'Post-Drive' }}
-                              Photo</strong></p>
-                            <div class="image-box"
-                                 style="width: 100%;height: 160px; overflow: hidden; border-radius: 6px; background: #f8f9fa;">
-                              <img :src="parseAbsoluteOrRelativeUrl(photo.photo_url)" alt="photo"
-                                   style="width: 100%;height: 100%; object-fit: cover; display: block;"/>
-                            </div>
-                            <p class="text-muted small mb-0">Uploaded: {{ formatDateTime(photo.created_at.date) }}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- 7. Documents -->
-                  <div class="col-12 mb-2" v-if="printData.documents && printData.documents.length > 0">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">Documents</h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-4 col-md-4 mb-2" v-for="document in printData.documents" :key="document.id">
-                          <div class="document-item">
-                            <p class="mb-1"><strong>{{ formatDocumentType(document.document_type) }}</strong></p>
-                            <div class="image-box"
-                                 style="width: 100%;height: 300px; overflow: hidden; border-radius: 6px; background: #f8f9fa;">
-                              <img :src="parseAbsoluteOrRelativeUrl(document.document_url)" alt="photo"
-                                   style="width: 100%;height: 100%; object-fit: cover; display: block;"/>
-                            </div>
-                            <p class="text-muted small mb-0">Uploaded: {{
-                                formatDateTime(document.created_at.date)
-                              }}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <!-- 8. Notes -->
-                  <div class="col-12 mb-2" v-if="printData.test_drive.notes">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">Notes</h4>
-                      <hr/>
-                      <div class="notes-content">
-                        <p>{{ printData.test_drive.notes }}</p>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <!-- 5. GPS Tracking Summary -->
-                  <div class="col-12 mb-2" v-if="printData.gps_points && printData.gps_points.length > 0">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">GPS Tracking Summary</h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Total GPS Points</label>
-                          <p>{{ printData.gps_points.length }}</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">GPS Distance</label>
-                          <p>{{ printData.distance_km || 'N/A' }} km</p></div>
-                        <div class="col-12 col-md-4 mb-1"><label class="text-bold-500">Route Tracked</label>
-                          <p>Yes</p></div>
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <!-- 9. Audit Trail -->
-                  <div class="col-12 mb-2" v-if="printData.events && printData.events.length > 0">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title">Audit Trail</h4>
-                      <hr/>
-                      <div class="table-responsive">
-                        <table class="table table-sm">
-                          <thead>
-                          <tr>
-                            <th>Date/Time</th>
-                            <th>Event</th>
-                            <th>User</th>
-                          </tr>
-                          </thead>
-                          <tbody>
-                          <tr v-for="event in printData.events" :key="event.id">
-                            <td>{{ formatDateTime(event.timestamp.date) }}</td>
-                            <td>{{ event.event }}</td>
-                            <td>{{ printData.sales_person.name || 'System' }}</td>
-                          </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Fallback: basic info before printData loads -->
-              <section v-else>
-                <div class="row match-height">
-                  <div class="col-12 col-xs-12 col-md-8">
-                    <div class="card-body pb-1 mx-25">
-                      <h4 class="card-title col-12">
-                        Test Drive Information
-                        <span style="float: right; font-size: 0.8em">
-                              <span class="badge" :class="statusBadgeClass">{{ form.status }}</span>
-                            </span>
-                      </h4>
-                      <hr/>
-                      <div class="row">
-                        <div class="col-12 col-md-6 mb-1"><label class="text-bold-500">Customer Name</label>
-                          <p>{{ form.first_name }} {{ form.last_name }}</p></div>
-                        <div class="col-12 col-md-6 mb-1"><label class="text-bold-500">Phone</label>
-                          <p>{{ form.phone }}</p></div>
-                        <div class="col-12 col-md-6 mb-1"><label class="text-bold-500">Email</label>
-                          <p>{{ form.email }}</p></div>
-                        <div class="col-12 col-md-6 mb-1"><label class="text-bold-500">Vehicle (Stock #)</label>
-                          <p>{{ form.stock_no }}</p></div>
-                        <div class="col-12 col-md-6 mb-1"><label class="text-bold-500">Created At</label>
-                          <p>{{ parseDate(form.created_at) }}</p></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
+      <div class="content-body mb-3" id="test-drive-detail">
+        <section class="vd-page">
+          <!-- Loading -->
+          <div v-if="isLoadingPrintData" class="vd-card tdd-state">
+            <i class="bx bx-loader-alt bx-spin"></i>
+            <span>Loading test drive details...</span>
           </div>
-        </div>
+
+          <template v-else-if="printData">
+            <!-- 1. Test Drive Information -->
+            <div class="vd-card">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--blue"><i class="bx bx-car"></i></span>
+                <h5>Test Drive Information</h5>
+                <p>Time, odometer and sales rep</p>
+              </div>
+              <div class="row vd-body">
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Start Time</label>
+                  <div class="tdd-value">{{ formatDateTime(printData.test_drive.start_time) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">End Time</label>
+                  <div class="tdd-value">{{ formatDateTime(printData.test_drive.end_time) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Total Duration</label>
+                  <div class="tdd-value">{{ printData.duration_minutes ? printData.duration_minutes + " minutes" : "N/A" }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Starting Odometer</label>
+                  <div class="tdd-value">{{ withKm(formatNumber(printData.test_drive.odo_start)) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Ending Odometer</label>
+                  <div class="tdd-value">{{ withKm(formatNumber(printData.test_drive.odo_end)) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Distance Traveled</label>
+                  <div class="tdd-value">{{ withKm(getDistanceTraveled()) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Sales Rep</label>
+                  <div class="tdd-value">{{ salesPersonName || "N/A" }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Number Plate</label>
+                  <div class="tdd-value">{{ printData.test_drive.number_plate || "N/A" }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Customer Information -->
+            <div class="vd-card" v-if="printData.customer">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--purple"><i class="bx bx-user"></i></span>
+                <h5>Customer Information</h5>
+                <p>Contact details and driver license</p>
+              </div>
+              <div class="row vd-body">
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Name</label>
+                  <div class="tdd-value">{{ getCustomerName(printData.customer) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Phone</label>
+                  <div class="tdd-value">{{ printData.customer.phone || "N/A" }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Email</label>
+                  <div class="tdd-value">{{ printData.customer.email || "N/A" }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Driver License</label>
+                  <div class="tdd-value">{{ driverLicense }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Driver License Expiry</label>
+                  <div class="tdd-value">{{ formatDate(printData.customer.license_expiry) }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Address</label>
+                  <div class="tdd-value">{{ customerAddress || "N/A" }}</div>
+                </div>
+              </div>
+              <div class="tdd-photos tdd-photos--wide">
+                <div class="tdd-photo">
+                  <div class="tdd-photo-title">Driver License (Front)</div>
+                  <a v-if="printData.customer.license_front" :href="parseAbsoluteOrRelativeUrl(printData.customer.license_front)" target="_blank" class="tdd-photo-box">
+                    <img :src="parseAbsoluteOrRelativeUrl(printData.customer.license_front)" alt="" />
+                  </a>
+                  <div v-else class="tdd-photo-box tdd-photo-box--empty"><i class="bx bx-image"></i> Not uploaded</div>
+                  <small v-if="printData.customer.license_front">Uploaded: {{ formatDateTime(dateOf(printData.customer.created_at)) }}</small>
+                </div>
+                <div class="tdd-photo">
+                  <div class="tdd-photo-title">Driver License (Back)</div>
+                  <a v-if="printData.customer.license_back" :href="parseAbsoluteOrRelativeUrl(printData.customer.license_back)" target="_blank" class="tdd-photo-box">
+                    <img :src="parseAbsoluteOrRelativeUrl(printData.customer.license_back)" alt="" />
+                  </a>
+                  <div v-else class="tdd-photo-box tdd-photo-box--empty"><i class="bx bx-image"></i> Not uploaded</div>
+                  <small v-if="printData.customer.license_back">Uploaded: {{ formatDateTime(dateOf(printData.customer.created_at)) }}</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Photos -->
+            <div class="vd-card" v-if="printData.photos && printData.photos.length > 0">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--teal"><i class="bx bx-image"></i></span>
+                <h5>Photos</h5>
+              </div>
+              <div class="tdd-photos">
+                <div class="tdd-photo" v-for="photo in printData.photos" :key="photo.id">
+                  <div class="tdd-photo-title">{{ photo.photo_type === 'pre' ? 'Pre-Drive' : 'Post-Drive' }} Photo</div>
+                  <a v-if="photo.photo_url" :href="parseAbsoluteOrRelativeUrl(photo.photo_url)" target="_blank" class="tdd-photo-box">
+                    <img :src="parseAbsoluteOrRelativeUrl(photo.photo_url)" alt="" />
+                  </a>
+                  <div v-else class="tdd-photo-box tdd-photo-box--empty"><i class="bx bx-image"></i> Not uploaded</div>
+                  <small v-if="photo.photo_url">Uploaded: {{ formatDateTime(dateOf(photo.created_at)) }}</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Documents -->
+            <div class="vd-card" v-if="printData.documents && printData.documents.length > 0">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--amber"><i class="bx bx-file"></i></span>
+                <h5>Documents</h5>
+              </div>
+              <div class="tdd-photos tdd-photos--wide">
+                <div class="tdd-photo" v-for="document in printData.documents" :key="document.id">
+                  <div class="tdd-photo-title">{{ formatDocumentType(document.document_type) }}</div>
+                  <a v-if="document.document_url" :href="parseAbsoluteOrRelativeUrl(document.document_url)" target="_blank" class="tdd-photo-box">
+                    <img :src="parseAbsoluteOrRelativeUrl(document.document_url)" alt="" />
+                  </a>
+                  <div v-else class="tdd-photo-box tdd-photo-box--empty"><i class="bx bx-image"></i> Not uploaded</div>
+                  <small v-if="document.document_url">Uploaded: {{ formatDateTime(dateOf(document.created_at)) }}</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Notes -->
+            <div class="vd-card" v-if="printData.test_drive.notes">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--gray"><i class="bx bx-note"></i></span>
+                <h5>Notes</h5>
+              </div>
+              <div class="tdd-notes">{{ printData.test_drive.notes }}</div>
+            </div>
+
+            <!-- 6. GPS Tracking Summary -->
+            <div class="vd-card" v-if="printData.gps_points && printData.gps_points.length > 0">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--teal"><i class="bx bx-map"></i></span>
+                <h5>GPS Tracking Summary</h5>
+              </div>
+              <div class="row vd-body">
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Total GPS Points</label>
+                  <div class="tdd-value">{{ printData.gps_points.length }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">GPS Distance</label>
+                  <div class="tdd-value">{{ printData.distance_km ? printData.distance_km + " km" : "N/A" }}</div>
+                </div>
+                <div class="col-md-4 col-12 form-group">
+                  <label class="vd-label">Route Tracked</label>
+                  <div class="tdd-value">{{ "Yes" }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7. Audit Trail -->
+            <div class="vd-card" v-if="printData.events && printData.events.length > 0">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--gray"><i class="bx bx-history"></i></span>
+                <h5>Audit Trail</h5>
+                <p>What happened on this test drive</p>
+              </div>
+              <div class="table-responsive">
+                <table class="tdd-table">
+                  <thead>
+                    <tr>
+                      <th>Date/Time</th>
+                      <th>Event</th>
+                      <th>User</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(event, event_index) in printData.events" :key="event.id || event_index">
+                      <td>{{ formatDateTime(dateOf(event.timestamp)) }}</td>
+                      <td class="tdd-cap">{{ statusText(event.event) }}</td>
+                      <td>{{ salesPersonName || "System" }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </template>
+
+          <!-- Could not be loaded -->
+          <div v-else class="vd-card tdd-state tdd-state--error">
+            <i class="bx bx-error-circle"></i>
+            <span>This test drive could not be loaded.</span>
+            <button type="button" class="btn btn-light-secondary btn-sm" @click="reload">Try again</button>
+          </div>
+        </section>
       </div>
     </div>
-
-
   </div>
 </template>
 <script>
@@ -307,16 +254,6 @@ export default {
   name: "TestDriveDetail",
   data() {
     return {
-      form: {
-        first_name: "",
-        last_name: "",
-        phone: "",
-        email: "",
-        stock_no: "",
-        status: "",
-        created_at: "",
-        updated_at: "",
-      },
       printData: null,
       isLoadingPrintData: true,
     };
@@ -325,17 +262,46 @@ export default {
     isAuthorized() {
       return this.$helpers.isAuthorized(this.app_metadata.role);
     },
-    statusBadgeClass() {
-      const s = (this.form.status || "").toLowerCase();
-      if (s === "completed") return "badge-light-success";
-      if (s === "in_progress" || s === "active") return "badge-light-warning";
-      return "badge-light-secondary";
+    /** The vehicle can be missing (deleted from inventory), so never read it directly */
+    vehicle() {
+      return (this.printData && this.printData.inventory) || {};
+    },
+    vehicleTitle() {
+      const title = this.getVehicleDescription(this.vehicle);
+      return title === "N/A" ? "Test Drive Details" : title;
+    },
+    salesPersonName() {
+      return (this.printData && this.printData.sales_person && this.printData.sales_person.name) || "";
+    },
+    driverLicense() {
+      const value = (this.printData && this.printData.customer && this.printData.customer.driver_license) || "";
+      // long base64 text = still encrypted, the server has no matching encryption.key
+      return /^[A-Za-z0-9+/=]{100,}$/.test(value) ? "Locked (encrypted)" : value || "N/A";
+    },
+    customerAddress() {
+      const c = (this.printData && this.printData.customer) || {};
+      return [c.apt, c.street_address, c.city, c.province, c.postal_code].filter(Boolean).join(", ");
     },
     currentDate() {
       return moment().format("MMMM Do YYYY, h:mm a");
     },
   },
   methods: {
+    reload() {
+      this.isLoadingPrintData = true;
+      this.getTestDrive(this.id);
+    },
+    /** The API sends dates as text or as { date, timezone } */
+    dateOf(value) {
+      return value && value.date ? value.date : value;
+    },
+    withKm(value) {
+      return value === "N/A" ? value : `${value} km`;
+    },
+    /** "in_progress" -> "in progress" */
+    statusText(status) {
+      return (status || "").replace(/_/g, " ");
+    },
     parseDate(date) {
       if (!date || date === "" || date === null || date === undefined) {
         return "";
@@ -357,7 +323,6 @@ export default {
             Authorization: "Bearer " + window.$cookies.get("_token"),
           },
         });
-        console.log(response);
         if (response.data.success) {
           this.printData = response.data.data;
         } else {
@@ -371,7 +336,7 @@ export default {
           toast: true,
           timer: 3000,
           position: "bottom",
-          title: "Error loading print data. Please try again.",
+          title: "Error loading the test drive. Please try again.",
         });
       } finally {
         this.isLoadingPrintData = false;
@@ -450,10 +415,11 @@ export default {
     },
     getStatusClass(status) {
       const s = (status || "").toLowerCase();
-      if (s === "completed") return "badge-success";
-      if (s === "in_progress" || s === "active") return "badge-warning";
-      if (s === "pending") return "badge-info";
-      return "badge-secondary";
+      if (s === "completed") return "lr-pill--green";
+      if (s === "in_progress" || s === "active") return "lr-pill--amber";
+      if (s === "pending") return "lr-pill--blue";
+      if (s === "cancelled") return "lr-pill--red";
+      return "lr-pill--gray";
     },
     getCustomerName(customer) {
       if (!customer) return 'N/A';
@@ -467,7 +433,7 @@ export default {
       const make = inventory.make || '';
       const model = inventory.model || '';
       const trim = inventory.trim || '';
-      return `${year} ${make} ${model} ${trim}`.trim() || 'N/A';
+      return [year, make, model, trim].filter(Boolean).join(' ') || 'N/A';
     },
     getDistanceTraveled() {
       if (!this.printData || !this.printData.test_drive) return 'N/A';
@@ -489,106 +455,35 @@ export default {
     },
   },
   mounted() {
+    // the list highlights this row when the user comes back to it
+    if (this.id) {
+      try {
+        sessionStorage.setItem("zd_test_drive_last_viewed", String(this.id));
+      } catch (e) {}
+    }
     this.getTestDrive(this.id);
   },
 };
 </script>
 
-<style scoped>
-.print-content {
-  font-family: Arial, sans-serif;
-  line-height: 1.6;
-  color: #333;
-}
-
-.print-header {
-  border-bottom: 2px solid #007bff;
-  padding-bottom: 20px;
-  margin-bottom: 30px;
-}
-
-.section-title {
-  color: #007bff;
-  border-bottom: 1px solid #dee2e6;
-  padding-bottom: 8px;
-  margin-bottom: 15px;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.print-section {
-  page-break-inside: avoid;
-  margin-bottom: 25px;
-}
-
-.photo-item, .document-item {
-  border: 1px solid #dee2e6;
-  padding: 10px;
-  border-radius: 4px;
-  background-color: #f8f9fa;
-}
-
-.notes-content {
-  background-color: #f8f9fa;
-  padding: 15px;
-  border-radius: 4px;
-  border-left: 4px solid #007bff;
-}
-
-/* Print-specific styles */
-@media print {
-  .d-print-none {
-    display: none !important;
-  }
-
-  .modal-dialog {
-    max-width: none !important;
-    margin: 0 !important;
-  }
-
-  .modal-content {
-    border: none !important;
-    box-shadow: none !important;
-  }
-
-  .print-content {
-    font-size: 12px;
-  }
-
-  .section-title {
-    font-size: 14px;
-    color: #000 !important;
-  }
-
-  .print-header h2 {
-    font-size: 18px;
-    color: #000 !important;
-  }
-
-  .badge {
-    border: 1px solid #000 !important;
-    color: #000 !important;
-    background-color: transparent !important;
-  }
-
-  .table {
-    font-size: 10px;
-  }
-
-  .table th, .table td {
-    padding: 4px !important;
-    border: 1px solid #000 !important;
-  }
-
-  .photo-item, .document-item {
-    border: 1px solid #000 !important;
-    background-color: transparent !important;
-  }
-
-  .notes-content {
-    background-color: transparent !important;
-    border: 1px solid #000 !important;
-  }
+<style lang="scss">
+/* Page, cards and fields and pills come from .vd-root (VendorAdd.vue) */
+.tdd-root {
+  .tdd-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+  .tdd-actions .btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; font-size: 13.635px; font-weight: 600; i { position: static; top: 0; font-size: 16px; line-height: 1; } }
+  .tdd-cap { text-transform: capitalize; }
+  .tdd-value { min-height: 22px; font-size: 14.63px; font-weight: 500; color: #1f2937; overflow-wrap: anywhere; }
+  .tdd-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 60px 0; color: #64748b; font-weight: 500; > i { font-size: 22px; color: var(--vd-primary); } &--error > i { color: #dc2626; } }
+  .tdd-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; padding: 14px 18px 12px; &--wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); } }
+  .tdd-photo { min-width: 0; small { display: block; margin-top: 5px; font-size: 12.5px; color: #8a94a6; } }
+  .tdd-photo-title { margin-bottom: 5px; font-size: 14.12px; font-weight: 500; color: #4b5563; }
+  .tdd-photo-box { display: flex; align-items: center; justify-content: center; height: 140px; border: 1px solid var(--vd-border); border-radius: 10px; background: #f8fafc; overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; display: block; } &--empty { gap: 6px; color: #8a94a6; font-size: 13.62px; } }
+  .tdd-photos--wide .tdd-photo-box { height: 200px; img { object-fit: contain; } }
+  .tdd-notes { padding: 14px 18px 12px; color: #1f2937; white-space: pre-line; }
+  .tdd-table { width: 100%; font-size: 14.13px; color: #1f2937;
+    th { padding: 10px 18px; font-size: 11.11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; border-bottom: 1px solid var(--vd-border); }
+    td { padding: 10px 18px; border-bottom: 1px solid #f1f5f9; }
+    tr:last-child td { border-bottom: 0; } }
+  @media (max-width: 991.98px) { .vd-bar { flex-wrap: wrap; } .tdd-actions { margin-left: 52px; flex-wrap: wrap; } }
 }
 </style>
-

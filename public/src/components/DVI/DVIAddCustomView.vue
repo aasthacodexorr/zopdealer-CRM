@@ -1,50 +1,40 @@
 <template>
   <!-- BEGIN: Content-->
-  <div id="add_dvi_custom_view">
-    <div class="app-content content fixed-height-block">
-      <div class="top-space-box">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center active">
-              <span class="d-none d-sm-block">DVI Custom View</span>
-            </a>
-          </li>
-          <div class="btn-feild-box">
-            <button type="reset" class="btn btn-light-secondary mr-1">
-              Cancel
-            </button>
-            <button
-              type="submit"
-              @click="save()"
-              :disabled="!submit_button"
-              class="btn btn-primary mr-1"
-            >
-              Save
-            </button>
-          </div>
-        </ul>
+  <div id="add_dvi_custom_view" class="vd-root">
+    <div class="app-content content fixed-height-block" style="overflow: visible">
+      <div class="vd-bar">
+        <router-link title="Back To List" :to="{ name: 'dvi' }" class="vd-back" exact>
+          <i class="bx bx-arrow-back"></i>
+        </router-link>
+        <div class="vd-title">
+          <h2>{{ updateView ? "Edit DVI View" : "New DVI View" }}</h2>
+          <p>Choose which DVIs and columns this view shows.</p>
+        </div>
+        <div class="dvc-actions">
+          <router-link :to="{ name: 'dvi' }" class="btn btn-light-secondary" exact>Cancel</router-link>
+          <button type="submit" @click="save()" :disabled="!submit_button" class="btn btn-primary">Save</button>
+        </div>
       </div>
     </div>
     <div class="app-content content">
       <div class="content-overlay"></div>
-      <div class="content-wrapper mt-3">
+      <div class="vd-page">
         <div class="content-body" v-show="submit_button">
           <!-- form layout section start -->
           <form class="webapp-form">
-            <div class="card shadow-none mb-0">
-              <div class="card-header border-line-bottom-title">
-                <h4 class="card-title">Name<sup class="text-danger">*</sup></h4>
+            <div class="vd-card">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--blue"><i class="bx bx-rename"></i></span>
+                <h5>Name <span class="vd-req">*</span></h5>
               </div>
-            </div>
-            <div class="card shadow-none mb-0">
-              <div class="row">
+              <div class="row vd-body">
                 <div class="col-md-7 form-group">
                   <fieldset>
                     <div class="input-group">
                       <input
                         type="text"
                         id="lead-header-id"
-                        class="form-control mr-1 ml-1"
+                        class="form-control mr-1"
                         name=""
                         v-model="form.header"
                         placeholder="Name"
@@ -71,25 +61,26 @@
                 </div>
               </div>
             </div>
-            <div class="card shadow-none mt-1 mb-0">
-              <div class="card-header border-line-bottom-title">
-                <h4 class="card-title">Define the criteria ( if any )</h4>
+            <div class="vd-card">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--amber"><i class="bx bx-filter-alt"></i></span>
+                <h5>Define the Criteria (if any)</h5>
               </div>
               <div class="card-content">
-                <div class="card-body pt-0 pb-0">
+                <div class="card-body">
                   <div class="contact-repeater">
                     <div class="m-width-s mb-0 pb-0 border-0">
                       <div class="row">
                         <!-- Each Row of Query : OPEN-->
                         <div
-                          class="col-12 col-md-12"
+                          class="col-12 dvc-rule"
                           v-for="n in query_rows"
                           :key="form.query[n - 1].header + n"
                         >
                           <div class="row">
                             <div
                               v-if="n > 1"
-                              class="col-md-2 col-12 form-group d-flex align-items-center pr-0"
+                              class="col-md-2 col-12 form-group"
                             >
                               <v-select
                                 placeholder="Join"
@@ -100,7 +91,7 @@
                             </div>
 
                             <div
-                              class="col-md-4 col-12 form-group d-flex align-items-center pr-0"
+                              class="col-md-4 col-12 form-group"
                             >
                               <v-select
                                 placeholder="Attribute"
@@ -120,11 +111,16 @@
                                 style="width: 100%"
                               />
                             </div>
+                            <div class="col-md-1 col-12 form-group dvc-remove">
+                              <button type="button" class="dvc-remove-btn" title="Remove criteria" @click="removeRow(n - 1)">
+                                <i class="bx bx-trash"></i>
+                              </button>
+                            </div>
                           </div>
 
                           <div class="row">
                             <div
-                              class="col-md-4 col-12 form-group pl-0 pr-0 multi-select-component"
+                              class="col-md-4 col-12 form-group multi-select-component"
                               v-show="
                                 showTypeComparatorElement(
                                   form.query[n - 1].type,
@@ -143,7 +139,7 @@
                               />
                             </div>
                             <div
-                              class="col-md-4 col-12 form-group pl-0 pr-0"
+                              class="col-md-4 col-12 form-group"
                               v-show="
                                 showTypeComparatorElement(
                                   form.query[n - 1].type,
@@ -161,7 +157,7 @@
                               />
                             </div>
                             <div
-                              class="col-md-4 col-12 form-group pl-0 pr-0"
+                              class="col-md-4 col-12 form-group"
                               v-if="
                                 form.query[n - 1].type == 'Date Comparision' &&
                                 form.query[n - 1].comparator != ''
@@ -174,7 +170,7 @@
                               ></date-picker>
                             </div>
                             <div
-                              class="col-md-11 col-12 form-group pl-0 pr-0"
+                              class="col-md-11 col-12 form-group"
                               v-else-if="
                                 (form.query[n - 1].type ==
                                   'Numeric Comparision' ||
@@ -207,50 +203,12 @@
                                 required
                               />
                             </div>
-                            <div
-                              class="col-md-4 col-12 form-group pl-0 pr-0"
-                              v-show="
-                                !showTypeComparatorElement(
-                                  form.query[n - 1].type,
-                                  [
-                                    'Multi Select',
-                                    'Single Select',
-                                    'Date Comparision',
-                                    'Numeric Comparision',
-                                    'Relative Time Period Comparision',
-                                  ],
-                                  form.query[n - 1].comparator
-                                )
-                              "
-                            ></div>
-
-                            <div
-                              class="col-md-7 col-12 form-group"
-                              v-if="
-                                !(
-                                  (form.query[n - 1].type ==
-                                    'Numeric Comparision' ||
-                                    form.query[n - 1].type ==
-                                      'Relative Time Period Comparision') &&
-                                  form.query[n - 1].comparator != ''
-                                )
-                              "
-                            ></div>
-                            <div class="col-md-1 col-12 form-group">
-                              <button
-                                class="btn btn-icon btn-danger"
-                                type="button"
-                                @click="removeRow(n - 1)"
-                              >
-                                <i class="bx bx-x"></i>
-                              </button>
-                            </div>
                           </div>
                         </div>
                         <!-- Each Row of Query : CLOSE -->
                         <div class="col-12 col-md-12">
                           <button
-                            class="btn btn-icon btn-primary"
+                            class="btn btn-light-primary dvc-add"
                             type="button"
                             @click="addNewRow"
                           >
@@ -263,12 +221,13 @@
                 </div>
               </div>
             </div>
-            <div class="card shadow-none mt-1 mb-0">
-              <div class="card-header border-line-bottom-title">
-                <h4 class="card-title">Choose Columns</h4>
+            <div class="vd-card">
+              <div class="vd-head">
+                <span class="vd-ico vd-ico--purple"><i class="bx bx-columns"></i></span>
+                <h5>Choose Columns</h5>
               </div>
               <div class="card-content">
-                <div class="card-body pt-0 pb-0">
+                <div class="card-body">
                   <div class="contact-repeater">
                     <div class="m-width-s mb-0 pb-0 border-0">
                       <div class="row">
@@ -717,5 +676,25 @@ export default {
 }
 .multi-select-component .vs__dropdown-menu {
   height: 200px;
+}
+
+/* Page, cards and fields come from .vd-root (VendorAdd.vue) */
+#add_dvi_custom_view {
+  .dvc-actions { margin-left: auto; display: flex; gap: 8px; }
+  .dvc-actions .btn { height: 36px; display: inline-flex; align-items: center; border-radius: 9px; font-size: 13.635px; font-weight: 600; }
+  .vd-card .card-body { padding: 14px 18px 8px; }
+  .dvc-rule { margin: 0 15px 10px; padding: 12px 12px 0; width: auto; max-width: none; flex: 1 0 calc(100% - 30px); background: #f8fafc; border: 1px solid var(--vd-border); border-radius: 10px; }
+  .dvc-rule .form-group { margin-bottom: 12px; }
+  .dvc-rule .v-select > div { height: auto; background: #fff; }
+  .vs__dropdown-toggle { align-items: center; }
+  .vs__selected { padding-left: 4px; font-size: 14.63px; align-items: center; }
+  .m-width-s { max-width: none; width: 100%; }
+  .dvc-rule > .row { margin: 0 -6px; > [class*="col-"] { padding: 0 6px; } }
+  .dvc-remove-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--vd-border); border-radius: 9px; background: #fff; color: #c23434; font-size: 17px; cursor: pointer; &:hover { background: #fde6e6; } }
+  .dvc-add { height: 36px; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; border-radius: 9px; font-size: 13.635px; font-weight: 600; i { position: static; top: 0; } }
+  .vd-card .list-group { padding: 0 14px 6px; }
+  .vd-card .list-group-item { display: flex; align-items: center; padding: 8px 10px; border: 0; border-bottom: 1px solid #f1f5f9; background: transparent; }
+  .vd-card .list-group-item:last-child { border-bottom: 0; }
+  .vd-card .list-group-item .handle { color: #b4bccb; font-size: 18px; }
 }
 </style>

@@ -503,6 +503,12 @@ export default {
   },
   mounted() {
     const vm = this;
+    // the list highlights this row when the user comes back to it
+    if (this.$route.params.id) {
+      try {
+        sessionStorage.setItem("zd_vendor_last_viewed", String(this.$route.params.id));
+      } catch (e) {}
+    }
     if (this.updateView) {
       this.button_title = "Edit";
       this.title = "Update Vendor";
@@ -541,7 +547,7 @@ export default {
   font-family: var(--zd-font-family);
   font-size: 14.13px;
 
-  .vd-bar { display: flex; align-items: center; gap: 14px; padding: 54px 16px 10px; background: #fff; border-bottom: 1px solid var(--vd-border); margin: -1px 0 0; }
+  .vd-bar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--vd-border); margin: -1px 0 0; }
   .vd-back { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--vd-border); border-radius: 10px; background: #fff; color: #475569; font-size: 20px; &:hover { background: #f1f5f9; color: #1f2937; } }
   .vd-title h2 { margin: 0; font-size: 18px; font-weight: 700; color: #0f172a; line-height: 1.3; }
   .vd-title p { margin: 2px 0 0; font-size: 13px; color: #64748b; }
@@ -568,6 +574,11 @@ export default {
   .vd-card .v-select { margin-bottom: 0; font-size: 14.63px; }
   .vd-card .vs__dropdown-toggle { min-height: 38px; border: 1px solid var(--vd-border); border-radius: 9px; }
 
-  @media (max-width: 767.98px) { .vd-bar { padding: 54px 10px 10px; } .vd-page { padding: 10px 10px 90px; } .vd-head p { display: none; } }
+  /* Status pills, same colours as the lists (.lr-pill in LeadResponseList.vue); used by the DVI and Test Drive detail pages */
+  .lr-pill { display: inline-flex; align-items: center; padding: 0.3rem 0.7rem; border-radius: 7px; font-size: 14.13px; font-weight: 500; line-height: 1.2; white-space: nowrap; background: #eef1f5; color: #5b6575;
+    &--blue { background: #eff6ff; color: #1d4ed8; } &--green { background: #e3f6e8; color: #1e8a43; }
+    &--amber { background: #fff3d1; color: #a26a00; } &--red { background: #fde6e6; color: #c23434; } }
+
+  @media (max-width: 767.98px) { .vd-bar { padding: 10px; } .vd-page { padding: 10px 10px 90px; } .vd-head p { display: none; } }
 }
 </style>

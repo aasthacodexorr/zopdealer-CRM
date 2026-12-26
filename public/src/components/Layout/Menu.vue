@@ -1304,6 +1304,11 @@ export default {
     }
   }
 
+  /* Hand cursor on every menu item (links have no href, so the browser showed the typing cursor).
+     Locked modules keep their inline "not-allowed", section titles the normal arrow. */
+  li.nav-item { cursor: pointer; }
+  li.navigation-header { cursor: default; }
+
   /* Support actions */
   .zd-menu-action > a {
     cursor: pointer;

@@ -9,7 +9,7 @@
           <!-- Search + actions : START -->
           <div class="lr-kpi-row">
             <div class="lr-search lr-search--head">
-              <i class="bx bx-search"></i>
+              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
               <input
                 type="text"
                 id="searchText"
@@ -145,124 +145,85 @@
 
           <!-- Filter Model : START -->
           <div
-              class="modal fade text-left"
-              id="filters"
-              tabindex="-1"
-              role="dialog"
-              aria-labelledby="myModalLabel19"
-              aria-hidden="true"
+            class="modal fade text-left lr-modal"
+            id="filters"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="lrFiltersTitle"
+            aria-hidden="true"
           >
-            <div
-                class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-                role="document"
-            >
-              <div class="modal-content" id="filterLeadModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                      type="button"
-                      class="close"
-                      data-dismiss="modal"
-                      aria-label="Close"
-                  >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+              <div class="modal-content">
+                <div class="lr-modal-header">
+                  <div>
+                    <h3 class="lr-modal-title" id="lrFiltersTitle">Filters</h3>
+                    <p class="lr-modal-subtitle">Narrow down the test drives shown in this list</p>
+                  </div>
+                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
                     <i class="bx bx-x"></i>
                   </button>
                 </div>
-                <div class="modal-body pt-4">
-                  <div class="row">
-                    <!-- status : START -->
-                    <div class="col-md-5">
-                      <label>Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                          id="filter-status"
-                          placeholder="Status"
-                          v-model="statusFilter"
-                          clearable
-                          :options="getTestDriveStatuses"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- status : END -->
-
-                    <!-- assignee: START -->
-                    <div class="col-md-5">
-                      <label>Sales Person</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                          id="filter-assignee"
-                          placeholder="Assignee"
-                          v-model="assigneeFilter"
-                          clearable
-                          :options="getTestDriveSalesReps"
-                          :reduce="(user) => user.user_id"
-                          label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- assignee : END -->
-
-                    <!-- dates: START -->
-                    <div class="col-md-12 mt-5">
-                      <label>TestDrive Date Range</label>
-                    </div>
-                    <div class="col-md-5 form-group">
-                      <fieldset
-                          class="has-icon-left"
-                          style="position: relative"
-                      >
+                <div class="modal-body lr-modal-body lr-filter-body">
+                  <div class="lr-field">
+                    <label class="lr-field-label" for="filter-status">Status</label>
+                    <v-select
+                      id="filter-status"
+                      placeholder="All statuses"
+                      v-model="statusFilter"
+                      clearable
+                      :options="getTestDriveStatuses"
+                    >
+                    </v-select>
+                  </div>
+                  <div class="lr-field">
+                    <label class="lr-field-label" for="filter-assignee">Sales Person</label>
+                    <v-select
+                      id="filter-assignee"
+                      placeholder="All salespeople"
+                      v-model="assigneeFilter"
+                      clearable
+                      :options="getTestDriveSalesReps"
+                      :reduce="(user) => user.user_id"
+                      label="name"
+                    >
+                    </v-select>
+                  </div>
+                  <div class="lr-field">
+                    <label class="lr-field-label">Test Drive Date Range</label>
+                    <div class="lr-date-range">
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">From</span>
                         <date-picker
-                            :inputAttributes="{ readonly: true }"
-                            :format="'MM/DD/YYYY'"
-                            :value-type="'MM/DD/YYYY'"
-                            v-model="dateStartFilter"
-                            style="border: 1px solid #eee"
+                          :inputAttributes="{ readonly: true }"
+                          :format="'MM/DD/YYYY'"
+                          :value-type="'MM/DD/YYYY'"
+                          v-model="dateStartFilter"
+                          placeholder="MM/DD/YYYY"
                         >
                         </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-5 form-group">
-                      <fieldset
-                          class="has-icon-left"
-                          style="position: relative"
-                      >
+                      </div>
+                      <span class="lr-date-sep">–</span>
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">To</span>
                         <date-picker
-                            :inputAttributes="{ readonly: true }"
-                            style="border: 1px solid #eee"
-                            :format="'MM/DD/YYYY'"
-                            :value-type="'MM/DD/YYYY'"
-                            v-model="endStartFilter"
+                          :inputAttributes="{ readonly: true }"
+                          :format="'MM/DD/YYYY'"
+                          :value-type="'MM/DD/YYYY'"
+                          v-model="endStartFilter"
+                          placeholder="MM/DD/YYYY"
                         >
                         </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- dates : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                          type="close"
-                          @click="filterTestDrive"
-                          class="btn btn-primary mr-1 mt-1"
-                          data-dismiss="modal"
-                          aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                          type="close"
-                          @click="resetFilters"
-                          class="btn btn-light-secondary mr-1 mt-1"
-                          data-dismiss="modal"
-                          aria-label="Reset"
-                      >
-                        Reset
-                      </button>
+                      </div>
                     </div>
                   </div>
+                </div>
+                <div class="lr-modal-footer lr-modal-footer--split">
+                  <button type="button" @click="resetFilters" class="btn lr-btn-ghost" data-dismiss="modal" aria-label="Reset">
+                    <i class="bx bx-reset"></i> Reset
+                  </button>
+                  <button type="button" @click="filterTestDrive" class="btn btn-primary lr-modal-btn" data-dismiss="modal" aria-label="Apply Filters">
+                    Apply Filters
+                  </button>
                 </div>
               </div>
             </div>
@@ -271,14 +232,14 @@
 
           <!-- Table card : START -->
           <div class="lr-card">
-            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
-              <!-- Loading overlay (same as the Deals list) -->
-              <div v-if="!getLoadState" class="zd-deal-loading-overlay">
-                <div class="zd-loading-indicator-card">
-                  <i class="bx bx-loader-alt bx-spin"></i>
-                  <span>Loading test drives...</span>
-                </div>
+            <!-- Loading overlay (same as Inventory): shown for every load, search, filter and page change -->
+            <div v-if="isTableLoading" class="zd-deal-loading-overlay">
+              <div class="zd-loading-indicator-card">
+                <i class="bx bx-loader-alt bx-spin"></i>
+                <span>Loading test drives...</span>
               </div>
+            </div>
+            <div class="table-responsive lr-table-wrap check-bulk" :class="getCompact ? 'compact' : ''">
               <table id="table-extended-transactions" class="lr-table list-page-content-p mt-0 mb-0">
                 <thead>
                   <tr>
@@ -337,12 +298,12 @@
                     :childCheck="bulk_select"
                     v-bind:key="item.id + '_item_listing_view'"
                   ></test-drive-item>
-                  <tr v-if="getLoadState && getEntities.length == 0" class="lr-empty-row">
+                  <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
                     <td :colspan="visibleColumnCount + 2">
                       <div class="lr-empty">
                         <i class="bx bx-car"></i>
-                        <p>No test drives found</p>
-                        <span v-if="getSearch || getFilterState">Try a different search or reset the filters.</span>
+                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No test drives found" }}</p>
+                        <span v-if="!loadFailed && (getSearch || getFilterState)">Try a different search or reset the filters.</span>
                       </div>
                     </td>
                   </tr>
@@ -401,6 +362,7 @@
   <!-- END: Content-->
 </template>
 <script>
+import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
 import TestDriveItem from "./TestDriveItem";
@@ -412,6 +374,7 @@ import "vue-datepicker-next/index.css";
 export default {
   props: ["application", "app_metadata"],
   name: "TestDriveList",
+  mixins: [ListLoaderMixin],
   components: {
     "v-select": vSelect,
     TestDriveItem,
@@ -607,7 +570,7 @@ export default {
         }
       }
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {Authorization: "Bearer " + window.$cookies.get("_token")},
         url: url,
@@ -633,7 +596,7 @@ export default {
           position: "bottom",
           title: `Test Drives have been filtered.`,
         });
-      });
+      }));
     },
     resetFilters() {
       this.commitFilters({name: "status", value: ""});
@@ -661,7 +624,7 @@ export default {
     },
     searchTestDrives(search) {
       let vm = this;
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -694,7 +657,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      });
+      }));
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -847,7 +810,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -868,12 +831,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
-      axios({
+      this.withLoader(axios({
         method: "get",
         headers: {
           Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -894,13 +857,13 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      });
+      }));
     },
     testDriveListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
-        axios({
+        this.withLoader(axios({
           method: "get",
           headers: {
             Authorization: "Bearer " + window.$cookies.get("_token"),
@@ -931,8 +894,8 @@ export default {
           this.test_drive_view_default = JSON.parse(
               JSON.stringify(Object.values(response.data.view))
           );
-        });
-        this.commitLoadState(true);
+          this.commitLoadState(true);
+        }));
       }
     },
     clearBulkSelection() {
@@ -1008,15 +971,7 @@ export default {
     this.fetchTestDriveFilters();
   },
   mounted() {
-    if (Number.isInteger(parseInt(this.getCurrentEntity))) {
-      let rows = document.querySelector("#test_drive_" + this.getCurrentEntity);
-
-      rows.style.background = "#e7e7e7";
-      rows.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }
+    // the row we came back from is highlighted by the item component (row-last-viewed)
 
     var input = document.getElementById("searchText");
 
@@ -1054,7 +1009,8 @@ export default {
   .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
-#test-drive-list-section .lr-table-wrap { position: relative; min-height: 320px; }
+#test-drive-list-section .lr-card { position: relative; }
+#test-drive-list-section .lr-table-wrap { min-height: 320px; }
 #test-drive-list-section .zd-deal-loading-overlay {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
   background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(2px);

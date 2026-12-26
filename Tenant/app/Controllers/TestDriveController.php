@@ -159,6 +159,7 @@ class TestDriveController extends \App\Controllers\BaseController
         $response = $this->repository->getTestDrivesWithAllDetails($id);
         if (!$response) {
             $this->response->setContentType('application/json')->setStatusCode('400')->setJSON(['errors' => 'Something wrong with data'])->send();
+            return;
         }
 
         $this->response->setContentType('application/json')->setJSON(['success' => true, 'data' => $response])->send();

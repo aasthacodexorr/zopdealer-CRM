@@ -1,110 +1,78 @@
 <template>
-  <div>
-    <div class="app-content content fixed-height-block">
-      <div class="">
-        <ul class="right-scroll-list nav nav-tabs" role="tablist">
-          <li class="nav-item pr-0 pl-0">
-            <router-link
-              title="Back To List"
-              tag="a"
-              :to="{ name: 'dvi' }"
-              class="nav-link pr-0 pl-0 d-flex align-items-center"
-              exact
-            >
-              <i class="bx bx-caret-left" style="font-size: 1.4em"></i>
-            </router-link>
-          </li>
-          <li class="nav-item">
-            <a
-              class="nav-link d-flex align-items-center active"
-              id="dvi-create"
-              data-toggle="tab"
-              href="#dvi-create"
-              aria-controls="dvi-create"
-              role="tab"
-              aria-selected="true"
-            >
-              <span class="">Update</span>
-            </a>
-          </li>
-        </ul>
+  <div class="vd-root dvd-root">
+    <div class="app-content content fixed-height-block" style="overflow: visible">
+      <div class="vd-bar">
+        <router-link title="Back To List" :to="{ name: 'dvi' }" class="vd-back" exact>
+          <i class="bx bx-arrow-back"></i>
+        </router-link>
+        <div class="vd-title">
+          <h2>{{ form.title || "Vehicle Inspection" }}</h2>
+          <p>{{ form.description || "Digital vehicle inspection" }}</p>
+        </div>
+        <span class="lr-pill dvd-status" :class="statusClass" v-if="!is_loading">{{ statusLabel }}</span>
       </div>
     </div>
     <div class="app-content content">
       <div class="content-overlay"></div>
 
       <!-- Content body : START -->
-      <div class="content-body px-2 pt-0 dvi-page">
-        <div class="row">
-          <div class="col-xl-12 col-lg-12 col-md-12">
-            <div class="row mb-1">
-              <div class="col-12">
-                <h5 class="col-12 col-sm-12">{{ form.title }}</h5>
-                <p class="mb-0 small col-12 col-sm-12 text-muted">
-                  {{ form.description }}
-                </p>
-              </div>
+      <div class="content-body dvi-page">
+        <section class="vd-page">
+          <!-- Loading -->
+          <div class="vd-card dvd-loading" v-if="is_loading">
+            <i class="bx bx-loader-alt bx-spin"></i>
+            <span>Loading inspection...</span>
+          </div>
 
+          <template v-else>
+            <div class="row dvd-top">
               <!-- Inventory : START -->
-              <div class="col-6 border border-right-0 rounded-0">
-                <div class="card-body">
-                  <h5 class="card-title mb-25">Vehicle Details</h5>
-                  <div class="row">
-                    <div class="col-12 mb-25 font-weight-bolder">
-                      {{ inventory.year }} {{ inventory.make }}
-                      {{ inventory.model }} {{ inventory.trim }}
-                    </div>
-                    <div class="col">
-                      <div class="dvi-summary-label">Stock No</div>
-                      <div
-                        class="dvi-summary-value copy-hover d-inline-block"
-                        @click="doCopy(`${form.stock_no}`)"
-                      >
-                        {{ form.stock_no }}
+              <div class="col-lg-7 col-12">
+                <div class="vd-card">
+                  <div class="vd-head">
+                    <span class="vd-ico vd-ico--blue"><i class="bx bx-car"></i></span>
+                    <h5>Vehicle Details</h5>
+                    <p>{{ inventory.year }} {{ inventory.make }} {{ inventory.model }} {{ inventory.trim }}</p>
+                  </div>
+                  <div class="row vd-body">
+                    <div class="col-md-4 col-12 form-group">
+                      <label class="vd-label">Stock No</label>
+                      <div class="dvd-value">
+                        <span class="copy-hover" title="Click to Copy" @click="doCopy(`${form.stock_no}`)">{{ form.stock_no || "—" }}</span>
+                        <button
+                          type="button"
+                          class="dvd-link"
+                          title="Open in Inventory"
+                          v-if="form.stock_no"
+                          @click.prevent="searchInventoryByStockNumber(form.stock_no)"
+                        >
+                          <i class="bx bx-link-external"></i>
+                        </button>
                       </div>
-                      <button
-                        @click.prevent="
-                          searchInventoryByStockNumber(form.stock_no)
+                    </div>
+                    <div class="col-md-4 col-12 form-group">
+                      <label class="vd-label">VIN</label>
+                      <div class="dvd-value">
+                        <span class="copy-hover" title="Click to Copy" @click="doCopy(`${inventory.vin}`)">{{ inventory.vin || "—" }}</span>
+                      </div>
+                    </div>
+                    <div class="col-md-4 col-12 form-group">
+                      <label class="vd-label" for="dvi-odometer">Odometer</label>
+                      <input
+                        type="text"
+                        id="dvi-odometer"
+                        name="odometer"
+                        class="form-control"
+                        v-model="form.odometer"
+                        :class="{ 'is-invalid': errors.hasOwnProperty('odometer') }"
+                        @keyup="
+                          delete errors.odometer;
+                          triggerPartialUpdateForEntity('odometer');
                         "
-                        style="cursor: pointer"
-                        class="p-0 col-xs-2 btn btn-link  d-inline-block"
-                      >
-                        <i
-                          class="bx bx-link-external"
-                          style="font-size: 1.4em"
-                        ></i>
-                      </button>
-                    </div>
-                    <div class="col">
-                      <div class="dvi-summary-label">VIN</div>
-                      <div
-                        class="dvi-summary-value copy-hover"
-                        @click="doCopy(`${inventory.vin}`)"
-                      >
-                        {{ inventory.vin }}
-                      </div>
-                    </div>
-                    <div class="col">
-                      <div class="">
-                        <label class="dvi-summary-label">Odometer</label>
-                        <div class="col-12 p-0">
-                          <input
-                            type="text"
-                            name="odometer"
-                            class="form-control"
-                            v-model="form.odometer"
-                            :class="{
-                              'is-invalid': errors.hasOwnProperty('odometer'),
-                            }"
-                            @keyup="
-                              delete errors.odometer;
-                              triggerPartialUpdateForEntity('odometer');
-                            "
-                            :title="errors.odometer"
-                            :disabled="disableModification"
-                          />
-                        </div>
-                      </div>
+                        :title="errors.odometer"
+                        :disabled="disableModification"
+                      />
+                      <small class="vd-err" v-if="errors.odometer">{{ errors.odometer }}</small>
                     </div>
                   </div>
                 </div>
@@ -112,53 +80,24 @@
               <!-- Inventory : END -->
 
               <!-- Technician & Status : START -->
-              <div class="col-6 border border-right-0">
-                <div class="card-body">
-                  <h5 class="card-title mb-25">Technician & Status</h5>
-                  <div class="row">
-                    <div class="col-12 mb-25 font-weight-bolder invisible">
-                      {{ inventory.year }} {{ inventory.make }}
-                      {{ inventory.model }} {{ inventory.trim }}
+              <div class="col-lg-5 col-12">
+                <div class="vd-card">
+                  <div class="vd-head">
+                    <span class="vd-ico vd-ico--purple"><i class="bx bx-wrench"></i></span>
+                    <h5>Technician &amp; Status</h5>
+                  </div>
+                  <div class="row vd-body">
+                    <div class="col form-group">
+                      <label class="vd-label">Inspected By</label>
+                      <div class="dvd-value">{{ assigneeName || "—" }}</div>
                     </div>
-                    <div class="col">
-                      <div class="">
-                        <label class="dvi-summary-label">Inspected By</label>
-                        <div class="col-12 p-0">
-                          {{ assigneeName }}
-                        </div>
-                      </div>
+                    <div class="col form-group">
+                      <label class="vd-label">Status</label>
+                      <div class="dvd-value"><span class="lr-pill" :class="statusClass">{{ statusLabel }}</span></div>
                     </div>
-
-                    <div class="col">
-                      <div class="dvi-summary-label">Status</div>
-                      <div class="dvi-summary-value">
-                        <span
-                          class="badge badge-success"
-                          v-if="form.status === 'COMPLETE'"
-                          >{{ form.status }}</span
-                        >
-                        <span
-                          class="badge badge-danger"
-                          v-else-if="form.status === 'INCOMPLETE'"
-                          >{{ form.status }}</span
-                        >
-                        <span
-                          class="badge badge-warning"
-                          v-else-if="form.status === 'ARCHIVE'"
-                          >{{ form.status }}</span
-                        >
-                      </div>
-                    </div>
-
-                    <div class="col" v-if="parseInt(form.issues_count, 10) > 0">
-                      <div class="">
-                        <label class="dvi-summary-label">Issues Count</label>
-                        <div class="col-12 text-danger p-0">
-                          <span class="badge badge-light-danger">{{
-                            form.issues_count
-                          }}</span>
-                        </div>
-                      </div>
+                    <div class="col form-group" v-if="parseInt(form.issues_count, 10) > 0">
+                      <label class="vd-label">Issues Count</label>
+                      <div class="dvd-value"><span class="lr-pill lr-pill--red">{{ form.issues_count }}</span></div>
                     </div>
                   </div>
                 </div>
@@ -167,64 +106,89 @@
             </div>
 
             <!-- Item List : START -->
-            <div class="dvi-section mb-5 pb-5">
+            <div class="vd-card dvd-items" v-if="items.length > 0">
               <template v-for="(item, item_index) in items" :key="`item_${item.id || item_index}`">
-                <div
-                  v-if="item.type === 'HEADER'"
-                  class="dvi-section-header d-flex justify-content-between align-items-center"
-                >
-                  <span>{{ item.title }}</span>
-                </div>
+                <div v-if="item.type === 'HEADER'" class="dvd-section">{{ item.title }}</div>
 
                 <div
-                  class="dvi-row row mx-0"
-                  v-else-if="item.type === 'COMMENT'"
+                  v-else-if="['COMMENT', 'PASSFAIL', 'PASSFAILWITHNA'].includes(item.type)"
+                  class="dvd-row"
+                  :class="{ 'is-invalid': itemError(item_index, 'status') }"
+                  :title="itemError(item_index, 'status')"
                 >
-                  <div class="col-auto dvi-row-number">
-                    {{ getCurrentItemCount(item_index) }}
-                  </div>
-                  <div class="col-3 dvi-item-title">
-                    {{ item.title }}
-                    <span v-if="item.description" class="dvi-item-description">
-                      {{ item.description }}</span
-                    >
-                  </div>
-                  <div class="col-2 col-xl-3">
-                    <div class="form-group mb-0">
+                  <div class="dvd-line">
+                    <span class="dvd-num">{{ getCurrentItemCount(item_index) }}</span>
+                    <div class="dvd-name">
+                      {{ item.title }}
+                      <small v-if="item.description">{{ item.description }}</small>
+                    </div>
+                    <div class="dvd-comment">
+                      <template v-if="item.type === 'COMMENT' || item.enable_comment == '1'">
                       <textarea
                         class="form-control"
-                        :class="{
-                          'is-invalid':
-                            items_errors.hasOwnProperty(item_index) &&
-                            items_errors[item_index].hasOwnProperty('comment'),
-                        }"
-                        :title="
-                          items_errors.hasOwnProperty(item_index) &&
-                          items_errors[item_index].hasOwnProperty('comment')
-                            ? items_errors[item_index].comment
-                            : ''
-                        "
+                        rows="1"
+                        placeholder="Comment"
+                        :class="{ 'is-invalid': itemError(item_index, 'comment') }"
+                        :title="itemError(item_index, 'comment')"
                         v-model="items[item_index].comment"
                         @keyup="onKeyup(item_index, item)"
                         :disabled="disableModification"
-                        rows="1"
                       ></textarea>
+                      </template>
                     </div>
-                  </div>
-                  <div class="col-4 text-right"></div>
-                  <div class="col-auto text-right">
+
+                    <!-- Buttons : START -->
+                    <div class="dvd-actions" v-if="item.type !== 'COMMENT'">
+                      <button
+                        type="button"
+                        class="dvd-btn dvd-btn--pass"
+                        :class="{ active: item.status === 'PASS' }"
+                        :disabled="disableModification"
+                        @click.prevent="
+                          items[item_index].status = 'PASS';
+                          updateItem(item_index, item);
+                        "
+                      >
+                        <i class="bx bx-check"></i> Pass
+                      </button>
+                      <button
+                        type="button"
+                        class="dvd-btn dvd-btn--fail"
+                        :class="{ active: item.status === 'FAIL' }"
+                        :disabled="disableModification"
+                        @click.prevent="
+                          items[item_index].status = 'FAIL';
+                          updateItem(item_index, item);
+                        "
+                      >
+                        <i class="bx bx-x-circle"></i> Fail
+                      </button>
+                      <button
+                        type="button"
+                        class="dvd-btn dvd-btn--na"
+                        :class="{ active: item.status === 'NA' }"
+                        v-if="item.type === 'PASSFAILWITHNA'"
+                        :disabled="disableModification"
+                        @click.prevent="
+                          items[item_index].status = 'NA';
+                          updateItem(item_index, item);
+                        "
+                      >
+                        <i class="bx bx-block"></i> NA
+                      </button>
+                    </div>
+                    <div class="dvd-actions" v-else></div>
+                    <!-- Buttons : END -->
+
                     <!-- Upload : START -->
                     <label
+                      class="dvd-upload"
+                      title="Attach images"
                       :style="{
-                        visibility:
-                          disableModification || item.enable_attachments == '0'
-                            ? 'hidden'
-                            : '',
+                        visibility: disableModification || item.enable_attachments == '0' ? 'hidden' : '',
                       }"
-                      class="btn btn-sm border btn-dark text-center"
                     >
-                      <i class="bx bx-xs font-weight-bolder bx-paperclip"></i>
-
+                      <i class="bx bx-paperclip"></i>
                       <input
                         type="file"
                         hidden
@@ -235,243 +199,44 @@
                     </label>
                     <!-- Upload : END -->
                   </div>
-                  <div
-                    class="col-12 dvi-comment-box my-50"
-                    v-if="item.attachments.length > 0"
-                  >
-                    <!-- Attachment Section : START -->
-                    <div class="form-group my-50">
-                      <label>Attachments</label>
-                      <div class="d-flex align-items-center flex-wrap mb-1">
-                        <div
-                          :key="`item_${item.id}_attachments_${attachment.id}`"
-                          v-for="attachment in item.attachments"
-                          class="d-flex flex-column"
-                        >
-                          <a
-                            :href="parseAbsoluteOrRelativeUrl(attachment.url)"
-                            target="_blank"
-                          >
-                            <img
-                              :src="parseAbsoluteOrRelativeUrl(attachment.url)"
-                              class="dvi-attachment-thumb mx-25"
-                              alt=""
-                            />
-                          </a>
-                          <button
-                            :disabled="disableModification"
-                            class="btn btn-danger btn-sm text-center mx-25"
-                            @click.prevent="
-                              warningForAttachmentDeletion(
-                                item_index,
-                                item.id,
-                                attachment.id,
-                              )
-                            "
-                          >
-                            <i class="bx bx-xs bx-trash font-weight-bolder"></i>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    <!-- Attachment Section : END -->
-                  </div>
-                </div>
-
-                <div
-                  v-else-if="
-                    item.type === 'PASSFAIL' || item.type === 'PASSFAILWITHNA'
-                  "
-                  :class="{
-                    'is-invalid':
-                      items_errors.hasOwnProperty(item_index) &&
-                      items_errors[item_index].hasOwnProperty('status'),
-                  }"
-                  :title="
-                    items_errors.hasOwnProperty(item_index) &&
-                    items_errors[item_index].hasOwnProperty('status')
-                      ? items_errors[item_index].status
-                      : ''
-                  "
-                  class="dvi-row row mx-0"
-                >
-                  <div class="col-auto dvi-row-number">
-                    {{ getCurrentItemCount(item_index) }}
-                  </div>
-                  <div class="col-3 dvi-item-title">
-                    {{ item.title }}
-                    <span
-                      class="dvi-item-description"
-                      v-if="item.description"
-                      >{{ item.description }}</span
-                    >
-                  </div>
-                  <div class="col-2 col-xl-3">
-                    <div class="form-group mb-0">
-                      <textarea
-                        v-if="item.enable_comment == '1'"
-                        class="form-control"
-                        :class="{
-                          'is-invalid':
-                            items_errors.hasOwnProperty(item_index) &&
-                            items_errors[item_index].hasOwnProperty('comment'),
-                        }"
-                        :title="
-                          items_errors.hasOwnProperty(item_index) &&
-                          items_errors[item_index].hasOwnProperty('comment')
-                            ? items_errors[item_index].comment
-                            : ''
-                        "
-                        v-model="items[item_index].comment"
-                        @keyup="onKeyup(item_index, item)"
-                        :disabled="disableModification"
-                        rows="1"
-                      ></textarea>
-                    </div>
-                  </div>
-                  <!-- Buttons : START -->
-                  <div class="col-4 text-right">
-                    <button
-                      :class="
-                        item.status === 'PASS'
-                          ? 'btn-light-success active'
-                          : 'btn-light-secondary'
-                      "
-                      class="btn btn-sm"
-                      @click.prevent="
-                        items[item_index].status = 'PASS';
-                        updateItem(item_index, item);
-                      "
-                      :disabled="disableModification"
-                    >
-                      <i class="bx bx-xs bx-check mr-50 font-weight-bolder"></i>
-                      <span class="font-weight-bolder text-uppercase"
-                        >PASS</span
-                      >
-                    </button>
-                    <button
-                      :class="
-                        item.status === 'FAIL'
-                          ? 'btn-light-danger active'
-                          : 'btn-light-secondary'
-                      "
-                      :disabled="disableModification"
-                      class="btn btn-sm"
-                      @click.prevent="
-                        items[item_index].status = 'FAIL';
-                        updateItem(item_index, item);
-                      "
-                    >
-                      <i
-                        class="bx bx-xs bx-x-circle mr-50 font-weight-bolder"
-                      ></i>
-                      <span class="font-weight-bolder text-uppercase"
-                        >FAIL</span
-                      >
-                    </button>
-                    <button
-                      :class="
-                        item.status === 'NA'
-                          ? 'btn-light-secondary active'
-                          : 'btn-light-secondary'
-                      "
-                      class="btn btn-sm"
-                      v-if="item.type === 'PASSFAILWITHNA'"
-                      :disabled="disableModification"
-                      @click.prevent="
-                        items[item_index].status = 'NA';
-                        updateItem(item_index, item);
-                      "
-                    >
-                      <i class="bx bx-xs bx-block mr-50 font-weight-bolder"></i>
-                      <span class="font-weight-bolder text-uppercase">NA</span>
-                    </button>
-                  </div>
-                  <div class="col-auto text-right">
-                    <!-- Upload : START -->
-                    <label
-                      :style="{
-                        visibility:
-                          disableModification || item.enable_attachments == '0'
-                            ? 'hidden'
-                            : '',
-                      }"
-                      class="btn btn-sm border btn-dark text-center"
-                    >
-                      <i class="bx bx-xs font-weight-bolder bx-paperclip"></i>
-
-                      <input
-                        type="file"
-                        hidden
-                        multiple
-                        accept="image/*"
-                        @change="onFileChanged(item_index, item.id, $event)"
-                      />
-                    </label>
-                    <!-- Upload : END -->
-                  </div>
-                  <!-- Buttons : END -->
 
                   <div
-                    class="col-12 dvi-comment-box my-50"
-                    v-if="item.status === 'FAIL' || item.attachments.length > 0"
+                    class="dvd-extra"
+                    v-if="(item.type !== 'COMMENT' && item.status === 'FAIL') || itemAttachments(item).length > 0"
                   >
-                    <div class="form-group mb-1" v-if="item.status === 'FAIL'">
-                      <label>Fail Reason</label>
+                    <div class="form-group" v-if="item.type !== 'COMMENT' && item.status === 'FAIL'">
+                      <label class="vd-label">Fail Reason</label>
                       <textarea
                         class="form-control"
                         rows="1"
-                        :class="{
-                          'is-invalid':
-                            items_errors.hasOwnProperty(item_index) &&
-                            items_errors[item_index].hasOwnProperty('reason'),
-                        }"
-                        :title="
-                          items_errors.hasOwnProperty(item_index) &&
-                          items_errors[item_index].hasOwnProperty('reason')
-                            ? items_errors[item_index].reason
-                            : ''
-                        "
-                        :disabled="disableModification"
+                        placeholder="Why did it fail?"
+                        :class="{ 'is-invalid': itemError(item_index, 'reason') }"
+                        :title="itemError(item_index, 'reason')"
                         v-model="items[item_index].reason"
                         @keyup="onKeyup(item_index, item)"
+                        :disabled="disableModification"
                       ></textarea>
                     </div>
 
                     <!-- Attachment Section : START -->
-                    <div
-                      class="form-group my-50"
-                      v-if="item.attachments.length > 0"
-                    >
-                      <label>Attachments</label>
-                      <div class="d-flex align-items-center flex-wrap mb-1">
+                    <div v-if="itemAttachments(item).length > 0">
+                      <label class="vd-label">Attachments</label>
+                      <div class="dvd-thumbs">
                         <div
+                          class="dvd-thumb"
+                          v-for="attachment in itemAttachments(item)"
                           :key="`item_${item.id}_attachments_${attachment.id}`"
-                          v-for="attachment in item.attachments"
-                          class="d-flex flex-column"
                         >
-                          <a
-                            :href="parseAbsoluteOrRelativeUrl(attachment.url)"
-                            target="_blank"
-                          >
-                            <img
-                              :src="parseAbsoluteOrRelativeUrl(attachment.url)"
-                              class="dvi-attachment-thumb mx-25"
-                              alt=""
-                            />
+                          <a :href="parseAbsoluteOrRelativeUrl(attachment.url)" target="_blank">
+                            <img :src="parseAbsoluteOrRelativeUrl(attachment.url)" alt="" />
                           </a>
                           <button
-                            class="btn btn-danger btn-sm text-center mx-25"
-                            :disabled="disableModification"
-                            @click.prevent="
-                              warningForAttachmentDeletion(
-                                item_index,
-                                item.id,
-                                attachment.id,
-                              )
-                            "
+                            type="button"
+                            title="Delete attachment"
+                            v-if="!disableModification"
+                            @click.prevent="warningForAttachmentDeletion(item_index, item.id, attachment.id)"
                           >
-                            <i class="bx bx-xs bx-trash font-weight-bolder"></i>
+                            <i class="bx bx-trash"></i>
                           </button>
                         </div>
                       </div>
@@ -482,30 +247,21 @@
               </template>
             </div>
             <!-- Item List : END -->
-          </div>
-        </div>
+          </template>
+        </section>
       </div>
       <!-- Content body : END -->
     </div>
     <!-- END: Content-->
     <!-- Action Bar : START -->
     <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
-      <!-- print menu : START -->
-      <div class="btn-group mr-1" role="group">
-        <button
-          style="line-height: 1.2em"
-          type="button"
-          class="btn btn-secondary"
-          @click.prevent="downloadPDF"
-        >
-          <i class="bx bx-printer mr-50"></i> Print
-        </button>
-      </div>
-      <!-- print menu : END -->
+      <button type="button" class="btn btn-secondary mr-1" @click.prevent="downloadPDF">
+        <i class="bx bx-printer mr-50"></i> Print
+      </button>
       <button
         type="submit"
         @click.prevent="partialUpdateEntity('status', 'COMPLETE')"
-        :disabled="form.status == 'COMPLETE'"
+        :disabled="is_loading || form.status == 'COMPLETE'"
         class="btn btn-primary ml-4 mr-1"
       >
         Mark As Complete
@@ -549,6 +305,7 @@ export default {
       items_errors: [],
       debouncedItemUpdates: {},
       disable_update: false,
+      is_loading: true,
     };
   },
   computed: {
@@ -561,6 +318,14 @@ export default {
     },
     assigneeName() {
       return this.$helpers.assigneeName(this.allUsers, this.form.assignee, "");
+    },
+    statusClass() {
+      if (this.form.status === "COMPLETE") return "lr-pill--green";
+      if (this.form.status === "ARCHIVE") return "lr-pill--amber";
+      return "lr-pill--red";
+    },
+    statusLabel() {
+      return this.form.status ? this.form.status.charAt(0) + this.form.status.substring(1).toLowerCase() : "";
     },
     disableModification() {
       return this.form.status === "COMPLETE" || this.disable_update;
@@ -578,6 +343,14 @@ export default {
       this.inventoryCommitSearchString(stock_no);
       this.inventoryCommitLoadState(false);
       this.$router.push({ name: "inventory-list" });
+    },
+    /** Validation message for one field of a checklist item ("" when it is fine) */
+    itemError(item_index, field) {
+      const errors = this.items_errors[item_index];
+      return errors && errors[field] ? errors[field] : "";
+    },
+    itemAttachments(item) {
+      return item.attachments || [];
     },
     getCurrentItemCount(index) {
       let header_type_items_for_section = this.items.filter(
@@ -639,10 +412,12 @@ export default {
           }
 
           if (data.hasOwnProperty("items")) {
-            this.items = data.items;
+            this.items = data.items || [];
           }
+          this.is_loading = false;
         })
         .catch(({ response }) => {
+          this.is_loading = false;
           let error = "There were some errors in retrieving the DVI";
           const toast = new Toast(error);
           toast.fire();
@@ -932,6 +707,12 @@ export default {
     },
   },
   async mounted() {
+    // the list highlights this row when the user comes back to it
+    if (this.$route.params.id) {
+      try {
+        sessionStorage.setItem("zd_dvi_last_viewed", String(this.$route.params.id));
+      } catch (e) {}
+    }
     const vm = this;
     if (this.updateView) {
       this.getEntity(this.$route.params.id);
@@ -940,120 +721,47 @@ export default {
   },
 };
 </script>
+
 <style lang="scss">
-.dvi-page {
-  color: #40566f;
+/* DVI detail: page, cards and fields and pills come from .vd-root (VendorAdd.vue) */
+.dvd-root {
+  .dvd-status { margin-left: auto; }
+  .dvd-top { margin: 0 -6px; > [class*="col-"] { padding: 0 6px; display: flex; } .vd-card { flex: 1 1 auto; min-width: 0; } }
+  .dvd-value { display: flex; align-items: center; gap: 6px; min-height: 38px; font-size: 14.63px; font-weight: 500; color: #1f2937; overflow-wrap: anywhere; }
+  .dvd-link { padding: 0; border: 0; background: transparent; color: var(--vd-primary); font-size: 17px; line-height: 1; cursor: pointer; }
+  .dvd-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 60px 0; color: #64748b; font-weight: 500; i { font-size: 22px; color: var(--vd-primary); } }
 
-  .dvi-vehicle-title {
-    font-size: 1.35rem;
-    font-weight: 500;
-    color: #40566f;
-  }
-  .dvi-meta-text {
-    font-size: 10px;
-    color: #6b7f95;
-  }
-  .dvi-tab-actions .btn {
-    min-width: 130px;
-  }
-  .dvi-toolbar-icon {
-    font-size: 24px;
-    color: #40566f;
-    margin-left: 22px;
-    cursor: pointer;
-  }
-  .dvi-section-header {
-    background: #405b79;
-    color: #fff;
-    font-weight: 600;
-    padding: 14px 24px;
-  }
-  .dvi-section-header i {
-    margin-left: 24px;
-    font-size: 17px;
-  }
-  .dvi-row {
-    border-bottom: 1px solid #dce4ec;
-    min-height: 43px;
-    padding: 10px 6px;
-    align-items: center;
-  }
-  .dvi-row:hover {
-    background: #f8fafc;
-  }
-  .dvi-row-number {
-    width: 34px;
-    color: #5a6f86;
-  }
-  .dvi-item-title {
-    color: #405f82;
-  }
-  .dvi-item-description {
-    display: block;
-    color: #8b9bad;
-    font-size: 11px;
-    margin-top: 2px;
-    white-space: pre-line;
-  }
-  .dvi-icon-btn {
-    border: 0;
-    background: transparent;
-    color: #7a8794;
-    padding: 4px 8px;
-    font-size: 16px;
-  }
-  .dvi-status-btn {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 0;
-    color: #fff;
-    line-height: 24px;
-    padding: 0;
-    font-size: 12px;
-    text-align: center;
-    margin-left: 12px;
-    opacity: 0.45;
-  }
-  .dvi-status-btn.active {
-    opacity: 1;
-    box-shadow: 0 0 0 3px rgba(64, 91, 121, 0.12);
-  }
-  .dvi-status-pass {
-    background: #28c76f;
-  }
-  .dvi-status-na {
-    background: #f5a623;
-  }
-  .dvi-status-fail {
-    background: #405b79;
-  }
-  .dvi-comment-box {
-    background: #f7f9fb;
-    border-top: 1px dashed #d5dee8;
-    padding: 12px 15px 15px 49px;
-  }
-  .dvi-attachment-thumb {
-    width: 72px;
-    height: 54px;
-    object-fit: cover;
-    border-radius: 4px;
-    border: 1px solid #dce4ec;
-    margin-right: 8px;
-  }
-  .dvi-summary-label {
-    color: #7b8fa5;
-    font-size: 11px;
-    text-transform: uppercase;
-  }
-  .dvi-summary-value {
-    color: #40566f;
-    font-weight: 500;
-    font-size: 13px;
-  }
+  .dvd-items { padding: 0; overflow: hidden; }
+  .dvd-section { padding: 11px 18px; background: #eff6ff; border-bottom: 1px solid #dbeafe; font-size: 14.13px; font-weight: 600; color: #1f2937; }
+  .dvd-row { border-bottom: 1px solid #f1f5f9; &:hover { background: #f8fafc; } &.is-invalid { box-shadow: inset 0 0 0 1px #ef4444; } & + .dvd-section { border-top: 1px solid #dbeafe; } }
+  .dvd-line { display: flex; align-items: center; gap: 14px; padding: 9px 18px; }
+  .dvd-num { flex: 0 0 26px; color: #8a94a6; font-size: 13.62px; }
+  .dvd-name { flex: 1 1 32%; min-width: 0; color: #1f2937; font-size: 14.13px;
+    small { display: block; margin-top: 2px; font-size: 12.5px; color: #8a94a6; white-space: pre-line; } }
+  .dvd-comment { flex: 1 1 28%; min-width: 0; }
+  .dvd-row textarea.form-control { min-height: 38px; padding: 8px 12px; line-height: 1.4; background: #fff; }
+  .dvd-actions { flex: 0 0 238px; display: flex; justify-content: flex-end; gap: 6px; }
+  .dvd-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border: 1px solid var(--vd-border); border-radius: 8px; background: #fff; color: #475569; font-size: 13.13px; font-weight: 500; cursor: pointer;
+    i { font-size: 16px; line-height: 1; }
+    &:hover:not(:disabled) { background: #f1f5f9; }
+    &:disabled { cursor: not-allowed; }
+    &:disabled:not(.active) { opacity: .55; }
+    &--pass.active { background: #e3f6e8; border-color: #a8dfb8; color: #1e8a43; }
+    &--fail.active { background: #fde6e6; border-color: #f3b4b4; color: #c23434; }
+    &--na.active { background: #e2e8f0; border-color: #cbd5e1; color: #1f2937; } }
+  .dvd-upload { flex: 0 0 34px; height: 34px; margin: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--vd-border); border-radius: 8px; background: #fff; color: #475569; font-size: 17px; cursor: pointer; &:hover { background: #f1f5f9; color: #1f2937; } }
+  .dvd-extra { margin: 0 18px 12px 58px; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--vd-border); border-radius: 10px; .form-group:last-child { margin-bottom: 0; } }
+  .dvd-thumbs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .dvd-thumb { position: relative; width: 96px; height: 72px; border: 1px solid var(--vd-border); border-radius: 8px; overflow: hidden; background: #fff;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .92); color: #c23434; font-size: 14px; cursor: pointer; } }
 
-  .dvi-row.is-invalid {
-    border: 1px solid #ff7575 !important;
+  @media (max-width: 991.98px) {
+    .dvd-line { flex-wrap: wrap; }
+    .dvd-name { flex: 1 1 calc(100% - 40px); }
+    .dvd-comment { flex: 1 1 100%; &:empty { display: none; } }
+    .dvd-actions { flex: 1 1 auto; justify-content: flex-start; }
+    .dvd-extra { margin-left: 18px; }
   }
 }
 </style>
