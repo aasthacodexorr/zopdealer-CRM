@@ -247,7 +247,7 @@ class InventoryRepository extends AdvanceRepository
     public function columnAggregation($column, $type = null)
     {
         if ($type == 'numeric') {
-            $columns =  $this->model->select($column . ' as name')->selectCount($column, 'count')->groupBy($column)->orderBy(ABS($column), 'ASC')->get()->getResultArray();
+            $columns =  $this->model->select($column . ' as name')->selectCount($column, 'count')->groupBy($column)->orderBy('ABS(' . $column . ')', 'ASC', false)->get()->getResultArray();
 
             usort($columns, function ($a, $b) {
                 $a['name'] = $a['name'] == '' ? 0 : $a['name'];
@@ -301,7 +301,7 @@ class InventoryRepository extends AdvanceRepository
                     $this->search($search);
                 }
                 $this->allQueries($query);
-                $result[$column['name']] = $this->model->select($column['name'] . ' as name')->selectCount($column['name'], 'count')->where("deleted_at", NULL)->groupBy($column['name'])->orderBy(ABS($column['name']), 'ASC')->get()->getResultArray();
+                $result[$column['name']] = $this->model->select($column['name'] . ' as name')->selectCount($column['name'], 'count')->where("deleted_at", NULL)->groupBy($column['name'])->orderBy('ABS(' . $column['name'] . ')', 'ASC', false)->get()->getResultArray();
             } else {
                 $this->onlyVisible();
                 if ($search != '') {
@@ -401,6 +401,33 @@ class InventoryRepository extends AdvanceRepository
                     ];
                     array_push($query, $single_query);
                 }
+            }
+        }
+
+        return json_encode($query);
+    }
+
+    /**
+     * prepareDataForDealerFilter Same as prepareDataForFilter, plus the filters that only the
+     * dealer's own inventory list may use (kept out of the public website API).
+     *
+     * @param  array $data
+     * @return string
+     */
+    public function prepareDataForDealerFilter($data)
+    {
+        $query = json_decode($this->prepareDataForFilter($data), true) ?: [];
+        foreach (['trim', 'location', 'financing_on', 'vehicle_tags', 'internal_tags'] as $column) {
+            if (!empty($data['zm_' . $column])) {
+                $query[] = [
+                    'header' => null,
+                    'column' => $column,
+                    'join' => 'AND',
+                    'comparator' => "is",
+                    "type" => "Multi Select",
+                    'value_1' => (array) $data['zm_' . $column],
+                    'value_2' => null,
+                ];
             }
         }
 

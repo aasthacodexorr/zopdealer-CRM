@@ -255,6 +255,7 @@
               v-if="!createorUpdateView"
               :key="viewKey"
               :time_zone="timeZoneName"
+              :recent="recent"
             ></lead-view>
             <lead-create
               :allUsers="allUsers"
@@ -376,6 +377,8 @@ export default {
       submit_button: true,
       activity_count: 0,
       testdrive_count: 0,
+      // Rows of the Activities, Test Drives and Notes tabs, shown on the Overview tab too
+      recent: { activities: [], testdrives: [], notes: [] },
       email_count: 0,
       attachment_count: 0,
       name: null,
@@ -564,6 +567,7 @@ export default {
     window.removeEventListener("resize", this.layoutScroll);
     clearInterval(this.scrollTimer);
     if (this.shellObserver) this.shellObserver.disconnect();
+    if (this.offRecent) this.offRecent();
   },
   updated() {
     this.layoutScroll();
@@ -605,6 +609,10 @@ export default {
 
     Event.listen("activity_count", (data) => {
       vm.$data.activity_count = data;
+    });
+
+    this.offRecent = Event.listen("lead_recent_loaded", ({ type, rows }) => {
+      this.recent = { ...this.recent, [type]: Array.isArray(rows) ? rows : [] };
     });
 
     Event.listen("email_count", (data) => {

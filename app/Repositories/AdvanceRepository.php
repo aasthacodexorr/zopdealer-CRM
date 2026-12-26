@@ -77,7 +77,7 @@ abstract class AdvanceRepository extends BaseRepository
     {
         switch ($type) {
             case 'Multi Select':
-                if ($column == "vehicle_tags") {
+                if ($column == "vehicle_tags" || $column == "internal_tags") {
                     $this->selectionFromArray($column, $join, $comparator, $value_1);
                 } else {
                     $this->multiSelectQuery($column, $join, $comparator, $value_1);

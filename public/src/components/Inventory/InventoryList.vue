@@ -454,6 +454,7 @@
                   <table
                     class="inventory-main-table"
                     :class="{ 'is-fixed': !getCurrentSyndicationViewStatus && !getCompact }"
+                    :style="{ '--inv-extra-cols': extraColumns.length }"
                   >
                     <thead>
                       <tr class="inventory-table-head-row">
@@ -472,19 +473,22 @@
 
                         <th class="th-flags"></th>
 
-                        <th class="th-vehicle th-sortable" @click="toggleSort('year')">
+                        <th class="th-vehicle">
                           <!-- PHOTO sits over the thumbnail; the rest over title / VIN / Stock, on one line.
                                The inner box never makes the column wider than its set width. -->
                           <div class="th-vehicle-inner">
                             <span class="th-photo-label" @click.stop>PHOTO</span>
                             <span class="vehicle-th-labels">
-                              <span>YEAR</span>
-                              <span>MAKE</span>
-                              <span>MODEL</span>
-                              <span>TRIM</span>
-                              <span>VIN</span>
-                              <span>STOCK #</span>
-                              <span class="lr-sort"><span class="sort-idle">⇅</span></span>
+                              <!-- Each word sorts by its own column; the active one is blue -->
+                              <span
+                                v-for="col in vehicleSortColumns"
+                                :key="'sort_' + col.column"
+                                class="th-sort-word"
+                                :class="{ 'is-sorted': currentSortColumn === col.column }"
+                                :title="'Sort by ' + col.label"
+                                @click="toggleSort(col.column)"
+                              >{{ col.label }}</span>
+                              <span class="lr-sort"><span :class="vehicleSortColumn ? 'sort-active' : 'sort-idle'">{{ sortArrow(vehicleSortColumn) }}</span></span>
                             </span>
                           </div>
                         </th>
@@ -492,10 +496,10 @@
                         <template v-if="!getCurrentSyndicationViewStatus">
                           <th class="th-progress text-center">PROGRESS</th>
 
-                          <th class="th-status th-sortable" @click="toggleSort('status')">
+                          <th v-if="shownColumns.status" class="th-status th-sortable" @click="toggleSort('status')">
                             <span class="lr-sort">
                               <span>STATUS</span>
-                              <span class="sort-idle">⇅</span>
+                              <span :class="sortArrowClass('status')">{{ sortArrow('status') }}</span>
                             </span>
                           </th>
                         </template>
@@ -503,22 +507,26 @@
                         <th class="th-dis th-sortable text-center" @click="toggleSort('days_in_stock')">
                           <span class="lr-sort justify-content-center">
                             <span>DIS</span>
-                            <span class="sort-idle">⇅</span>
+                            <span :class="sortArrowClass('days_in_stock')">{{ sortArrow('days_in_stock') }}</span>
                           </span>
                         </th>
 
                         <template v-if="!getCurrentSyndicationViewStatus">
-                          <th class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
+                          <th v-if="shownColumns.odometer" class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
                             <span class="lr-sort justify-content-center">
                               <span>ODOMETER</span>
-                              <span class="sort-idle">⇅</span>
+                              <span :class="sortArrowClass('odometer')">{{ sortArrow('odometer') }}</span>
                             </span>
                           </th>
 
-                          <th class="th-price th-sortable text-center" @click="toggleSort('price')">
+                          <th
+                            v-if="shownColumns.price || shownColumns.special_price"
+                            class="th-price th-sortable text-center"
+                            @click="toggleSort(shownColumns.price ? 'price' : 'special_price')"
+                          >
                             <span class="lr-sort justify-content-center">
-                              <span>PRICE</span>
-                              <span class="sort-idle">⇅</span>
+                              <span>{{ shownColumns.price ? "PRICE" : "SPECIAL PRICE" }}</span>
+                              <span :class="sortArrowClass(shownColumns.price ? 'price' : 'special_price')">{{ sortArrow(shownColumns.price ? 'price' : 'special_price') }}</span>
                             </span>
                           </th>
 
@@ -528,15 +536,30 @@
                           <th class="th-icon th-icon-web text-center">WEB</th>
 
                           <!-- Created / Updated: last columns, after WEB -->
-                          <th class="th-created text-center">
+                          <th v-if="shownColumns.created_at" class="th-created th-sortable text-center" @click="toggleSort('created_at')">
                             <span class="lr-sort justify-content-center">
                               <span>CREATED AT</span>
+                              <span :class="sortArrowClass('created_at')">{{ sortArrow('created_at') }}</span>
                             </span>
                           </th>
 
-                          <th class="th-updated text-center">
+                          <th v-if="shownColumns.updated_at" class="th-updated th-sortable text-center" @click="toggleSort('updated_at')">
                             <span class="lr-sort justify-content-center">
                               <span>UPDATED AT</span>
+                              <span :class="sortArrowClass('updated_at')">{{ sortArrow('updated_at') }}</span>
+                            </span>
+                          </th>
+
+                          <!-- Body Type / Transmission / Type: only when switched on in Customize Columns -->
+                          <th
+                            v-for="col in extraColumns"
+                            :key="'extra_' + col.column"
+                            class="th-extra th-sortable text-center"
+                            @click="toggleSort(col.column)"
+                          >
+                            <span class="lr-sort justify-content-center">
+                              <span>{{ col.header }}</span>
+                              <span :class="sortArrowClass(col.column)">{{ sortArrow(col.column) }}</span>
                             </span>
                           </th>
                         </template>
@@ -585,6 +608,8 @@
                           :app_metadata="app_metadata"
                           :isSelected="selectedInventoryId === item.inventory_id"
                           :isCompact="Boolean(getCompact)"
+                          :shownColumns="shownColumns"
+                          :extraColumns="extraColumns"
                           :showCarfaxColumn="hasCarfaxInListing"
                           @select-row="handleOpenPreview"
                           @open-preview="handleOpenPreview"
@@ -673,6 +698,8 @@
                     <option value="25">25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="250">250</option>
                   </select>
                   <span class="pagination-divider"></span>
                   <span class="pagination-range">
@@ -840,6 +867,26 @@
                       </select>
                     </div>
 
+                    <div class="col-md-5"><label>Body Type</label></div>
+                    <div class="col-md-7 form-group">
+                      <select class="custom-select form-control" v-model="form.body_type">
+                        <option value="" selected disabled>- Select Body Type -</option>
+                        <option :value="bt" v-for="bt in body_types" :key="bt">
+                          {{ bt }}
+                        </option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-5"><label>Transmission</label></div>
+                    <div class="col-md-7 form-group">
+                      <select class="custom-select form-control" v-model="form.transmission">
+                        <option value="" selected disabled>- Select Transmission -</option>
+                        <option :value="tr" v-for="tr in transmissions" :key="tr">
+                          {{ tr }}
+                        </option>
+                      </select>
+                    </div>
+
                     <div class="col-md-5"><label>Visibility</label></div>
                     <div class="col-md-7 form-group">
                       <select class="custom-select form-control" v-model="form.visibility">
@@ -990,6 +1037,17 @@ export default {
       inventory_views: [],
       placeholder_image: "",
       sort_column: { created_at: "DESC" },
+      // Customize Columns: last saved columns (for "Revert") and a flag so only one Save popup shows
+      inventory_view_flag: 1,
+      inventory_view_default: null,
+      vehicleSortColumns: [
+        { column: "year", label: "YEAR" },
+        { column: "make", label: "MAKE" },
+        { column: "model", label: "MODEL" },
+        { column: "trim", label: "TRIM" },
+        { column: "vin", label: "VIN" },
+        { column: "stock_no", label: "STOCK #" },
+      ],
       body_types: [],
       transmissions: [],
       isDragging: false,
@@ -1067,6 +1125,23 @@ export default {
       "getCurrentSyndicationViewStatus",
       "getActiveSyndicationList",
     ]),
+    // Customize Columns: { column: true/false }. A column the view does not list stays on.
+    shownColumns() {
+      const shown = {
+        status: true, odometer: true, price: true, special_price: true, created_at: true, updated_at: true,
+        exterior_color: true, feature_listing: true, body_type: false, transmission: false, vehicle_type: false,
+      };
+      (this.list || []).forEach((el) => (shown[el.column] = String(el.visibility) === "1"));
+      return shown;
+    },
+    // Columns with no place of their own in the table: added at the end, in the order of the popup
+    extraColumns() {
+      const extra = ["body_type", "transmission", "vehicle_type"];
+      return (this.list || []).filter((el) => extra.includes(el.column) && String(el.visibility) === "1");
+    },
+    vehicleSortColumn() {
+      return this.vehicleSortColumns.some((c) => c.column === this.currentSortColumn) ? this.currentSortColumn : "";
+    },
     hasCarfaxInListing() {
       if (this.getCurrentSyndicationViewStatus) return false;
       return Boolean(
@@ -1567,6 +1642,13 @@ export default {
       let nextOrder = currentOrder === "ASC" ? "DESC" : "ASC";
       this.updateSortColumn(column, nextOrder);
     },
+    sortArrow(column) {
+      if (!column || this.currentSortColumn !== column) return "⇅";
+      return this.currentSortOrder === "ASC" ? "↑" : "↓";
+    },
+    sortArrowClass(column) {
+      return this.currentSortColumn === column ? "sort-active" : "sort-idle";
+    },
     isSortAsc(column) {
       return Boolean(this.getSortColumn && this.getSortColumn[column] === "ASC");
     },
@@ -1719,7 +1801,7 @@ export default {
           this.commitEntitiesCount(parseInt(pager.perPage));
         }
         if (response.data.view) {
-          this.updateView(Object.values(response.data.view));
+          this.applyView(Object.values(response.data.view));
         }
         if (response.data.sort) {
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
@@ -1819,7 +1901,7 @@ export default {
               this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
             }
             if (response.data.view) {
-              this.updateView(Object.values(response.data.view));
+              this.applyView(Object.values(response.data.view));
             }
           });
           this.commitLoadState(true);
@@ -2023,19 +2105,58 @@ export default {
         }
       });
     },
+    // Loads the columns of a view and remembers them for "Revert"
+    applyView(view) {
+      this.updateView(view);
+      this.inventory_view_default = JSON.parse(JSON.stringify(view));
+    },
+    // Same Save / Revert popup as Leads and Deals
     unsavedView() {
-      let formData = new FormData();
-      formData.append("view", JSON.stringify(this.list));
-      axios({
-        method: "post",
-        data: formData,
-        headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
-        url: `${window.location.origin}/api/business/inventories/views/update/${this.getViewId}`,
+      if (this.inventory_view_flag !== 1) return;
+      this.inventory_view_flag = 0;
+      this.$swal({
+        showConfirmButton: true,
+        showCancelButton: true,
+        cancelButtonText: "Revert",
+        confirmButtonText: "Save",
+        toast: true,
+        position: "bottom",
+        text: "Do you like the view ? Save It.",
+      }).then((result) => {
+        this.inventory_view_flag = 1;
+        if (!result.isConfirmed) {
+          if (this.inventory_view_default) {
+            this.updateView(JSON.parse(JSON.stringify(this.inventory_view_default)));
+          }
+          return;
+        }
+        const saved = JSON.parse(JSON.stringify(this.list));
+        const formData = new FormData();
+        formData.append("view", JSON.stringify(saved));
+        axios({
+          method: "post",
+          data: formData,
+          headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
+          url: `${window.location.origin}/api/business/inventories/views/update/${this.getViewId}`,
+        }).then(() => {
+          this.inventory_view_default = saved;
+          this.$swal({
+            showConfirmButton: false,
+            icon: "success",
+            toast: true,
+            timer: 2000,
+            position: "bottom",
+            title: "Inventory View Changed.",
+          });
+        });
       });
     },
   },
   created() {
     moment.tz.setDefault(this.timeZoneName);
+    if (this.list && this.list.length) {
+      this.inventory_view_default = JSON.parse(JSON.stringify(this.list));
+    }
     this.view_inventories();
 
     if (this.getSearch && !this.getLoadState) {
@@ -4071,6 +4192,15 @@ export default {
     letter-spacing: 0;
     white-space: nowrap;
 
+    .th-sort-word {
+      cursor: pointer;
+
+      &:hover,
+      &.is-sorted {
+        color: #2563eb;
+      }
+    }
+
     .sort-active,
     .sort-idle {
       margin-left: 1px;
@@ -4101,7 +4231,8 @@ export default {
 .inventory-main-table.is-fixed {
   table-layout: fixed;
   width: 100%;
-  min-width: 1520px;
+  /* + 150px for each extra column switched on in Customize Columns */
+  min-width: calc(1520px + 150px * var(--inv-extra-cols, 0));
 
   /* a little room after the last column */
   th:last-child,
@@ -4135,6 +4266,7 @@ export default {
     .th-icon-web { width: 3.2%; white-space: nowrap; }
     .th-created { width: 7.6%; }
     .th-updated { width: 7.6%; }
+    .th-extra { width: 8.6%; white-space: nowrap; }
   }
 
   /* No "…": text that does not fit wraps to the next line */

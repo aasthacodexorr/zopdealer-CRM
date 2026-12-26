@@ -238,7 +238,8 @@ export default {
         this.form.column !== "" &&
         this.form.amount !== ""
       ) {
-        if (["interest_rate", "downpayment"].includes(this.form.column)) {
+        // Only the interest rate is a percentage; the downpayment is in dollars
+        if (this.form.column === "interest_rate") {
           if (parseInt(this.form.amount) > 100) {
             return false;
           }

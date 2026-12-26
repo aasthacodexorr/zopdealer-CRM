@@ -54,6 +54,10 @@ export const EXTRA_GROUPS = [
     fallback: [opt("Missing Retail Price", "retail_price"), opt("Missing Purchase Price", "purchase_price")],
   },
   {
+    tab: "pricing", row: 2, key: "financing_on", label: "Financing", type: "checks", column: true,
+    fallback: [opt("Financing On", 1), opt("Financing Off", 0)],
+  },
+  {
     tab: "pricing", row: 3, narrow: true, key: "last_price_change", label: "Last Price Change", type: "select", placeholder: "Any Time",
     fallback: [opt("Last 7 Days", 7), opt("Last 30 Days", 30), opt("Last 90 Days", 90)],
   },

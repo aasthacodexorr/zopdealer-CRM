@@ -287,7 +287,8 @@ class Utility
             }
 
             $down = (float) $inventory["downpayment"];
-            $down = ($down * $amount) / 100;
+            // Downpayment is a dollar amount (not a percentage) and cannot be more than the price
+            $down = min(max($down, 0), max($amount, 0));
             $diff = $amount - $down;
 
             $cal = $diff * $monInt * (pow(1 + $monInt, $months) / (pow(1 + $monInt, $months) - 1));
@@ -348,7 +349,8 @@ class Utility
             }
 
             $down = is_numeric($inventory["downpayment"]) ? (float) $inventory["downpayment"] : 0;
-            $down = ($down * $amount) / 100;
+            // Downpayment is a dollar amount (not a percentage) and cannot be more than the price
+            $down = min(max($down, 0), max($amount, 0));
             $diff = $amount - $down;
 
             //P x R x (1+R)^N]/[(1+R)^ (N-1)

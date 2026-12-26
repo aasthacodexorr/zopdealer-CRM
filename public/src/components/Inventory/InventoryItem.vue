@@ -32,6 +32,7 @@
           <i class="bx" :class="isVisibleOnWebsite ? 'bxs-show' : 'bx-hide'"></i>
         </span>
         <span
+          v-if="shownColumns.feature_listing"
           class="flag-icon flag-star"
           :class="{ 'is-on': isFeatured }"
           :title="isFeatured ? 'Featured vehicle' : 'Not featured'"
@@ -122,10 +123,10 @@
             </button>
           </div>
           <!-- Row 2: Exterior Colour and Odometer -->
-          <div v-if="displayExteriorColor || displayOdometerText" class="vehicle-meta-line vehicle-meta-line--extras">
-            <span v-if="displayExteriorColor" :title="'Exterior Colour: ' + displayExteriorColor">{{ displayExteriorColor }}</span>
-            <span v-if="displayExteriorColor && displayOdometerText" class="meta-sep">•</span>
-            <span v-if="displayOdometerText" title="Odometer">{{ displayOdometerText }}</span>
+          <div v-if="metaColor || metaOdometer" class="vehicle-meta-line vehicle-meta-line--extras">
+            <span v-if="metaColor" :title="'Exterior Colour: ' + metaColor">{{ metaColor }}</span>
+            <span v-if="metaColor && metaOdometer" class="meta-sep">•</span>
+            <span v-if="metaOdometer" title="Odometer">{{ metaOdometer }}</span>
           </div>
         </div>
       </div>
@@ -159,7 +160,7 @@
       </td>
 
       <!-- Status / Sub status -->
-      <td class="col-status">
+      <td v-if="shownColumns.status" class="col-status">
         <div class="status-line" :class="statusBadgeClass">
           <span class="status-dot"></span>
           <span class="status-text">{{ statusBadgeText }}</span>
@@ -178,7 +179,7 @@
 
     <template v-if="!getCurrentSyndicationViewStatus">
       <!-- ODO (inline editable, as before) -->
-      <td class="col-odometer" @click.stop>
+      <td v-if="shownColumns.odometer" class="col-odometer" @click.stop>
         <inventory-item-odometer-component
           :distance="item.odometer"
           :metric="item.km_miles || 'KM'"
@@ -188,15 +189,15 @@
       </td>
 
       <!-- Price (inline editable, as before) + special price -->
-      <td class="col-price" @click.stop>
-        <div class="price-main">
+      <td v-if="shownColumns.price || shownColumns.special_price" class="col-price" @click.stop>
+        <div v-if="shownColumns.price" class="price-main">
           <inventory-item-currency-component
             :amount="item.price || item.selling_price || 0"
             column="price"
             :stock_no="item.stock_no"
           ></inventory-item-currency-component>
         </div>
-        <div v-if="hasSpecialPrice" class="price-special" title="Special price">
+        <div v-if="hasSpecialPrice && shownColumns.special_price" class="price-special" title="Special price">
           <i class="bx bx-check"></i>
           <inventory-item-currency-component
             :amount="item.special_price"
@@ -271,13 +272,17 @@
       </td>
 
       <!-- Created / Updated (created_at, updated_at from the list API), last columns -->
-      <td class="col-date col-created">
+      <td v-if="shownColumns.created_at" class="col-date col-created">
         <div>{{ createdDateLabel }}</div>
         <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
       </td>
-      <td class="col-date col-updated">
+      <td v-if="shownColumns.updated_at" class="col-date col-updated">
         <div>{{ updatedDateLabel }}</div>
         <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
+      </td>
+      <!-- Body Type / Transmission / Type, when switched on in Customize Columns -->
+      <td v-for="col in extraColumns" :key="'extra_' + col.column" class="col-extra text-center">
+        {{ item[col.column] || "—" }}
       </td>
     </template>
 
@@ -337,6 +342,17 @@ import InventoryTagPopover from "./InventoryTagPopover.vue";
 export default {
   name: "InventoryItem",
   mixins: [inventoryItemMixin],
+  props: {
+    // From Customize Columns: { column: true/false } and the extra columns at the end of the row
+    shownColumns: {
+      type: Object,
+      default: () => ({
+        status: true, odometer: true, price: true, special_price: true, created_at: true, updated_at: true,
+        exterior_color: true, feature_listing: true,
+      }),
+    },
+    extraColumns: { type: Array, default: () => [] },
+  },
   components: {
     InventoryTagPopover,
     InventoryItemCurrencyComponent,
@@ -377,6 +393,12 @@ export default {
       const num = Number(String(odo).replace(/,/g, ""));
       const unit = (this.item && this.item.km_miles) || "KM";
       return !isNaN(num) ? `${num.toLocaleString()} ${unit}` : `${odo} ${unit}`;
+    },
+    metaColor() {
+      return this.shownColumns.exterior_color ? this.displayExteriorColor : "";
+    },
+    metaOdometer() {
+      return this.shownColumns.odometer ? this.displayOdometerText : "";
     },
     exteriorColorChip() {
       const name = this.displayExteriorColor.toLowerCase();
@@ -1227,6 +1249,12 @@ tr.row-compact {
 }
 
 /* Created / Updated dates */
+.inventory-table-row .col-extra {
+  font-size: 13.615px;
+  color: #1e293b;
+  white-space: normal;
+}
+
 .inventory-table-row .col-date {
   text-align: center;
   font-size: 13.615px;

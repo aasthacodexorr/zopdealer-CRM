@@ -518,6 +518,7 @@ export default {
       })
         .then(({ data }) => {
           this.all_notes = data.all_notes;
+          Event.fire("lead_recent_loaded", { type: "notes", rows: data.all_notes });
         })
         .catch((response) => {});
     },

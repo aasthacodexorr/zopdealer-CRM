@@ -329,19 +329,20 @@
                   <div class="col-md-6 form-group">
                     <fieldset>
                       <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">$</span>
+                        </div>
                         <input
                           id="downpayment"
                           min="0"
-                          max="100"
                           type="number"
-                          step="0.1"
+                          step="0.01"
                           @keyup="changeDownpayment()"
                           v-model="form.vehicle_default_downpayment"
                           class="form-control mr-1"
                           name="vehicle_default_downpayment"
                           placeholder
                         />
-                        <span class="right-space-slider">%</span>
                       </div>
                     </fieldset>
                   </div>
@@ -1169,8 +1170,8 @@ export default {
   },
   methods: {
     changeDownpayment() {
+      // Dollar amount: anything from 0 up (no 100 limit, it is not a percentage)
       this.form.vehicle_default_downpayment =
-        this.form.vehicle_default_downpayment <= 100 &&
         this.form.vehicle_default_downpayment >= 0
           ? this.form.vehicle_default_downpayment
           : 0;

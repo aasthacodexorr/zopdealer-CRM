@@ -1230,6 +1230,9 @@ export default {
       }).then((response) => {
         this.activities = response.data.activity_listing;
         Event.fire("activity_count", this.activities.length);
+        if (this.module === "Lead") {
+          Event.fire("lead_recent_loaded", { type: "activities", rows: this.activities });
+        }
       });
     },
     notificationChange() {

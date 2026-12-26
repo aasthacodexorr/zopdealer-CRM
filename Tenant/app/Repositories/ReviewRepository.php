@@ -79,7 +79,7 @@ class ReviewRepository extends CRUDWithAdvanceRepository
         foreach ($columns as $column) {
             if ($column['type'] == 'numeric') {
                 $this->allQueries($query);
-                $result[$column['name']] = $this->model->select($column['name'] . ' as name')->selectCount($column['name'], 'count')->where("deleted_at", NULL)->groupBy($column['name'])->orderBy(ABS($column['name']), 'ASC')->get()->getResultArray();
+                $result[$column['name']] = $this->model->select($column['name'] . ' as name')->selectCount($column['name'], 'count')->where("deleted_at", NULL)->groupBy($column['name'])->orderBy('ABS(' . $column['name'] . ')', 'ASC', false)->get()->getResultArray();
             } else {
                 $this->allQueries($query);
                 $result[$column['name']] = $this->model->select($column['name'] . ' as name')->selectCount($column['name'], 'count')->where("deleted_at", NULL)->groupBy($column['name'])->orderBy($column['name'], 'ASC')->get()->getResultArray();

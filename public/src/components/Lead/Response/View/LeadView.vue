@@ -247,7 +247,7 @@
             </div>
           </div>
 
-          <!-- Lead Activity & Actions (preview rows) -->
+          <!-- Lead Activity & Actions: latest activities, test drive and note of this lead -->
           <div class="lv-card lv-activity">
             <div class="lv-card-header lv-card-header--wrap">
               <h4 class="lv-card-title"><i class="bx bx-bolt-circle"></i>Lead Activity &amp; Actions</h4>
@@ -258,13 +258,13 @@
                 <button type="button" class="lv-soft-btn" @click="goTab('lead-view-testdrive-nav')"><i class="bx bx-calendar"></i>Schedule Appt</button>
               </div>
             </div>
-            <div class="lv-act-list">
-              <div class="lv-act-row" v-for="(row, ri) in demo.activity" :key="'act' + ri" :class="{ 'is-sub': !row.group }" @click="goTab(row.tab)">
+            <div class="lv-act-list" v-if="activityRows.length">
+              <div class="lv-act-row" v-for="(row, ri) in activityRows" :key="'act' + ri" :class="{ 'is-sub': !row.group }" @click="goTab(row.tab)">
                 <span class="lv-act-group"><template v-if="row.group"><i class="bx" :class="row.icon"></i>{{ row.group }}</template></span>
                 <span class="lv-act-ico" :class="row.tone"><i class="bx" :class="row.itemIcon"></i></span>
                 <div class="lv-act-text">
-                  <b>{{ row.title }}</b>
-                  <span>{{ row.text }}</span>
+                  <b v-if="row.title">{{ row.title }}</b>
+                  <span v-if="row.text">{{ row.text }}</span>
                 </div>
                 <span class="lv-act-when">{{ row.when }}<br /><span>{{ row.by }}</span></span>
                 <i class="bx bx-chevron-right lv-act-go"></i>
@@ -285,6 +285,8 @@ export default {
     id: { required: true },
     allUsers: { required: true },
     time_zone: String,
+    // { activities, testdrives, notes } of this lead, collected by LeadViewMaster from the other tabs
+    recent: { type: Object, default: () => ({ activities: [], testdrives: [], notes: [] }) },
   },
   name: "LeadView",
   data() {
@@ -304,12 +306,6 @@ export default {
           { label: "Birth Date", value: "15" },
           { label: "Birth Month", value: "12" },
           { label: "Birth Year", value: "1997" },
-        ],
-        activity: [
-          { group: "Activities (5)", icon: "bx-pulse", tab: "generic-view-activities-nav", tone: "is-green", itemIcon: "bx-phone-call", title: "Outbound Call", text: "Spoke with the customer. Interested in the vehicle. Scheduled a test drive.", when: "Dec 19, 2026 11:43 AM", by: "DEMO01" },
-          { group: "", icon: "bx-calendar", tab: "lead-view-testdrive-nav", tone: "is-blue", itemIcon: "bx-calendar", title: "Appointment Scheduled", text: "Test drive scheduled for Dec 22, 2026 at 10:00 AM.", when: "Dec 19, 2026 11:50 AM", by: "DEMO01" },
-          { group: "Test Drives (1)", icon: "bx-car", tab: "lead-view-testdrive-nav", tone: "is-purple", itemIcon: "bx-envelope", title: "Test Drive - Scheduled", text: "Dec 22, 2026 at 10:00 AM", when: "", by: "" },
-          { group: "Notes (2)", icon: "bx-note", tab: "lead-view-notes-nav", tone: "is-grey", itemIcon: "bx-note", title: "", text: "Customer is considering financing. Follow up after the test drive.", when: "Dec 19, 2026 12:20 PM", by: "DEMO01" },
         ],
       },
       active_image: 0,
@@ -342,6 +338,53 @@ export default {
     };
   },
   computed: {
+    // Rows of "Lead Activity & Actions": two latest activities, latest test drive, latest note
+    activityRows() {
+      const { activities, testdrives, notes } = this.recent;
+      const rows = [];
+      const icons = { Appointment: ["bx-calendar", "is-blue"], Log: ["bx-phone-call", "is-green"] };
+      activities.slice(0, 2).forEach((a, i) => {
+        const [itemIcon, tone] = icons[a.activity_type] || ["bx-task", "is-green"];
+        rows.push({
+          group: i === 0 ? `Activities (${activities.length})` : "",
+          icon: "bx-pulse",
+          tab: "generic-view-activities-nav",
+          tone,
+          itemIcon,
+          title: a.title || a.activity_type,
+          text: this.shortText(a.description),
+          when: this.localDate(a.start_date),
+          by: this.userName(a.assignee),
+        });
+      });
+      testdrives.slice(0, 1).forEach((t) => {
+        rows.push({
+          group: `Test Drives (${testdrives.length})`,
+          icon: "bx-car",
+          tab: "lead-view-testdrive-nav",
+          tone: "is-purple",
+          itemIcon: "bx-car",
+          title: t.status ? "Test Drive - " + t.status : "Test Drive",
+          text: t.vehicle || "",
+          when: this.localDate(t.created_at && t.created_at.date ? t.created_at.date : t.created_at),
+          by: "",
+        });
+      });
+      notes.slice(0, 1).forEach((n) => {
+        rows.push({
+          group: `Notes (${notes.length})`,
+          icon: "bx-note",
+          tab: "lead-view-notes-nav",
+          tone: "is-grey",
+          itemIcon: "bx-note",
+          title: n.title || "",
+          text: this.shortText(n.description),
+          when: this.localDate(n.created_at),
+          by: this.userName(n.user_id),
+        });
+      });
+      return rows;
+    },
     moreRows() {
       return this.demo.more.filter((r) => !/^Birth /.test(r.label));
     },
@@ -474,13 +517,14 @@ export default {
       this._stickyUpdate = () => {
         const cols = document.querySelectorAll("#lead-view-main.lv-page .lv-col");
         if (!cols.length) return;
-        const shell = document.querySelector(".zd-lead-detail-tabs-shell");
-        const barBottom = shell ? shell.getBoundingClientRect().bottom : 0;
+        // The page scrolls inside .zd-lead-detail-body (below the tab bar), not the window,
+        // so the pin position is measured against that box.
+        const scroller = cols[0].closest(".zd-lead-detail-body");
+        const viewHeight = scroller ? scroller.clientHeight : window.innerHeight;
         const gap = 16;
-        const base = Math.max(barBottom, 0) + gap;
         cols.forEach((col) => {
           const h = col.offsetHeight;
-          const top = Math.min(base, window.innerHeight - h - gap);
+          const top = Math.min(gap, viewHeight - h - gap);
           col.style.setProperty("--lv-sticky-top", top + "px");
         });
       };
@@ -491,6 +535,8 @@ export default {
           document
             .querySelectorAll("#lead-view-main.lv-page .lv-col")
             .forEach((c) => this._stickyObserver.observe(c));
+          const scroller = document.querySelector(".zd-lead-detail-body");
+          if (scroller) this._stickyObserver.observe(scroller);
           this._stickyUpdate();
         });
       }
@@ -579,6 +625,15 @@ export default {
         return;
       }
       this.updateField(key, value);
+    },
+    userName(id) {
+      return id ? this.$helpers.assigneeName(this.allUsers, id) || "" : "";
+    },
+    localDate(date) {
+      return date ? this.$helpers.changeUTCtoLocalDate(date, "MMM D, YYYY h:mm A", this.time_zone) || "" : "";
+    },
+    shortText(text) {
+      return this.$helpers.truncate(String(text || ""), 120, "...");
     },
     goTab(navId) {
       const el = document.getElementById(navId);
@@ -780,10 +835,6 @@ export default {
           toast.close();
         });
     },
-  },
-  beforeUnmount() {
-    document.removeEventListener("click", this.closeDd);
-    this.teardownStickyColumns();
   },
   mounted() {
     document.addEventListener("click", this.closeDd);

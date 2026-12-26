@@ -1233,7 +1233,7 @@ export default {
               },
               url:
                 window.location.origin +
-                `/api/business/leads/responses/views/update/${this.getViewId}}`,
+                `/api/business/leads/responses/views/update/${this.getViewId}`,
             }).then((response) => {
               this.$swal({
                 showConfirmButton: false,
@@ -1276,7 +1276,7 @@ export default {
         },
         url:
           window.location.origin +
-          `/api/business/leads/responses/views/update/${this.getViewId}}`,
+          `/api/business/leads/responses/views/update/${this.getViewId}`,
       }).then((response) => {
         this.$swal({
           showConfirmButton: false,

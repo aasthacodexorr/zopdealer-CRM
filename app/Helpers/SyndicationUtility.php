@@ -154,8 +154,9 @@ class SyndicationUtility
     public static function parseTags($tags, $seperator): string
     {
         try {
-            $tags = json_decode($tags);
-            return implode($seperator, $tags);
+            $tags = json_decode($tags ?? '');
+            // No tags on the vehicle (NULL / empty): PHP 8 throws on implode(null)
+            return is_array($tags) ? implode($seperator, $tags) : '';
         } catch (\Exception $ex) {
             return '';
         }

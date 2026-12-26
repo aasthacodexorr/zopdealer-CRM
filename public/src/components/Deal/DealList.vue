@@ -224,6 +224,9 @@
                 <i class="bx bx-check-circle"></i>
                 {{ getIds.length }} selected
               </span>
+              <button type="button" class="lr-bulk-btn lr-bulk-btn--danger" @click="confirmDeleteAction">
+                <i class="bx bx-trash"></i> Delete
+              </button>
             </div>
             <button type="button" class="lr-bulk-btn lr-bulk-btn--ghost" @click="clearBulkSelection">
               <i class="bx bx-x"></i> Cancel Selection
@@ -1388,6 +1391,22 @@ export default {
             });
           }, 1000);
         });
+    },
+    confirmDeleteAction() {
+      const vm = this;
+      this.$swal({
+        showConfirmButton: true,
+        showCancelButton: true,
+        cancelButtonText: "Cancel",
+        confirmButtonText: "Confirm",
+        toast: false,
+        position: "center",
+        text: "Please confirm if you want to delete the deals.",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          vm.applyBulkDelete();
+        }
+      });
     },
     applyBulkDelete() {
       const vm = this;

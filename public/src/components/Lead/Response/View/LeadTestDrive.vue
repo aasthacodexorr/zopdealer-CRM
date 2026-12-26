@@ -131,6 +131,7 @@ export default {
       })
           .then(({data}) => {
             this.testDrives = data;
+            Event.fire("lead_recent_loaded", { type: "testdrives", rows: data });
             Event.fire("testdrive_count", data.length);
             this.isLoading = false;
           })

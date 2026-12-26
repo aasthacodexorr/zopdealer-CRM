@@ -77,7 +77,7 @@ class InventoryController extends \App\Controllers\BaseController
         $inventoryRepository = new InventoryRepository();
         $query = null;
         if (count($_GET) > 0) {
-            $query = $inventoryRepository->prepareDataForFilter($_GET);
+            $query = $inventoryRepository->prepareDataForDealerFilter($_GET);
         }
 
         $items = 100;
