@@ -301,7 +301,7 @@
                               </fieldset>
                             </div>
                             <div class="col-md-4 col-xs-12 form-group">
-                              <fieldset class="has-icon-left">
+                              <fieldset>
                                 <input
                                   type="text"
                                   placeholder="Last Name"
@@ -1912,12 +1912,14 @@ input:read-only {
     &.is-invalid { border-color: #ef4444; }
     &:disabled { background: #f8fafc; }
   }
+  /* Icon in the middle of the field (the theme pushes it 3px down) */
   .has-icon-left .form-control-position {
+    top: 0;
     height: 38px;
     line-height: 38px;
     color: #94a3b8;
   }
-  .has-icon-left .form-control-position i { line-height: 38px; }
+  .has-icon-left .form-control-position i { top: 0; line-height: 38px; }
 
   /* total amount stands out */
   #total_purchase_amount {

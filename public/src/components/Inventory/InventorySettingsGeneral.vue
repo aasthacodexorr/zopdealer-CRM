@@ -405,6 +405,29 @@
                       <option value="Monthly">Monthly</option>
                     </select>
                   </div>
+                  <!-- Default for the vehicle's Additional Fees (financing_additional_fees) -->
+                  <div class="col-md-4">
+                    <label class="text-muted" for="vehicle_default_financing_additional_fees">Additional Financing Fees</label>
+                  </div>
+                  <div class="col-md-6 form-group">
+                    <fieldset>
+                      <div class="input-group">
+                        <div class="input-group-prepend">
+                          <span class="input-group-text">$</span>
+                        </div>
+                        <input
+                          id="vehicle_default_financing_additional_fees"
+                          min="0"
+                          type="number"
+                          step="0.01"
+                          @change="changeAdditionalFees()"
+                          v-model="form.vehicle_default_financing_additional_fees"
+                          class="form-control mr-1"
+                          name="vehicle_default_financing_additional_fees"
+                        />
+                      </div>
+                    </fieldset>
+                  </div>
                   <div class="col-md-4"></div>
                   <div class="col-md-8 form-group">
                     <fieldset>
@@ -1118,6 +1141,7 @@ export default {
         vehicle_default_interest_rate: 0,
         vehicle_default_term: 0,
         vehicle_default_payment_frequency: "Monthly",
+        vehicle_default_financing_additional_fees: 0,
         vehicle_default_vehicle_tags: [],
 
         listing_default_show_vin: "1",
@@ -1175,6 +1199,11 @@ export default {
         this.form.vehicle_default_downpayment >= 0
           ? this.form.vehicle_default_downpayment
           : 0;
+    },
+    changeAdditionalFees() {
+      // Dollar amount from 0 up; empty = 0
+      const fees = parseFloat(this.form.vehicle_default_financing_additional_fees);
+      this.form.vehicle_default_financing_additional_fees = fees >= 0 ? fees : 0;
     },
     changeInterestRate() {
       this.form.vehicle_default_interest_rate =

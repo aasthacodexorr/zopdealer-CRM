@@ -108,6 +108,7 @@ class InventoryModel extends ExactSearchableModel
         'financing_on',
         'financing_special',
         'downpayment',
+        'financing_additional_fees',
         'interest_rate',
         'term',
         'payment_frequency',
@@ -161,6 +162,10 @@ class InventoryModel extends ExactSearchableModel
         ],
         'special_price'                        => [
             "label" => 'Special Price',
+            "rules" => 'permit_empty|decimal'
+        ],
+        'financing_additional_fees'            => [
+            "label" => 'Additional Fees',
             "rules" => 'permit_empty|decimal'
         ],
         'odometer'                        => [

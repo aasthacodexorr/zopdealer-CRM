@@ -148,7 +148,9 @@
 <script>
 import Toast from "../../library/Toast";
 import CarfaxOrder from "../WebComponents/CarfaxOrder.vue";
+import stickyCards from "../../mixins/stickyCards";
 export default {
+  mixins: [stickyCards],
   props: {
     vin: {
       type: String,
@@ -475,6 +477,8 @@ export default {
   },
   mounted() {
     const vm = this;
+    // Attachments list | Carfax: see mixins/stickyCards.js
+    this.$nextTick(() => this.setupStickyCards(".at-layout", ".at-main, .at-side"));
     Event.listen("vehicle_history_report_update", (data) => {
       vm.vehicleHistoryReportInput = data;
       vm.saveUrl(
@@ -497,6 +501,9 @@ export default {
 
   .at-page { padding: 8px 20px 14px; }
   .at-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; margin-bottom: 10px; }
+  /* The shorter card stays in view while the taller one scrolls (--zd-sticky-top: mixins/stickyCards.js) */
+  .at-main, .at-side { position: sticky; top: var(--zd-sticky-top, 8px); z-index: 2; }
+  .at-side { z-index: 3; }
   .at-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
 
   .at-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #eef2f6; }
@@ -560,7 +567,8 @@ export default {
     .card-body { padding: 0 18px 10px !important; }
   }
 
-  @media (max-width: 1199px) { .at-layout { grid-template-columns: 1fr; } }
+  /* Cards are one below the other here: normal scroll */
+  @media (max-width: 1199px) { .at-layout { grid-template-columns: 1fr; } .at-main, .at-side { position: static; } }
   @media (max-width: 991px) { .at-row { grid-template-columns: 1fr; gap: 10px; } .at-tools { border-left: 0; padding-left: 0; justify-content: flex-start; } }
 }
 </style>

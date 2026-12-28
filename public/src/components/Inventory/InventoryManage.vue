@@ -483,6 +483,29 @@
                 <span>e-Quote</span>
               </a>
             </li>
+            <li
+              class="nav-item"
+              v-if="updateView"
+              @click="
+                show_general_submit_button = false;
+                show_disclosures_submit_button = false;
+                show_purchase_submit_button = false;
+                show_digital_retailing_button = false;
+              "
+            >
+              <a
+                class="nav-link"
+                id="inventory-timeline-tab"
+                data-toggle="tab"
+                href="#inventory-timeline-panel"
+                aria-controls="inventory-timeline-panel"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="bx bx-history"></i>
+                <span>Timeline</span>
+              </a>
+            </li>
           </ul>
         </nav>
         <div class="content-overlay"></div>
@@ -536,6 +559,13 @@
             <inventory-manage-digital-retail
               :app_metadata="app_metadata"
             ></inventory-manage-digital-retail>
+            <inventory-manage-timeline
+              v-if="updateView"
+              :id="$route.params.id"
+              :active="active_top_tab === 'inventory-timeline-tab'"
+              :allUsers="allUsers"
+              :time_zone="timeZoneName"
+            ></inventory-manage-timeline>
             <!-- Skeleton for every tab until the vehicle has loaded (General has its own shimmer) -->
             <div v-if="updateView && !inventory.stock_no" class="zd-tab-skel" aria-hidden="true">
               <div class="zd-tab-skel__card" v-for="c in 2" :key="'sk' + c">
@@ -873,6 +903,7 @@ import Toast from "../../library/Toast";
 import InventoryManageAttachment from "./InventoryManageAttachment";
 import InventoryManagePurchase from "./InventoryManagePurchase";
 import InventoryManageDigitalRetail from "./InventoryManageDigitalRetail";
+import InventoryManageTimeline from "./InventoryManageTimeline";
 import InventoryManageExpense from "./InventoryManageExpense";
 import InventoryManageGallery from "./InventoryManageGallery";
 import InventoryManageGeneral from "./InventoryManageGeneral";
@@ -907,6 +938,7 @@ export default {
     InventoryManageNote,
     InventoryManageInspection,
     InventoryManageDigitalRetail,
+    InventoryManageTimeline,
     InventoryManageDeal,
     InventoryDetailSidebar,
   },
@@ -1670,6 +1702,8 @@ export default {
       .find('.inventory-top-tabs a[data-toggle="tab"]')
       .on("shown.bs.tab", (e) => {
         vm.active_top_tab = e.target.id;
+        // Small screens: the tab row scrolls sideways, keep the open tab in view
+        e.target.scrollIntoView({ block: "nearest", inline: "nearest" });
       });
     Event.listen("inventory_tab_dirty", (data) => {
       if (data && Object.prototype.hasOwnProperty.call(vm.tab_dirty, data.tab)) {
@@ -2104,6 +2138,7 @@ ul.nav.nav-tabs {
       .ins-page,
       .nt-page,
       .pu-page,
+      .tl-page,
       .wi-page {
         padding-top: 0 !important;
         padding-left: 0 !important;
@@ -2347,6 +2382,21 @@ ul.nav.nav-tabs {
         overflow: visible;
         padding-bottom: 48px;
       }
+    }
+  }
+}
+
+/* Laptop screens: tabs a little closer together so all of them fit in one row */
+@media (min-width: 992px) and (max-width: 1660px) {
+  .inventory-top-tabs {
+    .inventory-top-tabs__list {
+      gap: 0;
+    }
+
+    .nav-link {
+      gap: 6px;
+      padding-left: 8px;
+      padding-right: 8px;
     }
   }
 }
@@ -3325,7 +3375,7 @@ ul.nav.nav-tabs {
    Each tab had its own page padding (20px) and card padding (18-20px).
    ========================================================================== */
 .inventory-manage-root .inventory-manage-main .tab-content > .tab-pane {
-  :is(.dc-page, .mg-page, .at-page, .nt-page, .ins-page, .wi-page, .dvi-page, .pu-page, .ex-page, .dl-page, .eq-page) {
+  :is(.dc-page, .mg-page, .at-page, .nt-page, .ins-page, .wi-page, .dvi-page, .pu-page, .ex-page, .dl-page, .eq-page, .tl-page) {
     padding-top: 0 !important;
     padding-left: 0 !important;
     padding-right: 0 !important;

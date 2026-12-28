@@ -1882,6 +1882,7 @@ export default {
           this.auditPage = page;
           if (data && !Array.isArray(data)) {
             this.auditHasMore = Boolean(
+              (data.pager && data.pager.next) ||
               data.next_page_url ||
               data.has_more ||
               (data.current_page && data.last_page && data.current_page < data.last_page) ||

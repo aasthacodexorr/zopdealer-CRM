@@ -712,9 +712,9 @@
               </div>
             </div>
 
-            <!-- Special price + additional fees -->
+            <!-- Special price -->
             <div class="zd-pf-two" v-if="form.special_price_on == '1'">
-              <div class="zd-pf-block">
+              <div class="zd-pf-block zd-pf-block--full">
                 <label class="zd-pf-label" for="special_price_input">Special Price <span class="zd-req">*</span></label>
                 <div class="zd-pf-money">
                   <span class="zd-pf-cur">$</span>
@@ -732,13 +732,6 @@
                     class="form-control"
                     placeholder="Special Price"
                   />
-                </div>
-              </div>
-              <div class="zd-pf-block">
-                <label class="zd-pf-label" for="pf_fees">Additional Fees <i class="bx bx-info-circle" title="Preview field, not saved yet"></i></label>
-                <div class="zd-pf-money">
-                  <span class="zd-pf-cur">$</span>
-                  <input id="pf_fees" type="text" class="form-control" v-model="uiPricing.fees" />
                 </div>
               </div>
             </div>
@@ -838,6 +831,27 @@
                     <option value="Bi-Weekly">Bi-Weekly</option>
                     <option value="Monthly">Monthly</option>
                   </select>
+                </div>
+                <!-- Added to the price in the Estimated Payment (see EMI) -->
+                <div class="zd-pf-block zd-pf-block--full">
+                  <label class="zd-pf-label" for="pf_fees">Additional Fees</label>
+                  <div class="zd-pf-money">
+                    <span class="zd-pf-cur">$</span>
+                    <input
+                      id="pf_fees"
+                      type="text"
+                      inputmode="decimal"
+                      name="financing_additional_fees"
+                      :class="{ 'is-invalid': errors.hasOwnProperty('financing_additional_fees') }"
+                      @keydown="delete errors.financing_additional_fees"
+                      :title="errors.financing_additional_fees"
+                      :value="moneyDisplay('financing_additional_fees')"
+                      @focus="moneyFocus.financing_additional_fees = true"
+                      @blur="blurAdditionalFees"
+                      @input="changeAdditionalFees"
+                      class="form-control"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -1648,9 +1662,11 @@ import InventoryVehicleDescriptionReWriterCTA from "./InventoryVehicleDescriptio
 import InventoryVehicleDescriptionReWriter from "./InventoryVehicleDescriptionReWriter.vue";
 import CarfaxValuationCTA from "../WebComponents/CarfaxValuationCTA.vue";
 import CarfaxValuationModel from "../WebComponents/CarfaxValuationModel.vue";
+import stickyCards from "../../mixins/stickyCards";
 
 export default {
   name: "InventoryManageGeneral",
+  mixins: [stickyCards],
   props: {
     time_zone: String,
     app_metadata: { required: true },
@@ -1685,9 +1701,8 @@ export default {
       // shimmer until the vehicle has been fetched (update view only)
       dataLoading: !!(this.$route.params.id && this.$route.name == "inventory-update"),
       global: window.global,
-      moneyFocus: { price: false, special_price: false },
+      moneyFocus: { price: false, special_price: false, financing_additional_fees: false },
       // PREVIEW values for the cost rows (no backend fields yet, never saved)
-      uiPricing: { fees: "0.00" },
       pricingOpen: true,
       showPriceHistory: false,
       // Saved state of the General form (JSON); null until the vehicle has loaded
@@ -1776,6 +1791,7 @@ export default {
         financing_on: "0",
         financing_special: "0",
         downpayment: "0",
+        financing_additional_fees: "0.00",
         interest_rate: "0",
         term: "0",
         payment_frequency: "",
@@ -1898,12 +1914,14 @@ export default {
         monInt = annInterest / 2600;
       }
 
-      // Downpayment is a dollar amount, taken straight off the price
+      // Additional Fees are financed together with the vehicle price
+      let fees = parseFloat(this.form.financing_additional_fees) || 0;
+      // Downpayment is a dollar amount, taken straight off the total
       let down = parseFloat(this.form.downpayment);
 
       let cal = (
         (monInt + monInt / (Math.pow(1 + monInt, months) - 1)) *
-        (amount - (down || 0))
+        (amount + fees - (down || 0))
       ).toFixed(2);
       return isFinite(cal)
         ? "$" + cal + " Per " + term_placeholder
@@ -2117,6 +2135,18 @@ export default {
       if (isFinite(price) && price > 0 && down > price) down = price; // cannot exceed the price
       this.form.downpayment = this.form.downpayment === "" ? "" : String(down);
     },
+    // Additional Fees (saved as financing_additional_fees): digits and one dot only; empty = 0
+    changeAdditionalFees(e) {
+      const [int, ...dec] = e.target.value.replace(/[^\d.]/g, "").split(".");
+      const value = dec.length ? int + "." + dec.join("").slice(0, 2) : int;
+      e.target.value = value;
+      this.form.financing_additional_fees = value;
+    },
+    blurAdditionalFees() {
+      this.moneyFocus.financing_additional_fees = false;
+      const fees = parseFloat(this.form.financing_additional_fees);
+      this.form.financing_additional_fees = (isFinite(fees) ? fees : 0).toFixed(2);
+    },
     changeInterestRate() {
       this.form.interest_rate =
         this.form.interest_rate <= 100 && this.form.interest_rate >= 0
@@ -2279,6 +2309,8 @@ export default {
                 this.form.financing_on = element.value;
               } else if (element.key == "vehicle_default_downpayment") {
                 this.form.downpayment = element.value;
+              } else if (element.key == "vehicle_default_financing_additional_fees") {
+                this.form.financing_additional_fees = element.value || "0.00";
               } else if (element.key == "vehicle_default_interest_rate") {
                 this.form.interest_rate = element.value;
               } else if (element.key == "vehicle_default_term") {
@@ -2403,6 +2435,7 @@ export default {
         for (var property of properties_of_form) {
           this.form[property] = data[property];
         }
+        this.form.financing_additional_fees = data.financing_additional_fees || "0.00";
 
         if (this.$helpers.isValidJsonString(data.vehicle_tags)) {
           this.form.vehicle_tags = JSON.parse(data.vehicle_tags);
@@ -2486,6 +2519,8 @@ export default {
   },
   mounted() {
     const vm = this;
+    // Vehicle Details | Pricing & Financing: see mixins/stickyCards.js
+    this.$nextTick(() => this.setupStickyCards(".zd-vi-row", ".zd-vi-left, .zd-vi-right"));
 
     const main_domain = psl.parse(window.location.host);
     this.main_domain = "https://" + main_domain.domain;
@@ -2927,9 +2962,22 @@ export default {
 #general-block-list.tab-pane .zd-vi-row {
   display: flex;
   gap: 16px;
-  /* Both cards as tall as the taller one (white space at the bottom of the shorter) */
-  align-items: stretch;
+  /* Each card is as tall as its own content (no empty space in the shorter one) */
+  align-items: flex-start;
   margin-bottom: 0.85rem;
+
+  /* The shorter card stays in view while the taller one scrolls, then the page goes on.
+     --zd-sticky-top: see mixins/stickyCards.js */
+  > .zd-vi-left,
+  > .zd-vi-right {
+    position: sticky;
+    top: var(--zd-sticky-top, 8px);
+    z-index: 2;
+  }
+
+  > .zd-vi-right {
+    z-index: 3;
+  }
 
   > .zd-vi-left {
     flex: 1.7 1 640px;
@@ -2972,6 +3020,12 @@ export default {
     > .zd-vi-right {
       flex: none;
       width: 100%;
+    }
+
+    /* Cards are one below the other here: normal scroll */
+    > .zd-vi-left,
+    > .zd-vi-right {
+      position: static;
     }
   }
 }
@@ -3711,6 +3765,10 @@ export default {
     grid-template-columns: 1fr 1fr;
     gap: 12px 16px;
     margin-top: 14px;
+  }
+  /* A field on its own row uses the full width */
+  .zd-pf-block--full {
+    grid-column: 1 / -1;
   }
   .zd-pf-head {
     cursor: pointer;

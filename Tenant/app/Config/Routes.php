@@ -106,6 +106,7 @@ $client_routes->group('api', function ($client_routes) {
         $client_routes->get('inventory/(:alphanum)/notes/delete/(:alphanum)', 'InventoryController::deleteNote/$1/$2');
 
         $client_routes->get('inventory/(:alphanum)/deals', 'InventoryController::getInventoryDeals/$1');
+        $client_routes->get('audit-logs/inventory/main_entity/(:num)', 'AuditLogController::inventory/$1');
 
 
         /** Vehicle Description Template Module */

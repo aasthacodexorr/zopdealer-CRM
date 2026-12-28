@@ -117,7 +117,7 @@ abstract class CRUDWithAdvanceRepository extends AdvanceRepository implements CR
         } else {
 
             $insert_id = $this->model->insertID;
-            $this->addLogOnCreateOrDelete($insert_id);
+            $this->addLogOnCreateOrDelete($insert_id, 'created', $data['inventory_id'] ?? null);
             return [
                 'success' => $this->createSuccessMessage,
                 $this->id_field => $insert_id,
@@ -218,14 +218,15 @@ abstract class CRUDWithAdvanceRepository extends AdvanceRepository implements CR
                 $id,
                 $action,
                 $payload,
-                $this->audit_sub_module
+                $this->audit_sub_module,
+                $updated_data['inventory_id'] ?? null
             );
 
             $this->sendToOutbox($audit_log);
         }
     }
 
-    protected function addLogOnCreateOrDelete($id, $log_action = "created"): void
+    protected function addLogOnCreateOrDelete($id, $log_action = "created", $main_entity_id = null): void
     {
 
         if (!$this->hasAuditConfiguration()) {
@@ -244,7 +245,8 @@ abstract class CRUDWithAdvanceRepository extends AdvanceRepository implements CR
             $id,
             $action,
             [],
-            $this->audit_sub_module
+            $this->audit_sub_module,
+            $main_entity_id
         );
 
         $this->sendToOutbox($audit_log);
