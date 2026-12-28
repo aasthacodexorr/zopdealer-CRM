@@ -119,6 +119,7 @@ class InventoryModel extends ExactSearchableModel
         'payment_frequency',
         'location',
         'vehicle_description',
+        'popular_features',
         'custom_features',
         'technical_specification',
         'generic_equipment',

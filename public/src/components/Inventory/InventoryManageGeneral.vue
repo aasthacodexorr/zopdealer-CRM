@@ -928,518 +928,17 @@
       :coverages="warranty_coverages"
     ></inventory-manage-warranty>
     <!-- form layout section start -->
-    <section id="options">
-      <div class="row match-height">
-        <div class="col-md-12 col-12">
-          <div class="card shadow-none mb-0">
-            <div
-              class="card-header border-line-bottom-title d-flex align-items-center justify-content-between flex-wrap"
-              :class="{ 'zd-no-divider': !hasFeatureContent }"
-            >
-              <h4 class="card-title mb-0">
-                Features
-              </h4>
-              <div class="zd-features-actions">
-                <button
-                  class="btn btn-icon btn-primary zd-cf-add"
-                  @click="custom_feature_count += 1"
-                  type="button"
-                  data-repeater-create=""
-                >
-                  <i class="bx bx-plus"></i>Add New Custom Feature
-                </button>
-                <button
-                  class="btn btn-secondary"
-                  type="button"
-                  @click="populateDefaultOptions"
-                >
-                  Populate Vehicle Options
-                </button>
-              </div>
-            </div>
-            <div class="card-content" v-show="hasFeatureContent">
-              <div class="card-body">
-                <div class="form-body">
-                  <input
-                    type="hidden"
-                    name="features"
-                    value=""
-                    style="display: none"
-                  />
-                  <!-- Standard Collapsable Section : OPEN -->
-                  <div
-                    id="features-data"
-                    v-if="form.vin_company == '1' || form.vin_company == '2'"
-                    class="collapsible collapse-icon accordion-icon-rotate"
-                  >
-                    <div class="card collapse-header">
-                      <div
-                        id="headingCollapse5"
-                        data-toggle="collapse"
-                        role="button"
-                        data-target="#collapse5"
-                        aria-expanded="true"
-                        aria-controls="collapse5"
-                        class="card-header"
-                      >
-                        <span class="collapse-title"
-                          ><i class="bx bx-chalkboard align-middle"></i>
-                          <span class="align-middle">Standard</span></span
-                        >
-                      </div>
-                      <div
-                        id="collapse5"
-                        role="tabpanel"
-                        aria-labelledby="headingCollapse5"
-                        class="collapse"
-                        style=""
-                      >
-                        <div class="card-content">
-                          <div id="v-standard" class="card-body">
-                            <ul class="list-unstyled mb-0 feactures-check">
-                              <template v-for="(value, key) in this.standard" :key="key">
-                                <li
-                                  class="card-header border-line-bottom-title mr-2 mb-1"
-                                  style="
-                                    width: 100%;
-                                    border-right: 0;
-                                    border-left: 0;
-                                    border-top: 0;
-                                  "
-                                >
-                                  {{ key }}
-                                </li>
-                                <li
-                                  class="d-inline-block mr-2"
-                                  v-for="(nested_value, nested_key) in value"
-                                  :key="nested_key"
-                                >
-                                  <div class="checkbox checkbox-success">
-                                    <input
-                                      type="checkbox"
-                                      :id="nested_key"
-                                      class="checkbox-input"
-                                      v-model="standard[key][nested_key]"
-                                      :true-value="'1'"
-                                      :false-value="'0'"
-                                    />
-                                    <label :for="nested_key">{{
-                                      nested_key
-                                    }}</label>
-                                  </div>
-                                </li>
-                              </template>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Standard Collapsable Section : OPEN -->
-
-                  <!-- Generic Equipments Collapsable Section : OPEN -->
-                  <div
-                    v-if="form.vin_company == '1'"
-                    id="features-generic"
-                    class="collapsible collapse-icon accordion-icon-rotate"
-                  >
-                    <div class="card collapse-header">
-                      <div
-                        id="headingCollapseGeneric"
-                        data-toggle="collapse"
-                        role="button"
-                        data-target="#genericEquipment"
-                        aria-expanded="true"
-                        aria-controls="genericEquipment"
-                        class="card-header"
-                      >
-                        <span class="collapse-title"
-                          ><i class="bx bx-chalkboard align-middle"></i>
-                          <span class="align-middle">Generic Equipments</span>
-                        </span>
-                      </div>
-
-                      <!-- generic equipment open-->
-                      <div
-                        id="genericEquipment"
-                        role="tabpanel"
-                        aria-labelledby="headingCollapseGeneric"
-                        class="collapse"
-                        style=""
-                      >
-                        <div class="card-content">
-                          <div id="v-standard" class="card-body">
-                            <ul class="list-unstyled mb-0">
-                              <template
-                                v-for="(value, header) in this
-                                  .generic_equipment"
-                                :key="header"
-                              >
-                                <li
-                                  class="card-header border-line-bottom-title mr-2 mb-1"
-                                  style="
-                                    width: 100%;
-                                    border-right: 0;
-                                    border-left: 0;
-                                    border-top: 0;
-                                  "
-                                >
-                                  {{ header }}
-                                </li>
-                                <li
-                                  v-for="(nested_value, nested_key) in value"
-                                  :key="nested_key"
-                                  class="d-inline-block mr-2"
-                                >
-                                  <div class="card">
-                                    <div
-                                      class="card-header"
-                                      style="padding: 0.5em"
-                                    >
-                                      {{ nested_key }}
-                                    </div>
-                                    <ul class="list-group list-group-flush">
-                                      <li
-                                        class="list-group-item"
-                                        v-for="(attribute_value,
-                                        attribute_key) in nested_value"
-                                        :key="attribute_key"
-                                      >
-                                        <div class="checkbox checkbox-success">
-                                          <input
-                                            type="checkbox"
-                                            :id="attribute_key"
-                                            class="checkbox-input"
-                                            v-model="
-                                              generic_equipment[header][
-                                                nested_key
-                                              ][attribute_key]
-                                            "
-                                            :true-value="'1'"
-                                            :false-value="'0'"
-                                          />
-                                          <label :for="attribute_key">{{
-                                            attribute_key
-                                          }}</label>
-                                        </div>
-                                      </li>
-                                    </ul>
-                                  </div>
-                                </li>
-                              </template>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- generic equipment end-->
-                    </div>
-                  </div>
-                  <!-- Generic Equipments Collapsable Section : CLOSE -->
-
-                  <!-- Technical Specifications Collapsable Section : OPEN -->
-                  <div
-                    v-if="form.vin_company == '1'"
-                    id="technical_specifications_1_collapsable"
-                    class="collapsible collapse-icon accordion-icon-rotate"
-                  >
-                    <div class="card collapse-header">
-                      <div
-                        id="technical_specifications_1_header"
-                        data-toggle="collapse"
-                        role="button"
-                        data-target="#technical_specifications_1_data"
-                        aria-expanded="true"
-                        aria-controls="technical_specifications_1_data"
-                        class="card-header"
-                      >
-                        <span class="collapse-title"
-                          ><i class="bx bx-chalkboard align-middle"></i>
-                          <span class="align-middle"
-                            >Techincal Specifications</span
-                          >
-                        </span>
-                      </div>
-
-                      <!-- Technical Specifications open-->
-                      <div
-                        id="technical_specifications_1_data"
-                        role="tabpanel"
-                        aria-labelledby="technical_specifications_1_data"
-                        class="collapse"
-                        style=""
-                      >
-                        <div class="card-content">
-                          <div id="v-standard" class="card-body">
-                            <ul class="list-unstyled mb-0">
-                              <template
-                                v-for="(value, header) in this
-                                  .technical_specification"
-                                :key="header"
-                              >
-                                <li
-                                  class="card-header border-line-bottom-title mr-2 mb-1"
-                                  style="
-                                    width: 100%;
-                                    border-right: 0;
-                                    border-left: 0;
-                                    border-top: 0;
-                                  "
-                                >
-                                  {{ header }}
-                                </li>
-                                <li
-                                  v-for="(nested_value, nested_key) in value"
-                                  :key="nested_key"
-                                  class="d-inline-block mr-2"
-                                >
-                                  <div class="card">
-                                    <div
-                                      class="card-header"
-                                      style="padding: 0.5em"
-                                    >
-                                      {{ nested_key }}
-                                    </div>
-                                    <ul class="list-group list-group-flush">
-                                      <template
-                                        v-for="(attribute_value,
-                                        attribute_key) in nested_value"
-                                      >
-                                        <li
-                                          class="list-group-item"
-                                          v-if="
-                                            showAttributeInFeatures(
-                                              attribute_value[0],
-                                            )
-                                          "
-                                          :key="attribute_key"
-                                        >
-                                          <div>
-                                            <div>
-                                              <label :for="attribute_key">{{
-                                                attribute_key
-                                              }}</label>
-                                            </div>
-                                            <div>
-                                              <input
-                                                type="input"
-                                                :id="attribute_key"
-                                                v-model="
-                                                  technical_specification[
-                                                    header
-                                                  ][nested_key][
-                                                    attribute_key
-                                                  ][0]
-                                                "
-                                              />
-                                            </div>
-                                          </div>
-                                        </li>
-                                      </template>
-                                    </ul>
-                                  </div>
-                                </li>
-                              </template>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- Technical Specifications end-->
-                    </div>
-                  </div>
-                  <!-- Technical Specifications Section : CLOSE -->
-
-                  <!-- Technical Specifications Section : OPEN -->
-                  <div
-                    v-if="form.vin_company == '2'"
-                    id="technical_specifications_2"
-                    class="collapsible collapse-icon accordion-icon-rotate"
-                  >
-                    <div class="card collapse-header">
-                      <div
-                        id="technical_specifications_2"
-                        data-toggle="collapse"
-                        role="button"
-                        data-target="#tehnical_specifications_2"
-                        aria-expanded="true"
-                        aria-controls="tehnical_specifications_2"
-                        class="card-header"
-                      >
-                        <span class="collapse-title"
-                          ><i class="bx bx-chalkboard align-middle"></i>
-                          <span class="align-middle"
-                            >Technical Specifications</span
-                          ></span
-                        >
-                      </div>
-                      <div
-                        id="tehnical_specifications_2"
-                        role="tabpanel"
-                        aria-labelledby="technical_specifications_2"
-                        class="collapse"
-                        style=""
-                      >
-                        <div class="card-content">
-                          <div id="v-standard" class="card-body">
-                            <ul class="list-unstyled mb-0 feactures-check">
-                              <template
-                                v-for="(value, key) in this
-                                  .technical_specification"
-                                :key="key"
-                              >
-                                <li
-                                  class="card-header border-line-bottom-title mr-2 mb-1"
-                                  style="
-                                    width: 100%;
-                                    border-right: 0;
-                                    border-left: 0;
-                                    border-top: 0;
-                                  "
-                                >
-                                  {{ key }}
-                                </li>
-                                <li
-                                  class="d-inline-block mr-2"
-                                  v-for="(nested_value, nested_key) in value"
-                                  :key="nested_key"
-                                >
-                                  <div>
-                                    <label :for="nested_key">{{
-                                      nested_key
-                                    }}</label>
-                                  </div>
-                                  <div>
-                                    <input
-                                      type="text"
-                                      :id="nested_key"
-                                      v-model="
-                                        technical_specification[key][nested_key]
-                                      "
-                                    />
-                                  </div>
-                                </li>
-                              </template>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Technical Specifications Section : OPEN -->
-
-                  <!-- Standard Collapsable Section : OPEN -->
-                  <div
-                    v-if="
-                      form.vin_company == '2' ||
-                        Object.keys(optional).length !== 0
-                    "
-                    id="optional_data_collapsible"
-                    class="collapsible collapse-icon accordion-icon-rotate"
-                  >
-                    <div class="card collapse-header">
-                      <div
-                        id="optional_header"
-                        data-toggle="collapse"
-                        role="button"
-                        data-target="#optional_data"
-                        aria-expanded="true"
-                        aria-controls="optional_data"
-                        class="card-header"
-                      >
-                        <span class="collapse-title"
-                          ><i class="bx bx-chalkboard align-middle"></i>
-                          <span class="align-middle"
-                            >Vehicle Options</span
-                          ></span
-                        >
-                      </div>
-                      <div
-                        id="optional_data"
-                        role="tabpanel"
-                        aria-labelledby="optional_data"
-                        class="collapse"
-                        style=""
-                      >
-                        <div class="card-content">
-                          <div id="v-standard" class="card-body">
-                            <ul class="list-unstyled mb-0 feactures-check">
-                              <template v-for="(value, key) in this.optional" :key="key">
-                                <li
-                                  class="card-header border-line-bottom-title mr-2 mb-1"
-                                  style="
-                                    width: 100%;
-                                    border-right: 0;
-                                    border-left: 0;
-                                    border-top: 0;
-                                  "
-                                >
-                                  {{ key }}
-                                </li>
-                                <li
-                                  class="d-inline-block mr-2"
-                                  v-for="(nested_value, nested_key) in value"
-                                  :key="'optional_' + nested_key"
-                                >
-                                  <div class="checkbox checkbox-success">
-                                    <input
-                                      type="checkbox"
-                                      :id="'optional_' + nested_key"
-                                      class="checkbox-input"
-                                      v-model="optional[key][nested_key]"
-                                      :true-value="'1'"
-                                      :false-value="'0'"
-                                    />
-                                    <label :for="'optional_' + nested_key">{{
-                                      nested_key
-                                    }}</label>
-                                  </div>
-                                </li>
-                              </template>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Standard Collapsable Section : OPEN -->
-
-                  <!-- Custom Feature Collapsable Section : OPEN -->
-                  <div class="zd-cf" v-if="custom_feature_count > 0">
-                    <div class="zd-cf-grid" data-repeater-list="custom">
-                      <div
-                        class="zd-cf-item"
-                        data-repeater-item="features"
-                        v-for="n in this.custom_feature_count"
-                        :key="n"
-                      >
-                        <input
-                          type="text"
-                          class="form-control"
-                          v-model="form.custom_features[n - 1]"
-                          name="custom[0][features]"
-                        />
-                        <button
-                          class="btn btn-danger zd-cf-remove"
-                          @click="
-                            form.custom_features.splice(n - 1, 1);
-                            custom_feature_count -= 1;
-                          "
-                          data-repeater-delete=""
-                          type="button"
-                          title="Remove feature"
-                        >
-                          <i class="bx bx-x"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Custom Feature Collapsable Section : CLOSE -->
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Features: popular, vehicle options and custom features (InventoryManageFeatures.vue) -->
+    <inventory-manage-features
+      :form="form"
+      :popular="popular_feature_list"
+      :standard="standard"
+      :generic_equipment="generic_equipment"
+      :technical_specification="technical_specification"
+      :optional="optional"
+      :default_optional="default_optional"
+      @populate="optional = $event"
+    ></inventory-manage-features>
     <!-- // form layout section end -->
     <!-- Syndication  form layout section start -->
     <section id="dropzone-examples">
@@ -1661,6 +1160,7 @@ import Toast from "../../library/Toast";
 import TextEditor from "../WebComponents/TextEditor";
 import VINDecoder from "../WebComponents/VINDecoder";
 import { mapGetters, mapActions } from "vuex";
+import InventoryManageFeatures from "./InventoryManageFeatures.vue";
 import InventoryManageWarranty from "./InventoryManageWarranty.vue";
 import InventoryVehicleDescriptionTemplateCTA from "./InventoryVehicleDescriptionTemplateCTA.vue";
 import InventoryVehicleDescriptionTemplate from "./InventoryVehicleDescriptionTemplate.vue";
@@ -1694,6 +1194,7 @@ export default {
     VueSlider,
     DatePicker,
     TextEditor,
+    InventoryManageFeatures,
     InventoryManageWarranty,
     InventoryVehicleDescriptionTemplateCTA,
     InventoryVehicleDescriptionTemplate,
@@ -1761,7 +1262,8 @@ export default {
         "Engine, transmission, & drivetrain",
         "High-voltage battery",
       ],
-      custom_feature_count: 0,
+      // Popular Features choices from Settings: [{ icon, label, value }]
+      popular_feature_list: [],
       form: {
         vin_company: "",
         vin: "",
@@ -1814,6 +1316,7 @@ export default {
         payment_frequency: "",
         location: "",
         vehicle_description: "",
+        popular_features: [],
         custom_features: [],
         syndication: [],
         kijiji_category: "",
@@ -1826,14 +1329,9 @@ export default {
     };
   },
   computed: {
-    /** false when the Features card has nothing to list yet (no vehicle option lists, no custom features) */
-    hasFeatureContent() {
-      return (
-        this.form.vin_company == "1" ||
-        this.form.vin_company == "2" ||
-        Object.keys(this.optional || {}).length !== 0 ||
-        this.custom_feature_count > 0
-      );
+    // Custom features without the rows still left empty (this is what gets saved)
+    filledCustomFeatures() {
+      return (this.form.custom_features || []).filter((feature) => String(feature || "").trim() !== "");
     },
     termOptions() {
       const base = [12, 24, 36, 48, 60, 72, 84, 96];
@@ -1844,7 +1342,7 @@ export default {
     // Everything the General Save sends (form + features), as text, to spot unsaved changes
     generalStateText() {
       return JSON.stringify({
-        form: this.form,
+        form: { ...this.form, custom_features: this.filledCustomFeatures },
         technical_specification: this.technical_specification,
         generic_equipment: this.generic_equipment,
         standard: this.standard,
@@ -2012,20 +1510,6 @@ export default {
     markGeneralSaved() {
       this.general_snapshot = this.generalStateText;
       Event.fire("inventory_general_dirty", false);
-    },
-    populateDefaultOptions() {
-      this.optional = this.default_optional;
-    },
-    showAttributeInFeatures(value) {
-      if (typeof value === "undefined") {
-        return false;
-      }
-
-      if (value.search("TBD") == -1 && value != "") {
-        return true;
-      }
-
-      return false;
     },
     getYears() {
       axios.get("/json/year.json").then(({ data }) => (this.years = data));
@@ -2306,6 +1790,9 @@ export default {
               if (this.$helpers.isValidJsonString(element.value)) {
                 this.default_optional = JSON.parse(element.value);
               }
+            } else if (element.key == "vehicle_default_popular_tags") {
+              const list = this.$helpers.isValidJsonString(element.value) ? JSON.parse(element.value) : [];
+              this.popular_feature_list = Array.isArray(list) ? list : [];
             } else if (element.key == "all_kijijinpv_categories") {
               if (this.$helpers.isValidJsonString(element.value)) {
                 this.all_kijijinpv_categories = JSON.parse(element.value);
@@ -2473,9 +1960,14 @@ export default {
         this.form.internal_tags = Array.isArray(parsedInternalTags) ? parsedInternalTags : [];
 
         if (this.$helpers.isValidJsonString(data.custom_features)) {
-          this.form.custom_features = JSON.parse(data.custom_features);
-          this.custom_feature_count = this.form.custom_features.length;
+          const custom_features = JSON.parse(data.custom_features);
+          this.form.custom_features = Array.isArray(custom_features) ? custom_features : [];
         }
+
+        const popular_features = this.$helpers.isValidJsonString(data.popular_features)
+          ? JSON.parse(data.popular_features)
+          : [];
+        this.form.popular_features = Array.isArray(popular_features) ? popular_features : [];
 
         if (this.$helpers.isValidJsonString(data.technical_specification)) {
           this.technical_specification = JSON.parse(
@@ -2576,6 +2068,7 @@ export default {
       for (const key in this.form) {
         if (
           this.form.hasOwnProperty(key) &&
+          key != "popular_features" &&
           key != "custom_features" &&
           key != "syndication" &&
           key != "vehicle_tags" &&
@@ -2617,14 +2110,9 @@ export default {
         ),
       );
 
-      if (Array.isArray(this.form["custom_features"])) {
-        formData.append(
-          "custom_features",
-          JSON.stringify(this.form["custom_features"]),
-        );
-      } else {
-        formData.append("custom_features", "[]");
-      }
+      // Features: popular ones by name (as listed in Settings), custom ones without empty rows
+      formData.append("popular_features", JSON.stringify(this.form.popular_features));
+      formData.append("custom_features", JSON.stringify(this.filledCustomFeatures));
 
       if (Array.isArray(this.form["syndication"])) {
         formData.append(
@@ -4306,78 +3794,6 @@ export default {
 
   .checkbox {
     min-height: 30px !important;
-  }
-}
-
-/* Features card with nothing below it: no divider line under the header */
-#general-block-list #options .card-header.zd-no-divider {
-  border-bottom: 0 !important;
-}
-
-/* ---------- Features header: Add New Custom Feature + Populate Vehicle Options together on the right ---------- */
-#general-block-list .zd-features-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 38px;
-    white-space: nowrap;
-  }
-
-  .zd-cf-add i {
-    font-size: 19.18px;
-    position: static;
-    top: 0;
-  }
-}
-
-/* ---------- Custom features: full width, 2 per line ---------- */
-#general-block-list .zd-cf {
-  margin-bottom: 0.55rem;
-
-  .zd-cf-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 24px;
-  }
-
-  .zd-cf-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-
-    .form-control {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-  }
-
-  .zd-cf-remove {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    i {
-      font-size: 19.18px;
-      position: static;
-      top: 0;
-    }
-  }
-
-  @media (max-width: 575.98px) {
-    .zd-cf-grid {
-      grid-template-columns: 1fr;
-    }
   }
 }
 
