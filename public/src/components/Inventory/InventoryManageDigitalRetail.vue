@@ -48,6 +48,12 @@
                 </button>
               </div>
 
+              <inventory-tab-empty
+                v-if="!getFinanceTermsCount"
+                icon="bx-calculator"
+                title="No finance terms yet"
+                text="Use Add Another Term to add the first one."
+              />
               <div class="eq-terms" data-repeater-list="contact">
                 <!-- start Loop for vehicle tags -->
                 <div
@@ -150,8 +156,10 @@
 </template>
 <script>
 import Toast from "../../library/Toast";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 
 export default {
+  components: { InventoryTabEmpty },
   name: "InventoryManageDigitalRetail",
   data() {
     return {

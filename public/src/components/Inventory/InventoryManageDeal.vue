@@ -6,7 +6,17 @@
     role="tabpanel"
   >
     <section id="customer-deals" class="dl-page">
-      <div class="dl-card">
+      <!-- No deals (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="!deals.length"
+        :loading="deals_loading"
+        :failed="deals_failed"
+        icon="bx-briefcase-alt-2"
+        title="No deals yet"
+        text="Deals created for this vehicle will show here."
+        @retry="getAllInventoryDeals($route.params.id)"
+      />
+      <div class="dl-card" v-else>
         <div class="table-responsive">
           <table class="table dl-table">
             <thead>
@@ -74,12 +84,16 @@
   </div>
 </template>
   <script>
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 const moment = require("moment");
 export default {
   name: "InventoryManageDeal",
+  components: { InventoryTabEmpty },
   data() {
     return {
       deals: [],
+      deals_loading: false,
+      deals_failed: false,
     };
   },
   computed: {
@@ -156,6 +170,8 @@ export default {
     },
     getAllInventoryDeals(inventory_id) {
       const vm = this;
+      this.deals_loading = true;
+      this.deals_failed = false;
       axios({
         method: "get",
         url:
@@ -172,7 +188,11 @@ export default {
           Event.fire("deal_count", this.deals.length);
         })
         .catch(({ response }) => {
+          this.deals_failed = true;
           console.log(response);
+        })
+        .finally(() => {
+          this.deals_loading = false;
         });
     },
   },

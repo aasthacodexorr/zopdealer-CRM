@@ -31,33 +31,29 @@
         </div>
 
         <div v-else class="tl-body">
-          <template v-for="day in days" :key="day.date">
-            <h5 class="tl-day">{{ day.date }}</h5>
-            <div class="tl-item" v-for="log in day.logs" :key="log.id">
-              <span class="tl-dot" :class="{ 'tl-dot--admin': log.isAdmin }">
-                <i class="bx" :class="log.isAdmin ? 'bx-shield' : 'bx-user'"></i>
-              </span>
-              <div class="tl-box">
-                <div class="tl-box-head">
-                  <span class="tl-name">{{ log.name }}</span>
-                  <span v-if="log.email" class="tl-email">{{ log.email }}</span>
-                  <span class="tl-action" :title="log.action">{{ log.actionLabel }}</span>
-                  <span class="tl-time">{{ log.time }}</span>
-                </div>
+          <!-- One update: icon | who did what, date and time below it, then the changed fields (if any) -->
+          <div class="tl-item" v-for="log in entries" :key="log.id">
+            <span class="tl-dot" :class="`tl-dot--${log.type}`"><i class="bx" :class="log.icon"></i></span>
+            <div class="tl-box">
+              <p class="tl-title" :title="log.action">
+                <strong>{{ log.name }}</strong> {{ log.sentence }}
+              </p>
+              <p class="tl-when">
+                <span><i class="bx bx-calendar"></i>{{ log.date }}</span>
+                <span><i class="bx bx-time-five"></i>{{ log.time }}</span>
+                <span v-if="log.email" class="tl-email"><i class="bx bx-envelope"></i>{{ log.email }}</span>
+              </p>
 
-                <div v-if="log.changes.length" class="tl-changes">
-                  <div class="tl-change" v-for="change in visibleChanges(log)" :key="change.field">
-                    <span class="tl-field">{{ change.label }}</span>
-                    <span class="tl-values">
-                      <span v-if="!change.old.length" class="tl-chip tl-chip--empty">Empty</span>
-                      <span v-for="(value, i) in change.old" :key="'o' + i" class="tl-chip tl-chip--old">{{ value }}</span>
-                    </span>
+              <div v-if="log.changes.length" class="tl-changes">
+                <div class="tl-change" v-for="change in visibleChanges(log)" :key="change.field">
+                  <span class="tl-field">{{ change.label }}</span>
+                  <span class="tl-values">
+                    <span v-if="!change.old.length" class="tl-chip tl-chip--empty">Empty</span>
+                    <span v-for="(value, i) in change.old" :key="'o' + i" class="tl-chip tl-chip--old">{{ value }}</span>
                     <i class="bx bx-right-arrow-alt tl-arrow" aria-label="changed to"></i>
-                    <span class="tl-values">
-                      <span v-if="!change.new.length" class="tl-chip tl-chip--empty">Empty</span>
-                      <span v-for="(value, i) in change.new" :key="'n' + i" class="tl-chip tl-chip--new">{{ value }}</span>
-                    </span>
-                  </div>
+                    <span v-if="!change.new.length" class="tl-chip tl-chip--empty">Empty</span>
+                    <span v-for="(value, i) in change.new" :key="'n' + i" class="tl-chip tl-chip--new">{{ value }}</span>
+                  </span>
                 </div>
                 <button
                   v-if="log.changes.length > shortCount"
@@ -69,7 +65,7 @@
                 </button>
               </div>
             </div>
-          </template>
+          </div>
 
           <div v-if="nextPage" class="tl-more">
             <button type="button" class="tl-more-btn" :disabled="loading" @click="load(nextPage)">
@@ -116,16 +112,9 @@ export default {
     };
   },
   computed: {
-    // Newest first, grouped by day (dealer's time zone)
-    days() {
-      const days = [];
-      this.logs.forEach((raw) => {
-        const log = this.readLog(raw);
-        const last = days[days.length - 1];
-        if (last && last.date === log.date) last.logs.push(log);
-        else days.push({ date: log.date, logs: [log] });
-      });
-      return days;
+    // Newest first, as the server sends them
+    entries() {
+      return this.logs.map((raw) => this.readLog(raw));
     },
   },
   watch: {
@@ -180,30 +169,42 @@ export default {
         : (this.allUsers || []).find((u) => (raw.user_uid && u.user_id == raw.user_uid) || (email && u.email === email));
       const userName = user ? String(user.name || "").trim() : "";
       const name = isAdmin ? "Admin" : userName || email || this.humanize(raw.actor_type || "system");
+      const changes = Object.entries(raw.changes || {}).map(([field, change]) => ({
+        field,
+        label: this.humanize(field),
+        old: this.readValue(field, change && change.old),
+        new: this.readValue(field, change && change.new),
+      })).filter((change) => change.old.length || change.new.length); // blank saved as blank is not a change
+      const verb = String(raw.action || "").split(".").pop();
+      const type = ["created", "updated", "deleted"].includes(verb) ? verb : "other";
       return {
         id: raw._id,
-        isAdmin,
         name,
         email: email === name ? "" : email,
         action: raw.action,
-        actionLabel: this.actionLabel(raw.action),
+        type,
+        icon: { created: "bx-plus", updated: "bx-pencil", deleted: "bx-trash", other: "bx-history" }[type],
+        sentence: this.sentence(raw.action, type, changes),
         date: this.$helpers.changeUTCtoLocalDate(raw.created_at, "MMM D, YYYY", this.time_zone),
         time: this.$helpers.changeUTCtoLocalDate(raw.created_at, "hh:mm A", this.time_zone),
-        changes: Object.entries(raw.changes || {}).map(([field, change]) => ({
-          field,
-          label: this.humanize(field),
-          old: this.readValue(field, change && change.old),
-          new: this.readValue(field, change && change.new),
-        })).filter((change) => change.old.length || change.new.length), // blank saved as blank is not a change
+        changes,
       };
     },
-    // "inventory.bulk.updated" -> "Bulk updated", "inventory.inventory_cost.created" -> "Expense created"
-    actionLabel(action) {
+    // What was done, in words: "inventory.created" -> "added this vehicle",
+    // "inventory.inventory_cost.deleted" -> "deleted an expense", one changed field -> "updated Popular Features"
+    sentence(action, type, changes) {
       const parts = String(action || "").split(".").slice(1);
-      const names = { inventory_cost: "expense", inventory_purchase: "purchase" };
-      const label = parts.map((part) => names[part] || part.replace(/_/g, " ")).join(" ");
-      if (!label) return "Updated";
-      return label.charAt(0).toUpperCase() + label.slice(1);
+      if (type === "other") return parts.length ? `– ${parts.join(" ").replace(/_/g, " ")}` : "updated this vehicle";
+      const names = { inventory_cost: "an expense", inventory_purchase: "purchase details" };
+      const topics = parts.slice(0, -1);
+      const bulk = topics.includes("bulk") ? " in a bulk update" : "";
+      const thing = topics.filter((topic) => topic !== "bulk")
+        .map((topic) => names[topic] || `the ${topic.replace(/_/g, " ")}`).join(" ") || "this vehicle";
+      const verb = { created: "added", updated: "updated", deleted: "deleted" }[type];
+      if (type === "updated" && changes.length && !topics.some((topic) => names[topic])) {
+        return `updated ${changes.length === 1 ? changes[0].label : changes.length + " fields"}${bulk}`;
+      }
+      return `${verb} ${thing}${bulk}`;
     },
     humanize(key) {
       return String(key)
@@ -257,34 +258,38 @@ export default {
   .tl-page { padding: 8px 20px 14px; }
   .tl-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
 
-  .tl-body { padding: 16px 16px 4px; }
-  .tl-day { margin: 0 0 12px; font-size: 13.12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: #64748b; }
+  .tl-body { padding: 20px 20px 4px; }
 
-  /* One update: icon with the vertical line | box */
-  .tl-item { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; padding-bottom: 14px; }
-  .tl-item::before { content: ""; position: absolute; left: 16px; top: 40px; bottom: 4px; width: 2px; background: #e2e8f0; border-radius: 2px; }
-  .tl-dot { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #eff6ff; color: #2563eb; font-size: 18px; }
-  .tl-dot--admin { background: #f3e8ff; color: #7e22ce; }
-  .tl-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; min-width: 0; }
+  /* One update: icon with the vertical line | text */
+  .tl-item { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+  .tl-item::before { content: ""; position: absolute; left: 17px; top: 42px; bottom: 6px; width: 2px; background: #e2e8f0; border-radius: 2px; }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #f1f5f9; color: #475569; font-size: 18px; }
+  .tl-dot--created { background: #f0fdf4; color: #15803d; }
+  .tl-dot--updated { background: #eff6ff; color: #2563eb; }
+  .tl-dot--deleted { background: #fef2f2; color: #dc2626; }
+  .tl-box { min-width: 0; }
 
-  .tl-box-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .tl-name { font-weight: 600; }
-  .tl-email { color: #64748b; font-size: 13.12px; overflow-wrap: anywhere; }
-  .tl-action { padding: 2px 10px; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font-size: 12.5px; font-weight: 600; }
-  .tl-time { margin-left: auto; color: #64748b; font-size: 13.12px; white-space: nowrap; }
+  .tl-title { margin: 0; font-size: 14.63px; line-height: 1.4; color: #334155; overflow-wrap: anywhere; }
+  .tl-title strong { font-weight: 600; color: #0f172a; }
+  .tl-when { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0; font-size: 13.12px; line-height: 1.5; color: #64748b; }
+  .tl-when span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+  .tl-when .bx { font-size: 15px; color: #94a3b8; }
+  .tl-email { overflow-wrap: anywhere; }
 
-  /* Changes: field | old | arrow | new, in line on every row */
-  .tl-changes { margin-top: 8px; }
-  .tl-change { display: grid; grid-template-columns: 190px minmax(0, 260px) 20px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid #f1f5f9; }
+  /* Changes: field | old -> new, in line on every row */
+  .tl-changes { margin-top: 10px; padding: 4px 14px; border: 1px solid #e9eef5; border-radius: 10px; background: #f8fafc; }
+  .tl-change { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; }
+  .tl-change + .tl-change { border-top: 1px solid #e9eef5; }
   .tl-field { font-weight: 500; color: #475569; }
-  .tl-values { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .tl-values { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .tl-chip { max-width: 100%; padding: 3px 10px; border-radius: 6px; font-size: 13.12px; line-height: 1.45; overflow-wrap: anywhere; }
-  .tl-chip--old { background: #fef2f2; color: #b91c1c; text-decoration: line-through; }
-  .tl-chip--new { background: #f0fdf4; color: #15803d; font-weight: 500; }
-  .tl-chip--empty { background: #f1f5f9; color: #64748b; font-style: italic; }
-  .tl-arrow { color: #64748b; font-size: 18px; }
+  .tl-chip--old { background: #fee2e2; color: #b91c1c; text-decoration: line-through; }
+  .tl-chip--new { background: #dcfce7; color: #166534; font-weight: 500; }
+  .tl-chip--empty { background: #e9eef5; color: #64748b; font-style: italic; }
+  .tl-arrow { margin: 0 2px; color: #64748b; font-size: 18px; }
 
-  .tl-link { margin-top: 6px; padding: 0; border: 0; background: none; color: #2563eb; font-size: 13.63px; font-weight: 600; cursor: pointer; }
+  .tl-link { margin: 4px 0 8px; padding: 0; border: 0; background: none; color: #2563eb; font-size: 13.63px; font-weight: 600; cursor: pointer; }
   .tl-link:hover { text-decoration: underline; }
 
   .tl-more { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 2px 0 14px; }
@@ -302,9 +307,8 @@ export default {
 
   @media (max-width: 767px) {
     .tl-page { padding: 8px 8px 14px; }
-    .tl-time { margin-left: 0; }
-    .tl-change { display: flex; flex-wrap: wrap; gap: 6px 8px; }
-    .tl-field { flex: 0 0 100%; }
+    .tl-body { padding: 16px 14px 4px; }
+    .tl-change { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   }
 }
 </style>

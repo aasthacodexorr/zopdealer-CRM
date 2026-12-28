@@ -18,8 +18,19 @@
           >
         </h5>
 
+        <!-- No report (or still loading / could not be loaded) -->
+        <inventory-tab-empty
+          v-if="vehicle_inspection_report === null"
+          :loading="report_loading"
+          :failed="report_failed"
+          icon="bx-globe"
+          title="No web inspection report"
+          text="The web inspection report has not been set up yet."
+          @retry="loadReport"
+        />
+
         <!-- Report header -->
-        <div class="wi-card wi-report">
+        <div class="wi-card wi-report" v-else>
           <div class="wi-report-top">
             <div class="wi-report-text">
               <h5 class="wi-report-title" v-if="vehicle_inspection_report !== null">
@@ -280,6 +291,7 @@ import vSelect from "vue-select";
 import DatePicker from "../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
 import { debounce } from "vue-debounce";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 
 export default {
   props: {
@@ -294,6 +306,8 @@ export default {
       vehicle_inspection_report: null,
       inventory_vehicle_inspection_id: null,
       default_vehicle_inspection_report: null,
+      report_loading: false,
+      report_failed: false,
       show_vehicle_inspection_report_notice: null,
       created_at: null,
       updated_at: null,
@@ -305,9 +319,22 @@ export default {
   },
   components: {
     "v-select": vSelect,
+    InventoryTabEmpty,
     DatePicker,
   },
   methods: {
+    async loadReport() {
+      this.report_loading = true;
+      this.report_failed = false;
+      try {
+        await this.getInventoryWebInspectionConfigurations();
+        await this.getInventoryWebInspectionData(this.$route.params.id);
+      } catch (error) {
+        this.report_failed = true;
+      } finally {
+        this.report_loading = false;
+      }
+    },
     triggerSaveWebInspectionData: debounce(function () {
       this.saveInventoryWebInspectionData();
     }, "700ms"),
@@ -488,8 +515,7 @@ export default {
     },
   },
   async created() {
-    await this.getInventoryWebInspectionConfigurations();
-    await this.getInventoryWebInspectionData(this.$route.params.id);
+    await this.loadReport();
   },
 };
 </script>

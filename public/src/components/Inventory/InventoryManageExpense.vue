@@ -24,7 +24,17 @@
         </button>
       </div>
 
-      <div class="ex-card">
+      <!-- No expenses (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="!inventory_costs.length"
+        :loading="costs_loading"
+        :failed="costs_failed"
+        icon="bx-receipt"
+        title="No expenses yet"
+        text="Use Add Expense to record repairs, parts and other costs for this vehicle."
+        @retry="getInventoryExpensesData($route.params.id)"
+      />
+      <div class="ex-card" v-else>
         <div class="table-responsive">
           <table class="table inventory_costs ex-table">
             <thead>
@@ -530,6 +540,7 @@ import vSelect from "vue-select";
 import Toast from "../../library/Toast";
 import { mapGetters, mapActions } from "vuex";
 import Doughnut from "../Charts/Doughnut";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 
 export default {
   props: {
@@ -545,6 +556,7 @@ export default {
     "v-select": vSelect,
     DatePicker,
     Doughnut,
+    InventoryTabEmpty,
   },
   data() {
     return {
@@ -571,6 +583,8 @@ export default {
       load: true,
       cost_setting_listing: [],
       inventory_costs: [],
+      costs_loading: false,
+      costs_failed: false,
       form: {
         purchase_date: "",
         name: "",
@@ -1017,6 +1031,8 @@ export default {
     },
     async getInventoryExpensesData(inventory_id) {
       const vm = this;
+      this.costs_loading = true;
+      this.costs_failed = false;
       await axios({
         method: "get",
         url:
@@ -1034,7 +1050,12 @@ export default {
         })
         .catch(({ response }) => {
           this.inventory_costs = [];
+          // The server answers 400 when the vehicle has no expenses; anything else is a real failure
+          this.costs_failed = !response || response.status !== 400;
           console.log(response);
+        })
+        .finally(() => {
+          this.costs_loading = false;
         });
     },
     async deleteExpense(id) {

@@ -159,6 +159,16 @@
             <!-- each note -->
           </ul>
         </div>
+        <!-- No notes (or still loading / could not be loaded) -->
+        <inventory-tab-empty
+          v-else
+          :loading="notes_loading"
+          :failed="notes_failed"
+          icon="bx-note"
+          title="No notes yet"
+          text="Notes added to this vehicle will show here."
+          @retry="allNotes"
+        />
         <!-- Notes feed : END -->
       </div>
     </section>
@@ -235,7 +245,9 @@
 <script>
 import Toast from "../../library/Toast";
 import noteDisplay from "../../mixins/noteDisplay";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 export default {
+  components: { InventoryTabEmpty },
   mixins: [noteDisplay],
   props: {
     id: { required: true },
@@ -260,6 +272,8 @@ export default {
         id: null,
       },
       all_notes: [],
+      notes_loading: false,
+      notes_failed: false,
     };
   },
   computed: {
@@ -413,6 +427,8 @@ export default {
         "Choose Attachment";
     },
     allNotes() {
+      this.notes_loading = true;
+      this.notes_failed = false;
       axios({
         method: "get",
         url:
@@ -424,7 +440,12 @@ export default {
         .then(({ data }) => {
           this.all_notes = data.all_notes;
         })
-        .catch((response) => {});
+        .catch((response) => {
+          this.notes_failed = true;
+        })
+        .finally(() => {
+          this.notes_loading = false;
+        });
     },
     saveNote() {
       const vm = this;

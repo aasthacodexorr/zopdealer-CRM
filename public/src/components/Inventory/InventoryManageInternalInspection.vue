@@ -18,7 +18,17 @@
         <!-- Reset and Save are in the page's Save bar at the bottom (they call the same functions) -->
       </div>
 
-      <form class="form form-horizontal webapp-form dc-form">
+      <!-- No checklist (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="!sections.length"
+        :loading="checklist_loading"
+        :failed="checklist_failed"
+        icon="bx-clipboard"
+        title="No inspection checklist"
+        text="The internal inspection checklist has not been set up yet."
+        @retry="loadChecklist"
+      />
+      <form v-else class="form form-horizontal webapp-form dc-form">
         <div
           class="dc-card"
           v-for="(section, sIndex) in sections"
@@ -149,17 +159,21 @@
 <script>
 import vSelect from "vue-select";
 import Toast from "../../library/Toast";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 
 export default {
   name: "InventoryManageInternalInspection",
   components: {
     "v-select": vSelect,
+    InventoryTabEmpty,
   },
   data() {
     return {
       errors: [],
       default_inventory_internal_inspection_template: [],
       internal_inspection_checkpoints: [],
+      checklist_loading: false,
+      checklist_failed: false,
     };
   },
   computed: {
@@ -186,6 +200,18 @@ export default {
     },
   },
   methods: {
+    async loadChecklist() {
+      this.checklist_loading = true;
+      this.checklist_failed = false;
+      try {
+        await this.getInventoryInternalInspectionConfiguration();
+        await this.getInternalInspectionChecklist(this.$route.params.id);
+      } catch (error) {
+        this.checklist_failed = true;
+      } finally {
+        this.checklist_loading = false;
+      }
+    },
     optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
     },
@@ -438,8 +464,7 @@ export default {
   async created() {
     const vm = this;
     if (vm.updateView) {
-      await vm.getInventoryInternalInspectionConfiguration();
-      await vm.getInternalInspectionChecklist(this.$route.params.id);
+      await vm.loadChecklist();
     }
   },
   mounted() {

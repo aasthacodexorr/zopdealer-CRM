@@ -17,10 +17,11 @@
         </div>
       </div>
       <!-- Loaded, but no disclosures -->
-      <div v-else-if="!disclosures.length" class="dc-empty">
-        <i class="bx bx-file-blank"></i>
-        <div class="dc-empty__title">No disclosures</div>
-      </div>
+      <inventory-tab-empty
+        v-else-if="!disclosures.length"
+        title="No disclosures"
+        text="There are no disclosure questions to show."
+      />
       <form v-else class="form webapp-form dcx" @submit.prevent>
         <!-- Top: header card + summary card -->
         <div class="dcx-top">
@@ -135,6 +136,7 @@
 import vSelect from "vue-select";
 import Toast from "../../library/Toast";
 import InventoryDisclosureTemplate from "./InventoryDisclosureTemplate.vue";
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 import InventoryDisclosureTemplateCTA from "./InventoryDisclosureTemplateCTA.vue";
 import ZdSelect from "../Common/ZdSelect.vue";
 
@@ -145,6 +147,7 @@ export default {
     "zd-select": ZdSelect,
     InventoryDisclosureTemplateCTA,
     InventoryDisclosureTemplate,
+    InventoryTabEmpty,
   },
   data() {
     return {
@@ -591,30 +594,6 @@ export default {
     &--title { width: 200px; height: 14px; }
     &--label { width: 140px; height: 12px; }
     &--box { width: 100%; height: 36px; }
-  }
-
-  .dc-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 220px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    color: #64748b;
-
-    i {
-      font-size: 35.34px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
-    &__title {
-      font-size: 16.15px;
-      font-weight: 600;
-      color: #0f172a;
-    }
   }
 }
 

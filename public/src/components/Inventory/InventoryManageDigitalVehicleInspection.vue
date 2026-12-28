@@ -1,6 +1,16 @@
 <template>
   <section id="customer-deals" class="dvi-page">
-    <div class="dvi-card">
+    <!-- No inspections (or still loading / could not be loaded) -->
+    <inventory-tab-empty
+      v-if="!digital_vehicle_inspection_listing.length"
+      :loading="dvi_loading"
+      :failed="dvi_failed"
+      icon="bx-search-alt"
+      title="No digital inspections yet"
+      text="Digital vehicle inspections done for this vehicle will show here."
+      @retry="getDigitalVehicleInspectionByStockNumber(stock_no)"
+    />
+    <div class="dvi-card" v-else>
       <div class="table-responsive">
         <table class="table dvi-table">
           <thead>
@@ -86,7 +96,10 @@
   </section>
 </template>
 <script>
+import InventoryTabEmpty from "./InventoryTabEmpty.vue";
+
 export default {
+  components: { InventoryTabEmpty },
   props: {
     allUsers: { required: true },
     app_metadata: { required: true },
@@ -97,6 +110,8 @@ export default {
   data() {
     return {
       digital_vehicle_inspection_listing: [],
+      dvi_loading: false,
+      dvi_failed: false,
     };
   },
   watch: {
@@ -122,6 +137,8 @@ export default {
       return this.$helpers.assigneeName(this.allUsers, assignee, "");
     },
     getDigitalVehicleInspectionByStockNumber(stock_no) {
+      this.dvi_loading = true;
+      this.dvi_failed = false;
       axios({
         method: "get",
         url: `${window.location.origin}/api/business/dvi?all=true&paginate=false&zm_stock_no[]=${stock_no}`,
@@ -135,7 +152,11 @@ export default {
             data.digital_vehicle_inspection_listing;
         })
         .catch(({ response }) => {
+          this.dvi_failed = true;
           console.log(response);
+        })
+        .finally(() => {
+          this.dvi_loading = false;
         });
     },
     downloadPDF(entity_id) {
