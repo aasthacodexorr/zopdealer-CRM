@@ -883,8 +883,14 @@
       <div class="row match-height">
         <div class="col-md-12 col-12">
           <div class="card shadow-none mb-0">
-            <div class="card-header border-line-bottom-title">
-              <h4 class="card-title">Vehicle Description</h4>
+            <div class="card-header border-line-bottom-title d-flex align-items-center justify-content-between flex-wrap">
+              <h4 class="card-title mb-0">Vehicle Description</h4>
+              <div class="zd-desc-actions">
+                <inventory-vehicle-description-template-c-t-a class="zd-desc-template" />
+                <inventory-vehicle-description-re-writer-c-t-a
+                  v-show="form.vehicle_description"
+                />
+              </div>
             </div>
             <div class="card-content">
               <div class="card-body">
@@ -904,12 +910,6 @@
                           :editor_style="'min-height:10em;'"
                         >
                         </text-editor>
-                      </div>
-                      <div class="col-md-12 text-right">
-                        <inventory-vehicle-description-re-writer-c-t-a
-                          v-show="form.vehicle_description"
-                        />
-                        <inventory-vehicle-description-template-c-t-a />
                       </div>
                     </div>
                   </div>
@@ -2395,6 +2395,27 @@ export default {
 #text-editor-settings-1 .ql-picker-options,
 #text-editor-1 .ql-picker-options {
   max-height: 350px;
+}
+
+/* ---------- Vehicle Description: header buttons (the editor look is in styles/_editor.scss) ---------- */
+#general-block-list #description {
+  .zd-desc-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* Second button: light, like Populate Vehicle Options (the button is shared with Settings, so only here) */
+  .zd-desc-template {
+    border-color: var(--zd-btn-secondary-border) !important;
+    background: var(--zd-btn-secondary-bg) !important;
+    color: var(--zd-btn-secondary-color) !important;
+    &:hover {
+      background: var(--zd-btn-secondary-hover-bg) !important;
+      color: var(--zd-btn-secondary-hover-color) !important;
+    }
+  }
+  .form-group { margin-bottom: 16px !important; }
 }
 
 #general-block-list .zd-slider-row {

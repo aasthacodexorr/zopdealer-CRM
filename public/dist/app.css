@@ -1,3 +1,4 @@
+@charset "UTF-8";
 .page-loader {
   position: fixed;
   height: 100%;
@@ -198,6 +199,262 @@
 .zd-icon-btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+/* Text editor look (toolbar, menus and text) of the inventory Vehicle Description card and the
+   Vehicle Description Templates popup. Look only: the editor itself is WebComponents/TextEditor.vue. */
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) {
+  /* One rounded box around the toolbar and the text; blue while typing */
+  /* Toolbar: icon buttons in groups with a thin line between them, Placeholders on the right */
+  /* Text: normal page text; headings are smaller here only, what is saved does not change */
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .quill-editor {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .quill-editor:focus-within {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px #eff6ff;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  padding: 6px 8px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #eef2f6 !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: #fff !important;
+  font-family: var(--zd-font-family);
+  /* Heading and Placeholders: like the dropdowns of the page */
+  /* Menus */
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0 8px;
+  border-right: 1px solid #e2e8f0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:first-child {
+  padding-left: 0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:nth-last-child(-n+2) {
+  border-right: 0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:last-child {
+  margin-left: auto;
+  padding-right: 0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-color-picker,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-icon-picker {
+  float: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button {
+  padding: 6px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-icon-picker .ql-picker-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 6px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label svg,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-icon-picker .ql-picker-label svg {
+  position: static;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-stroke {
+  stroke: #475569;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-fill {
+  fill: #475569;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button:hover,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker-label:hover {
+  background: #f1f5f9;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button:focus-visible,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker-label:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 0;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button.ql-active,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
+  background: #e8f0fe;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button:hover .ql-stroke,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button.ql-active .ql-stroke,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker-label:hover .ql-stroke,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-expanded .ql-picker-label .ql-stroke {
+  stroke: #2563eb;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button:hover .ql-fill,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow button.ql-active .ql-fill,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker-label:hover .ql-fill,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-expanded .ql-picker-label .ql-fill {
+  fill: #2563eb;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder {
+  float: none;
+  height: 32px;
+  font-size: 14.13px;
+  font-weight: 500;
+  color: #334155;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-label,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-label {
+  display: flex;
+  align-items: center;
+  padding: 0 28px 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #334155;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-label svg,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-label svg {
+  right: 6px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-label:hover,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-label:hover {
+  border-color: #cbd5e1;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header {
+  width: 124px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder {
+  width: 142px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-picker-options {
+  z-index: 20;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-options {
+  min-width: 160px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-options {
+  right: 0;
+  left: auto;
+  width: 230px;
+  height: auto;
+  max-height: 300px;
+  overflow-y: auto;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-item {
+  padding: 7px 10px;
+  border-radius: 6px;
+  line-height: 1.35;
+  color: #334155;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item:hover,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-item:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item.ql-selected,
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-item.ql-selected {
+  color: #2563eb;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item::before {
+  font-weight: 600;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item[data-value="1"]::before {
+  font-size: 19px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item[data-value="2"]::before {
+  font-size: 17px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item[data-value="3"]::before {
+  font-size: 15px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-header .ql-picker-item:not([data-value])::before {
+  font-size: 14.13px;
+  font-weight: 500;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-container.ql-snow {
+  border: 0 !important;
+  border-radius: 0 0 10px 10px !important;
+  font-family: var(--zd-font-family);
+  font-size: 14.63px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor {
+  min-height: 13em;
+  padding: 16px 18px;
+  line-height: 1.6;
+  color: #1e293b;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor p, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor ol, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor ul, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor blockquote {
+  color: inherit;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor p {
+  margin-bottom: 4px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h1, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h2, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h3 {
+  margin: 10px 0 6px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: normal;
+  color: #0f172a;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h1 {
+  font-size: 21px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h2 {
+  font-size: 18px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor h3 {
+  font-size: 16px;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor a {
+  color: #2563eb;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor blockquote {
+  padding-left: 12px;
+  border-left: 3px solid #cbd5e1;
+}
+:is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor.ql-blank::before {
+  left: 18px;
+  right: 18px;
+  font-style: normal;
+  color: #94a3b8;
+}
+@media (max-width: 767.98px) {
+  :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats {
+    padding: 0 4px;
+    border-right: 0;
+  }
+  :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:first-child, :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:last-child {
+    padding: 0 4px;
+  }
+  :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-formats:last-child {
+    margin-left: 0;
+  }
+  :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-toolbar.ql-snow .ql-placeholder .ql-picker-options {
+    right: auto;
+    left: 0;
+  }
+  :is(#general-block-list #description, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal) .ql-editor {
+    padding: 14px;
+  }
 }
 
 /* ==========================================================================
@@ -1584,36 +1841,335 @@ body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inve
   font-size: 12.5px;
 }
 
-/* Templates: compact list */
+/* Templates: names on the left, the whole text of the chosen one on the right */
 #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal {
-  /* Add New Template / Show List next to the title, before the close button */
-  /* One scroll only (the modal body) */
+  /* Same font on every page that opens this popup (not .bx: those are icons) */
+  /* Add New Template / Back to Templates: before the close button */
+  /* The two sides scroll on their own, so the popup itself doesn't */
+  /* Add New Template form */
+  /* Narrower than the page: keeps the toolbar on one line */
+  /* Loading: same two sides */
+  /* Phone: names on top, text below */
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .modal-dialog {
+  max-width: 1000px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .modal-title,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__head h6,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text :is(p, h1, h2, h3, h4, li, span, strong),
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .ql-editor,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .ql-editor :is(p, h1, h2, h3, h4, li, span, strong) {
+  font-family: var(--zd-font-family) !important;
 }
 #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-head-actions {
   margin-left: auto;
   margin-right: 10px;
 }
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-list {
-  max-height: none;
-  overflow: visible;
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-head-actions .bx {
+  font-size: 18px;
 }
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__row {
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .modal-body.is-list {
+  display: flex;
+  overflow: hidden;
+  padding: 0 !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-nav {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid #eef2f6;
+  background: #f8fafc;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item {
+  flex: none;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item:hover {
+  background: #eef2f7;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item:focus {
+  outline: none;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item:focus-visible {
+  box-shadow: 0 0 0 3px #bfdbfe;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item.is-active {
+  border-color: #bfdbfe;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.07);
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item.is-active .zd-vdt-item__title {
+  color: #1d4ed8;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item__title {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 14px 12px;
-  border-bottom: 1px solid #f1f5f9;
+  gap: 6px;
+  font-size: 14.13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
 }
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__main {
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item__title > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item__title .bx {
+  flex: none;
+  font-size: 16px;
+  color: #f59e0b;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #64748b;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  min-width: 0;
 }
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton__actions {
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__head {
+  flex: none;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 56px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #eef2f6;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__head h6 {
+  margin: 0;
+  font-size: 15.64px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__fav .bx {
+  font-size: 12px !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 13.12px;
+  font-weight: 500;
+  color: #334155;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete > .zd-vdt-trash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 19px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete > .zd-vdt-trash:hover, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete > .zd-vdt-trash:focus-visible {
+  outline: none;
+  background: #fee2e2;
+  color: #b91c1c;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete .btn-danger {
+  border: 1px solid #dc2626 !important;
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__delete .btn-danger:hover {
+  background: #b91c1c !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 20px;
+  font-size: 14.13px;
+  line-height: 1.6;
+  color: #334155;
+  overflow-wrap: anywhere;
+  /* {Year}, {Make}…: filled in from the vehicle */
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text p {
+  margin: 0 0 4px;
+  color: inherit;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h1, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h2, #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h3 {
+  margin: 10px 0 6px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h1 {
+  font-size: 21px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h2 {
+  font-size: 18px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text h3 {
+  font-size: 16px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text .ql-placeholder-content {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group {
+  display: block !important;
+  margin-bottom: 16px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > label {
+  display: block;
+  margin-bottom: 6px !important;
+  padding: 0 !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control {
+  height: 36px !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14.63px;
+  color: #0f172a;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px #eff6ff;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control.is-invalid {
+  border-color: #dc2626;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control::-moz-placeholder {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .form-group > .form-control::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .quill-editor.is-invalid {
+  border-color: #dc2626;
+}
+@media (min-width: 1024px) {
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .ql-toolbar.ql-snow .ql-formats {
+    padding: 0 4px;
+  }
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row > label {
+  display: block !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  line-height: 1.35 !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #64748b;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-switch {
+  flex: none;
+  min-height: 20px;
+  margin-left: auto !important;
+  padding-left: 0;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-label {
+  width: 34px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-label::before {
+  top: 0 !important;
+  left: 0 !important;
+  width: 34px !important;
+  height: 20px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-label::after {
+  top: 2px !important;
+  left: 2px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-input:checked ~ .custom-control-label::before {
+  background: #16a34a !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-input:checked ~ .custom-control-label::after {
+  transform: translateX(14px) !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-fav-row .custom-control-input:focus-visible ~ .custom-control-label::before {
+  box-shadow: 0 0 0 3px #bfdbfe !important;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton .zd-vdt-nav {
+  gap: 22px;
+  padding: 22px 24px;
+  overflow: hidden;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton .zd-vdt-nav > div,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton .zd-vdt-view {
   gap: 10px;
+  display: flex;
+  flex-direction: column;
+}
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-skeleton .zd-vdt-view {
+  padding: 22px 20px;
 }
 #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk {
   display: block;
@@ -1632,14 +2188,6 @@ body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inve
 }
 #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--short {
   width: 60%;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--icon {
-  width: 20px;
-  height: 20px;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-sk--btn {
-  width: 72px;
-  height: 32px;
 }
 #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-empty {
   display: flex;
@@ -1665,72 +2213,38 @@ body.zd-inventory-section .swal2-popup.swal2-toast.swal2-icon-info, body.zd-inve
   margin-top: 2px;
   font-size: 13px;
 }
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table {
-  margin: 0;
-  /* Header sticks to the very top of the scroll area (pulled up by the body's 16px top padding),
-     on a solid white background so rows never show above it */
-  /* Actions: star, Select and delete on one line, same size */
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table thead th {
-  position: sticky;
-  top: -16px;
-  z-index: 2;
-  background: #ffffff !important;
-  padding: 8px 12px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.04em;
-  color: #64748b !important;
-  border-top: 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody th,
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td {
-  padding: 12px !important;
-  vertical-align: top;
-  border-top: 1px solid #f1f5f9;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody th {
-  font-size: 13px;
-  color: #64748b;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table h4 {
-  margin: 0 0 4px;
-  font-size: 15px !important;
-  font-weight: 600 !important;
-  color: #0f172a !important;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table hr {
-  margin: 6px 0 8px;
-  border-color: #f1f5f9;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div[class],
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div:not([class]) {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #475569;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div[class] p,
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table td > div:not([class]) p {
-  margin: 0 0 4px;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table .btn-link {
-  padding: 0 !important;
-  font-size: 13px !important;
-  color: #2563eb !important;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child {
-  vertical-align: middle;
-  white-space: nowrap;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child .bx {
-  font-size: 20px !important;
-  padding: 0 !important;
-  vertical-align: middle !important;
-}
-#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .table tbody td:last-child .btn {
-  margin: 0 10px;
-  vertical-align: middle;
+@media (max-width: 767.98px) {
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .modal-header .modal-title {
+    font-size: 15.64px !important;
+    line-height: 1.3;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-head-actions .btn {
+    white-space: nowrap;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .modal-header .close {
+    flex: none;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt {
+    flex-direction: column;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-nav {
+    flex: 0 0 auto;
+    max-height: 38%;
+    border-right: 0;
+    border-bottom: 1px solid #eef2f6;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-item__text {
+    -webkit-line-clamp: 1;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  #vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__head,
+#vehicleDescriptionTemplateModal#vehicleDescriptionTemplateModal .zd-vdt-view__text {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 @keyframes zd-vdt-shimmer {
