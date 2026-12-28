@@ -918,7 +918,7 @@ export default {
       const values = this.optionsFor("sub_status");
       return values.length ? values : this.getSubStatues;
     },
-    // Location: filters API "location"; until it is sent, the user can type one
+    // Location: filters API "location" (the locations used on vehicles); if it is empty the user can type one
     locations() {
       return this.optionsFor("location");
     },

@@ -285,6 +285,7 @@ class InventoryRepository extends AdvanceRepository
             ['name' => 'vehicle_type', 'type' => null],
             ['name' => 'fuel_type', 'type' => null],
             ['name' => 'drivetrain', 'type' => null],
+            ['name' => 'location', 'type' => null],
 
         ];
 
