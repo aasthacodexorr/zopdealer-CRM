@@ -133,7 +133,36 @@
                   {{ sub_status }}
                 </option>
               </select>
-              <!-- Visibility + Feature List: sits right under Sub Status -->
+              <!-- Add To Feature List: sits right under Sub Status, like Display VIN under the VIN box -->
+              <div class="checkbox zd-check zd-nolabel">
+                <input
+                  type="checkbox"
+                  class="checkbox-input"
+                  id="checkbox1"
+                  v-model="form.feature_listing"
+                  :true-value="'1'"
+                  :false-value="'0'"
+                />
+                <label for="checkbox1">Add To Feature List</label>
+              </div>
+
+              <label class="zd-l" for="vehicle_type">Vehicle Type</label>
+              <select
+                class="custom-select form-control"
+                v-model="form.vehicle_type"
+                id="vehicle_type"
+                name="vehicle_type"
+              >
+                <option value="" selected disabled>Select Vehicle Type</option>
+                <option
+                  :value="vehicle_type"
+                  v-for="vehicle_type in getVehicleTypes"
+                  :key="vehicle_type"
+                >
+                  {{ vehicle_type }}
+                </option>
+              </select>
+              <!-- Visibility: sits right under Vehicle Type -->
               <label class="zd-l zd-l--two" for="customSwitch0"
                 >Visibility<small>(Show On Website)</small></label
               >
@@ -156,38 +185,8 @@
                     ></label>
                   </div>
                 </div>
-                <div class="zd-side zd-nolabel">
-                  <div class="checkbox zd-check">
-                    <input
-                      type="checkbox"
-                      class="checkbox-input"
-                      id="checkbox1"
-                      v-model="form.feature_listing"
-                      :true-value="'1'"
-                      :false-value="'0'"
-                    />
-                    <label for="checkbox1">Add To Feature List</label>
-                  </div>
-                </div>
               </div>
 
-              <label class="zd-l" for="vehicle_type">Vehicle Type</label>
-              <select
-                class="custom-select form-control"
-                v-model="form.vehicle_type"
-                id="vehicle_type"
-                name="vehicle_type"
-              >
-                <option value="" selected disabled>Select Vehicle Type</option>
-                <option
-                  :value="vehicle_type"
-                  v-for="vehicle_type in getVehicleTypes"
-                  :key="vehicle_type"
-                >
-                  {{ vehicle_type }}
-                </option>
-              </select>
-              
               <div class="zd-vd-sep"></div>
               <label class="zd-l" for="year"
                 >Year <span class="zd-req">*</span></label
@@ -922,6 +921,12 @@
       </div>
     </section>
     <!-- // form layout section end -->
+    <!-- Manufacturer Warranty: In-Service Date + warranties (InventoryManageWarranty.vue) -->
+    <inventory-manage-warranty
+      :form="form"
+      :types="warranty_types"
+      :coverages="warranty_coverages"
+    ></inventory-manage-warranty>
     <!-- form layout section start -->
     <section id="options">
       <div class="row match-height">
@@ -1656,6 +1661,7 @@ import Toast from "../../library/Toast";
 import TextEditor from "../WebComponents/TextEditor";
 import VINDecoder from "../WebComponents/VINDecoder";
 import { mapGetters, mapActions } from "vuex";
+import InventoryManageWarranty from "./InventoryManageWarranty.vue";
 import InventoryVehicleDescriptionTemplateCTA from "./InventoryVehicleDescriptionTemplateCTA.vue";
 import InventoryVehicleDescriptionTemplate from "./InventoryVehicleDescriptionTemplate.vue";
 import InventoryVehicleDescriptionReWriterCTA from "./InventoryVehicleDescriptionReWriterCTA.vue";
@@ -1688,6 +1694,7 @@ export default {
     VueSlider,
     DatePicker,
     TextEditor,
+    InventoryManageWarranty,
     InventoryVehicleDescriptionTemplateCTA,
     InventoryVehicleDescriptionTemplate,
     InventoryVehicleDescriptionReWriterCTA,
@@ -1747,6 +1754,13 @@ export default {
       locations: [],
       syndication_companies_list: [],
       active_syndication: [],
+      // Manufacturer Warranty choices; Settings values replace these when they exist
+      warranty_types: ["Original Manufacturer Warranty", "Powertrain", "Battery"],
+      warranty_coverages: [
+        "Most factory-covered vehicle components",
+        "Engine, transmission, & drivetrain",
+        "High-voltage battery",
+      ],
       custom_feature_count: 0,
       form: {
         vin_company: "",
@@ -1754,6 +1768,7 @@ export default {
         vindisplay: "1",
         stock_no: "",
         stock_date: "",
+        in_service_date: null,
         status: "Instock",
         sub_status: "Available For Sale",
         feature_listing: "0",
@@ -1792,6 +1807,8 @@ export default {
         financing_special: "0",
         downpayment: "0",
         financing_additional_fees: "0.00",
+        show_manufacturer_warranty_details: "0",
+        manufacturer_warranty_details: [],
         interest_rate: "0",
         term: "0",
         payment_frequency: "",
@@ -2331,6 +2348,14 @@ export default {
               this.internal_tag_options = this.$helpers.isValidJsonString(element.value)
                 ? JSON.parse(element.value)
                 : [];
+            } else if (
+              element.key == "vehicle_default_warranty_types" ||
+              element.key == "vehicle_default_warranty_coverages"
+            ) {
+              const list = this.$helpers.isValidJsonString(element.value) ? JSON.parse(element.value) : [];
+              if (Array.isArray(list) && list.length) {
+                this[element.key.replace("vehicle_default_", "")] = list;
+              }
             } else if (element.key == "inventory_makes") {
               this.makes = JSON.parse(element.value);
             } else if (element.key == "inventory_body_types") {
@@ -2481,6 +2506,18 @@ export default {
           ? stock_date.format("MM/DD/YYYY")
           : moment(new Date()).format("MM/DD/YYYY");
 
+        // Manufacturer Warranty
+        const in_service_date = moment(data.in_service_date || null);
+        this.form.in_service_date = in_service_date.isValid()
+          ? in_service_date.format("MM/DD/YYYY")
+          : null;
+        this.form.show_manufacturer_warranty_details =
+          data.show_manufacturer_warranty_details == "1" ? "1" : "0";
+        const warranties = this.$helpers.isValidJsonString(data.manufacturer_warranty_details)
+          ? JSON.parse(data.manufacturer_warranty_details)
+          : [];
+        this.form.manufacturer_warranty_details = Array.isArray(warranties) ? warranties : [];
+
         let special_price_date = moment(data.special_price_date);
         this.form.special_price_date = special_price_date.isValid()
           ? special_price_date.format("MM/DD/YYYY")
@@ -2542,7 +2579,9 @@ export default {
           key != "custom_features" &&
           key != "syndication" &&
           key != "vehicle_tags" &&
-          key != "internal_tags"
+          key != "internal_tags" &&
+          key != "in_service_date" &&
+          key != "manufacturer_warranty_details"
         ) {
           formData.append(key, this.form[key]);
         }
@@ -2561,6 +2600,21 @@ export default {
       formData.append(
         "internal_tags",
         JSON.stringify(Array.isArray(this.form.internal_tags) ? this.form.internal_tags : []),
+      );
+
+      // Manufacturer Warranty: an empty date clears it; rows with nothing filled in are left out,
+      // and an unlimited warranty has no odometer limit
+      formData.append("in_service_date", this.form.in_service_date || "");
+      formData.append(
+        "manufacturer_warranty_details",
+        JSON.stringify(
+          this.form.manufacturer_warranty_details
+            .filter((w) => w.warranty_type || w.coverage || Number(w.years) || Number(w.months))
+            .map((w) => ({
+              ...w,
+              mileage_limit: String(w.is_unlimited_mileage) === "1" ? "" : w.mileage_limit,
+            })),
+        ),
       );
 
       if (Array.isArray(this.form["custom_features"])) {
@@ -3148,7 +3202,7 @@ export default {
       align-self: auto;
     }
   }
-  /* Visibility row under Sub Status: two-line label, toggle, then the Feature List checkbox */
+  /* Visibility row under Vehicle Type: two-line label and the toggle */
   .zd-vd-flags.zd-vd-flags--row {
     grid-column: 2 / -1 !important;
     flex-wrap: nowrap;
