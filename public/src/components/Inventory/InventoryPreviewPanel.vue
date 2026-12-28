@@ -102,12 +102,11 @@
       </div>
 
       <!-- Stock # & VIN row (below gallery, matching reference) -->
-      <div class="zd-pv-ids">
-        <span class="zd-pv-id-item">
+      <div v-if="displayStockNo !== '—' || displayVin !== '—'" class="zd-pv-ids">
+        <span v-if="displayStockNo !== '—'" class="zd-pv-id-item">
           <span class="zd-pv-id-label">Stock #</span>
           <strong class="zd-pv-id-val">{{ displayStockNo }}</strong>
           <button
-            v-if="displayStockNo !== '—'"
             type="button"
             class="zd-pv-copy-btn"
             title="Copy Stock #"
@@ -116,11 +115,10 @@
             <i class="bx bx-copy"></i>
           </button>
         </span>
-        <span class="zd-pv-id-item">
+        <span v-if="displayVin !== '—'" class="zd-pv-id-item">
           <span class="zd-pv-id-label">VIN</span>
           <strong class="zd-pv-id-val">{{ displayVin }}</strong>
           <button
-            v-if="displayVin !== '—'"
             type="button"
             class="zd-pv-copy-btn"
             title="Copy VIN"
@@ -132,8 +130,8 @@
       </div>
 
       <div class="zd-pv-footer-meta">
-        <span>Created {{ displayCreatedAt }}</span>
-        <span>Modified {{ displayLastSync }}</span>
+        <span v-if="displayCreatedAt !== '—'">Created {{ displayCreatedAt }}</span>
+        <span v-if="displayLastSync !== '—'">Modified {{ displayLastSync }}</span>
       </div>
 
       <!-- 3. Primary Action Buttons -->
@@ -476,7 +474,7 @@
               </div>
             </div>
 
-            <div class="zd-pv-card">
+            <div v-if="displayLandedCost !== '—' || displayGrossProfit !== '—' || displayMarginPercent !== '—'" class="zd-pv-card">
               <div class="zd-pv-card-head">
                 <h6>Profitability <small class="text-muted">({{ showCostDetails ? 'Visible' : 'Hidden' }})</small></h6>
                 <button
@@ -511,13 +509,14 @@
               <h6>Price History</h6>
               <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Update Price</button>
             </div>
-            <div class="table-responsive">
+            <div v-if="displayRegularPrice === '—' && displaySpecialPrice === '—'" class="zd-pv-empty">No price added yet.</div>
+            <div v-else class="table-responsive">
               <table class="zd-pv-table">
                 <thead>
                   <tr>
                     <th>Date / Time</th>
                     <th>Regular Price</th>
-                    <th>Special Price</th>
+                    <th v-if="displaySpecialPrice !== '—'">Special Price</th>
                     <th>Notes</th>
                   </tr>
                 </thead>
@@ -525,7 +524,7 @@
                   <tr>
                     <td>{{ displayLastSync }}</td>
                     <td>{{ displayRegularPrice }}</td>
-                    <td>{{ displaySpecialPrice }}</td>
+                    <td v-if="displaySpecialPrice !== '—'">{{ displaySpecialPrice }}</td>
                     <td>Current listed price</td>
                   </tr>
                 </tbody>
@@ -562,7 +561,7 @@
                   <i v-if="step.done" class="bx bx-check"></i>
                 </div>
                 <div class="zd-pv-step-label">{{ step.label }}</div>
-                <div class="zd-pv-step-date">{{ step.date || '—' }}</div>
+                <div v-if="step.date" class="zd-pv-step-date">{{ step.date }}</div>
               </div>
             </div>
           </div>
@@ -571,7 +570,7 @@
             <div class="zd-pv-card zd-pv-stat-box">
               <strong class="zd-pv-stat-big">{{ item.days_in_stock != null ? item.days_in_stock : 0 }} days</strong>
               <span class="zd-pv-k">Days in Stock</span>
-              <small class="text-muted">{{ displayStockDate }} → Today</small>
+              <small v-if="displayStockDate !== '—'" class="text-muted">{{ displayStockDate }} → Today</small>
             </div>
             <div class="zd-pv-card zd-pv-stat-box">
               <strong class="zd-pv-stat-big">{{ deals.length }} {{ deals.length === 1 ? 'Deal' : 'Deals' }}</strong>
@@ -636,11 +635,11 @@
                 </button>
                 <span v-else class="zd-pv-v text-muted">Not published</span>
               </div>
-              <div class="zd-pv-kv">
+              <div v-if="displayFeedId !== '—'" class="zd-pv-kv">
                 <span class="zd-pv-k">Feed ID</span>
                 <span class="zd-pv-v">{{ displayFeedId }}</span>
               </div>
-              <div class="zd-pv-kv">
+              <div v-if="displayLastSync !== '—'" class="zd-pv-kv">
                 <span class="zd-pv-k">Last Sync</span>
                 <span class="zd-pv-v">{{ displayLastSync }}</span>
               </div>
@@ -799,21 +798,21 @@
               <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">Edit</button>
             </div>
             <div v-if="hasPurchaseInfo" class="zd-pv-specs-grid">
-              <div class="zd-pv-spec">
+              <div v-if="formatDate(purchaseData.purchase_date)" class="zd-pv-spec">
                 <span>Purchase Date</span>
-                <strong>{{ formatDate(purchaseData.purchase_date) || '—' }}</strong>
+                <strong>{{ formatDate(purchaseData.purchase_date) }}</strong>
               </div>
-              <div class="zd-pv-spec">
+              <div v-if="purchaseBasePrice > 0" class="zd-pv-spec">
                 <span>Purchase Price</span>
                 <strong>{{ formatMoney(purchaseData.price) }}</strong>
               </div>
-              <div class="zd-pv-spec">
+              <div v-if="purchaseVendorName" class="zd-pv-spec">
                 <span>Purchased From</span>
-                <strong>{{ purchaseVendorName || '—' }}</strong>
+                <strong>{{ purchaseVendorName }}</strong>
               </div>
-              <div class="zd-pv-spec">
+              <div v-if="purchaseLocation" class="zd-pv-spec">
                 <span>Location</span>
-                <strong>{{ purchaseLocation || '—' }}</strong>
+                <strong>{{ purchaseLocation }}</strong>
               </div>
               <div class="zd-pv-spec">
                 <span>Paid</span>
@@ -833,7 +832,7 @@
               <button type="button" class="zd-pv-outline-xs" @click="openFullDetails">View All Expenses</button>
             </div>
             <div class="zd-pv-kv-list">
-              <div class="zd-pv-kv">
+              <div v-if="purchaseBasePrice > 0" class="zd-pv-kv">
                 <span class="zd-pv-k">Purchase Price</span>
                 <span class="zd-pv-v">{{ formatMoney(purchaseBasePrice) }}</span>
               </div>
@@ -841,10 +840,11 @@
                 <span class="zd-pv-k">{{ cost.name || cost.title || cost.description || 'Expense' }}</span>
                 <span class="zd-pv-v">{{ formatMoney(cost.price || cost.amount || cost.total || 0) }}</span>
               </div>
-              <div class="zd-pv-kv zd-pv-kv-total">
+              <div v-if="displayLandedCost !== '—'" class="zd-pv-kv zd-pv-kv-total">
                 <strong>Total Landed Cost</strong>
                 <strong>{{ displayLandedCost }}</strong>
               </div>
+              <div v-if="displayLandedCost === '—' && expensesList.length === 0" class="zd-pv-empty">No expenses added yet.</div>
             </div>
           </div>
 

@@ -88,17 +88,19 @@
 
       <template v-else>
       <!-- Lead Hero Summary -->
-      <div class="zd-ls-card zd-ls-hero">
+      <div class="zd-ls-card zd-ls-hero" v-if="fullName || form.status || form.source">
         <div class="zd-ls-avatar">
-          {{ ((form.first_name || '')[0] || '') + ((form.last_name || '')[0] || '') || '?' }}
+          <template v-if="fullName">{{ ((form.first_name || '')[0] || '') + ((form.last_name || '')[0] || '') }}</template>
+            <i v-else class="bx bx-user"></i>
         </div>
         <div class="zd-ls-hero-info">
           <div
+            v-if="fullName"
             class="zd-ls-hero-name zd-ls-copy"
             title="Click to Copy"
-            @click="doCopy(`${form.first_name} ${form.last_name}`)"
+            @click="doCopy(fullName)"
           >
-            <span>{{ form.first_name }} {{ form.last_name }}</span>
+            <span>{{ fullName }}</span>
             <i class="bx bx-copy zd-ls-copy-ico"></i>
           </div>
           <div class="zd-ls-hero-badges">
@@ -118,8 +120,8 @@
         </div>
       </div>
 
-      <!-- Personal Information Card -->
-      <div class="zd-ls-card">
+      <!-- Personal Information Card (a row shows only when it has data) -->
+      <div class="zd-ls-card" v-if="hasPersonalInfo">
         <div class="zd-ls-card-head">
           <span class="zd-ls-head-title">
             <i class="bx bx-user"></i>
@@ -127,64 +129,64 @@
           </span>
         </div>
         <div class="zd-ls-rows">
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="fullName">
             <span class="zd-ls-label">Full Name</span>
             <span
               class="zd-ls-value zd-ls-copy"
               title="Click to Copy"
-              @click="doCopy(`${form.first_name} ${form.last_name}`)"
+              @click="doCopy(fullName)"
             >
-              <span>{{ form.first_name }} {{ form.last_name }}</span>
+              <span>{{ fullName }}</span>
               <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(form.phone)">
             <span class="zd-ls-label">Phone Number</span>
             <span
               class="zd-ls-value zd-ls-copy"
               title="Click to Copy"
               @click="doCopy(`${form.phone}`)"
             >
-              <span>{{ formatPhoneNumber || '—' }}</span>
-              <i v-if="form.phone" class="bx bx-copy zd-ls-copy-ico"></i>
+              <span>{{ formatPhoneNumber || form.phone }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(form.email)">
             <span class="zd-ls-label">Email</span>
             <span
               class="zd-ls-value zd-ls-copy zd-ls-value--truncate"
               :title="form.email ? 'Click to Copy: ' + form.email : ''"
               @click="doCopy(`${form.email}`)"
             >
-              <span>{{ form.email || '—' }}</span>
-              <i v-if="form.email" class="bx bx-copy zd-ls-copy-ico"></i>
+              <span>{{ form.email }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(form.source)">
             <span class="zd-ls-label">Source</span>
             <span
               class="zd-ls-value zd-ls-copy"
               title="Click to Copy"
               @click="doCopy(`${form.source}`)"
             >
-              <span>{{ form.source || '—' }}</span>
-              <i v-if="form.source" class="bx bx-copy zd-ls-copy-ico"></i>
+              <span>{{ form.source }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(form.status)">
             <span class="zd-ls-label">Status</span>
             <span
               class="zd-ls-value zd-ls-copy"
               title="Click to Copy"
               @click="doCopy(`${form.status}`)"
             >
-              <span>{{ form.status || '—' }}</span>
-              <i v-if="form.status" class="bx bx-copy zd-ls-copy-ico"></i>
+              <span>{{ form.status }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="assigneeName">
             <span class="zd-ls-label">Assignee</span>
-            <span class="zd-ls-value">{{ assigneeName || 'Unassigned' }}</span>
+            <span class="zd-ls-value">{{ assigneeName }}</span>
           </div>
         </div>
       </div>
@@ -204,7 +206,7 @@
             :key="each_note.id + `_snapshot_note`"
             v-for="each_note in all_notes"
           >
-            <div class="zd-ls-note-title">
+            <div class="zd-ls-note-title" v-if="each_note.title">
               {{ $helpers.truncate(each_note.title, 50, "...") }}
             </div>
             <div
@@ -242,23 +244,23 @@
           </span>
         </div>
         <div class="zd-ls-rows">
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.year)">
             <span class="zd-ls-label">Year</span>
-            <span class="zd-ls-value">{{ website.year || '—' }}</span>
+            <span class="zd-ls-value">{{ website.year }}</span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.make)">
             <span class="zd-ls-label">Make</span>
-            <span class="zd-ls-value">{{ website.make || '—' }}</span>
+            <span class="zd-ls-value">{{ website.make }}</span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.model)">
             <span class="zd-ls-label">Model</span>
-            <span class="zd-ls-value">{{ website.model || '—' }}</span>
+            <span class="zd-ls-value">{{ website.model }}</span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.trim)">
             <span class="zd-ls-label">Trim</span>
-            <span class="zd-ls-value">{{ website.trim || '—' }}</span>
+            <span class="zd-ls-value">{{ website.trim }}</span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.stock_no)">
             <span class="zd-ls-label">Stock No</span>
             <span
               class="zd-ls-value zd-ls-copy"
@@ -269,18 +271,18 @@
               <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.vin)">
             <span class="zd-ls-label">VIN</span>
             <span
               class="zd-ls-value zd-ls-copy zd-ls-mono"
               title="Click to Copy"
               @click="doCopy(`${website.vin}`)"
             >
-              <span>{{ website.vin || '—' }}</span>
-              <i v-if="website.vin" class="bx bx-copy zd-ls-copy-ico"></i>
+              <span>{{ website.vin }}</span>
+              <i class="bx bx-copy zd-ls-copy-ico"></i>
             </span>
           </div>
-          <div class="zd-ls-row">
+          <div class="zd-ls-row" v-if="$helpers.hasValue(website.odometer)">
             <span class="zd-ls-label">Odometer</span>
             <span class="zd-ls-value">{{ website.odometer }} {{ website.km_miles }}</span>
           </div>
@@ -330,11 +332,26 @@ export default {
   },
   computed: {
     ...mapGetters("users", ["allUsers"]),
+    // First + last name without gaps; empty when the record has no name
+    fullName() {
+      return [this.form.first_name, this.form.last_name]
+        .filter((name) => this.$helpers.hasValue(name))
+        .join(" ");
+    },
+    hasPersonalInfo() {
+      const { phone, email, source, status } = this.form;
+      return !!(
+        this.fullName ||
+        this.assigneeName ||
+        [phone, email, source, status].some((value) => this.$helpers.hasValue(value))
+      );
+    },
     formatPhoneNumber() {
       return this.$helpers.formatPhoneNumber(`${this.form.phone}`);
     },
     assigneeName() {
-      return this.$helpers.assigneeName(this.allUsers, this.form.assignee);
+      // "" when nobody is assigned, so the row is hidden
+      return this.$helpers.assigneeName(this.allUsers, this.form.assignee, "");
     },
   },
   methods: {

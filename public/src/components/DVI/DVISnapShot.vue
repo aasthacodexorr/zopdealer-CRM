@@ -56,7 +56,7 @@
         <div class="zd-ls-card zd-ls-hero">
           <div class="zd-ls-avatar"><i class="bx bx-list-check"></i></div>
           <div class="zd-ls-hero-info">
-            <div class="zd-ls-hero-name" :title="form.title">{{ $helpers.truncate(form.title, 50, "...") }}</div>
+            <div class="zd-ls-hero-name" v-if="form.title" :title="form.title">{{ $helpers.truncate(form.title, 50, "...") }}</div>
             <div class="zd-ls-hero-desc" v-if="form.description" :title="form.description">
               {{ $helpers.truncate(form.description, 70, "...") }}
             </div>
@@ -66,18 +66,19 @@
           </div>
         </div>
 
-        <div class="zd-ls-card">
+        <!-- Inspection (a row shows only when it has data) -->
+        <div class="zd-ls-card" v-if="getAssigneeName(form.assignee) || form.odometer">
           <div class="zd-ls-card-head">
             <span class="zd-ls-head-title"><i class="bx bx-clipboard"></i><span>Inspection</span></span>
           </div>
           <div class="zd-ls-rows">
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="getAssigneeName(form.assignee)">
               <span class="zd-ls-label">Assignee</span>
-              <span class="zd-ls-value">{{ getAssigneeName(form.assignee) || "—" }}</span>
+              <span class="zd-ls-value">{{ getAssigneeName(form.assignee) }}</span>
             </div>
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="form.odometer">
               <span class="zd-ls-label">Odometer</span>
-              <span class="zd-ls-value">{{ (form.odometer ? getFormattedOdometer(form.odometer) : "") || "—" }}</span>
+              <span class="zd-ls-value">{{ getFormattedOdometer(form.odometer) }}</span>
             </div>
           </div>
         </div>
@@ -88,36 +89,36 @@
             <span class="zd-ls-head-title"><i class="bx bx-car"></i><span>Inventory Information</span></span>
           </div>
           <div class="zd-ls-rows">
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="$helpers.hasValue(form.inventory.year)">
               <span class="zd-ls-label">Year</span>
               <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.inventory.year}`)">
-                <span>{{ form.inventory.year || "—" }}</span>
-                <i v-if="form.inventory.year" class="bx bx-copy zd-ls-copy-ico"></i>
+                <span>{{ form.inventory.year }}</span>
+                <i class="bx bx-copy zd-ls-copy-ico"></i>
               </span>
             </div>
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="$helpers.hasValue(form.inventory.make)">
               <span class="zd-ls-label">Make</span>
               <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.inventory.make}`)">
-                <span>{{ form.inventory.make || "—" }}</span>
-                <i v-if="form.inventory.make" class="bx bx-copy zd-ls-copy-ico"></i>
+                <span>{{ form.inventory.make }}</span>
+                <i class="bx bx-copy zd-ls-copy-ico"></i>
               </span>
             </div>
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="$helpers.hasValue(form.inventory.model)">
               <span class="zd-ls-label">Model</span>
               <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.inventory.model}`)">
-                <span>{{ form.inventory.model || "—" }}</span>
-                <i v-if="form.inventory.model" class="bx bx-copy zd-ls-copy-ico"></i>
+                <span>{{ form.inventory.model }}</span>
+                <i class="bx bx-copy zd-ls-copy-ico"></i>
               </span>
             </div>
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="$helpers.hasValue(form.inventory.trim)">
               <span class="zd-ls-label">Trim</span>
-              <span class="zd-ls-value">{{ $helpers.truncate(form.inventory.trim, 20, "...") || "—" }}</span>
+              <span class="zd-ls-value">{{ $helpers.truncate(form.inventory.trim, 20, "...") }}</span>
             </div>
-            <div class="zd-ls-row">
+            <div class="zd-ls-row" v-if="$helpers.hasValue(form.stock_no)">
               <span class="zd-ls-label">Stock No</span>
               <span class="zd-ls-value zd-ls-copy" title="Click to Copy" @click="doCopy(`${form.stock_no}`)">
-                <span>{{ form.stock_no || "—" }}</span>
-                <i v-if="form.stock_no" class="bx bx-copy zd-ls-copy-ico"></i>
+                <span>{{ form.stock_no }}</span>
+                <i class="bx bx-copy zd-ls-copy-ico"></i>
               </span>
             </div>
           </div>
@@ -129,11 +130,11 @@
             <span class="zd-ls-head-title"><i class="bx bx-error-circle"></i><span>Issues</span></span>
             <span class="zd-ls-count zd-ls-count--red">{{ form.issues_count }}</span>
           </div>
-          <div class="zd-ls-notes">
+          <div class="zd-ls-notes" v-if="getFailedItems.length > 0">
             <div class="zd-ls-note" v-for="item in getFailedItems" :key="`failed_item_${item.id}`">
               <div class="zd-ls-note-title">{{ item.title }}</div>
               <div class="zd-ls-note-desc" v-if="item.description">{{ item.description }}</div>
-              <div class="zd-ls-note-reason"><strong>Reason:</strong> {{ item.reason || "—" }}</div>
+              <div class="zd-ls-note-reason" v-if="item.reason"><strong>Reason:</strong> {{ item.reason }}</div>
               <div class="zd-ls-note-desc" v-if="item.comment"><strong>Comment:</strong> {{ item.comment }}</div>
             </div>
           </div>
@@ -205,7 +206,7 @@ export default {
       this.$helpers.doCopy(this, current_string);
     },
     getAssigneeName(assignee_id) {
-      return this.$helpers.assigneeName(this.allUsers, assignee_id);
+      return this.$helpers.assigneeName(this.allUsers, assignee_id, ""); // "" when nobody is assigned
     },
     getFormattedOdometer(odometer) {
       return new Intl.NumberFormat("en-US").format(odometer);

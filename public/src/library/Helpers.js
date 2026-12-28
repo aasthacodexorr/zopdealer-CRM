@@ -17,6 +17,12 @@ export default {
       return base_url + url;
     }
   },
+  // True when a field really has data (not empty, only spaces, null, or the text "null").
+  // Side panels on the list screens use it to hide a label when there is nothing to show.
+  hasValue(value) {
+    const text = String(value ?? "").trim();
+    return text !== "" && text !== "null" && text !== "undefined";
+  },
   isValidJsonString(jsonString) {
     if (!(jsonString && typeof jsonString === "string")) {
       return false;
