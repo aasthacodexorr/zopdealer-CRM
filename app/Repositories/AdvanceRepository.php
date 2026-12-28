@@ -36,7 +36,12 @@ abstract class AdvanceRepository extends BaseRepository
         $sorting_order = $sort != null ? json_decode($sort, true) : json_decode('{"created_at" : "DESC"}', true);
 
         foreach ($sorting_order as $sort_key => $sort_value) {
-            $this->model->orderBy($sort_key, $sort_value);
+            $computed = $this->computedColumn($sort_key);
+            if ($computed !== null) {
+                $this->model->orderBy($computed, $sort_value, false);
+            } else {
+                $this->model->orderBy($sort_key, $sort_value);
+            }
         }
         if ($paginate) {
             return [
@@ -52,6 +57,14 @@ abstract class AdvanceRepository extends BaseRepository
                 $data_list => $this->model->asArray()->findAll()
             ];
         }
+    }
+
+    /**
+     * computedColumn SQL for a column the model works out on read (e.g. days_in_stock), null for normal columns.
+     */
+    protected function computedColumn($column): ?string
+    {
+        return method_exists($this->model, 'computedColumn') ? $this->model->computedColumn($column) : null;
     }
 
     public function allQueries($query = null)
@@ -200,6 +213,19 @@ abstract class AdvanceRepository extends BaseRepository
 
     protected function numericComparisionQuery($column, $join, $comparator, $value_1, $value_2)
     {
+        $computed = $this->computedColumn($column);
+        if ($computed !== null) {
+            $value_1 = (int) (is_array($value_1) ? reset($value_1) : $value_1);
+            $value_2 = (int) (is_array($value_2) ? reset($value_2) : $value_2);
+            $operators = ['greater than' => " > $value_1", 'less than' => " < $value_1", 'between' => " BETWEEN $value_1 AND $value_2"];
+
+            if (isset($operators[$comparator])) {
+                $method = $join == "OR" ? 'orWhere' : 'where';
+                $this->model->{$method}($computed . $operators[$comparator], null, false);
+            }
+            return;
+        }
+
         if ($comparator == 'between') {
             if ($join == "OR") {
                 $this->model->orWhere($this->model->table . '.' . $column . " BETWEEN " . $value_1 . " AND " . $value_2, null, false);

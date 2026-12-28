@@ -7,6 +7,10 @@ use CodeIgniter\Model;
 
 class InventoryReportModel extends SearchableModel
 {
+    use ComputesDaysInStock;
+
+    protected $afterFind = ['fillDaysInStock'];
+
     protected $table      = 'inventory';
     protected $primaryKey = 'inventory_id';
 

@@ -6,6 +6,8 @@ use App\Models\ExactSearchableModel;
 
 class InventoryModel extends ExactSearchableModel
 {
+    use ComputesDaysInStock;
+
     protected $table      = 'inventory';
     protected $primaryKey = 'inventory_id';
 
@@ -238,6 +240,7 @@ class InventoryModel extends ExactSearchableModel
         return $eventData['data'];
     }
 
+    protected $afterFind = ['fillDaysInStock'];
     protected $beforeInsert = ['upperCaseVIN', 'roundOfPrice', 'createKeyWordString', 'getCurrentHash'];
     protected $beforeUpdate = ['upperCaseVIN', 'roundOfPrice', 'createKeyWordString', 'getCurrentHash'];
 
