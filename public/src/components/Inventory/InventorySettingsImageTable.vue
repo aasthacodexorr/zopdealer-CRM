@@ -1,51 +1,41 @@
 <template>
-  <div>
-    <div class="content-wrapper mt-0 p-0">
-      <div class="row">
-        <div class="col-md-12 col-12">
-          <h4 class="content-header-title float-left pl-2 pb-2 mb-0">
-            {{ header }}
-          </h4>
-        </div>
-      </div>
-      <div class="">
-        <div class="">
-          <table class="list-page-content-p mt-0 mb-0 w-100">
+  <div class="ivs-card">
+    <div class="ivs-card-head">
+      <h4>{{ header }}</h4>
+    </div>
+    <div class="ivs-table-wrap">
+          <table class="ivs-table">
             <thead>
-              <tr class="bg-grey">
-                <th style="width: 20px"></th>
-                <th class="text-center">Image</th>
-                <th class="text-center">File Name</th>
-                <th class="text-center" v-if="type == 'static'">Index</th>
-                <th class="text-center">Actions</th>
+              <tr>
+                <th style="width: 90px">Image</th>
+                <th>File Name</th>
+                <th v-if="type == 'static'">Index</th>
+                <th>Status</th>
+                <th class="ivs-col-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
+              <tr v-if="!images || !images.length">
+                <td :colspan="type == 'static' ? 5 : 4" class="ivs-hint">No images to show.</td>
+              </tr>
               <tr v-for="image in images" :key="`image_${type}_${image.id}`">
                 <td>
-                  <p
-                    :class="[image.active == '1' ? 'bg-green' : 'bg-red']"
-                    class="rounded-circle round-box"
-                  ></p>
+                  <img :src="parseAbsoluteOrRelativeUrl(image.image_url)" class="ivs-thumb" alt="" />
                 </td>
-                <td class="text-center">
-                  <img
-                    :src="parseAbsoluteOrRelativeUrl(image.image_url)"
-                    class="img-responsive"
-                    style="width: 50px; height: 50px"
-                  />
-                </td>
-                <td class="text-center">
+                <td class="ivs-file">
                   {{
                     image.image_url.substring(
                       image.image_url.lastIndexOf("/") + 1
                     )
                   }}
                 </td>
-                <td class="text-center" v-if="type == 'static'">
-                  {{ image.index }}
+                <td v-if="type == 'static'">{{ image.index }}</td>
+                <td>
+                  <span class="ivs-pill" :class="image.active == '1' ? 'ivs-pill--on' : 'ivs-pill--off'">{{
+                    image.active == "1" ? "Enabled" : "Disabled"
+                  }}</span>
                 </td>
-                <td class="text-center">
+                <td class="ivs-col-actions">
                   <div class="dropdown">
                     <span
                       class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
@@ -90,12 +80,7 @@
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col"></div>
-        <div class="col"></div>
-        <div class="col p-1">
+    </div>
           <div
             class="dataTables_paginate paging_simple_numbers text-right"
             id="table-extended-transactions_paginate"
@@ -150,9 +135,6 @@
               </li>
             </ul>
           </div>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 <script>

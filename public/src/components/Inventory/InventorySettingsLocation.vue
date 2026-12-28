@@ -3,451 +3,346 @@
     role="tabpanel"
     class="tab-pane"
     id="locations-setting"
-    aria-labelledby="stacked-pill-1"
-    aria-expanded="true"
+    aria-labelledby="team-pill-4"
   >
-    <div class="content-wrapper m-0 border-bottom">
-      <div class="row">
-        <div class="col-md-5 col-12">
-          <ul class="pl-0">
-            <li class="d-inline-block mr-1">
-              <div class="content-list-box">
-                <p class="p-0 m-0">
-                  <span class="blue-color text-bold-400 title-sizeincrease-font"
-                    >Locations</span
-                  >
-                </p>
-              </div>
-            </li>
-          </ul>
-        </div>
-        <div class="col-md-7 col-12">
-          <ul class="p-0 float-right d-flex">
-            <li class="d-inline-block">
-              <!-- <button type="reset" class="btn btn-light-secondary mr-1">Cancel</button> -->
-              <!--                                                                <button type="submit" class="btn btn-primary">Save</button>-->
-            </li>
-            <li class="d-inline-block">
-              <!-- Button trigger modal -->
-              <button
-                type="button"
-                class="btn btn-outline-primary"
-                data-toggle="modal"
-                data-target="#locationModel"
-              >
-                + Add location
+    <div class="ivs-head">
+      <div>
+        <h2 class="ivs-title">Locations</h2>
+        <p class="ivs-sub">Your dealership locations.</p>
+      </div>
+      <!-- Button trigger modal -->
+      <button type="button" class="btn btn-primary ivs-head-btn" data-toggle="modal" data-target="#locationModel">
+        <i class="bx bx-plus"></i>Add Location
+      </button>
+    </div>
+
+    <!-- Modal: same look as the Disclosure Templates popup (dt-* styles in InventoryDisclosureTemplate.vue) -->
+    <div class="modal fade dt-modal" id="locationModel" tabindex="-1" role="dialog" aria-labelledby="locationModelLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="dt-header">
+            <div class="dt-heading">
+              <h5 class="dt-title" id="locationModelLabel">{{ title }}</h5>
+              <p class="dt-subtitle">Address, contact and website details of this location.</p>
+            </div>
+            <div class="dt-header-actions">
+              <button type="button" id="locationModalClose" class="dt-close" data-dismiss="modal" aria-label="Close">
+                <i class="bx bx-x"></i>
               </button>
-
-              <!-- Modal -->
-              <div
-                class="modal fade"
-                id="locationModel"
-                tabindex="-1"
-                role="dialog"
-                aria-labelledby="locationModelLabel"
-                aria-hidden="true"
-              >
-                <div class="modal-dialog modal-lg" role="document">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h5 class="modal-title" id="exampleModalLabel">
-                        {{ title }}
-                      </h5>
-                      <button
-                        type="button"
-                        id="locationModalClose"
-                        class="close"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        <span aria-hidden="true">&times;</span>
-                      </button>
-                    </div>
-                    <div class="modal-body">
-                      <form>
-                        <div class="form-row">
-                          <div class="form-group col-md-12">
-                            <label for="location_name"
-                              >Nick Name (Used For Reference):
-                            </label>
-                            <input
-                              type="text"
-                              :disabled="action === 'Update'"
-                              class="form-control"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('name'),
-                              }"
-                              @keyup="delete errors.name"
-                              :title="errors.name"
-                              v-model="form.name"
-                              id="location_name"
-                              placeholder="Name"
-                            />
-                          </div>
-                        </div>
-                        <div class="form-row">
-                          <div class="form-group col-md-12">
-                            <label for="location_business_name"
-                              >Business Name:
-                            </label>
-                            <input
-                              type="text"
-                              class="form-control"
-                              :class="{
-                                'is-invalid':
-                                  errors.hasOwnProperty('business_name'),
-                              }"
-                              @keyup="delete errors.business_name"
-                              :title="errors.business_name"
-                              v-model="form.business_name"
-                              id="location_business_name"
-                              placeholder="Business Name"
-                            />
-                          </div>
-                        </div>
-                        <div class="form-group">
-                          <label for="street">Street</label>
-                          <input
-                            type="text"
-                            class="form-control"
-                            id="street"
-                            :class="{
-                              'is-invalid': errors.hasOwnProperty('street'),
-                            }"
-                            @keyup="delete errors.street"
-                            :title="errors.street"
-                            v-model="form.street"
-                            placeholder="1234 Main St"
-                          />
-                        </div>
-                        <div class="form-row">
-                          <div class="form-group col-md-3">
-                            <label for="city">City</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('city'),
-                              }"
-                              @keyup="delete errors.city"
-                              :title="errors.city"
-                              v-model="form.city"
-                              placeholder="City"
-                              class="form-control"
-                              id="city"
-                            />
-                          </div>
-                          <div class="form-group col-md-3">
-                            <label for="state">Province / State</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('state'),
-                              }"
-                              @keyup="delete errors.state"
-                              :title="errors.state"
-                              v-model="form.state"
-                              placeholder="Province / State"
-                              class="form-control"
-                              id="state"
-                            />
-                          </div>
-                          <div class="form-group col-md-3">
-                            <label for="zipcode">Postal Code / ZIP</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('zipcode'),
-                              }"
-                              @keyup="delete errors.zipcode"
-                              :title="errors.zipcode"
-                              class="form-control"
-                              v-model="form.zipcode"
-                              placeholder="Postal Code / ZIP"
-                              id="zipcode"
-                            />
-                          </div>
-                          <div class="form-group col-md-3">
-                            <label for="country">Country (CA or USA)</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('country'),
-                              }"
-                              @keyup="delete errors.country"
-                              :title="errors.country"
-                              v-model="form.country"
-                              placeholder="Country"
-                              class="form-control"
-                              id="country"
-                            />
-                          </div>
-                        </div>
-                        <div class="form-row">
-                          <div class="form-group col-md-4">
-                            <label for="phone">Phone</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('phone'),
-                              }"
-                              class="form-control"
-                              placeholder="9XXXXXXXXXX"
-                              v-model="form.phone"
-                              id="phone"
-                              @keyup="delete errors.phone"
-                              :title="errors.phone"
-                            />
-                          </div>
-                          <div class="form-group col-md-4">
-                            <label for="email">Email</label>
-                            <input
-                              type="text"
-                              v-model="form.email"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('email'),
-                              }"
-                              placeholder="support@example.com"
-                              class="form-control"
-                              id="email"
-                              @keyup="delete errors.email"
-                              :title="errors.email"
-                            />
-                          </div>
-                          <div class="form-group col-md-4">
-                            <label for="fax">Fax</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('fax'),
-                              }"
-                              class="form-control"
-                              placeholder="9XXXXXXXXXX"
-                              v-model="form.fax"
-                              id="fax"
-                              @keyup="delete errors.fax"
-                              :title="errors.fax"
-                            />
-                          </div>
-                        </div>
-                        <!-- tax information section : START -->
-                        <div class="form-row">
-                          <div class="form-group col-md-4">
-                            <label for="dealer_registration_number"
-                              >Dealer Registration #</label
-                            >
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty(
-                                  'dealer_registration_number'
-                                ),
-                              }"
-                              class="form-control"
-                              placeholder="Dealer Registration"
-                              v-model="form.dealer_registration_number"
-                              id="dealer_registration_number"
-                              @keyup="delete errors.dealer_registration_number"
-                              :title="errors.dealer_registration_number"
-                            />
-                          </div>
-                          <div class="form-group col-md-4">
-                            <label for="tax_number">Tax #</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid':
-                                  errors.hasOwnProperty('tax_number'),
-                              }"
-                              class="form-control"
-                              placeholder="Tax Number"
-                              v-model="form.tax_number"
-                              id="tax_number"
-                              @keyup="delete errors.tax_number"
-                              :title="errors.tax_number"
-                            />
-                          </div>
-                          <div class="form-group col-md-4">
-                            <label for="rin_number">RIN #</label>
-                            <input
-                              type="text"
-                              :class="{
-                                'is-invalid':
-                                  errors.hasOwnProperty('rin_number'),
-                              }"
-                              class="form-control"
-                              placeholder="RIN Number"
-                              v-model="form.rin_number"
-                              id="rin_number"
-                              @keyup="delete errors.rin_number"
-                              :title="errors.rin_number"
-                            />
-                          </div>
-                        </div>
-                        <!-- tax infomration section : END -->
-                        <!-- default setting : START -->
-                        <div class="form-row">
-                          <div class="form-group col-md-3">
-                            <label for="default">Default</label>
-                            <div
-                              class="custom-control custom-switch form-control"
-                              style="border: 0"
-                            >
-                              <input
-                                type="checkbox"
-                                class="custom-control-input"
-                                id="default_switch"
-                                name="Default"
-                                v-model="form.default"
-                                :true-value="'1'"
-                                :false-value="'0'"
-                                checked
-                              />
-                              <label
-                                class="custom-control-label"
-                                for="default_switch"
-                              >
-                                <span class="switch-icon-left"> ON</span>
-                                <span class="switch-icon-right">OFF</span>
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                        <!-- default setting : END -->
-                        <hr />
-                        <h6 class="w-100">Phaeton Settings</h6>
-                        <!-- phaeton settings : START -->
-                        <div class="form-row">
-                          <div class="form-group col-md-4">
-                            <label for="show_on_website">Show On Website</label>
-                            <div
-                              class="custom-control custom-switch form-control"
-                              style="border: 0"
-                            >
-                              <input
-                                type="checkbox"
-                                class="custom-control-input"
-                                id="show_on_website_switch"
-                                name="show_on_website"
-                                v-model="form.show_on_website"
-                                :true-value="'1'"
-                                :false-value="'0'"
-                                checked
-                              />
-                              <label
-                                class="custom-control-label"
-                                for="show_on_website_switch"
-                              >
-                                <span class="switch-icon-left"> ON</span>
-                                <span class="switch-icon-right">OFF</span>
-                              </label>
-                            </div>
-                          </div>
-
-                          <div class="form-group col-md-12">
-                            <label for="address_bar">Address Bar Map URL</label>
-                            <textarea
-                              type="text"
-                              :class="{
-                                'is-invalid':
-                                  errors.hasOwnProperty('address_bar'),
-                              }"
-                              class="form-control"
-                              placeholder="Address Bar Map URL"
-                              v-model="form.address_bar"
-                              id="address_bar"
-                              @keyup="delete errors.address_bar"
-                              :title="errors.address_bar"
-                            ></textarea>
-                          </div>
-
-                          <div class="form-group col-md-12">
-                            <label for="address_map_url"
-                              >Address Map Iframe URL
-                            </label>
-                            <textarea
-                              type="text"
-                              :class="{
-                                'is-invalid':
-                                  errors.hasOwnProperty('address_map_url'),
-                              }"
-                              class="form-control"
-                              placeholder="Address Map Iframe URL"
-                              v-model="form.address_map_url"
-                              id="address_map_url"
-                              @keyup="delete errors.address_map_url"
-                              :title="errors.address_map_url"
-                            ></textarea>
-                          </div>
-                        </div>
-                        <!-- phaeton settings : END -->
-                      </form>
-                    </div>
-                    <div class="modal-footer">
-                      <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-dismiss="modal"
-                      >
-                        Close
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-primary"
-                        @click.prevent="saveLocation"
-                      >
-                        {{ action }}
-                      </button>
-                    </div>
-                  </div>
+            </div>
+          </div>
+          <form class="dt-body" @submit.prevent>
+            <div class="dt-form">
+              <h6 class="ivs-ftitle">Location Details</h6>
+              <div class="ivs-fgrid">
+                <div class="ivs-f ivs-f--2">
+                  <label class="dt-label" for="location_name">Nick Name (Used For Reference)</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('name') }"
+                    id="location_name"
+                    placeholder="Name"
+                    v-model="form.name"
+                    :title="errors.name"
+                    @keyup="delete errors.name"
+                    :disabled="action === 'Update'"
+                  />
+                  <small class="dt-error" v-if="errors.name">{{ errors.name }}</small>
+                </div>
+                <div class="ivs-f ivs-f--2">
+                  <label class="dt-label" for="location_business_name">Business Name</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('business_name') }"
+                    id="location_business_name"
+                    placeholder="Business Name"
+                    v-model="form.business_name"
+                    :title="errors.business_name"
+                    @keyup="delete errors.business_name"
+                  />
+                  <small class="dt-error" v-if="errors.business_name">{{ errors.business_name }}</small>
                 </div>
               </div>
-            </li>
-          </ul>
+            </div>
+            <div class="dt-form">
+              <h6 class="ivs-ftitle">Address</h6>
+              <div class="ivs-fgrid">
+                <div class="ivs-f ivs-f--4">
+                  <label class="dt-label" for="street">Street</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('street') }"
+                    id="street"
+                    placeholder="1234 Main St"
+                    v-model="form.street"
+                    :title="errors.street"
+                    @keyup="delete errors.street"
+                  />
+                  <small class="dt-error" v-if="errors.street">{{ errors.street }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="city">City</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('city') }"
+                    id="city"
+                    placeholder="City"
+                    v-model="form.city"
+                    :title="errors.city"
+                    @keyup="delete errors.city"
+                  />
+                  <small class="dt-error" v-if="errors.city">{{ errors.city }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="state">Province / State</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('state') }"
+                    id="state"
+                    placeholder="Province / State"
+                    v-model="form.state"
+                    :title="errors.state"
+                    @keyup="delete errors.state"
+                  />
+                  <small class="dt-error" v-if="errors.state">{{ errors.state }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="zipcode">Postal Code / ZIP</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('zipcode') }"
+                    id="zipcode"
+                    placeholder="Postal Code / ZIP"
+                    v-model="form.zipcode"
+                    :title="errors.zipcode"
+                    @keyup="delete errors.zipcode"
+                  />
+                  <small class="dt-error" v-if="errors.zipcode">{{ errors.zipcode }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="country">Country (CA or USA)</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('country') }"
+                    id="country"
+                    placeholder="Country"
+                    v-model="form.country"
+                    :title="errors.country"
+                    @keyup="delete errors.country"
+                  />
+                  <small class="dt-error" v-if="errors.country">{{ errors.country }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="dt-form">
+              <h6 class="ivs-ftitle">Contact</h6>
+              <div class="ivs-fgrid ivs-fgrid--3">
+                <div class="ivs-f">
+                  <label class="dt-label" for="phone">Phone</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('phone') }"
+                    id="phone"
+                    placeholder="9XXXXXXXXXX"
+                    v-model="form.phone"
+                    :title="errors.phone"
+                    @keyup="delete errors.phone"
+                  />
+                  <small class="dt-error" v-if="errors.phone">{{ errors.phone }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="email">Email</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('email') }"
+                    id="email"
+                    placeholder="support@example.com"
+                    v-model="form.email"
+                    :title="errors.email"
+                    @keyup="delete errors.email"
+                  />
+                  <small class="dt-error" v-if="errors.email">{{ errors.email }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="fax">Fax</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('fax') }"
+                    id="fax"
+                    placeholder="9XXXXXXXXXX"
+                    v-model="form.fax"
+                    :title="errors.fax"
+                    @keyup="delete errors.fax"
+                  />
+                  <small class="dt-error" v-if="errors.fax">{{ errors.fax }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="dt-form">
+              <h6 class="ivs-ftitle">Registration &amp; Tax</h6>
+              <div class="ivs-fgrid ivs-fgrid--3">
+                <div class="ivs-f">
+                  <label class="dt-label" for="dealer_registration_number">Dealer Registration #</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('dealer_registration_number') }"
+                    id="dealer_registration_number"
+                    placeholder="Dealer Registration"
+                    v-model="form.dealer_registration_number"
+                    :title="errors.dealer_registration_number"
+                    @keyup="delete errors.dealer_registration_number"
+                  />
+                  <small class="dt-error" v-if="errors.dealer_registration_number">{{ errors.dealer_registration_number }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="tax_number">Tax #</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('tax_number') }"
+                    id="tax_number"
+                    placeholder="Tax Number"
+                    v-model="form.tax_number"
+                    :title="errors.tax_number"
+                    @keyup="delete errors.tax_number"
+                  />
+                  <small class="dt-error" v-if="errors.tax_number">{{ errors.tax_number }}</small>
+                </div>
+                <div class="ivs-f">
+                  <label class="dt-label" for="rin_number">RIN #</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('rin_number') }"
+                    id="rin_number"
+                    placeholder="RIN Number"
+                    v-model="form.rin_number"
+                    :title="errors.rin_number"
+                    @keyup="delete errors.rin_number"
+                  />
+                  <small class="dt-error" v-if="errors.rin_number">{{ errors.rin_number }}</small>
+                </div>
+              </div>
+              <div class="ivs-switch">
+                <div>
+                  <label class="dt-label" for="default_switch">Default</label>
+                  <p class="dt-hint">Use this as the default location.</p>
+                </div>
+                <div class="custom-control custom-switch">
+                  <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="default_switch"
+                    name="Default"
+                    v-model="form.default"
+                    :true-value="'1'"
+                    :false-value="'0'"
+                  />
+                  <label class="custom-control-label" for="default_switch"></label>
+                </div>
+              </div>
+            </div>
+            <div class="dt-form">
+              <h6 class="ivs-ftitle">Phaeton Settings</h6>
+              <div class="ivs-switch ivs-switch--first">
+                <div>
+                  <label class="dt-label" for="show_on_website_switch">Show On Website</label>
+                  <p class="dt-hint">Show this location on your website.</p>
+                </div>
+                <div class="custom-control custom-switch">
+                  <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="show_on_website_switch"
+                    name="show_on_website"
+                    v-model="form.show_on_website"
+                    :true-value="'1'"
+                    :false-value="'0'"
+                  />
+                  <label class="custom-control-label" for="show_on_website_switch"></label>
+                </div>
+              </div>
+              <div class="ivs-fgrid">
+                <div class="ivs-f ivs-f--4">
+                  <label class="dt-label" for="address_bar">Address Bar Map URL</label>
+                  <textarea
+                    rows="2"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('address_bar') }"
+                    id="address_bar"
+                    placeholder="Address Bar Map URL"
+                    v-model="form.address_bar"
+                    :title="errors.address_bar"
+                    @keyup="delete errors.address_bar"
+                  ></textarea>
+                  <small class="dt-error" v-if="errors.address_bar">{{ errors.address_bar }}</small>
+                </div>
+                <div class="ivs-f ivs-f--4">
+                  <label class="dt-label" for="address_map_url">Address Map Iframe URL</label>
+                  <textarea
+                    rows="2"
+                    class="form-control"
+                    :class="{ 'is-invalid': errors.hasOwnProperty('address_map_url') }"
+                    id="address_map_url"
+                    placeholder="Address Map Iframe URL"
+                    v-model="form.address_map_url"
+                    :title="errors.address_map_url"
+                    @keyup="delete errors.address_map_url"
+                  ></textarea>
+                  <small class="dt-error" v-if="errors.address_map_url">{{ errors.address_map_url }}</small>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="dt-footer">
+            <button type="button" class="dt-btn dt-btn--ghost" data-dismiss="modal">Close</button>
+            <button type="button" class="dt-btn dt-btn--primary" @click.prevent="saveLocation">{{ action }}</button>
+          </div>
         </div>
       </div>
     </div>
-    <div class="list-right-task-locations list-group ps p-0">
-      <div class="content-wrapper mt-0 p-0">
-        <div class="">
-          <div class="">
-            <table
-              id="table-extended-locations"
-              class="list-page-content-p mt-0 mb-0 w-100"
-            >
+
+    <div class="ivs-scroll">
+      <div class="ivs-card">
+        <div class="ivs-table-wrap">
+            <table id="table-extended-locations" class="ivs-table">
               <thead>
-                <tr class="bg-grey">
-                  <th style="width: 20px"></th>
-                  <th class="text-center">Name</th>
-                  <th class="text-center">Street</th>
-                  <th class="text-center">City</th>
-                  <th class="text-center">Actions</th>
+                <tr>
+                  <th>Name</th>
+                  <th>Street</th>
+                  <th>City</th>
+                  <th>Status</th>
+                  <th class="ivs-col-actions">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <tr
                   v-for="location in locations"
                   :key="`location` + location.id"
-                  :class="location.default == '1' ? 'table-active' : ''"
                 >
                   <td>
-                    <p
-                      :class="[location.status == '1' ? 'bg-green' : 'bg-red']"
-                      class="rounded-circle round-box"
-                    ></p>
+                    <span class="ivs-strong">{{ location.name }}</span>
+                    <span v-if="location.default == '1'" class="ivs-pill ivs-pill--default">Default</span>
                   </td>
-                  <td class="text-center">
-                    <span class="blue-color text-bold-600 title-size-font">
-                      {{ location.name }}</span
-                    >
-                    <span
-                      v-if="location.default == '1'"
-                      class="ml-1 badge badge-light-success"
-                      >Default</span
-                    >
+                  <td>{{ location.street }}</td>
+                  <td>{{ location.city }}</td>
+                  <td>
+                    <span class="ivs-pill" :class="location.status == '1' ? 'ivs-pill--on' : 'ivs-pill--off'">{{
+                      location.status == "1" ? "Enabled" : "Disabled"
+                    }}</span>
                   </td>
-                  <td class="text-center">{{ location.street }}</td>
-                  <td class="text-center">{{ location.city }}</td>
-                  <td class="text-center">
+                  <td class="ivs-col-actions">
                     <div class="dropdown">
                       <span
                         class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
@@ -500,12 +395,7 @@
                 </tr>
               </tbody>
             </table>
-          </div>
         </div>
-        <div class="row">
-          <div class="col"></div>
-          <div class="col"></div>
-          <div class="col p-1">
             <div
               class="dataTables_paginate paging_simple_numbers text-right"
               id="table-extended-transactions_paginate"
@@ -560,8 +450,6 @@
                 </li>
               </ul>
             </div>
-          </div>
-        </div>
       </div>
     </div>
   </div>

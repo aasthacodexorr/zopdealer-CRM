@@ -3,203 +3,106 @@
     role="tabpanel"
     class="tab-pane"
     id="image-setting"
-    aria-labelledby="stacked-pill-1"
-    aria-expanded="true"
+    aria-labelledby="team-pill-2"
   >
-    <div class="content-wrapper m-0 border-bottom">
-      <div class="row">
-        <div class="col-md-5 col-12">
-          <ul class="pl-0">
-            <li class="d-inline-block mr-1">
-              <div class="content-list-box">
-                <p class="p-0 m-0">
-                  <span class="blue-color text-bold-400 title-sizeincrease-font"
-                    >Images</span
-                  >
-                </p>
-              </div>
-            </li>
-          </ul>
-        </div>
-        <div class="col-md-7 col-12">
-          <ul class="p-0 float-right d-flex">
-            <li class="d-inline-block">
-              <!-- Button trigger modal -->
-              <button
-                type="button"
-                class="btn btn-outline-primary"
-                data-toggle="modal"
-                data-target="#imageModel"
-              >
-                + Upload Image
-              </button>
+    <div class="ivs-head">
+      <div>
+        <h2 class="ivs-title">Images</h2>
+        <p class="ivs-sub">Overlay, static and placeholder images for your vehicles.</p>
+      </div>
+      <!-- Button trigger modal -->
+      <button type="button" class="btn btn-primary ivs-head-btn" data-toggle="modal" data-target="#imageModel">
+        <i class="bx bx-plus"></i>Upload Image
+      </button>
+    </div>
 
-              <!-- Modal -->
-              <div
-                class="modal fade"
-                id="imageModel"
-                tabindex="-1"
-                role="dialog"
-                aria-labelledby="imageModelLabel"
-                aria-hidden="true"
-              >
-                <div class="modal-dialog modal-lg" role="document">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h5 class="modal-title" id="exampleModalLabel">
-                        Add New Image
-                      </h5>
-                      <button
-                        type="button"
-                        id="imageModalClose"
-                        class="close"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        <span aria-hidden="true">&times;</span>
-                      </button>
-                    </div>
-                    <div class="modal-body">
-                      <form>
-                        <div class="form-row">
-                          <div class="form-group col-md-12">
-                            <div class="custom-file">
-                              <input
-                                type="file"
-                                class="form-control custom-file-input"
-                                @change="changeImage"
-                                :class="{
-                                  'is-invalid':
-                                    errors.hasOwnProperty('image_url'),
-                                }"
-                                @keyup="delete errors.image_url"
-                                :title="errors.image_url"
-                                id="customFile"
-                              />
-                              <label class="custom-file-label" for="customFile"
-                                >Choose file</label
-                              >
-                            </div>
-                          </div>
-                        </div>
-                        <div class="form-group">
-                          <div class="form-check form-check-inline">
-                            <input
-                              class="form-check-input"
-                              v-model="form.type"
-                              type="radio"
-                              name="inlineRadioOptions"
-                              id="inlineRadio1"
-                              value="static"
-                            />
-                            <label class="form-check-label" for="inlineRadio1"
-                              >Static Image</label
-                            >
-                          </div>
-                          <div class="form-check form-check-inline">
-                            <input
-                              class="form-check-input"
-                              v-model="form.type"
-                              type="radio"
-                              name="inlineRadioOptions"
-                              id="inlineRadio2"
-                              value="placeholder"
-                            />
-                            <label class="form-check-label" for="inlineRadio2"
-                              >Placeholder Image</label
-                            >
-                          </div>
-                          <div class="form-check d-none">
-                            <input
-                              class="form-check-input"
-                              v-model="form.type"
-                              type="radio"
-                              name="inlineRadioOptions"
-                              id="inlineRadio3"
-                              value="overlay"
-                            />
-                            <label class="form-check-label" for="inlineRadio3"
-                              >Overlay</label
-                            >
-                          </div>
-                        </div>
-                        <div class="form-row">
-                          <div class="form-group col-md-3">
-                            <label for="active">Active</label>
-                            <div
-                              class="custom-control custom-switch form-control"
-                              style="border: 0"
-                            >
-                              <input
-                                type="checkbox"
-                                class="custom-control-input"
-                                id="customSwitch0"
-                                name="Visibility"
-                                v-model="form.active"
-                                :true-value="'1'"
-                                :false-value="'0'"
-                                checked
-                              />
-                              <label
-                                class="custom-control-label"
-                                for="customSwitch0"
-                              >
-                                <span class="switch-icon-left"> ON</span>
-                                <span class="switch-icon-right">OFF</span>
-                              </label>
-                            </div>
-                          </div>
-                          <div
-                            class="form-group col-md-3"
-                            v-if="form.type == 'static'"
-                          >
-                            <label for="state">Index</label>
-                            <input
-                              type="number"
-                              :class="{
-                                'is-invalid': errors.hasOwnProperty('index'),
-                              }"
-                              @keyup="delete errors.index"
-                              :title="errors.index"
-                              v-model="form.index"
-                              placeholder="2"
-                              class="form-control"
-                              id="index"
-                            />
-                          </div>
-                        </div>
-                      </form>
-                    </div>
-                    <div class="modal-footer">
-                      <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-dismiss="modal"
-                      >
-                        Close
-                      </button>
-                      <button
-                        type="button"
-                        v-show="form.image_url"
-                        class="btn btn-primary"
-                        @click.prevent="saveImage"
-                      >
-                        Save
-                      </button>
-                    </div>
-                  </div>
+    <!-- Modal: same look as the Disclosure Templates popup (dt-* styles in InventoryDisclosureTemplate.vue) -->
+    <div class="modal fade dt-modal" id="imageModel" tabindex="-1" role="dialog" aria-labelledby="imageModelLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="dt-header">
+            <div class="dt-heading">
+              <h5 class="dt-title" id="imageModelLabel">Add New Image</h5>
+              <p class="dt-subtitle">Upload a static or placeholder image.</p>
+            </div>
+            <div class="dt-header-actions">
+              <button type="button" id="imageModalClose" class="dt-close" data-dismiss="modal" aria-label="Close">
+                <i class="bx bx-x"></i>
+              </button>
+            </div>
+          </div>
+          <form class="dt-body" @submit.prevent>
+            <div class="dt-form">
+              <!-- File -->
+              <label class="ivs-drop" :class="{ 'is-invalid': errors.hasOwnProperty('image_url') }" for="customFile">
+                <i class="bx bx-cloud-upload"></i>
+                <span>{{ form.image_url ? form.image_url.name : "Choose file" }}</span>
+              </label>
+              <input
+                type="file"
+                class="ivs-file-input"
+                @change="changeImage"
+                @keyup="delete errors.image_url"
+                :title="errors.image_url"
+                id="customFile"
+              />
+              <!-- Type -->
+              <div class="ivs-radios">
+                <label for="inlineRadio1">
+                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="static" />
+                  Static Image
+                </label>
+                <label for="inlineRadio2">
+                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio2" value="placeholder" />
+                  Placeholder Image
+                </label>
+                <label class="d-none" for="inlineRadio3">
+                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio3" value="overlay" />
+                  Overlay
+                </label>
+              </div>
+              <div v-if="form.type == 'static'" class="ivs-index">
+                <label class="dt-label" for="index">Index</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  :class="{ 'is-invalid': errors.hasOwnProperty('index') }"
+                  id="index"
+                  placeholder="2"
+                  v-model="form.index"
+                  :title="errors.index"
+                  @keyup="delete errors.index"
+                />
+              </div>
+              <div class="ivs-switch">
+                <div>
+                  <label class="dt-label" for="customSwitch0">Active</label>
+                  <p class="dt-hint">Turn the image on as soon as it is uploaded.</p>
+                </div>
+                <div class="custom-control custom-switch">
+                  <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="customSwitch0"
+                    name="Visibility"
+                    v-model="form.active"
+                    :true-value="'1'"
+                    :false-value="'0'"
+                  />
+                  <label class="custom-control-label" for="customSwitch0"></label>
                 </div>
               </div>
-            </li>
-          </ul>
+            </div>
+          </form>
+          <div class="dt-footer">
+            <button type="button" class="dt-btn dt-btn--ghost" data-dismiss="modal">Close</button>
+            <button type="button" v-show="form.image_url" class="dt-btn dt-btn--primary" @click.prevent="saveImage">Save</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div
-      class="list-right-task-locations list-group ps p-0"
-      style="overflow-y: auto !important"
-    >
+    <div class="ivs-scroll">
       <!-- Static Image Table Here -->
       <inventory-settings-image-table
         type="overlay"

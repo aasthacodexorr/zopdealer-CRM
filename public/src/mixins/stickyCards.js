@@ -1,4 +1,4 @@
-// Two cards side by side on an inventory tab (General, Attachments): sticky scroll.
+// Two cards side by side (inventory General and Attachments tabs, Inventory Settings): sticky scroll.
 //  - a card that fits on the screen stays at the top while the taller one scrolls
 //  - a card taller than the screen scrolls to its end first and stays there
 //  - when both are fully scrolled, the page goes on
@@ -10,8 +10,9 @@ export default {
       const row = this.$el.querySelector(rowSelector);
       if (!row) return;
       const cards = row.querySelectorAll(cardSelector);
-      // The box that scrolls: the page content when editing, the tab content on Add Inventory
-      const scroller = [".tab-content", ".inventory-manage-content-body"]
+      // The box that scrolls: the page content when editing, the tab content on Add Inventory,
+      // .ivs-scroll on Inventory Settings
+      const scroller = [".ivs-scroll", ".tab-content", ".inventory-manage-content-body"]
         .map((selector) => row.closest(selector))
         .find((el) => el && /auto|scroll/.test(getComputedStyle(el).overflowY));
 

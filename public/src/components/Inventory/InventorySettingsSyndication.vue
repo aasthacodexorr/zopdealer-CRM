@@ -3,41 +3,24 @@
     role="tabpanel"
     class="tab-pane"
     id="syndication-setting"
-    aria-labelledby="stacked-pill-1"
-    aria-expanded="true"
+    aria-labelledby="team-pill-3"
   >
-    <div class="content-wrapper m-0 border-bottom todo-fixed-search">
-      <div class="row">
-        <div class="col-md-5 col-12">
-          <ul class="pl-0">
-            <li class="d-inline-block mr-1">
-              <div class="content-list-box">
-                <p class="p-0 m-0">
-                  <span class="blue-color text-bold-400 title-sizeincrease-font"
-                    >Syndication</span
-                  >
-                </p>
-              </div>
-            </li>
-          </ul>
-        </div>
+    <div class="ivs-head">
+      <div>
+        <h2 class="ivs-title">Syndication</h2>
+        <p class="ivs-sub">Turn each company on or off by default.</p>
       </div>
     </div>
-    <div class="list-right-task-syndication list-group ps p-0">
-      <div class="content-wrapper mt-0 p-0">
-        <div class="list-image-content" style="height:70vh;overflow:auto;">
-          <table
-            id="table-extended-transactions"
-            class="list-page-content-p mt-0 mb-0"
-            style="width: 100%;"
-          >
+    <div class="ivs-scroll">
+      <div class="ivs-card">
+        <div class="ivs-table-wrap">
+          <table id="table-extended-transactions" class="ivs-table">
             <thead>
-              <tr class="bg-grey">
-                <th></th>
-                <th class="left-set" style="width: 200px;"></th>
-                <th class="left-set">Label</th>
-                <th class="left-set" style="visibility: hidden;">Slug</th>
-                <th class="left-set" style="width: 50px;">Default</th>
+              <tr>
+                <th style="width: 170px">Company</th>
+                <th>Label</th>
+                <th>Default</th>
+                <th class="ivs-col-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -46,30 +29,19 @@
                 :key="syndication_company.id"
               >
                 <td>
-                  <p
-                    :class="[
-                      syndication_company.status == '1' ? 'bg-green' : 'bg-red',
-                    ]"
-                    class="rounded-circle round-box"
-                  ></p>
+                  <img
+                    class="ivs-logo"
+                    :src="checkForImageUrlOfSyndication(syndication_company.slug)"
+                    :alt="syndication_company.label"
+                  />
                 </td>
+                <td class="ivs-strong">{{ syndication_company.label }}</td>
                 <td>
-                  <span
-                    ><img
-                      style="width: 100px;"
-                      :src="
-                        checkForImageUrlOfSyndication(syndication_company.slug)
-                      "
-                      :alt="syndication_company.label"
-                      class="img-responsive"
-                      srcset=""
-                  /></span>
+                  <span class="ivs-pill" :class="syndication_company.status == '1' ? 'ivs-pill--on' : 'ivs-pill--off'">{{
+                    syndication_company.status == "1" ? "Enabled" : "Disabled"
+                  }}</span>
                 </td>
-                <td>{{ syndication_company.label }}</td>
-                <td style="visibility: hidden;">
-                  {{ syndication_company.slug }}
-                </td>
-                <td class="text-center">
+                <td class="ivs-col-actions">
                   <div class="dropdown">
                     <span
                       class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
@@ -112,7 +84,6 @@
             </tbody>
           </table>
         </div>
-        <!-- datatable ends -->
       </div>
     </div>
   </div>
@@ -129,7 +100,7 @@ export default {
       page: 1,
       number_of_items: 10,
       main_domain: "",
-      syndication_companies_list: "",
+      syndication_companies_list: [], // a list from the start: the rows can load before it
       active_syndication: "",
       pager: "",
       global: window.global,

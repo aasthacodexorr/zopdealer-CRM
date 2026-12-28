@@ -3,106 +3,76 @@
   <div class="app-content content zd-inventory-settings-page">
     <div class="content-overlay"></div>
     <!-- form layout section start -->
-    <div class="content-body">
-      <div class="content-wrapper pt-0 pr-0 pl-0">
-        <div class="app-content-overlay"></div>
-        <form class="grid-list-form">
-          <section id="grid-list" class="zd-settings-shell">
-            <div class="sidebar-left border-right">
-              <div class="sidebar">
-                <div class="todo-sidebar d-flex">
-                  <!-- todo app menu -->
-                  <div class="todo-app-menu">
-                    <div class="zd-side-nav__header">
-                      <span>Sections</span>
-                      <i class="bx bx-list-ul"></i>
-                    </div>
-                    <!-- sidebar list start -->
-                    <div class="sidebar-menu-list p-0">
-                      <div class="list-grid">
-                        <ul
-                          class="nav flex-column text-center text-md-left team-setting-tab"
-                        >
-                          <li class="nav-item m-0">
-                            <a
-                              class="nav-link active"
-                              id="team-pill-1"
-                              data-toggle="pill"
-                              href="#inventory-setting-file"
-                              aria-expanded="true"
-                            >
-                              <i class="bx bx-slider-alt"></i>
-                              <span>Setting</span>
-                            </a>
-                          </li>
-                          <li class="nav-item m-0">
-                            <a
-                              class="nav-link"
-                              id="team-pill-2"
-                              data-toggle="pill"
-                              href="#image-setting"
-                              aria-expanded="false"
-                            >
-                              <i class="bx bx-image"></i>
-                              <span>Images</span>
-                            </a>
-                          </li>
-                          <li class="nav-item m-0">
-                            <a
-                              class="nav-link"
-                              id="team-pill-3"
-                              data-toggle="pill"
-                              href="#syndication-setting"
-                              aria-expanded="false"
-                            >
-                              <i class="bx bx-transfer"></i>
-                              <span>Syndication</span>
-                            </a>
-                          </li>
-                          <li class="nav-item m-0">
-                            <a
-                              class="nav-link"
-                              id="team-pill-4"
-                              data-toggle="pill"
-                              href="#locations-setting"
-                              aria-expanded="false"
-                            >
-                              <i class="bx bx-map-pin"></i>
-                              <span>Locations</span>
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-                    <!-- sidebar list end -->
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="content-right">
-              <div class="todo-app-list">
-                <div class="webapp-form" id="team-form">
-                  <div class="tab-content">
-                    <!-- InventorySettingsGeneral -->
-                    <inventory-settings-general></inventory-settings-general>
-                    <!-- End InventorySettingsGeneral -->
-                    <!-- InventorySettingImage -->
-                    <inventory-settings-image></inventory-settings-image>
-                    <!-- End InventorySettingsImage -->
-                    <!-- InventorySettingSyndication -->
-                    <inventory-settings-syndication></inventory-settings-syndication> 
-                    <!-- End InventorySettingSyndication -->
-
-                    <inventory-settings-location></inventory-settings-location>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-          <!-- form layout section end -->
-        </form>
-      </div>
-    </div>
+    <form class="ivs-shell">
+        <!-- Sections: same tab row as the vehicle page -->
+        <nav class="inventory-top-tabs" aria-label="Inventory settings sections">
+          <ul class="nav inventory-top-tabs__list" role="tablist">
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                id="team-pill-1"
+                data-toggle="pill"
+                href="#inventory-setting-file"
+                role="tab"
+                aria-controls="inventory-setting-file"
+                aria-selected="true"
+              >
+                <i class="bx bx-slider-alt"></i>
+                <span>Setting</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                id="team-pill-2"
+                data-toggle="pill"
+                href="#image-setting"
+                role="tab"
+                aria-controls="image-setting"
+                aria-selected="false"
+              >
+                <i class="bx bx-image"></i>
+                <span>Images</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                id="team-pill-3"
+                data-toggle="pill"
+                href="#syndication-setting"
+                role="tab"
+                aria-controls="syndication-setting"
+                aria-selected="false"
+              >
+                <i class="bx bx-transfer"></i>
+                <span>Syndication</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                id="team-pill-4"
+                data-toggle="pill"
+                href="#locations-setting"
+                role="tab"
+                aria-controls="locations-setting"
+                aria-selected="false"
+              >
+                <i class="bx bx-map-pin"></i>
+                <span>Locations</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="tab-content">
+          <inventory-settings-general></inventory-settings-general>
+          <inventory-settings-image></inventory-settings-image>
+          <inventory-settings-syndication></inventory-settings-syndication>
+          <inventory-settings-location></inventory-settings-location>
+        </div>
+    </form>
+    <!-- form layout section end -->
   </div>
   <!-- END: Content-->
 </template>
@@ -122,28 +92,19 @@ export default {
 };
 </script>
 <style lang="scss">
+/* ==========================================================================
+   Inventory Settings: Setting, Images, Syndication, Locations (classes: ivs-*).
+   Same look as the vehicle page (tab row, cards, fields, Save bar) and the lists (tables).
+   The tab row and the Save bar styles are in InventoryManage.vue.
+   ========================================================================== */
 .zd-inventory-settings-page {
   background: #f5f7fb;
   font-family: var(--zd-font-family);
-  font-size: 14.14px;
+  font-size: 14.13px;
   color: #0f172a;
 
-  .btn {
-    border-radius: 6px !important;
-  }
-
-  .btn-primary {
-    background: #2563eb !important;
-    border-color: #2563eb !important;
-    color: #ffffff !important;
-
-    &:hover:not(:disabled) {
-      background: #1d4ed8 !important;
-      border-color: #1d4ed8 !important;
-    }
-  }
-
-  @media (min-width: 992px) {
+  /* Tabs on top and Save at the bottom stay in place; only the section scrolls */
+  @media (min-width: 768px) {
     height: 100vh !important;
     overflow: hidden !important;
     display: flex;
@@ -151,412 +112,163 @@ export default {
     padding-top: 46px !important;
     padding-bottom: 0 !important;
 
-    > .content-body,
-    > .content-body > .content-wrapper,
-    > .content-body > .content-wrapper > .grid-list-form {
+    .ivs-shell,
+    .ivs-shell > .tab-content,
+    .ivs-shell > .tab-content > .tab-pane.active {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: 0 !important;
-      margin: 0 !important;
     }
+
+    .ivs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
   }
 
-  .zd-settings-shell {
-    display: flex;
-    align-items: stretch;
-    gap: 16px;
-    padding: 14px 16px 0;
-    background: #f5f7fb;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
+  .ivs-shell { margin: 0; }
+  .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
+  .ivs-scroll { padding: 8px 12px 16px; }
+
+  .btn { border-radius: 6px !important; }
+  .btn-primary { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important;
+    &:hover:not(:disabled) { background: #1d4ed8 !important; border-color: #1d4ed8 !important; } }
+
+  .ivs-save { position: static; margin: 0; }
+
+  /* ---------- Cards ---------- */
+  .ivs-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
+  .ivs-card + .ivs-card { margin-top: 12px; }
+  .ivs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 8px 16px; border-bottom: 1px solid #eef2f6;
+    h4 { margin: 0; font-size: 15.64px; font-weight: 700; color: #0f172a; }
+    h4 > i { margin-right: 8px; font-size: 1.35em; color: #2563eb; vertical-align: -3px; }
+    .custom-switch { flex: 0 0 auto; min-height: 0 !important; line-height: 1; }
+    .custom-control-label { margin: 0; vertical-align: middle; } }
+  .ivs-card-body { padding: 14px 16px 16px; }
+
+  .ivs-note { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 9px 14px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 13.12px; font-weight: 500;
+    i { font-size: 18px; flex: 0 0 auto; } }
+
+  /* Wide column | narrow column; the shorter one stays in view (--zd-sticky-top: mixins/stickyCards.js) */
+  .ivs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; align-items: start; }
+  .ivs-col { min-width: 0; position: sticky; top: var(--zd-sticky-top, 8px); }
+
+  /* ---------- Fields ---------- */
+  .ivs-label { display: block; margin: 0 0 6px; font-size: 14.12px; font-weight: 500; color: #0f172a; text-transform: none; }
+  .ivs-field + .ivs-field { margin-top: 16px; }
+  .ivs-label-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    .ivs-label { margin: 0; } }
+  .ivs-label-actions { display: flex; gap: 8px;
+    .btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; font-size: 13.12px; font-weight: 500; }
+    .btn i { font-size: 16px; top: 0; } }
+  .ivs-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eef2f6;
+    .ivs-label { margin: 0; } }
+  .ivs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .ivs-full { grid-column: 1 / -1; }
+  .ivs-hint { margin: -6px 0 0; font-size: 13.12px; color: #64748b; }
+  .ivs-hint--warn { color: #b45309; }
+
+  .ivs-card-body .form-control,
+  .ivs-card-body .custom-select { height: 38px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14.63px; color: #0f172a; box-shadow: none;
+    &:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+
+  /* $, % and Months inside the field */
+  .ivs-affix { position: relative;
+    > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #475569; font-size: 14.63px; pointer-events: none; }
+    .form-control { padding-left: 28px; }
+    &--end > span { left: auto; right: 12px; }
+    &--end .form-control { padding-left: 12px; padding-right: 34px; }
+    &--word .form-control { padding-right: 72px; }
+    input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button { display: none; } }
+
+  /* ---------- Text editors ---------- */
+  .ivs-field .ql-toolbar.ql-snow { padding: 6px 10px; border: 1px solid #e2e8f0; border-bottom-color: #eef2f6; border-radius: 8px 8px 0 0; background: #f8fafc; }
+  .ivs-field .ql-container.ql-snow { border: 1px solid #e2e8f0; border-top: 0; border-radius: 0 0 8px 8px; font-family: var(--zd-font-family); font-size: 14.13px; }
+  .ivs-field .ql-editor { max-height: 420px; padding: 10px 14px; overflow-y: auto; }
+
+  /* ---------- Tags ---------- */
+  .ivs-soft-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border: 0; border-radius: 8px; background: #eaf1ff; color: #2563eb; font-size: 14.13px; font-weight: 600; cursor: pointer;
+    &:hover { background: #dbe8ff; } }
+  .ivs-tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 12px; }
+  .ivs-tag { position: relative;
+    .form-control { padding-right: 38px; }
+    button { position: absolute; right: 5px; top: 5px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #94a3b8; font-size: 20px; cursor: pointer; }
+    button:hover, button:focus-visible { background: #fef2f2; color: #dc2626; } }
+
+  /* ---------- Images, Syndication, Locations: title row + tables ---------- */
+  .ivs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 2px; }
+  .ivs-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+  .ivs-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
+  .ivs-head-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-size: 14.13px; font-weight: 600;
+    i { font-size: 18px; top: 0; } }
+
+  .ivs-table { width: 100%; margin: 0; border-collapse: collapse;
+    th { background: transparent; padding: 11px 16px; border-bottom: 1px solid #e2e8f0; font-size: 12.12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-align: left; color: #0f172a; white-space: nowrap; }
+    td { height: 52px; padding: 7px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14.63px; color: #1e293b; text-align: left; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #f8fafc; }
+    .ivs-col-actions { width: 90px; text-align: center; }
+    .ivs-hint { font-size: 13.12px; color: #64748b; }
+    .dropdown > .bx { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: #475569; top: 0; }
+    .dropdown > .bx:hover { background: #eef2f7; color: #0f172a; } }
+  .ivs-strong { font-weight: 600; color: #0f172a; }
+  .ivs-file { overflow-wrap: anywhere; }
+  .ivs-thumb { display: block; width: 56px; height: 42px; object-fit: contain; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
+  .ivs-logo { display: block; max-width: 110px; max-height: 38px; object-fit: contain; }
+  .ivs-pill { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 13.12px; font-weight: 600; white-space: nowrap;
+    &--on { background: #dcfce7; color: #15803d; }
+    &--off { background: #f1f5f9; color: #64748b; }
+    &--default { margin-left: 8px; background: #eff6ff; color: #1d4ed8; } }
+
+  /* ---------- Popups: Add / Update Location, Upload Image (frame: dt-modal) ---------- */
+  #imageModel .modal-dialog { max-width: 560px; }
+  .modal.dt-modal .dt-header { flex-wrap: nowrap; }
+  .dt-form + .dt-form { margin-top: 12px; }
+  .ivs-ftitle { margin: 0 0 12px; font-size: 15.14px; font-weight: 700; color: #0f172a; }
+  .ivs-fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 16px; }
+  .ivs-fgrid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ivs-f--2 { grid-column: span 2; }
+  .ivs-f--4 { grid-column: 1 / -1; }
+  .dt-modal .form-control { height: 38px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14.63px; color: #0f172a; box-shadow: none;
+    &::placeholder { color: #94a3b8; }
+    &:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+    &:disabled { background: #f8fafc; color: #64748b; }
+    &.is-invalid { border-color: #dc2626; } }
+  .dt-modal textarea.form-control { height: auto; min-height: 64px; padding: 8px 12px; line-height: 1.5; }
+  /* Label and hint on the left, switch in line on the right */
+  .ivs-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eef2f6;
+    .dt-label { display: block; margin: 0; }
+    .custom-switch { flex: 0 0 auto; min-height: 0 !important; line-height: 1; }
+    .custom-control-label { margin: 0; vertical-align: middle; } }
+  .ivs-switch--first { margin: 0 0 14px; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid #eef2f6; }
+  .ivs-drop { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 84px; margin: 0; padding: 12px 16px; border: 1.5px dashed #bfd4f6; border-radius: 10px; background: #f8fbff; color: #2563eb; font-size: 14.63px; font-weight: 600; text-transform: none; letter-spacing: 0; cursor: pointer;
+    i { font-size: 26px; } span { min-width: 0; overflow-wrap: anywhere; }
+    &:hover { background: #eff6ff; } &.is-invalid { border-color: #dc2626; } }
+  .ivs-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .ivs-drop:has(+ .ivs-file-input:focus-visible) { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+  .ivs-radios { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px;
+    label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14.12px; font-weight: 500; color: #0f172a; text-transform: none; letter-spacing: 0; cursor: pointer; }
+    input { width: 16px; height: 16px; margin: 0; accent-color: #2563eb; } }
+  .ivs-index { max-width: 160px; margin-top: 16px; }
+
+  .dataTables_paginate { padding: 10px 16px; border-top: 1px solid #e2e8f0;
+    .pagination { display: flex; justify-content: flex-end; gap: 6px; margin: 0; }
+    .page-item { margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+    .page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 10px; border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background: #fff; color: #334155; font-size: 13.13px; font-weight: 500; box-shadow: none;
+      &:hover { background: #f1f5f9; } }
+    .page-item.active .page-link { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
+    .page-item.disabled .page-link { background: #f8fafc; color: #94a3b8; opacity: .6; } }
+
+  @media (max-width: 1199px) {
+    padding-top: 52px !important; /* the top header is taller here */
+    .ivs-cols { grid-template-columns: minmax(0, 1fr); }
+    .ivs-col { position: static; }
   }
-
-  .sidebar-left {
-    width: 224px;
-    min-width: 224px;
-    flex: 0 0 224px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px;
-    padding: 12px 8px;
-    align-self: flex-start;
-    max-height: calc(100% - 20px);
-    overflow-y: auto;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-
-    .sidebar,
-    .todo-sidebar,
-    .todo-app-menu {
-      width: 100%;
-      margin: 0 !important;
-      padding: 0 !important;
-      position: static !important;
-      height: auto !important;
-      background: transparent !important;
-      border: none !important;
-    }
-
-    .zd-side-nav__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 12px 10px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 12.12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: #64748b;
-
-      i {
-        font-size: 16.16px;
-        color: #94a3b8;
-      }
-    }
-
-    .sidebar-menu-list,
-    .list-grid {
-      padding: 0 !important;
-      margin: 0 !important;
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-    }
-
-    .team-setting-tab {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-
-      .nav-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 9px 12px;
-        border-radius: 8px;
-        font-size: 13.635px;
-        font-weight: 500;
-        color: #475569;
-        transition: background-color 0.15s ease, color 0.15s ease;
-
-        i {
-          font-size: 17.17px;
-          color: #94a3b8;
-          flex-shrink: 0;
-        }
-
-        &:hover {
-          background: #f8fafc;
-          color: #0f172a;
-
-          i {
-            color: #475569;
-          }
-        }
-
-        &.active {
-          background: #eff6ff !important;
-          color: #2563eb !important;
-          font-weight: 600;
-
-          i {
-            color: #2563eb !important;
-          }
-        }
-      }
-    }
-  }
-
-  .content-right {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: transparent;
-
-    .todo-app-list,
-    #team-form,
-    .tab-content {
-      width: 100%;
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-
-    .tab-pane {
-      width: 100%;
-      margin: 0 !important;
-      padding: 0 !important;
-      min-height: 0;
-
-      &.active {
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-    }
-
-    .tab-pane > .content-wrapper.border-bottom {
-      flex: 0 0 auto;
-      background: #ffffff;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 12px !important;
-      min-height: 48px !important;
-      height: auto !important;
-      box-sizing: border-box !important;
-      display: flex !important;
-      align-items: center !important;
-      padding: 8px 18px !important;
-      margin: 0 0 14px 0 !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-      position: static;
-
-      > form,
-      > .row {
-        width: 100%;
-        margin: 0;
-        align-items: center;
-      }
-
-      .row {
-        align-items: center;
-      }
-
-      .title-sizeincrease-font {
-        font-size: 14.645px !important;
-        font-weight: 600 !important;
-        color: #0f172a !important;
-      }
-
-      ul {
-        margin-bottom: 0;
-      }
-
-      .btn {
-        height: 32px;
-        padding: 0 12px;
-        border-radius: 6px !important;
-        font-size: 13.13px;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-    }
-
-    .list-right-task-list,
-    .list-right-task-syndication,
-    .list-right-task-locations,
-    #image-setting > .content-wrapper:not(.border-bottom),
-    #locations-setting > .content-wrapper:not(.border-bottom) {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto !important;
-      overflow-x: hidden;
-      padding: 0 0 2.5rem !important;
-      background: transparent !important;
-      height: auto !important;
-      max-height: none !important;
-      border: none !important;
-    }
-
-    .list-right-task-list {
-
-      .content-wrapper.border-bottom {
-        background: #ffffff;
-        border: 1px solid #e2e8f0 !important;
-        border-radius: 12px;
-        padding: 1.5rem !important;
-        margin-bottom: 1.25rem !important;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-      }
-
-      h6.text-danger {
-        display: flex;
-        align-items: center;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        color: #92400e !important;
-        border-radius: 8px;
-        padding: 0.65rem 1rem;
-        font-size: 0.828rem !important;
-        font-weight: 500;
-        margin-bottom: 1.25rem !important;
-      }
-
-      .col-md-4 > label {
-        font-size: 0.848rem;
-        font-weight: 600;
-        color: #334155;
-        min-height: 38px;
-        display: flex;
-        align-items: center;
-        margin-bottom: 0;
-      }
-
-      .form-control,
-      .custom-select {
-        height: 36px;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        font-size: 13.13px;
-        color: #0f172a;
-
-        &:focus {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
-        }
-      }
-
-      .quill-editor {
-        width: 100%;
-      }
-
-      .text-right {
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.65rem;
-        margin-bottom: 1rem;
-      }
-    }
-
-    .list-right-task-syndication .list-image-content {
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-    }
-
-    .dataTables_paginate,
-    #table-extended-transactions_paginate {
-      margin-top: 1rem;
-      padding: 0.25rem 0;
-
-      .pagination {
-        display: flex !important;
-        justify-content: flex-end !important;
-        align-items: center !important;
-        gap: 6px !important;
-        margin: 0 !important;
-      }
-
-      .page-item {
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-        background: transparent !important;
-
-        .page-link {
-          min-width: 32px;
-          height: 32px;
-          padding: 0 10px !important;
-          border-radius: 8px !important;
-          border: 1px solid #e2e8f0 !important;
-          background: #ffffff !important;
-          color: #334155 !important;
-          font-size: 13.13px !important;
-          font-weight: 500 !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          box-shadow: none !important;
-          transition: all 0.15s ease;
-
-          &:hover {
-            background: #f1f5f9 !important;
-            border-color: #cbd5e1 !important;
-            color: #0f172a !important;
-          }
-        }
-
-        &.active .page-link {
-          background: #2563eb !important;
-          border-color: #2563eb !important;
-          color: #ffffff !important;
-          font-weight: 600 !important;
-          box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
-        }
-
-        &.disabled .page-link {
-          opacity: 0.45 !important;
-          background: #f8fafc !important;
-          color: #94a3b8 !important;
-          cursor: not-allowed !important;
-        }
-      }
-    }
-
-    .list-right-task-syndication,
-    .list-image-content {
-      table {
-        background: #ffffff;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-
-        thead tr {
-          background: #eff6ff !important;
-          border-bottom: 1px solid #dbeafe;
-
-          th {
-            background: #eff6ff !important;
-            font-size: 11.11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            color: #0f172a;
-            padding: 11px 14px !important;
-          }
-        }
-
-        tbody tr {
-          border-bottom: 1px solid #f1f5f9;
-          transition: background-color 0.15s ease;
-
-          &:hover {
-            background: #f8fafc;
-          }
-
-          td {
-            padding: 10px 14px !important;
-            font-size: 13.13px;
-            color: #1e293b;
-            vertical-align: middle;
-          }
-        }
-      }
-    }
-  }
-}
-
-@media (max-width: 991px) {
-  .zd-inventory-settings-page .zd-settings-shell {
-    flex-direction: column;
-  }
-
-  .zd-inventory-settings-page .sidebar-left {
-    width: 100%;
-    min-width: 100%;
-    border-right: none !important;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .zd-inventory-settings-page .sidebar-left .team-setting-tab {
-    flex-direction: row;
-    overflow-x: auto;
+  @media (max-width: 767px) {
+    .ivs-table-wrap { overflow-x: auto; }
+    .ivs-save { position: sticky; }
+    .ivs-fgrid, .ivs-fgrid--3 { grid-template-columns: minmax(0, 1fr); }
+    .ivs-f--2, .ivs-f--4 { grid-column: auto; }
   }
 }
 </style>
