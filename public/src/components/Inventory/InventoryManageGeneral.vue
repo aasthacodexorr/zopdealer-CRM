@@ -1128,6 +1128,8 @@
       :odometer="form.odometer"
       :vin="form.vin"
     ></carfax-valuation-model>
+    <!-- While the vehicle loads (last, so the page finds the real cards first) -->
+    <inventory-manage-general-skeleton v-if="dataLoading"></inventory-manage-general-skeleton>
   </div>
 </template>
 <script>
@@ -1161,6 +1163,7 @@ import TextEditor from "../WebComponents/TextEditor";
 import VINDecoder from "../WebComponents/VINDecoder";
 import { mapGetters, mapActions } from "vuex";
 import InventoryManageFeatures from "./InventoryManageFeatures.vue";
+import InventoryManageGeneralSkeleton from "./InventoryManageGeneralSkeleton.vue";
 import InventoryManageWarranty from "./InventoryManageWarranty.vue";
 import InventoryVehicleDescriptionTemplateCTA from "./InventoryVehicleDescriptionTemplateCTA.vue";
 import InventoryVehicleDescriptionTemplate from "./InventoryVehicleDescriptionTemplate.vue";
@@ -1195,6 +1198,7 @@ export default {
     DatePicker,
     TextEditor,
     InventoryManageFeatures,
+    InventoryManageGeneralSkeleton,
     InventoryManageWarranty,
     InventoryVehicleDescriptionTemplateCTA,
     InventoryVehicleDescriptionTemplate,
@@ -2431,76 +2435,6 @@ export default {
 /* ---------- Vehicle Information: two cards side by side ----------
    Left "Vehicle Information" (label left of the input), right "Pricing & Financing" (label above).
    "#general-block-list.tab-pane" so these win over the app-wide !important form rules in app.scss. */
-/* ---- shimmer while the vehicle is loading ---- */
-#general-block-list.zd-gen-loading {
-  pointer-events: none;
-  input, select, textarea, .vs__dropdown-toggle, .form-control, .custom-select, .btn {
-    color: transparent !important;
-    border-color: transparent !important;
-    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
-    background-size: 400% 100% !important;
-    animation: zd-gen-shimmer 1.3s ease infinite;
-    border-radius: 8px;
-    text-shadow: none !important;
-    &::placeholder { color: transparent !important; }
-  }
-  .vs__selected, .vs__actions, .vs__search, .input-group-text { visibility: hidden; }
-  select { appearance: none; -webkit-appearance: none; }
-  /* checkboxes, toggles, labels, "$" / "%" / "L" adornments become grey bars too */
-  .custom-control-label::before, .custom-control-label::after, .custom-control-input ~ .custom-control-label::before {
-    background: #e2e8f0 !important; border-color: transparent !important; box-shadow: none !important; background-image: none !important;
-  }
-  .custom-control-label::after { opacity: 0; }
-  .zd-switch-text, .form-check label {
-    color: transparent !important; border-radius: 6px; width: fit-content;
-    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%); background-size: 400% 100%;
-    animation: zd-gen-shimmer 1.3s ease infinite;
-  }
-  [class*="input-group"] span, [class*="suffix"], [class*="prefix"], .zd-cur, .zd-unit { color: transparent !important; }
-  svg, .bx { opacity: .25; }
-  /* field labels, card titles, checkbox, adornments */
-  label, .card-title, .zd-check, .zd-affix-text, .zd-pf-cur, .zd-vi-label {
-    color: transparent !important;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%);
-    background-size: 400% 100%;
-    animation: zd-gen-shimmer 1.3s ease infinite;
-  }
-  label, .card-title, .zd-check label { width: fit-content; max-width: 100%; }
-  .card-title { background: none; animation: none; > i { opacity: .25; } }
-  .zd-check { background: none; animation: none; }
-  .zd-check input { opacity: 0; }
-  .zd-check label::before, .zd-check label::after { background: #e2e8f0 !important; border-color: transparent !important; box-shadow: none !important; }
-  .zd-check label::after { opacity: 0 !important; }
-  .zd-affix-text, .zd-pf-cur { background: transparent; animation: none; }
-}
-/* hide every piece of text while loading (text fill beats any colour rule elsewhere) */
-#general-block-list.zd-gen-loading,
-#general-block-list.zd-gen-loading * {
-  -webkit-text-fill-color: transparent !important;
-  text-shadow: none !important;
-}
-#general-block-list.zd-gen-loading label,
-#general-block-list.zd-gen-loading label *,
-#general-block-list.zd-gen-loading .card-title,
-#general-block-list.zd-gen-loading .zd-switch-text,
-#general-block-list.zd-gen-loading .text-danger,
-#general-block-list.zd-gen-loading .required {
-  color: transparent !important;
-}
-#general-block-list.zd-gen-loading .card-title,
-#general-block-list.zd-gen-loading .zd-switch-text,
-#general-block-list.zd-gen-loading label:not(.custom-control-label) {
-  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
-  background-size: 400% 100% !important;
-  animation: zd-gen-shimmer 1.3s ease infinite;
-  border-radius: 6px;
-}
-@keyframes zd-gen-shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0 0; }
-}
-
 #general-block-list.tab-pane .zd-vi-row {
   display: flex;
   gap: 16px;

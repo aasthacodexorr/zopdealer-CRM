@@ -566,7 +566,7 @@
               :allUsers="allUsers"
               :time_zone="timeZoneName"
             ></inventory-manage-timeline>
-            <!-- Skeleton for every tab until the vehicle has loaded (General has its own shimmer) -->
+            <!-- Skeleton for every tab until the vehicle has loaded (General has its own: InventoryManageGeneralSkeleton.vue) -->
             <div v-if="updateView && !inventory.stock_no" class="zd-tab-skel" aria-hidden="true">
               <div class="zd-tab-skel__card" v-for="c in 2" :key="'sk' + c">
                 <span class="zd-skeleton" style="width: 180px; height: 20px"></span>
@@ -1837,14 +1837,16 @@ ul.nav.nav-tabs {
     animation: zd-shimmer 1.4s ease-in-out infinite;
   }
   .zd-zh__btn--loading {
-    color: transparent !important; pointer-events: none;
+    color: transparent !important; border-color: transparent !important; box-shadow: none !important; pointer-events: none;
     background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 37%, #eef2f7 63%) !important;
     background-size: 400% 100% !important; animation: zd-shimmer 1.4s ease-in-out infinite;
   }
-  .zd-skeleton--title { width: 200px; height: 22px; }
+  .zd-skeleton--title { width: 200px; height: 24px; }
   .zd-skeleton--badge { width: 72px; height: 22px; }
+  .zd-zh__status .zd-skeleton--badge { width: 150px; height: 24px; }
   .zd-skeleton--vin { width: 130px; height: 16px; }
-  .zd-skeleton--meta { width: 220px; height: 13px; display: block; }
+  /* same size as the info box (days, front line, leads, Carfax, inspection) */
+  .zd-skeleton--meta { width: min(374px, calc(100vw - 60px)); height: 70px; border-radius: 0; display: block; }
   .zd-skeleton--dates { width: 260px; height: 11px; display: block; }
 
   .inventory-header-actions {
