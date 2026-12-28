@@ -82,6 +82,7 @@ class InventoryModel extends ExactSearchableModel
         'vehicle_type',
         'visibility',
         'vehicle_tags',
+        'internal_tags',
         'title',
         'year',
         'make',

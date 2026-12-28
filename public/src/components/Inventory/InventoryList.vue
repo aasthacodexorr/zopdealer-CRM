@@ -4,76 +4,6 @@
     <div class="content-overlay"></div>
     <div class="content-body" id="inventory-response-section">
       <div class="inventory-module-page" :class="{ 'is-phone': isPhone, 'is-bulk': getInventoryIds.length > 0 }">
-        <!-- PAGE HEAD: title + vehicle count, Add Inventory on the right -->
-        <div class="inv-pagehead">
-          <div class="inv-pagehead-actions">
-            <div class="btn-group split-inventory-btn-group dropdown" :class="{ show: isAddMenuOpen }">
-                <router-link
-                  :to="{ name: 'inventory-create' }"
-                  class="btn-split-main"
-                >
-                  <i class="bx bx-plus mr-50"></i> Add Inventory
-                </router-link>
-                <button
-                  type="button"
-                  class="btn-split-toggle dropdown-toggle dropdown-toggle-split"
-                  data-toggle="dropdown"
-                  aria-haspopup="true"
-                  :aria-expanded="isAddMenuOpen ? 'true' : 'false'"
-                  title="Inventory Actions Menu"
-                  @click.stop="isAddMenuOpen = !isAddMenuOpen"
-                >
-                  <i class="bx bx-chevron-down" style="font-size: 18px;"></i>
-                </button>
-                <div
-                  class="dropdown-menu dropdown-menu-right shadow-sm border-0"
-                  :class="{ show: isAddMenuOpen }"
-                  style="min-width: 210px; margin-top: 4px;"
-                >
-                  <router-link
-                    v-if="isAuthorized"
-                    :to="{ name: 'inventory-updates-pricing' }"
-                    class="dropdown-item d-flex align-items-center"
-                    @click="isAddMenuOpen = false"
-                  >
-                    <i class="bx bxs-dollar-circle mr-1 text-primary"></i> Bulk Price Updates
-                  </router-link>
-                  <router-link
-                    v-if="isAuthorized"
-                    :to="{ name: 'inventory-updates-description' }"
-                    class="dropdown-item d-flex align-items-center"
-                    @click="isAddMenuOpen = false"
-                  >
-                    <i class="bx bx-text mr-1 text-info"></i> Bulk Description Updates
-                  </router-link>
-                  <a
-                    v-if="isAuthorized"
-                    href="javascript:void(0)"
-                    class="dropdown-item d-flex align-items-center text-danger"
-                    @click="isAddMenuOpen = false; warningForPurgeDeletingInventories()"
-                  >
-                    <i class="bx bxs-eraser mr-1"></i> Empty Recycle Bin
-                  </a>
-                  <div class="dropdown-divider"></div>
-                  <router-link
-                    :to="{ name: 'third-party-inventory' }"
-                    class="dropdown-item d-flex align-items-center"
-                    @click="isAddMenuOpen = false"
-                  >
-                    <i class="bx bxs-file-import mr-1 text-secondary"></i> Bulk Import CSV
-                  </router-link>
-                  <router-link
-                    :to="{ name: 'inventory-import' }"
-                    class="dropdown-item d-flex align-items-center"
-                    @click="isAddMenuOpen = false"
-                  >
-                    <i class="bx bx-upload mr-1 text-success"></i> Quick Inventory Import
-                  </router-link>
-                </div>
-              </div>
-          </div>
-        </div>
-
         <!-- Phones: the search stays in the page (sticky row on top). Larger screens: it sits in the toolbar below -->
         <div v-if="isPhone" class="inv-header-tools is-inpage">
             <div class="tier3-search-wrap inv-header-search" :class="{ 'is-loading': isTableLoading }">
@@ -212,6 +142,74 @@
                 <div class="kpi-label">Over 90 Days</div>
               </div>
             </div>
+          </div>
+
+          <!-- Add Inventory + its menu, on the same line as the cards (like Leads) -->
+          <div class="inv-pagehead-actions">
+            <div class="btn-group split-inventory-btn-group dropdown" :class="{ show: isAddMenuOpen }">
+                <router-link
+                  :to="{ name: 'inventory-create' }"
+                  class="btn-split-main"
+                >
+                  <i class="bx bx-plus mr-50"></i> Add Inventory
+                </router-link>
+                <button
+                  type="button"
+                  class="btn-split-toggle dropdown-toggle dropdown-toggle-split"
+                  data-toggle="dropdown"
+                  aria-haspopup="true"
+                  :aria-expanded="isAddMenuOpen ? 'true' : 'false'"
+                  title="Inventory Actions Menu"
+                  @click.stop="isAddMenuOpen = !isAddMenuOpen"
+                >
+                  <i class="bx bx-chevron-down" style="font-size: 18px;"></i>
+                </button>
+                <div
+                  class="dropdown-menu dropdown-menu-right shadow-sm border-0"
+                  :class="{ show: isAddMenuOpen }"
+                  style="min-width: 210px; margin-top: 4px;"
+                >
+                  <router-link
+                    v-if="isAuthorized"
+                    :to="{ name: 'inventory-updates-pricing' }"
+                    class="dropdown-item d-flex align-items-center"
+                    @click="isAddMenuOpen = false"
+                  >
+                    <i class="bx bxs-dollar-circle mr-1 text-primary"></i> Bulk Price Updates
+                  </router-link>
+                  <router-link
+                    v-if="isAuthorized"
+                    :to="{ name: 'inventory-updates-description' }"
+                    class="dropdown-item d-flex align-items-center"
+                    @click="isAddMenuOpen = false"
+                  >
+                    <i class="bx bx-text mr-1 text-info"></i> Bulk Description Updates
+                  </router-link>
+                  <a
+                    v-if="isAuthorized"
+                    href="javascript:void(0)"
+                    class="dropdown-item d-flex align-items-center text-danger"
+                    @click="isAddMenuOpen = false; warningForPurgeDeletingInventories()"
+                  >
+                    <i class="bx bxs-eraser mr-1"></i> Empty Recycle Bin
+                  </a>
+                  <div class="dropdown-divider"></div>
+                  <router-link
+                    :to="{ name: 'third-party-inventory' }"
+                    class="dropdown-item d-flex align-items-center"
+                    @click="isAddMenuOpen = false"
+                  >
+                    <i class="bx bx-import mr-1 text-secondary"></i> Bulk Import CSV
+                  </router-link>
+                  <router-link
+                    :to="{ name: 'inventory-import' }"
+                    class="dropdown-item d-flex align-items-center"
+                    @click="isAddMenuOpen = false"
+                  >
+                    <i class="bx bx-upload mr-1 text-success"></i> Quick Inventory Import
+                  </router-link>
+                </div>
+              </div>
           </div>
         </div>
 
@@ -4496,8 +4494,7 @@ export default {
    Responsive
    ===================================================================== */
 
-/* Laptop / tablet: KPI cards become a 3 x 2 grid, Add Inventory sits above
-   them on the right, and the page grows with its content (table still
+/* Laptop / tablet: KPI cards become a 3 x 2 grid and the page grows with its content (table still
    scrolls inside, with a height limit). */
 @media (max-width: 1200px) {
   .inventory-module-page {
@@ -5068,40 +5065,16 @@ export default {
 <style lang="scss">
 /* ---------- Inventory list header: title row, separate KPI cards, toolbar with inline search ---------- */
 .inventory-module-page {
-  .inv-pagehead {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 0 0 8px;
-    flex-shrink: 0;
-    position: relative;
-    z-index: 50; /* the Add Inventory menu opens over the KPI cards below */
-  }
-  .inv-pagehead-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: #0f172a; line-height: 1.2; }
-  }
-  .inv-count-pill {
-    padding: 3px 11px;
-    border-radius: 999px;
-    background: #eaf0fb;
-    color: #1e3a8a;
-    font-size: 12.5px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+  /* cards on the left, Add Inventory on the right, one line (same as the Leads page) */
+  .inventory-kpi-row { align-items: center; }
+  .inv-pagehead-actions { flex: 0 0 auto; }
   .inv-pagehead-actions .split-inventory-btn-group {
     /* the group itself carries the blue + rounded corners so no white corner can show behind the two halves */
     background: #2563eb;
     border-radius: 9px;
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
-    .btn-split-main { padding: 7px 16px; font-size: 14px; border-radius: 9px 0 0 9px; }
-    .btn-split-toggle { padding: 7px 10px; border-radius: 0 9px 9px 0; }
+    .btn-split-main { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 9px 0 0 9px; }
+    .btn-split-toggle { height: 36px; padding: 0 10px; border-radius: 0 9px 9px 0; }
   }
 
   /* KPI: each metric is its own card */
@@ -5110,25 +5083,25 @@ export default {
     border: 0;
     box-shadow: none;
     overflow: visible;
-    gap: 10px;
+    gap: 8px;
   }
   .kpi-item {
-    flex: 1 1 0;
+    flex: 1 1 auto; /* a card is as wide as its label needs, then they share the rest */
     background: #ffffff;
     border: 1px solid #e6eaf0;
     border-radius: 12px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    padding: 6px 12px;
-    gap: 9px;
+    padding: 6px 10px;
+    gap: 8px;
     min-height: 0;
     & + .kpi-item::before { display: none; }
     &.is-active { border-color: #3b82f6; background: #eef4ff; }
-    .kpi-icon { width: 34px; height: 34px; font-size: 18px; }
+    .kpi-icon { width: 32px; height: 32px; font-size: 18px; }
     .kpi-value { font-size: 19px; line-height: 1.15; }
-    .kpi-label { font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-label { font-size: 12.62px; line-height: 1.2; white-space: normal; }
   }
   .kpi-chevron { margin-left: auto; font-size: 18px; color: #2563eb; }
-  .kpi-sep { flex: 0 0 1px; align-self: stretch; margin: 8px 3px; background: #dfe5ee; }
+  .kpi-sep { flex: 0 0 1px; align-self: stretch; margin: 8px 0; background: #dfe5ee; }
 
   /* toolbar: search sits between the view dropdowns and the tools */
   .inv-toolbar-search-wrap {
@@ -5142,10 +5115,18 @@ export default {
   }
 }
 @media (max-width: 1199.98px) {
-  .inventory-module-page .kpi-sep { display: none; }
+  .inventory-module-page .kpi-sep, .inventory-module-page .kpi-chevron { display: none; }
 }
-@media (max-width: 576px) {
-  .inventory-module-page .inv-pagehead-title h1 { font-size: 22px; }
-  .inventory-module-page .inv-pagehead { margin-bottom: 8px; }
+/* small laptop / tablet: still one line (the cards go 3 x 2 below 992px) */
+@media (min-width: 769px) and (max-width: 1200px) {
+  .inventory-module-page .inventory-kpi-row { flex-direction: row; gap: 12px; }
+}
+@media (min-width: 992px) and (max-width: 1200px) {
+  .inventory-module-page .kpi-strip { display: flex; }
+}
+/* phone: Add Inventory on the right, above the cards */
+@media (max-width: 768px) {
+  .inventory-module-page .inventory-kpi-row { align-items: stretch; }
+  .inventory-module-page .inv-pagehead-actions { order: -1; align-self: flex-end; }
 }
 </style>

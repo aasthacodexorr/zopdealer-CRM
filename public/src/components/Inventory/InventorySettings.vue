@@ -203,7 +203,7 @@ export default {
     i { font-size: 18px; top: 0; } }
 
   .ivs-table { width: 100%; margin: 0; border-collapse: collapse;
-    th { background: transparent; padding: 11px 16px; border-bottom: 1px solid #e2e8f0; font-size: 12.12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-align: left; color: #0f172a; white-space: nowrap; }
+    th { background: #fff; /* the heading stays on top while scrolling, so rows must not show through */ padding: 11px 16px; border-bottom: 1px solid #e2e8f0; font-size: 12.12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-align: left; color: #0f172a; white-space: nowrap; }
     td { height: 52px; padding: 7px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14.63px; color: #1e293b; text-align: left; vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
     tbody tr:hover td { background: #f8fafc; }

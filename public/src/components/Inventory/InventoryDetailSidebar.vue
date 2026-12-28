@@ -1,17 +1,19 @@
 <template>
   <div class="zd-ds-wrap" :class="{ 'zd-ds-wrap--inline': inline }">
-    <!-- Floating Arrow Toggle Button on Right Edge -->
+    <!-- Open / close button: fixed at the middle of the right edge, moves to the panel's edge when open.
+         Opens on click only. -->
     <button
-      v-if="!inline && !isOpen"
+      v-if="!inline"
       type="button"
       class="zd-ds-toggle"
+      :class="{ 'is-open': isOpen }"
       :style="areaStyle"
-      title="Open Vehicle Insights"
-      @mouseenter="openSidebar"
-      @mouseleave="scheduleClose"
+      :title="isOpen ? 'Close Workflow' : 'Open Workflow'"
+      :aria-label="isOpen ? 'Close Workflow' : 'Open Workflow'"
+      :aria-expanded="isOpen ? 'true' : 'false'"
       @click="toggleSidebar"
     >
-      <i class="bx bx-chevron-right"></i>
+      <i class="bx" :class="isOpen ? 'bx-chevron-right' : 'bx-chevron-left'"></i>
     </button>
 
     <!-- Dim the page behind the open panel -->
@@ -28,18 +30,7 @@
       class="zd-ds-panel"
       :class="{ 'zd-ds-panel--inline': inline }"
       :style="areaStyle"
-      @mouseenter="cancelClose"
-      @mouseleave="scheduleClose"
     >
-      <button
-        v-if="!inline"
-        type="button"
-        class="zd-ds-edgebtn"
-        title="Close"
-        @click="toggleSidebar"
-      >
-        <i class="bx bx-chevron-left"></i>
-      </button>
       <div v-if="!inline" class="zd-ds-panelhead">
         <span class="zd-ds-panelhead-title">
           <i class="bx bx-check-circle"></i>Workflow
@@ -425,8 +416,6 @@ export default {
       isOpen: false,
       headerOffset: 64,
       areaTop: 150,
-      toggleTop: 190,
-      toggleRight: 10,
       areaBottom: 72,
       areaLeft: 0,
       areaWidth: 0,
@@ -460,8 +449,6 @@ export default {
       return {
         "--zd-ds-top": this.headerOffset + "px",
         "--zd-area-top": this.areaTop + "px",
-        "--zd-toggle-top": this.toggleTop + "px",
-        "--zd-toggle-right": this.toggleRight + "px",
         "--zd-area-bottom": this.areaBottom + "px",
         "--zd-area-left": this.areaLeft + "px",
         "--zd-panel-right": this.areaRight + "px",
@@ -641,19 +628,13 @@ export default {
       if (this.inventoryId) this.loadSidebarData(this.inventoryId);
     }
     this.measureHeader();
-    this.measureToggle();
     window.addEventListener("resize", this.measureHeader);
-    window.addEventListener("scroll", this.measureToggle, true);
-    this._toggleTimer = setInterval(this.measureToggle, 600);
     window.addEventListener("click", this.closeStageMenu);
   },
   beforeUnmount() {
     document.body.classList.remove("zd-detail-sidebar-open");
     window.removeEventListener("resize", this.measureHeader);
-    window.removeEventListener("scroll", this.measureToggle, true);
-    clearInterval(this._toggleTimer);
     window.removeEventListener("click", this.closeStageMenu);
-    clearTimeout(this.closeTimer);
   },
   methods: {
     closeStageMenu() {
@@ -774,19 +755,6 @@ export default {
         this.savingStage = false;
       }
     },
-    /* The edge button sits on the right edge of the Pricing & Financing card, just under its title bar */
-    measureToggle() {
-      const card = document.querySelector("#general-block-list .zd-vi-right");
-      const r = card && card.offsetParent !== null ? card.getBoundingClientRect() : null;
-      if (r && r.width > 0) {
-        const top = Math.round(r.top + 58);
-        this.toggleTop = Math.min(Math.max(top, this.headerOffset + 10), window.innerHeight - 80);
-        this.toggleRight = Math.max(2, Math.round(window.innerWidth - r.right - 15));
-      } else {
-        this.toggleTop = this.headerOffset + 90;
-        this.toggleRight = 10;
-      }
-    },
     measureHeader() {
       const header = document.querySelector(".main-header-navbar");
       const bottom = header ? Math.round(header.getBoundingClientRect().bottom) : 0;
@@ -809,33 +777,6 @@ export default {
       this.areaHeight = 0;
       // 30% narrower than before (was min 343 / 34vw / max 480)
       this.panelWidth = Math.round(Math.min(353, Math.max(273, window.innerWidth * 0.25)));
-    },
-    /* Hovering the edge tab opens the panel automatically; moving the cursor away closes it */
-    openSidebar() {
-      this.cancelClose();
-      if (!this.isOpen) this.toggleSidebar();
-    },
-    cancelClose() {
-      clearTimeout(this.closeTimer);
-    },
-    scheduleClose() {
-      if (!this.isOpen || this.inline) return;
-      clearTimeout(this.closeTimer);
-      // short delay so the cursor can travel between the edge tab and the panel
-      this.closeTimer = setTimeout(this.closeIfIdle, 300);
-    },
-    closeIfIdle() {
-      if (!this.isOpen) return;
-      // keep it open while the user is typing/choosing inside it, or a dialog is open
-      const active = document.activeElement;
-      const panel = this.$el && this.$el.querySelector(".zd-ds-panel");
-      const editing =
-        active &&
-        panel &&
-        panel.contains(active) &&
-        /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
-      if (editing || this.stageMenuOpen || document.body.classList.contains("modal-open")) return;
-      this.toggleSidebar();
     },
     toggleSidebar() {
       this.measureHeader();
@@ -978,12 +919,15 @@ export default {
 
 .zd-ds-toggle {
   position: fixed;
-  right: var(--zd-toggle-right, 10px);
-  top: var(--zd-toggle-top, 190px);
-  width: 30px;
-  height: 52px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 56px;
+  padding: 0;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: #ffffff;
   color: #0f172a;
   display: flex;
@@ -998,6 +942,18 @@ export default {
   &:hover {
     background: #f1f5f9;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  }
+
+  /* No ring after a mouse click; keyboard users still see it */
+  &:focus:not(:focus-visible) {
+    outline: 0 !important;
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+  }
+
+  /* Open: attached to the left edge of the panel */
+  &.is-open {
+    right: min(var(--zd-panel-w, 364px), calc(100vw - 40px));
   }
 }
 
@@ -1029,26 +985,6 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: visible;
-}
-
-/* Round white button on the left edge of the open panel */
-.zd-ds-edgebtn {
-  position: absolute;
-  left: -18px;
-  top: 14px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #0f172a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 21.2px;
-  cursor: pointer;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
-  z-index: 2;
 }
 
 .zd-ds-panelhead {

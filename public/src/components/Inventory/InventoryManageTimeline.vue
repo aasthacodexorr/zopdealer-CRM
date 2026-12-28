@@ -224,6 +224,11 @@ export default {
         return ["$" + Number(text).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })];
       }
       if (field === "interest_rate" && !isNaN(Number(text))) return [text + "%"];
+      // Saved as a user id: show the person's name
+      if (field === "purchased_by") {
+        const purchaser = (this.allUsers || []).find((u) => String(u.user_id) === text);
+        return [purchaser ? String(purchaser.name || "").trim() || text : text];
+      }
       // Lists saved as JSON text (tags, features, warranty details)
       if (/^[[{]/.test(text) && this.$helpers.isValidJsonString(text)) {
         const parsed = JSON.parse(text);

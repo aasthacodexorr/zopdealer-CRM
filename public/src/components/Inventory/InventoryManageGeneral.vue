@@ -1093,13 +1093,14 @@
                                   :for="
                                     syndication_company.slug + '_syndication'
                                   "
-                                  ><img
+                                  ><syndication-logo
                                     :src="
                                       checkForImageUrlOfSyndication(
                                         syndication_company.slug,
                                       )
                                     "
-                                    :alt="syndication_company.label"
+                                    :label="syndication_company.label"
+                                    :slug="syndication_company.slug"
                                     class="syndi-cation-icon"
                                   />
                                 </label>
@@ -1153,6 +1154,7 @@ const COLOUR_HEX = {
   blue: "#1e33ff",
   purple: "#6e349c",
 };
+import SyndicationLogo from "./SyndicationLogo.vue";
 import vSelect from "vue-select";
 import VueSlider from "vue-slider-component";
 import DatePicker from "../Common/DatePickerAdapter.vue";
@@ -1193,6 +1195,7 @@ export default {
     },
   },
   components: {
+    SyndicationLogo,
     "v-select": vSelect,
     VueSlider,
     DatePicker,

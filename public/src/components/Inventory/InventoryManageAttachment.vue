@@ -508,7 +508,7 @@ export default {
 
   .at-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #eef2f6; }
   .at-head-icon { color: #2563eb; display: inline-flex; width: 34px; justify-content: center; }
-  .at-title { margin: 0; font-size: 19px; font-weight: 700; }
+  .at-title { margin: 0; font-size: 19px; font-weight: 700; color: #0f172a; }
   .at-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
 
   .at-list { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -548,7 +548,7 @@ export default {
 
   /* Carfax side card */
   .at-side { padding: 18px; }
-  .at-side-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; h4 { margin: 0; font-size: 17px; font-weight: 700; } }
+  .at-side-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; h4 { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; } }
   .at-goodnews { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf3; border: 1px solid #bbf7d0; color: #166534; font-size: 13.12px; line-height: 1.5; }
   .at-conn { display: flex; align-items: center; gap: 8px; background: #dcfce7; color: #166534; border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 13.12px;
     i { font-size: 20px; color: #16a34a; }

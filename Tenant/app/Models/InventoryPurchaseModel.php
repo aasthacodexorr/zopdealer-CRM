@@ -57,7 +57,8 @@ class InventoryPurchaseModel extends Model
         'lien_holder_name',
         'lien_has_been_paid',
         'lien_paid_date',
-        'permit_number'
+        'permit_number',
+        'purchased_by'
     ];
 
     protected $useSoftDeletes = false;

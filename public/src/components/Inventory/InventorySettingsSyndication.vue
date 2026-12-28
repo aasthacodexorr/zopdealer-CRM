@@ -29,10 +29,11 @@
                 :key="syndication_company.id"
               >
                 <td>
-                  <img
+                  <syndication-logo
                     class="ivs-logo"
                     :src="checkForImageUrlOfSyndication(syndication_company.slug)"
-                    :alt="syndication_company.label"
+                    :label="syndication_company.label"
+                    :slug="syndication_company.slug"
                   />
                 </td>
                 <td class="ivs-strong">{{ syndication_company.label }}</td>
@@ -92,8 +93,11 @@
 <script>
 import Toast from "../../library/Toast";
 
+import SyndicationLogo from "./SyndicationLogo.vue";
+
 export default {
   name: "InventorySettingsSyndication",
+  components: { SyndicationLogo },
   data() {
     return {
       errors: [],

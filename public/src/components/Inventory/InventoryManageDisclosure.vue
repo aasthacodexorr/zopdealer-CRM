@@ -610,7 +610,7 @@ export default {
   .dcx-card { background: #fff; border: 1px solid var(--dc-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
   .dcx-head { padding: 16px 18px; }
   .dcx-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-  .dcx-head-text h3 { margin: 0; font-size: 20px; font-weight: 700; }
+  .dcx-head-text h3 { margin: 0; font-size: 20px; font-weight: 700; color: #0f172a; }
   .dcx-head-text p { margin: 2px 0 0; color: var(--dc-muted); font-size: 13.12px; }
   .dcx-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .dcx-toggle { display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px; border: 1px solid var(--dc-border);

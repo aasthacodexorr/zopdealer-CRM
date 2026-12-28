@@ -104,12 +104,30 @@
                             </div>
                             <div class="w-100"></div>
                             <div class="col-md-3">
-                              <label>Purchased By</label>
+                              <label for="purchased_by">Purchased By</label>
                             </div>
                             <div class="col-md-3 form-group pu-by">
-                              <!-- static placeholder value for now (not saved) -->
-                              <select class="custom-select">
-                                <option selected>Gurtaj Boparai</option>
+                              <!-- Dealership users; the user id is saved in purchased_by -->
+                              <select
+                                id="purchased_by"
+                                class="custom-select"
+                                :class="{
+                                  'is-invalid': errors.hasOwnProperty(
+                                    'purchased_by',
+                                  ),
+                                }"
+                                v-model="form.purchased_by"
+                                @change="delete errors.purchased_by"
+                                :title="errors.purchased_by"
+                              >
+                                <option value="" disabled>-- Select Purchaser --</option>
+                                <option
+                                  v-for="user in allUsers"
+                                  :key="user.user_id"
+                                  :value="String(user.user_id)"
+                                >
+                                  {{ user.name }}
+                                </option>
                               </select>
                             </div>
 
@@ -1320,7 +1338,8 @@ export default {
         ownership_title_url: "",
         title_transfer_proof_url: "",
         lien_paid_proof_url: "",
-        permit_number: ""
+        permit_number: "",
+        purchased_by: ""
       },
       sub_total: 0,
     };
@@ -1328,6 +1347,7 @@ export default {
   computed: {
     ...mapGetters("configuration", ["businessTaxSettings"]),
     ...mapGetters("vendor", ["allVendors"]),
+    ...mapGetters("users", ["allUsers"]),
     // Form values without the attachment links (attachments are saved straight away)
     purchaseStateText() {
       const skip = ["url", "purchase_receipt_url", "ownership_title_url", "title_transfer_proof_url", "lien_paid_proof_url"];
@@ -1436,6 +1456,7 @@ export default {
     },
     ...mapActions("configuration", ["getBusinessTaxSettings"]),
     ...mapActions("vendor", ["getAllVendors"]),
+    ...mapActions("users", ["getAllUsers"]),
     // Ownership & Liens: "Mark Complete" turns the step on and stamps today's date when none is set
     fmtDate(value) {
       const m = moment(value, "MM/DD/YYYY", true);
@@ -1653,6 +1674,12 @@ export default {
             return;
           }
 
+          // Nobody chosen yet = the "-- Select Purchaser --" option
+          if (!only_file_attributes) {
+            const purchaser = data.purchased_by;
+            this.form.purchased_by = purchaser && purchaser != "null" && purchaser != "0" ? String(purchaser) : "";
+          }
+
           let purchase_date = moment(data.purchase_date);
 
           this.form.purchase_date = purchase_date.isValid()
@@ -1768,6 +1795,7 @@ export default {
     this.form.purchase_date = moment(new Date()).format("MM/DD/YYYY");
     this.getBusinessTaxSettings();
     this.getAllVendors();
+    this.getAllUsers();
 
     if (vm.updateView) {
       vm.getInventoryPurchaseData(this.$route.params.id);
