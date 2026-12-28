@@ -1,5 +1,5 @@
 <template>
-  <div :class="{ 'zd-deal-root': updateView }">
+  <div :class="updateView ? 'zd-deal-root' : 'zd-deal-create-root'">
     <div
       class="app-content content fixed-height-block"
       style="overflow: visible"
@@ -1000,7 +1000,10 @@
     <!-- Action Bar : START -->
     <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
       <button
+        v-show="updateView || private_share_id"
         id="dealTransferButton"
+        title="Copy the deal's share ID"
+        aria-label="Copy the deal's share ID"
         :data-private-id="private_share_id"
         class="btn btn-primary mr-1 ml-4"
         @click.prevent="doCopy(private_share_id)"
@@ -2052,8 +2055,13 @@ export default {
   }
 }
 
+/* Save bar: the bar's own gap spaces the buttons evenly */
+.custom-footer-fixed-action-bar > .btn.ml-4, .custom-footer-fixed-action-bar > .btn-group.mr-1 { margin-left: 0 !important; margin-right: 0 !important; }
+
 /* Create Deal: header bar like Create Lead (square back button, title and subtitle).
    Needs the long selectors + !important to beat the global .right-scroll-list tab rules. */
+/* stays in place while the form scrolls, like the header of an existing deal (45px = height of the top menu bar) */
+.zd-deal-create-root > .app-content.fixed-height-block { position: sticky; top: 45px; z-index: 40; background: #ffffff; }
 .zd-dc-bar {
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
@@ -2072,7 +2080,7 @@ export default {
   transition: background-color .15s ease, border-color .15s ease;
 }
 .zd-dc-bar .zd-dc-back:hover { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
-.zd-dc-bar .right-scroll-list.nav-tabs > li.zd-dc-title { list-style: none; margin: 0 0 0 6px !important; padding: 2px 0 !important; min-width: 0; }
+.zd-dc-bar .right-scroll-list.nav-tabs > li.zd-dc-title { list-style: none; margin: 0 0 0 6px !important; padding: 2px 0 !important; min-width: 0; flex: 1 1 0 !important; }
 .zd-dc-bar .zd-dc-title h2 { margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: #0f172a; }
 .zd-dc-bar .zd-dc-title p { margin: 2px 0 0; font-size: 0.9rem; line-height: 1.3; color: #64748b; }
 /* the single "Create" tab stays (it drives the pane) but is not shown: the title above replaces it */

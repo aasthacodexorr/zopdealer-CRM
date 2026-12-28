@@ -28,22 +28,18 @@
                       <h5 class="card-title">Details</h5>
                       <p class="dcr-hint">Date, type and status of the deal.</p>
                     </div>
+                    <router-link
+                      v-show="!updateView"
+                      tag="a"
+                      title="Import multiple deals manually or from DealerTrack PDF"
+                      :to="{ name: 'deal-import' }"
+                      class="dcr-btn dcr-head-action"
+                      exact
+                    >
+                      <i class="bx bx-import"></i> <span>Import deals</span>
+                    </router-link>
                   </div>
                   <div class="row dcr-grid dcr-grid--4">
-                    <div v-show="!updateView" class="col-xs-12 col-md-12 mb-50">
-                      <router-link
-                        tag="a"
-                        title="Quick Deal Import"
-                        :to="{ name: 'deal-import' }"
-                        exact
-                      >
-                        <i
-                          class="bx bx-link-external mr-50"
-                          style="vertical-align: middle"
-                        ></i>
-                        Import multiple deals manually or from DealerTrack PDF
-                      </router-link>
-                    </div>
 
                     <!-- date : START -->
                     <div class="col-md-4 col-xs-12">
@@ -117,29 +113,24 @@
                     <!-- status : END -->
                     <div class="w-100"></div>
 
-                    <!-- retail_or_whole_sale_deal : START -->
+                    <!-- retail_or_whole_sale_deal : START (0 = Retail, 1 = Wholesale) -->
                     <div class="col-md-4 col-xs-12 zd-rw">
-                      <label>Retail or Wholesale</label>
-                      <div class="form-group zd-rw-switch">
-                        <div class="custom-control custom-switch">
-                        <input
-                          type="checkbox"
-                          id="swithForWholeSaleOrRetail"
-                          v-model="form.retail_or_wholesale_flag"
-                          name="retail_or_wholesale_flag"
-                          true-value="1"
-                          false-value="0"
-                          checked="checked"
-                          class="custom-control-input"
-                        />
+                      <span class="dcr-label" id="dcr-rw-label">Retail or Wholesale</span>
+                      <div class="dcr-seg" role="radiogroup" aria-labelledby="dcr-rw-label">
                         <label
-                          for="swithForWholeSaleOrRetail"
-                          class="custom-control-label"
+                          v-for="o in [{ value: '0', label: 'Retail' }, { value: '1', label: 'Wholesale' }]"
+                          :key="'dcr_rw_' + o.value"
+                          class="dcr-seg-btn"
+                          :class="{ on: parseInt(form.retail_or_wholesale_flag || 0) == parseInt(o.value) }"
                         >
-                          <span class="switch-icon-left">WH</span>
-                          <span class="switch-icon-right">RT</span>
+                          <input
+                            type="radio"
+                            name="retail_or_wholesale_flag"
+                            :value="o.value"
+                            v-model="form.retail_or_wholesale_flag"
+                          />
+                          {{ o.label }}
                         </label>
-                      </div>
                       </div>
                     </div>
                     <!-- retail_or_whole_sale_deal : END -->
@@ -163,7 +154,7 @@
                     <div class="col-md-6 col-xs-12">
                       <!-- customer 1 : START -->
                       <div class="form-group">
-                        <label for="primary_customer">Primary Customer: </label>
+                        <label for="primary_customer">Primary Customer</label>
                         <v-select
                           id="primary_customer"
                           placeholder="Type to search primary customer"
@@ -205,6 +196,47 @@
                         </v-select>
                       </div>
 
+
+                      <!-- no customer yet: link to add one. Otherwise: the selected customer -->
+                      <router-link
+                        v-if="primary_customer == null || Object.keys(primary_customer).length === 0"
+                        tag="a"
+                        :to="{ name: 'customer-create' }"
+                        class="dcr-add"
+                        exact
+                      >
+                        <i class="bx bx-plus"></i> Add New Customer
+                      </router-link>
+                      <div class="dcr-person" v-else>
+                        <div class="dcr-person-head">
+                          <span class="dcr-person-ico"><i class="bx" :class="primary_customer.customer_type == '0' ? 'bx-user' : 'bx-buildings'"></i></span>
+                          <div class="dcr-person-id">
+                            <strong v-if="primary_customer.customer_type == '0'">{{ primary_customer.first_name }} {{ primary_customer.last_name }}</strong>
+                            <strong v-else>{{ primary_customer.company_name }}</strong>
+                            <span>{{ primary_customer.customer_type == '0' ? 'Individual' : 'Company' }}</span>
+                          </div>
+                          <router-link
+                            tag="a"
+                            title="Update Customer"
+                            :to="{ name: 'customer-update', params: { id: primary_customer.id || 0 } }"
+                            class="dcr-btn"
+                            exact
+                          >
+                            <i class="bx bx-edit-alt"></i> <span>Update</span>
+                          </router-link>
+                        </div>
+                        <ul class="dcr-contact">
+                          <li v-show="primary_customer.phone != '' && primary_customer.phone != null">
+                            <i class="bx bx-phone"></i> <span>{{ phoneFormat(primary_customer.phone) }}</span>
+                          </li>
+                          <li v-show="primary_customer.mobile != '' && primary_customer.mobile != null">
+                            <i class="bx bx-mobile"></i> <span>{{ phoneFormat(primary_customer.mobile) }}</span>
+                          </li>
+                          <li v-show="primary_customer.email != '' && primary_customer.email != null">
+                            <i class="bx bx-envelope"></i> <span>{{ primary_customer.email }}</span>
+                          </li>
+                        </ul>
+                      </div>
                       <!-- customer 1 : END -->
                     </div>
                     <!-- primary customer : END -->
@@ -215,9 +247,7 @@
                     >
                       <!-- customer 2 : START -->
                       <div class="form-group">
-                        <label for="secondary_customer"
-                          >Secondary Customer:
-                        </label>
+                        <label for="secondary_customer">Secondary Customer</label>
                         <v-select
                           id="secondary_customer"
                           placeholder="Type to search secondary customer"
@@ -259,219 +289,65 @@
                         </v-select>
                       </div>
 
+
+                      <!-- no customer yet: link to add one. Otherwise: the selected customer -->
+                      <router-link
+                        v-if="secondary_customer == null || Object.keys(secondary_customer).length === 0"
+                        tag="a"
+                        :to="{ name: 'customer-create' }"
+                        class="dcr-add"
+                        exact
+                      >
+                        <i class="bx bx-plus"></i> Add New Customer
+                      </router-link>
+                      <div class="dcr-person" v-else>
+                        <div class="dcr-person-head">
+                          <span class="dcr-person-ico"><i class="bx" :class="secondary_customer.customer_type == '0' ? 'bx-user' : 'bx-buildings'"></i></span>
+                          <div class="dcr-person-id">
+                            <strong v-if="secondary_customer.customer_type == '0'">{{ secondary_customer.first_name }} {{ secondary_customer.last_name }}</strong>
+                            <strong v-else>{{ secondary_customer.company_name }}</strong>
+                            <span>{{ secondary_customer.customer_type == '0' ? 'Individual' : 'Company' }}</span>
+                          </div>
+                          <router-link
+                            tag="a"
+                            title="Update Customer"
+                            :to="{ name: 'customer-update', params: { id: secondary_customer.id || 0 } }"
+                            class="dcr-btn"
+                            exact
+                          >
+                            <i class="bx bx-edit-alt"></i> <span>Update</span>
+                          </router-link>
+                        </div>
+                        <ul class="dcr-contact">
+                          <li v-show="secondary_customer.phone != '' && secondary_customer.phone != null">
+                            <i class="bx bx-phone"></i> <span>{{ phoneFormat(secondary_customer.phone) }}</span>
+                          </li>
+                          <li v-show="secondary_customer.mobile != '' && secondary_customer.mobile != null">
+                            <i class="bx bx-mobile"></i> <span>{{ phoneFormat(secondary_customer.mobile) }}</span>
+                          </li>
+                          <li v-show="secondary_customer.email != '' && secondary_customer.email != null">
+                            <i class="bx bx-envelope"></i> <span>{{ secondary_customer.email }}</span>
+                          </li>
+                        </ul>
+                        <!-- co-buyer / co-signer -->
+                        <div class="dcr-role">
+                          <span class="dcr-label">Role</span>
+                          <div class="dcr-seg" role="radiogroup" aria-label="Role of the secondary customer">
+                            <label
+                              v-for="o in [{ value: 'co-buyer', label: 'Co-Buyer' }, { value: 'co-signer', label: 'Co-Signer' }]"
+                              :key="'dcr_role_' + o.value"
+                              class="dcr-seg-btn"
+                              :class="{ on: secondary_customer_type == o.value }"
+                            >
+                              <input type="radio" name="secondary_customer_type" :value="o.value" v-model="secondary_customer_type" />
+                              {{ o.label }}
+                            </label>
+                          </div>
+                        </div>
+                      </div>
                       <!-- customer 2 : END -->
                     </div>
                     <!-- secondary customer : END -->
-
-                    <div class="w-100"></div>
-                    <!-- route to add new customer or show existing customer selected : START -->
-                    <div
-                      class="col-md-6 col-xs-12 text-center"
-                      v-if="
-                        primary_customer == null ||
-                        Object.keys(primary_customer).length === 0
-                      "
-                    >
-                      <router-link
-                        tag="span"
-                        :to="{ name: 'customer-create' }"
-                        class="d-inline-block mr-1"
-                        exact
-                      >
-                        <a class="btn btn-link">Add New Customer</a>
-                      </router-link>
-                    </div>
-                    <div class="col-md-6 col-xs-12 text-left" v-else>
-                      <div class="card-body">
-                        <h4
-                          class="card-title text-left"
-                          v-if="primary_customer.customer_type == '0'"
-                        >
-                          <div class="avatar bg-warning mr-1">
-                            <div class="avatar-content">IND</div>
-                          </div>
-                          {{ primary_customer.first_name }}
-                          {{ primary_customer.last_name }}
-                        </h4>
-                        <h4 class="card-title text-left" v-else>
-                          <div class="avatar bg-danger mr-1">
-                            <div class="avatar-content">COM</div>
-                          </div>
-                          {{ primary_customer.company_name }}
-                        </h4>
-                        <li class="list-group-item d-none">
-                          <span v-if="primary_customer.rin_or_dl_flag == '0'"
-                            >RIN : {{ primary_customer.rin }}</span
-                          >
-                          <span v-else
-                            >DL : {{ primary_customer.driver_licence }}</span
-                          >
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            primary_customer.phone != '' &&
-                            primary_customer.phone != null
-                          "
-                        >
-                          <i class="bx bx-phone-call phone-icon mr-1"></i>
-                          {{ phoneFormat(primary_customer.phone) }}
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            primary_customer.mobile != '' &&
-                            primary_customer.mobile != null
-                          "
-                        >
-                          <i class="bx bxs-mobile text-danger mr-1"></i>
-                          {{ phoneFormat(primary_customer.mobile) }}
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            primary_customer.email != '' &&
-                            primary_customer.email != null
-                          "
-                        >
-                          <i class="bx bxs-inbox text-success mr-1"></i>
-                          {{ primary_customer.email }}
-                        </li>
-                        <router-link
-                          tag="li"
-                          style="cursor: pointer"
-                          :to="{
-                            name: 'customer-update',
-                            params: { id: primary_customer.id || 0 },
-                          }"
-                          class="list-group-item active"
-                          exact
-                        >
-                          Update Customer
-                        </router-link>
-                      </div>
-                    </div>
-                    <!-- route to add new customer or show existing customer selected : END -->
-
-                    <!-- route to add new customer or show secondary existing customer selected : START -->
-                    <div
-                      class="col-md-6 col-xs-12 text-center"
-                      v-show="parseInt(form.retail_or_wholesale_flag) == 0"
-                      v-if="
-                        secondary_customer == null ||
-                        Object.keys(secondary_customer).length === 0
-                      "
-                    >
-                      <router-link
-                        tag="span"
-                        :to="{ name: 'customer-create' }"
-                        class="d-inline-block mr-1"
-                        exact
-                      >
-                        <a class="btn btn-link">Add New Customer</a>
-                      </router-link>
-                    </div>
-                    <div
-                      class="col-md-6 col-xs-12 text-left"
-                      v-show="parseInt(form.retail_or_wholesale_flag) == 0"
-                      v-else
-                    >
-                      <div class="card-body">
-                        <h4
-                          class="card-title text-left"
-                          v-if="secondary_customer.customer_type == '0'"
-                        >
-                          <div class="avatar bg-warning mr-1">
-                            <div class="avatar-content">IND</div>
-                          </div>
-                          {{ secondary_customer.first_name }}
-                          {{ secondary_customer.last_name }}
-                        </h4>
-                        <h4 class="card-title text-left" v-else>
-                          <div class="avatar bg-danger mr-1">
-                            <div class="avatar-content">COM</div>
-                          </div>
-                          {{ secondary_customer.company_name }}
-                        </h4>
-                        <li class="list-group-item d-none">
-                          <span v-if="secondary_customer.rin_or_dl_flag == '0'"
-                            >RIN : {{ secondary_customer.rin }}</span
-                          >
-                          <span v-else
-                            >DL : {{ secondary_customer.driver_licence }}</span
-                          >
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            secondary_customer.phone != '' &&
-                            secondary_customer.phone != null
-                          "
-                        >
-                          <i class="bx bx-phone-call phone-icon mr-1"></i>
-                          {{ phoneFormat(secondary_customer.phone) }}
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            secondary_customer.mobile != '' &&
-                            secondary_customer.mobile != null
-                          "
-                        >
-                          <i class="bx bxs-mobile text-danger mr-1"></i>
-                          {{ phoneFormat(secondary_customer.mobile) }}
-                        </li>
-                        <li
-                          class="list-group-item"
-                          v-show="
-                            secondary_customer.email != '' &&
-                            secondary_customer.email != null
-                          "
-                        >
-                          <i class="bx bxs-inbox text-success mr-1"></i>
-                          {{ secondary_customer.email }}
-                        </li>
-                        <li class="list-group-item">
-                          <div class="form-check form-check-inline">
-                            <input
-                              class="form-check-input"
-                              v-model="secondary_customer_type"
-                              type="radio"
-                              id="co-signer"
-                              value="co-signer"
-                            />
-                            <label class="form-check-label" for="co-signer"
-                              >Co-Signer</label
-                            >
-                          </div>
-                          <div class="form-check form-check-inline">
-                            <input
-                              class="form-check-input"
-                              v-model="secondary_customer_type"
-                              type="radio"
-                              id="co-buyer"
-                              value="co-buyer"
-                            />
-                            <label class="form-check-label" for="co-buyer"
-                              >Co-Buyer</label
-                            >
-                          </div>
-                        </li>
-                        <router-link
-                          tag="li"
-                          style="cursor: pointer"
-                          :to="{
-                            name: 'customer-update',
-                            params: { id: secondary_customer.id || 0 },
-                          }"
-                          class="list-group-item active"
-                          exact
-                        >
-                          Update Customer
-                        </router-link>
-                      </div>
-                    </div>
-                    <!-- route to add new customer or show secondary existing customer selected : END -->
                   </div>
                 </div>
                 <!-- Customer Section : END -->
@@ -487,15 +363,13 @@
                   </div>
                   <!-- row : start -->
                   <div class="row">
-                    <div class="col-md-11 col-xs-12">
+                    <div class="col-12">
                       <!-- inventory : START -->
                       <div class="form-group">
-                        <label for="inventories"
-                          >Select Instock Inventory:
-                        </label>
+                        <label for="inventories">In-stock vehicle</label>
                         <v-select
                           id="inventories"
-                          placeholder="Select Inventory"
+                          placeholder="Search by year, make, model, stock no or VIN"
                           label="label"
                           v-model="selected_inventory"
                           clearable
@@ -537,312 +411,120 @@
 
                       <!-- inventory : END -->
                     </div>
-                    <router-link
-                      tag="button"
-                      v-if="
-                        inventory != null && Object.keys(inventory).length != 0 && (inventory.inventory_id || inventory.id)
-                      "
-                      style="cursor: pointer"
-                      :to="{
-                        name: 'inventory-update',
-                        params: { id: inventory.inventory_id || inventory.id },
-                      }"
-                      class="p-0 col-xs-2 btn btn-link"
-                      exact
-                    >
-                      <i
-                        class="bx bx-link-external"
-                        style="font-size: 1.4em"
-                      ></i>
-                    </router-link>
-                    <div class="w-100"></div>
-                    <!-- inventory section : START -->
+                    <!-- inventory section : START (shown once a vehicle is picked) -->
                     <div
-                      class="col-xs-12 col-12"
+                      class="col-12"
                       v-show="
                         inventory != null && Object.keys(inventory).length != 0
                       "
                     >
-                      <div class="row">
-                        <!-- year: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="YEAR"
-                        >
-                          <i
-                            class="bx bxs-calendar-alt bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
+                      <div class="dcr-veh">
+                        <div class="dcr-veh-head">
+                          <span class="dcr-veh-ico"><i class="bx bx-car"></i></span>
+                          <div class="dcr-veh-id">
+                            <strong>{{ inventory.year }} {{ inventory.make }} {{ inventory.model }}</strong>
+                            <span v-if="inventory.trim">{{ inventory.trim }}</span>
+                          </div>
+                          <span v-if="inventory.status" class="dcr-pill">{{ inventory.status }}</span>
+                          <router-link
+                            tag="a"
+                            v-if="
+                              inventory != null && Object.keys(inventory).length != 0 && (inventory.inventory_id || inventory.id)
                             "
-                            >{{ inventory.year }}</span
+                            title="Open this vehicle"
+                            :to="{
+                              name: 'inventory-update',
+                              params: { id: inventory.inventory_id || inventory.id },
+                            }"
+                            class="dcr-btn"
+                            exact
                           >
+                            <i class="bx bx-link-external"></i> <span>Open vehicle</span>
+                          </router-link>
                         </div>
-                        <!-- year: END -->
+                        <dl class="dcr-facts">
+                          <div><dt>Stock No</dt><dd>{{ inventory.stock_no || "—" }}</dd></div>
+                          <div><dt>VIN</dt><dd>{{ inventory.vin || "—" }}</dd></div>
+                          <div><dt>Odometer</dt><dd>{{ inventory.odometer ? `${inventory.odometer} ${inventory.km_miles || ""}` : "—" }}</dd></div>
+                          <div><dt>Exterior Color</dt><dd>{{ inventory.exterior_color || "—" }}</dd></div>
+                        </dl>
+                      </div>
 
-                        <!-- make: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="MAKE"
-                        >
-                          <i class="bx bx-car bx-lg" style="display: block"></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.make }}</span
-                          >
-                        </div>
-                        <!-- make: END -->
-
-                        <!-- model: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="MODEL"
-                        >
-                          <i
-                            class="bx bxs-cog bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.model }}</span
-                          >
-                        </div>
-                        <!-- model: END -->
-
-                        <!-- trim: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="TRIM"
-                        >
-                          <i
-                            class="bx bxs-detail bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.trim }}</span
-                          >
-                        </div>
-                        <!-- trim: END -->
-
-                        <!-- status: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="STATUS"
-                        >
-                          <i
-                            class="bx bxs-layer bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.status }}</span
-                          >
-                        </div>
-                        <!-- status: END -->
-
-                        <!-- vin: START -->
-                        <div class="col-md-4 col-xs-12 text-center" title="VIN">
-                          <i
-                            class="bx bx-barcode bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.vin }}</span
-                          >
-                        </div>
-                        <!-- vin: END -->
-
-                        <!-- stock_no: START -->
-                        <div
-                          class="col-md-2 col-xs-12 text-center"
-                          title="STOCK NUMBER"
-                        >
-                          <i
-                            class="bx bx-hash bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.stock_no }}</span
-                          >
-                        </div>
-                        <!-- stock_no: END -->
-
-                        <!-- exterior_color: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="EXTERIOR COLOR"
-                        >
-                          <i
-                            class="bx bx-palette bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.exterior_color }}</span
-                          >
-                        </div>
-                        <!-- exterior_color: END -->
-
-                        <!-- odometer: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="ODOMETER"
-                        >
-                          <i
-                            class="bx bxs-dashboard bx-lg"
-                            style="display: block"
-                          ></i>
-                          <span
-                            style="
-                              display: block;
-                              line-height: 2em;
-                              font-weight: 700;
-                              font-size: 1.4em;
-                            "
-                            >{{ inventory.odometer }}
-                            {{ inventory.km_miles }}</span
-                          >
-                        </div>
-                        <!-- odometer: END -->
-
-                        <!-- odometer: START -->
-                        <div
-                          class="col-md-3 col-xs-12 text-center"
-                          title="ODOMETER"
-                        >
-                          <i
-                            class="bx bxs-dashboard bx-lg"
-                            style="display: block"
-                          ></i>
-
+                      <div class="dcr-grid dcr-grid--2">
+                        <!-- odometer saved on this deal only; empty = the vehicle's own odometer -->
+                        <div class="form-group">
+                          <label for="deal-odometer">Odometer for this deal</label>
                           <input
                             type="text"
+                            id="deal-odometer"
                             name="odometer"
                             v-model="odometer"
                             class="form-control"
-                            id=""
+                            placeholder="Leave empty to use the vehicle's odometer"
                           />
                         </div>
-                        <!-- odometer: END -->
-                        <!-- sub status : START -->
-                        <div class="row col-md-6 col-xs-12">
-                          <label
-                            class="col-md-12 text-bold mt-50"
-                            style="line-height: 2em"
-                          >
-                            Select Sub Status
-                          </label>
-                          <div class="col-md-12">
-                            <zd-select
-                              v-model="form.inventory_sub_status"
-                              placeholder="-- Select Sub Status --"
-                              :options="getSubStatues"
-                            ></zd-select>
-                          </div>
+                        <!-- sub status -->
+                        <div class="form-group">
+                          <label for="inventory_sub_status">Sub Status</label>
+                          <zd-select
+                            id="inventory_sub_status"
+                            v-model="form.inventory_sub_status"
+                            placeholder="-- Select Sub Status --"
+                            :options="getSubStatues"
+                          ></zd-select>
                         </div>
-                        <!-- sub status : END -->
                       </div>
                     </div>
-
                     <!-- inventory section : END -->
                   </div>
                 </div>
                 <!-- Inventory Section : END -->
                 <!-- row : end -->
+                <!-- Disclosures Section : START -->
                 <div
+                  class="m-width-s"
                   v-show="
                     inventory != null && Object.keys(inventory).length != 0
                   "
                 >
                   <div class="card-header border-line-bottom-title">
-                    <h6 class="card-title">Disclosures</h6>
+                    <span class="dcr-ico dcr-ico--rose"><i class="bx bx-file"></i></span>
+                    <div class="dcr-ht">
+                      <h5 class="card-title">Disclosures</h5>
+                      <p class="dcr-hint">Printed on the deal paperwork.</p>
+                    </div>
+                    <inventory-disclosure-template-c-t-a
+                      class="dcr-btn dcr-head-action"
+                      :elementId="'deal_disclosure'"
+                    />
                   </div>
-                </div>
-                <!-- row : start -->
-                <div
-                  class="row"
-                  v-show="
-                    inventory != null && Object.keys(inventory).length != 0
-                  "
-                >
+                  <div class="row">
                   <!-- disclosure : START -->
                   <div class="col-md-12 col-xs-12">
                     <div class="form-group">
-                      <label for="default-disclosure"
-                        >Description :
-                        <span class="text-danger" style="font-size: 0.8em">
-                          This is displayed on paperwork.
-                        </span></label
-                      >
+                      <label for="default-disclosure">Description</label>
                       <fieldset class="" style="position: relative">
                         <textarea
                           id="default-disclosure"
                           v-model="form.disclosure"
                           class="form-control"
-                          rows="3"
+                          rows="4"
+                          placeholder="Write the disclosure, or pick one from Use Template"
                         ></textarea>
                       </fieldset>
                     </div>
                   </div>
                   <!-- disclosure : END -->
 
-                  <div class="col-md-12 col-xs-12 text-right p-1">
-                    <inventory-disclosure-template-c-t-a
-                      :elementId="'deal_disclosure'"
-                    />
-                  </div>
-
                   <!-- brand : START -->
-                  <div class="row col-md-12 pb-1">
-                    <div class="col-md-4">Brand Type</div>
-                    <div class="col-md-4">
+                  <div class="col-md-6 col-12">
+                    <div class="form-group">
+                      <label for="deal-brand">Brand Type</label>
                       <v-select
+                        id="deal-brand"
                         v-model="form.brand"
                         append-to-body
-                        placeholder="Brand Type"
+                        placeholder="Select or type a brand"
                         taggable
                         pushTags
                         clearable
@@ -853,10 +535,11 @@
                   <!-- brand : END -->
 
                   <!-- certified : START -->
-                  <div class="row col-md-12 pb-1">
-                    <div class="col-md-4">Certified</div>
-                    <div class="col-md-4">
+                  <div class="col-md-6 col-12">
+                    <div class="form-group">
+                      <label for="deal-certified">Certified</label>
                       <zd-select
+                        id="deal-certified"
                         v-model="form.certified"
                         :options="[{ value: '', label: '-- Select --' }, 'No', 'Yes']"
                       ></zd-select>
@@ -878,8 +561,9 @@
                     </div>
                   </div>
                   <!-- condition : END -->
+                  </div>
                 </div>
-                <!-- row : end -->
+                <!-- Disclosures Section : END -->
                 <!-- row : start -->
                 <!-- Delivery Section : START -->
                 <div class="m-width-s">
@@ -890,7 +574,7 @@
                       <p class="dcr-hint">When and how the vehicle is delivered.</p>
                     </div>
                   </div>
-                  <div class="row">
+                  <div class="row dcr-grid dcr-grid--4">
                     <!-- delivery_date : START -->
                     <div class="col-md-4 col-xs-12">
                       <div class="form-group">
@@ -928,7 +612,7 @@
                       <div class="form-group">
                         <label for="delivery_time">Delivery Time</label>
                         <fieldset
-                          class="has-icon-left"
+                          class=""
                           style="position: relative"
                         >
                           <input
@@ -944,9 +628,6 @@
                             @keyup="delete errors.delivery_time"
                             :title="errors.delivery_time"
                           />
-                          <div class="form-control-position">
-                            <i class="bx bxs-time font-medium-3"></i>
-                          </div>
                         </fieldset>
                         <small
                           id="delivery_time-error"
@@ -2035,6 +1716,7 @@ export default {
   .dcr-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
     &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
     &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; } }
+  .dcr-ico--rose { background: #ffe9ec; color: #c0364c; }
   .dcr-ht { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .m-width-s > .card-header .card-title { font-size: 15.64px; font-weight: 600; white-space: nowrap; }
   .dcr-hint { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2048,6 +1730,12 @@ export default {
     &:focus { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); } }
   .v-select .vs__dropdown-toggle { height: 38px; min-height: 38px; border-radius: 9px; border-color: var(--dc-border); }
   .v-select.vs--open .vs__dropdown-toggle { border-color: var(--dc-primary); box-shadow: 0 0 0 3px rgba(90, 141, 238, .15); }
+  .v-select .vs__selected label:not(.custom-control-label):not(.form-check-label) { margin: 0; font-size: 14.63px; font-weight: 400; color: var(--dc-text); max-width: 100%;
+    > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  .v-select .vs__selected { min-width: 0; max-width: 100%; }
+  textarea.form-control { height: auto; min-height: 104px; line-height: 1.5; }
+  .form-control::placeholder, .mx-input::placeholder { color: #94a3b8; opacity: 1; }
+  .zd-sel-btn { height: 38px; border-radius: 9px; border-color: var(--dc-border); font-size: 14.63px; }
   .form-group { margin-bottom: 14px; }
 
   /* Details: four fields on one row */
@@ -2056,12 +1744,56 @@ export default {
     > [class*="col-"] { width: auto; max-width: none; flex: none; padding: 0; min-width: 0; }
     > .w-100 { display: none; }
     > .col-md-12 { grid-column: 1 / -1; } }
-  .zd-rw { display: block; }
-  .zd-rw .zd-rw-switch { margin: 0; min-height: 38px; display: flex; align-items: center; }
-  .zd-rw .custom-control { margin: 0; }
+  .dcr-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-width-s > .row { max-width: none; }
+  .m-width-s > .row:not(.dcr-grid) { margin: 0; padding: 0 11px; > [class*="col-"] { padding-left: 7px; padding-right: 7px; } }
+
+  /* small outlined buttons: header actions, Update, Open vehicle */
+  .dcr-btn, .dcr-btn.btn {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 32px; padding: 0 12px; margin: 0;
+    background: #fff !important; border: 1px solid var(--dc-border) !important; border-radius: 8px; box-shadow: none !important;
+    color: #2563eb !important; font-size: 13.62px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; text-decoration: none;
+    i { font-size: 16px; margin: 0 !important; color: inherit; }
+    &:hover { background: #f3f7ff !important; border-color: #c9dafb !important; } }
+  .dcr-head-action { margin-left: auto !important; }
+
+  /* two choices side by side: Retail / Wholesale, Co-Buyer / Co-Signer */
+  .dcr-label { display: block; font-size: 14.12px; font-weight: 500; color: #4b5563; margin-bottom: 5px; }
+  .dcr-seg { display: flex; gap: 3px; height: 38px; padding: 3px; background: #f1f5f9; border-radius: 9px; }
+  label.dcr-seg-btn.dcr-seg-btn { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 14px;
+    border-radius: 7px; font-size: 14.12px; font-weight: 500; color: #64748b; cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s;
+    input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+    &:hover { color: #1f2937; }
+    &.on { background: #fff; color: #2563eb; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+    &:focus-within { outline: 2px solid rgba(37, 99, 235, .35); } }
+
+  /* customers */
+  .dcr-add { display: inline-flex; align-items: center; gap: 4px; margin: -4px 0 12px; font-size: 14.12px; font-weight: 600; color: #2563eb; text-decoration: none; cursor: pointer;
+    i { font-size: 18px; } &:hover { text-decoration: underline; } }
+  .dcr-person, .dcr-veh { border: 1px solid var(--dc-border); border-radius: 12px; background: #f8fafc; padding: 12px 14px; margin-bottom: 14px; }
+  .dcr-person-head, .dcr-veh-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dcr-person-ico, .dcr-veh-ico { width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 20px; }
+  .dcr-person-ico { background: #efe8ff; color: #6b46c1; }
+  .dcr-veh-ico { background: #def6f3; color: #11806f; }
+  .dcr-person-id, .dcr-veh-id { flex: 1 1 auto; min-width: 0;
+    strong { display: block; font-size: 15.14px; font-weight: 600; line-height: 1.3; color: #1f2937; overflow-wrap: anywhere; }
+    span { font-size: 13.12px; color: #64748b; } }
+  .dcr-contact { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 0; padding: 0; font-size: 14.12px; color: #334155;
+    li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; span { overflow-wrap: anywhere; } }
+    i { font-size: 16px; color: #94a3b8; } }
+  .dcr-role { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--dc-border);
+    .dcr-label { margin: 0; } .dcr-seg { height: 34px; background: #e9eef5; } }
+
+  /* selected vehicle */
+  .dcr-pill { flex-shrink: 0; padding: 4px 10px; border-radius: 6px; background: #e6efff; color: #1d4ed8; font-size: 13.12px; font-weight: 600; line-height: 1.2; }
+  .dcr-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--dc-border);
+    dt { font-size: 13.12px; font-weight: 500; color: #64748b; }
+    dd { margin: 2px 0 0; font-size: 14.63px; font-weight: 600; color: #1f2937; overflow-wrap: anywhere; } }
 
   @media (max-width: 1199.98px) { .dcr-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 575.98px) { .dcr-grid--4 { grid-template-columns: 1fr; } padding: 1rem 0.75rem 5.5rem; .dcr-hint { display: none; } }
+  @media (max-width: 991.98px) { .dcr-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 575.98px) { .dcr-grid--4, .dcr-grid--2 { grid-template-columns: 1fr; } padding: 1rem 0.75rem 5.5rem; .dcr-hint { display: none; }
+    .dcr-veh-head { flex-wrap: wrap; } .dcr-veh-id { flex-basis: calc(100% - 50px); } }
 }
 #deal-create-panel {
   .swal2-radio {
