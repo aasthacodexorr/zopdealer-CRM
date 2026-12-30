@@ -691,7 +691,7 @@
               Reset All
             </button>
             <!-- Save Filter: name field opens above the tabs (Saved Filters list in the header).
-                 Save as New View / Edit Current View stay in the listing toolbar's Save View menu. -->
+                 The list toolbar has its own Save Filter button (SaveFilterDialog.vue). -->
             <span :title="selectedCount ? 'Save the chosen filters with a name' : 'Select at least one filter to save'">
               <button
                 type="button"
@@ -717,50 +717,10 @@
 import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import ConfirmDialog from "../Common/ConfirmDialog.vue";
-import { EXTRA_GROUPS, groupKeys, emptyGroupValues, groupOptions, rangeLabel, tabRows, presetRange } from "./inventoryFilterGroups";
-
-// Every value the popup edits. Range filters are sent as <key>_min / <key>_max (or _from / _to).
-const EMPTY_DRAFT = () => ({
-  make: [],
-  model: [],
-  trim: [],
-  year_from: null,
-  year_to: null,
-  vehicle_age_min: null,
-  vehicle_age_max: null,
-  odometer_min: "",
-  odometer_max: "",
-  body_type: null,
-  transmission: null,
-  drivetrain: null,
-  fuel_type: null,
-  exterior_color: null,
-  vehicle_type: null,
-  status: [],
-  sub_status: [],
-  location: [],
-  dis_min: "",
-  dis_max: "",
-  stock_date_from: "",
-  stock_date_to: "",
-  purchase_date_from: "",
-  purchase_date_to: "",
-  internal_tags: [],
-  vehicle_tags: [],
-  inventory_type: [],
-  // Pricing / Readiness / Ownership / Marketing / Leads (inventoryFilterGroups.js)
-  ...emptyGroupValues(),
-});
-
-// Store keys filled straight from the draft (same name)
-const PLAIN_KEYS = [
-  "make", "model", "trim", "vehicle_age_min", "vehicle_age_max", "odometer_min", "odometer_max",
-  "body_type", "transmission", "drivetrain", "fuel_type", "exterior_color", "vehicle_type",
-  "status", "sub_status", "location", "dis_min", "dis_max",
-  "stock_date_from", "stock_date_to", "purchase_date_from", "purchase_date_to",
-  "internal_tags", "vehicle_tags", "inventory_type",
-  ...EXTRA_GROUPS.flatMap(groupKeys),
-];
+import { EXTRA_GROUPS, groupKeys, groupOptions, rangeLabel, tabRows, presetRange } from "./inventoryFilterGroups";
+import {
+  EMPTY_DRAFT, hasValue, compactDraft, sameFilters, draftFromFilters, filtersFromDraft, findSavedFilter,
+} from "./inventorySavedFilters";
 
 // Inventory tab filters: label + the draft keys of one filter (a min/max or from/to pair counts as one)
 const BASE_FILTERS = [
@@ -786,29 +746,6 @@ const BASE_FILTERS = [
   { label: "External Tags", keys: ["vehicle_tags"] },
   { label: "Inventory Type", keys: ["inventory_type"] },
 ];
-
-const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
-
-// Only the filled values of a draft (what a saved filter stores)
-function compactDraft(draft) {
-  const out = {};
-  Object.keys(draft).forEach((key) => {
-    const v = draft[key];
-    if (hasValue(v)) out[key] = Array.isArray(v) ? [...v] : v;
-  });
-  return out;
-}
-
-// Same filters? (order of keys / number vs text does not matter)
-function sameFilters(a, b) {
-  const norm = (obj) =>
-    JSON.stringify(
-      Object.keys(obj || {})
-        .sort()
-        .map((key) => [key, Array.isArray(obj[key]) ? obj[key].map(String).sort() : String(obj[key])])
-    );
-  return norm(a) === norm(b);
-}
 
 export default {
   name: "InventoryFilterModal",
@@ -884,7 +821,7 @@ export default {
       "getActiveSyndicationList",
       "getSavedFilters",
     ]),
-    // Saved filters live in the inventoryView store (in memory until the backend API is ready)
+    // Saved filters live in the inventoryView store (kept in this browser until the backend API is ready)
     savedFilters() {
       return this.getSavedFilters || [];
     },
@@ -990,28 +927,7 @@ export default {
     },
     // Called before the popup opens: start from the filters applied to the list
     syncFromStore() {
-      const f = this.getFilters || {};
-      const draft = EMPTY_DRAFT();
-      PLAIN_KEYS.forEach((key) => {
-        const v = f[key];
-        if (v === undefined || v === null || v === "") return;
-        if (Array.isArray(draft[key])) {
-          draft[key] = Array.isArray(v) ? [...v] : [v];
-        } else {
-          draft[key] = Array.isArray(v) ? v[0] : v;
-        }
-      });
-      // Year is stored as one year or a list of years
-      const year = f.year;
-      if (Array.isArray(year) && year.length) {
-        const sorted = year.map(Number).sort((a, b) => a - b);
-        draft.year_from = String(sorted[0]);
-        draft.year_to = String(sorted[sorted.length - 1]);
-      } else if (year) {
-        draft.year_from = String(year);
-        draft.year_to = String(year);
-      }
-      this.draft = draft;
+      this.draft = draftFromFilters(this.getFilters);
       this.search = { readiness: "", ownership: "" };
       this.closeSavedMenu();
       this.resetNameMode();
@@ -1191,27 +1107,8 @@ export default {
       const value = isNaN(n) ? "" : String(n);
       return { label: value === "" ? "" : rangeLabel(group, value), value };
     },
-    // Year range -> the list of years in between (the API filters by zm_year[])
-    yearValue() {
-      const from = this.draft.year_from ? Number(this.draft.year_from) : null;
-      const to = this.draft.year_to ? Number(this.draft.year_to) : null;
-      if (from === null && to === null) return "";
-      const low = from !== null ? from : -Infinity;
-      const high = to !== null ? to : Infinity;
-      const min = Math.min(low, high);
-      const max = Math.max(low, high);
-      const years = this.years.filter((y) => Number(y) >= min && Number(y) <= max).sort((a, b) => Number(a) - Number(b));
-      if (years.length === 1) return years[0];
-      return years.length > 1 ? years : "";
-    },
     apply() {
-      const values = { year: this.yearValue() };
-      PLAIN_KEYS.forEach((key) => {
-        const v = this.draft[key];
-        if (Array.isArray(v)) values[key] = v.length ? [...v] : "";
-        else values[key] = v === null || v === undefined ? "" : String(v);
-      });
-      this.$emit("apply", values);
+      this.$emit("apply", filtersFromDraft(this.draft, this.years));
       this.matchAppliedSaved();
     },
 
@@ -1234,10 +1131,7 @@ export default {
     },
     // Highlights the saved filter that has exactly the values of the popup
     matchAppliedSaved() {
-      const current = compactDraft(this.draft);
-      const match = Object.keys(current).length
-        ? this.savedFilters.find((item) => sameFilters(item.filters, current))
-        : null;
+      const match = findSavedFilter(this.savedFilters, this.draft, this.years);
       this.appliedSavedId = match ? match.id : null;
     },
     toggleSavedMenu() {
@@ -2816,7 +2710,7 @@ export default {
   }
 }
 
-/* Save Filter: blue text, like the toolbar Save View button; faded when nothing is chosen */
+/* Save Filter: blue text; faded when nothing is chosen */
 .zd-btn-save-filter {
   color: #1d4ed8;
   margin-right: 10px;

@@ -3,7 +3,7 @@
     role="tabpanel"
     class="tab-pane"
     id="syndication-setting"
-    aria-labelledby="team-pill-3"
+    aria-labelledby="ivs-tab-syndication"
   >
     <div class="ivs-head">
       <div>

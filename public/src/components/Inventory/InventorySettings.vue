@@ -6,71 +6,38 @@
     <form class="ivs-shell">
         <!-- Sections: panel on the left; on phones the same tab row as the vehicle page -->
         <nav class="inventory-top-tabs ivs-side" aria-label="Inventory settings sections">
-          <h2 class="ivs-side__title">Sections</h2>
+          <!-- Common back arrow (same as the vehicle page) -->
+          <div class="ivs-side__head">
+            <back-arrow-link :to="{ name: 'inventory-list' }" label="Back To Inventory"></back-arrow-link>
+            <h2 class="ivs-side__title">Sections</h2>
+          </div>
           <ul class="nav inventory-top-tabs__list" role="tablist">
-            <li class="nav-item">
+            <li v-for="item in sections" :key="item.key" class="nav-item">
               <a
-                class="nav-link active"
-                id="team-pill-1"
-                data-toggle="pill"
-                href="#inventory-setting-file"
-                role="tab"
-                aria-controls="inventory-setting-file"
-                aria-selected="true"
-              >
-                <i class="bx bx-slider-alt"></i>
-                <span>Setting</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
+                :id="'ivs-tab-' + item.key"
                 class="nav-link"
-                id="team-pill-2"
-                data-toggle="pill"
-                href="#image-setting"
+                :class="{ active: section === item.key }"
+                href="#"
                 role="tab"
-                aria-controls="image-setting"
-                aria-selected="false"
+                :aria-controls="item.pane"
+                :aria-selected="section === item.key ? 'true' : 'false'"
+                @click.prevent="section = item.key"
               >
-                <i class="bx bx-image"></i>
-                <span>Images</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                id="team-pill-3"
-                data-toggle="pill"
-                href="#syndication-setting"
-                role="tab"
-                aria-controls="syndication-setting"
-                aria-selected="false"
-              >
-                <i class="bx bx-transfer"></i>
-                <span>Syndication</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link"
-                id="team-pill-4"
-                data-toggle="pill"
-                href="#locations-setting"
-                role="tab"
-                aria-controls="locations-setting"
-                aria-selected="false"
-              >
-                <i class="bx bx-map-pin"></i>
-                <span>Locations</span>
+                <i class="bx" :class="item.icon"></i>
+                <span>{{ item.label }}</span>
               </a>
             </li>
           </ul>
         </nav>
         <div class="tab-content">
-          <inventory-settings-general></inventory-settings-general>
-          <inventory-settings-image></inventory-settings-image>
-          <inventory-settings-syndication></inventory-settings-syndication>
-          <inventory-settings-location></inventory-settings-location>
+          <!-- Title & Description, Default Financing and Stock Preferences are one form with one Save -->
+          <inventory-settings-general
+            :section="section"
+            :class="{ active: ['title', 'financing', 'stock'].includes(section) }"
+          ></inventory-settings-general>
+          <inventory-settings-image :class="{ active: section === 'images' }"></inventory-settings-image>
+          <inventory-settings-syndication :class="{ active: section === 'syndication' }"></inventory-settings-syndication>
+          <inventory-settings-location :class="{ active: section === 'locations' }"></inventory-settings-location>
         </div>
     </form>
     <!-- form layout section end -->
@@ -78,6 +45,7 @@
   <!-- END: Content-->
 </template>
 <script>
+import BackArrowLink from "../Common/BackArrowLink.vue";
 import InventorySettingsGeneral from "./InventorySettingsGeneral";
 import InventorySettingsLocation from "./InventorySettingsLocation";
 import InventorySettingsImage from "./InventorySettingsImage";
@@ -85,16 +53,31 @@ import InventorySettingsSyndication from './InventorySettingsSyndication';
 export default {
   name: "InventorySettings",
   components: {
+    BackArrowLink,
     InventorySettingsGeneral,
     InventorySettingsLocation,
     InventorySettingsImage,
     InventorySettingsSyndication
   },
+  data() {
+    return {
+      section: "title", // the open section
+      // Side menu, in this order. pane = id of the box that shows the section
+      sections: [
+        { key: "title", label: "Title & Description", icon: "bx-text", pane: "inventory-setting-file" },
+        { key: "financing", label: "Default Financing", icon: "bx-dollar-circle", pane: "inventory-setting-file" },
+        { key: "images", label: "Images", icon: "bx-image", pane: "image-setting" },
+        { key: "syndication", label: "Syndication", icon: "bx-transfer", pane: "syndication-setting" },
+        { key: "locations", label: "Locations", icon: "bx-map-pin", pane: "locations-setting" },
+        { key: "stock", label: "Stock Preferences", icon: "bx-hash", pane: "inventory-setting-file" },
+      ],
+    };
+  },
 };
 </script>
 <style lang="scss">
 /* ==========================================================================
-   Inventory Settings: Setting, Images, Syndication, Locations (classes: ivs-*).
+   Inventory Settings (classes: ivs-*). The sections are listed in data() > sections.
    Same look as the vehicle page (tab row, cards, fields, Save bar) and the lists (tables).
    Sections: panel on the left (.ivs-side); on phones a tab row on top.
    The phone tab row and the base Save bar styles are in InventoryManage.vue.
@@ -108,7 +91,8 @@ export default {
   .ivs-shell { margin: 0; }
   .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
   .ivs-scroll { padding: 8px 12px 16px; }
-  .ivs-side__title { display: none; margin: 0; padding: 0 12px; font-size: 15.64px; font-weight: 700; color: #0f172a; }
+  .ivs-side__head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+  .ivs-side__title { display: none; margin: 0; font-size: 15.64px; font-weight: 700; color: #0f172a; }
 
   .ivs-head { padding: 10px 16px 2px; }
   .ivs-save { position: static; margin: 0; }
@@ -150,6 +134,7 @@ export default {
       border-radius: 12px;
       overflow-y: auto;
 
+      .ivs-side__head { padding: 0 10px; }
       .ivs-side__title { display: block; }
       .inventory-top-tabs__list { flex: 0 0 auto; flex-direction: column; gap: 4px; overflow: visible; }
       .nav-item { width: 100%; margin: 0; }
@@ -203,10 +188,6 @@ export default {
   .ivs-note { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 9px 14px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 13.12px; font-weight: 500;
     i { font-size: 18px; flex: 0 0 auto; } }
 
-  /* Wide column | narrow column; the shorter one stays in view (--zd-sticky-top: mixins/stickyCards.js) */
-  .ivs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 12px; align-items: start; }
-  .ivs-col { min-width: 0; position: sticky; top: var(--zd-sticky-top, 8px); }
-
   /* ---------- Fields ---------- */
   .ivs-label { display: block; margin: 0 0 6px; font-size: 14.12px; font-weight: 500; color: #0f172a; text-transform: none; }
   .ivs-field + .ivs-field { margin-top: 16px; }
@@ -217,9 +198,15 @@ export default {
     .btn i { font-size: 16px; top: 0; } }
   .ivs-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eef2f6;
     .ivs-label { margin: 0; } }
-  .ivs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: end; /* fields stay in line when a label takes two lines */ }
+  /* Fields in a row: 2, then --ivs-per-row on laptops and up (set per section), 1 on small phones */
+  .ivs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (min-width: 1200px) { .ivs-fields { grid-template-columns: repeat(var(--ivs-per-row, 3), minmax(0, 1fr)); } }
+  @media (min-width: 1400px) { .ivs-fields--stock { --ivs-per-row: 4; } }
+  @media (min-width: 1200px) and (max-width: 1399.98px) { .ivs-fields--stock { --ivs-per-row: 2; } }
+  @media (min-width: 1800px) { .ivs-fields:not(.ivs-fields--stock) { --ivs-per-row: 5; } }
+  @media (max-width: 479.98px) { .ivs-fields { grid-template-columns: minmax(0, 1fr); } }
   .ivs-full { grid-column: 1 / -1; }
-  .ivs-hint { margin: -6px 0 0; font-size: 13.12px; color: #64748b; }
+  .ivs-hint { margin: 6px 0 0; font-size: 13.12px; color: #64748b; }
   .ivs-hint--warn { color: #b45309; }
 
   .ivs-card-body .form-control,
@@ -322,11 +309,6 @@ export default {
 
   @media (max-width: 1199px) {
     padding-top: 52px !important; /* the top header is taller here */
-  }
-  /* The left panel takes some width, so the two columns become one a little earlier */
-  @media (max-width: 1319px) {
-    .ivs-cols { grid-template-columns: minmax(0, 1fr); }
-    .ivs-col { position: static; }
   }
   @media (max-width: 767px) {
     .ivs-table-wrap { overflow-x: auto; }

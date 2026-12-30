@@ -272,57 +272,16 @@
                 </router-link>
               </div>
             </div>
-            <div class="dropdown toolbar-dropdown save-view-dropdown">
-              <button
-                type="button"
-                class="btn-save-view"
-                data-toggle="dropdown"
-                aria-haspopup="true"
-                aria-expanded="false"
-              >
-                <i class="bx bx-bookmark"></i>
-                <span>Save View</span>
-                <i class="bx bx-chevron-down"></i>
-              </button>
-              <div class="dropdown-menu toolbar-menu">
-                <router-link :to="{ name: 'inventory-view-create' }" class="dropdown-item">
-                  <i class="bx bx-plus"></i><span>Save as New View</span>
-                </router-link>
-                <router-link
-                  v-if="getViewId"
-                  :to="{ name: 'inventory-view-update', params: { id: getViewId } }"
-                  class="dropdown-item"
-                >
-                  <i class="bx bx-edit-alt"></i><span>Edit Current View</span>
-                </router-link>
-              </div>
-            </div>
-
             <!-- Make, Model and Year are inside this popup -->
-            <button
-              type="button"
-              class="btn-more-filters"
-              :class="{ active: moreFiltersCount > 0 }"
-              data-toggle="modal"
-              data-target="#filters"
-              title="Filters"
-              @click="$refs.filterModal && $refs.filterModal.syncFromStore()"
-            >
-              <i class="bx bx-filter-alt"></i>
-              <span>Filters</span>
-              <span v-if="moreFiltersCount > 0" class="more-filters-count">{{ moreFiltersCount }}</span>
-            </button>
+            <filters-button
+              :applied="appliedFilters"
+              @open="$refs.filterModal && $refs.filterModal.syncFromStore()"
+              @remove="removeAppliedFilters"
+            ></filters-button>
 
-            <div v-if="activeFilterChips.length" class="active-chips-row">
-              <span class="active-filters-label">Active Filters:</span>
-              <span v-for="chip in activeFilterChips" :key="'chip_' + chip.key" class="filter-chip">
-                <span>{{ chip.label }}: {{ chip.value }}</span>
-                <button type="button" class="filter-chip-remove" :title="'Remove ' + chip.label" @click="removeFilterChip(chip)">
-                  <i class="bx bx-x"></i>
-                </button>
-              </span>
-              <button type="button" class="clear-all-link" @click="resetAllFilters">Clear All</button>
-            </div>
+            <!-- Only when the filters on the list are not saved yet. Asks for a name -->
+            <button v-if="canSaveFilter" type="button" class="btn-save-filter" @click="openSaveFilter">Save Filter</button>
+
           </div>
 
           <div class="toolbar-right">
@@ -536,19 +495,20 @@
                     </thead>
 
                     <tbody>
-                      <tr v-if="!getLoadState && !isTableLoading">
-                        <td colspan="20" class="text-center py-5 text-muted">
-                          <div class="d-flex flex-column align-items-center justify-content-center py-4">
-                            <i class="bx bx-loader-alt bx-spin text-primary mb-2" style="font-size: 32px;"></i>
-                            <span style="font-size: 14px; font-weight: 500; color: #4b5563;">Loading vehicles...</span>
-                          </div>
-                        </td>
-                      </tr>
-
-                      <tr v-else-if="getEntities.length === 0">
-                        <td colspan="20" class="text-center py-4 text-muted">
-                          <i class="bx bx-search-alt mb-1" style="font-size: 28px;"></i>
-                          <p class="mb-0">No vehicles found matching current criteria.</p>
+                      <!-- While loading, the "Loading inventory..." card over the table shows instead -->
+                      <tr v-if="!isTableLoading && (!getLoadState || getEntities.length === 0)">
+                        <td>
+                          <list-empty
+                            noun="vehicles"
+                            icon="bx-car"
+                            :loading="!getLoadState && !loadFailed"
+                            :failed="loadFailed"
+                            :search="getSearch ? getSearchString : ''"
+                            :filters="Boolean(getFilterState)"
+                            :view="getViewTitle"
+                            @clear-search="clearSearch"
+                            @clear-filters="removeAppliedFilters"
+                          ></list-empty>
                         </td>
                       </tr>
 
@@ -617,14 +577,18 @@
                   </div>
 
                   <div class="inventory-card-scroll">
-                    <div v-if="!getLoadState && !isTableLoading" class="card-view-state">
-                      <i class="bx bx-loader-alt bx-spin text-primary"></i>
-                      <span>Loading vehicles...</span>
-                    </div>
-                    <div v-else-if="getEntities.length === 0" class="card-view-state">
-                      <i class="bx bx-search-alt"></i>
-                      <span>No vehicles found matching current criteria.</span>
-                    </div>
+                    <list-empty
+                      v-if="!isTableLoading && (!getLoadState || getEntities.length === 0)"
+                      noun="vehicles"
+                      icon="bx-car"
+                      :loading="!getLoadState && !loadFailed"
+                      :failed="loadFailed"
+                      :search="getSearch ? getSearchString : ''"
+                      :filters="Boolean(getFilterState)"
+                      :view="getViewTitle"
+                      @clear-search="clearSearch"
+                      @clear-filters="removeAppliedFilters"
+                    ></list-empty>
                     <div v-else class="inventory-card-grid">
                       <inventory-card
                         v-for="item in getEntities"
@@ -690,7 +654,7 @@
                   <button
                     type="button"
                     class="pagination-arrow"
-                    :disabled="!getPager || getPager.next == null"
+                    :disabled="!getPager || getPager.next == null || getEntities.length === 0"
                     @click="paginationWithUrl(getPager.next)"
                     title="Next Page"
                   >
@@ -763,6 +727,7 @@
 
           <!-- 7. Filter Inventory popup (tabs) -->
           <inventory-filter-modal ref="filterModal" @apply="applyFilterValues"></inventory-filter-modal>
+          <save-filter-dialog ref="saveFilterDialog"></save-filter-dialog>
 
           <!-- 8. PRESERVED MODALS: Bulk Update Modal -->
           <div
@@ -963,11 +928,15 @@ import InventoryItem from "./InventoryItem.vue";
 import InventoryCard from "./InventoryCard.vue";
 import InventoryPreviewPanel from "./InventoryPreviewPanel.vue";
 import InventoryFilterModal from "./InventoryFilterModal.vue";
-import { EXTRA_GROUPS, groupKeys, groupChipValue } from "./inventoryFilterGroups";
+import SaveFilterDialog from "./SaveFilterDialog.vue";
+import { compactDraft, draftFromFilters, findSavedFilter } from "./inventorySavedFilters";
+import { EXTRA_GROUPS, groupChipValue } from "./inventoryFilterGroups";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
 import vSelect from "vue-select";
+import FiltersButton from "../Common/FiltersButton.vue";
 import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListEmpty from "../Common/ListEmpty.vue";
 import latestListRequest from "../../mixins/latestListRequest";
 
 export default {
@@ -979,12 +948,15 @@ export default {
   },
   mixins: [latestListRequest],
   components: {
+    FiltersButton,
     HeaderSearch,
+    ListEmpty,
     "v-select": vSelect,
     InventoryItem,
     InventoryCard,
     InventoryPreviewPanel,
     InventoryFilterModal,
+    SaveFilterDialog,
     draggable,
   },
   data() {
@@ -1012,6 +984,7 @@ export default {
       isDragging: false,
       isAddMenuOpen: false,
       isTableLoading: false,
+      loadFailed: false, // the newest load of the list failed
       // Phone layout (576px and below): search in the page, "+" button, card view
       isPhone: window.matchMedia ? window.matchMedia("(max-width: 576px)").matches : window.innerWidth <= 576,
       // Table ("list") or card ("grid") view, remembered in this browser
@@ -1079,6 +1052,7 @@ export default {
       "getVehicleTags",
       "getInternalTags",
       "getAvailableFilters",
+      "getSavedFilters",
       "getFilters",
       "getFilterState",
       "getCurrentSyndicationViewStatus",
@@ -1165,12 +1139,9 @@ export default {
     filteredModels() {
       return this.getModels;
     },
-    // Chips for the filters/search that are currently applied to the list
-    activeFilterChips() {
-      const chips = [];
-      if (this.getSearch && this.getSearchString) {
-        chips.push({ key: "search", label: "Search", value: this.getSearchString });
-      }
+    // Filters applied to the list: [{ label: "Make", value: "Honda" }]
+    appliedFilters() {
+      const applied = [];
       if (this.getFilterState && this.getFilters) {
         const f = this.getFilters;
         const has = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
@@ -1189,11 +1160,11 @@ export default {
         ];
         singles.forEach(([key, label]) => {
           if (has(f[key])) {
-            chips.push({ key, keys: [key], label, value: Array.isArray(f[key]) ? f[key].join(", ") : f[key] });
+            applied.push({ label, value: Array.isArray(f[key]) ? f[key].join(", ") : f[key] });
           }
         });
         if (has(f.year)) {
-          chips.push({ key: "year", keys: ["year"], label: "Year", value: Array.isArray(f.year) ? this.yearRangeLabel : f.year });
+          applied.push({ label: "Year", value: Array.isArray(f.year) ? this.yearRangeLabel : f.year });
         }
         const pairs = [
           ["vehicle_age", "Vehicle Age", "vehicle_age_min", "vehicle_age_max", " yrs"],
@@ -1202,22 +1173,28 @@ export default {
           ["stock_date", "Stock Date", "stock_date_from", "stock_date_to", ""],
           ["purchase_date", "Purchase Date", "purchase_date_from", "purchase_date_to", ""],
         ];
-        pairs.forEach(([key, label, a, b, unit]) => {
+        pairs.forEach(([, label, a, b, unit]) => {
           if (has(f[a]) || has(f[b])) {
-            chips.push({ key, keys: [a, b], label, value: range(f[a], f[b], unit) });
+            applied.push({ label, value: range(f[a], f[b], unit) });
           }
         });
         // Pricing / Readiness / Ownership / Marketing / Leads tabs: label from the filters API options
         EXTRA_GROUPS.forEach((group) => {
           const value = groupChipValue(group, f, this.getAvailableFilters, this.getActiveSyndicationList);
-          if (value) chips.push({ key: group.key, keys: groupKeys(group), label: group.label, value });
+          if (value) applied.push({ label: group.label, value });
         });
       }
-      return chips;
+      return applied;
     },
-    // Number of applied filters, shown as a badge on the More Filters button
+    // Number of applied filters (search not counted)
     moreFiltersCount() {
-      return this.activeFilterChips.filter((chip) => chip.key !== "search").length;
+      return this.appliedFilters.length;
+    },
+    // Save Filter button: filters are on, and no saved filter has exactly these values
+    canSaveFilter() {
+      if (!this.moreFiltersCount) return false;
+      const years = ((this.getAvailableFilters && this.getAvailableFilters.year) || []).map((x) => x && x.name).filter(Boolean).map(String);
+      return !findSavedFilter(this.getSavedFilters, draftFromFilters(this.getFilters), years);
     },
     // Value for the header Year select: one year, or "__range__" when a range is applied
     headerYearValue() {
@@ -1482,7 +1459,9 @@ export default {
       this.commitSearchString("");
       if (this.getSearch) {
         this.commitSearchState(false);
-        this.inventoryListing(true);
+        // Filters stay on when only the search is cleared
+        if (this.getFilterState) this.filterInventory();
+        else this.inventoryListing(true);
       }
     },
     onToolbarFilterChange(filterName, value) {
@@ -1502,6 +1481,15 @@ export default {
         this.commitFilters({ name: key, value: "" });
       });
       this.inventoryListing(true);
+    },
+    // Cross on the Filters button: removes the filters, a typed search stays
+    removeAppliedFilters() {
+      const empty = {};
+      Object.keys(this.getFilters || {}).forEach((key) => (empty[key] = ""));
+      this.applyFilterValues(empty);
+    },
+    openSaveFilter() {
+      this.$refs.saveFilterDialog.open(compactDraft(draftFromFilters(this.getFilters)));
     },
     resetFilters() {
       this.resetAllFilters();
@@ -1554,37 +1542,6 @@ export default {
         window.localStorage.setItem("zd_inventory_view_mode", this.viewMode);
       } catch (e) {}
     },
-    removeFilterChip(chip) {
-      if (chip.key === "search") {
-        if (this.getFilterState) {
-          this.commitSearchString("");
-          this.commitSearchState(false);
-          this.filterInventory();
-        } else {
-          this.clearSearch();
-        }
-        return;
-      }
-      const selectedMap = { make: "selectedMake", model: "selectedModel", year: "selectedYear", status: "selectedStatus" };
-      if (selectedMap[chip.key]) {
-        this[selectedMap[chip.key]] = "";
-      }
-      (chip.keys || [chip.key]).forEach((key) => this.commitFilters({ name: key, value: "" }));
-      const stillFiltered = Object.keys(this.getFilters || {}).some((k) => {
-        const v = this.getFilters[k];
-        return Array.isArray(v) ? v.length > 0 : Boolean(v);
-      });
-      if (stillFiltered) {
-        this.filterInventory();
-      } else {
-        this.commitFilterState(false);
-        if (this.getSearch && this.getSearchString) {
-          this.searchInventory(this.getSearchString);
-        } else {
-          this.inventoryListing(true);
-        }
-      }
-    },
     onCardSortChange(column) {
       if (!column) return;
       this.updateSortColumn(column, this.currentSortOrder === "ASC" ? "ASC" : "DESC");
@@ -1628,6 +1585,7 @@ export default {
       this.commitFilterState(true);
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
@@ -1659,6 +1617,7 @@ export default {
         });
       }).catch((err) => {
         if (this.isLatestListRequest(requestId)) this.commitFilterState(wasFiltered);
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Filter inventory error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1671,6 +1630,7 @@ export default {
       }
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
@@ -1701,6 +1661,7 @@ export default {
           title: `Search for ${this.getSearchString} has been completed.`,
         });
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Search inventory error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1723,6 +1684,7 @@ export default {
       this.sort_column[column] = order;
       formData.append("sort", JSON.stringify(this.sort_column));
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "post",
         data: formData,
@@ -1750,6 +1712,7 @@ export default {
       const requestId = this.startListRequest();
       const viewRequestId = ++this.viewRequestId;
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
@@ -1796,6 +1759,7 @@ export default {
           title: "Inventory View Changed.",
         });
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Change inventory view error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1828,6 +1792,7 @@ export default {
     fetchPageData(url) {
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
@@ -1846,6 +1811,7 @@ export default {
           this.commitEntitiesCount(parseInt(pager.perPage));
         }
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Fetch page data error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1856,6 +1822,7 @@ export default {
         const requestId = this.startListRequest();
         const viewRequestId = ++this.viewRequestId;
         this.isTableLoading = true;
+        this.loadFailed = false;
         try {
           await axios({
             method: "get",
@@ -1890,6 +1857,7 @@ export default {
           });
           this.commitLoadState(true);
         } catch (err) {
+          if (this.isLatestListRequest(requestId)) this.loadFailed = true;
           console.error("Inventory listing error:", err);
         } finally {
           if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -3301,7 +3269,7 @@ export default {
   bottom: 0;
   background: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(2px);
-  z-index: 50;
+  z-index: 30; /* above the table heading, below the toolbar menus and the Filters tooltip (35) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3869,87 +3837,12 @@ export default {
   gap: 8px;
 }
 
-.active-filters-label {
-  font-size: 14.14px;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px 4px 14px;
-  border-radius: 18px;
-  background: #e8eefb;
-  color: #1e293b;
-  font-size: 13.13px;
-  font-weight: 500;
-}
-
-.filter-chip-remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #1d4ed8;
-  font-size: 17.17px;
-  cursor: pointer;
-
-  &:hover {
-    background: #d4def6;
-  }
-}
-
-.clear-all-link {
-  border: 0;
-  background: transparent;
-  padding: 0 4px;
-  color: #2563eb;
-  font-size: 13.635px;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .toolbar-right {
   flex: 0 0 auto;
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.btn-save-view {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #1d4ed8;
-  font-size: 13.635px;
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  cursor: pointer;
-
-  i {
-    font-size: 17.17px;
-  }
-
-  &:hover {
-    background: #f8fafc;
-  }
 }
 
 /* Plain icon buttons (⋮, download, settings) like the client design */
@@ -4315,21 +4208,6 @@ export default {
   }
 }
 
-.card-view-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 48px 0;
-  color: #64748b;
-  font-size: 14.14px;
-
-  i {
-    font-size: 30.3px;
-  }
-}
-
 /* ---------- Pagination: slim footer row inside the table card ----------
    It stays at the bottom of the card; only the rows above it scroll. */
 .inventory-pagination-footer {
@@ -4478,7 +4356,7 @@ export default {
   }
 }
 
-/* Tablet: views dropdown + chips on the left, view tools on the right, wrapping when needed */
+/* Tablet: views dropdown + filters on the left, view tools on the right, wrapping when needed */
 @media (max-width: 992px) {
   .inventory-filter-toolbar {
     flex-direction: row;
@@ -4527,12 +4405,6 @@ export default {
   .kpi-action-card {
     align-self: flex-end;
   }
-
-  .btn-save-view {
-    height: 34px;
-    padding: 0 10px;
-    font-size: 13.13px;
-  }
 }
 
 /* Phone: 2 KPI cards per row, toolbar and pagination wrap */
@@ -4576,15 +4448,6 @@ export default {
     flex-wrap: wrap;
     justify-content: center;
   }
-}
-
-/* Chips: inline on bigger screens */
-.active-chips-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
 }
 
 /* Only shown in the phone layout */
@@ -4634,7 +4497,7 @@ export default {
     min-width: 190px;
   }
 
-  /* 4 + 6. Toolbar: same tools as the web. Row 1: views + filters, row 2: tools, row 3: chips (swipe) */
+  /* 4 + 6. Toolbar: same tools as the web. Row 1: views + filters, row 2: tools */
   .inventory-filter-toolbar {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -4646,8 +4509,8 @@ export default {
   }
 
   .inventory-filter-toolbar .inventory-views-dropdown,
-  .inventory-filter-toolbar .save-view-dropdown,
-  .inventory-filter-toolbar .btn-more-filters {
+  .inventory-filter-toolbar .filters-btn-group,
+  .inventory-filter-toolbar .btn-save-filter {
     order: 1;
     margin-right: 0;
   }
@@ -4665,23 +4528,6 @@ export default {
     flex-wrap: nowrap;
     justify-content: space-between;
     gap: 6px;
-  }
-
-  .active-chips-row {
-    order: 3;
-    flex: 0 0 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    > * {
-      flex-shrink: 0;
-    }
   }
 
   /* 7. Pagination: arrows + "page / pages" */
@@ -4721,77 +4567,30 @@ export default {
   }
 
 }
-
-/* Very small phones: Save View shows only its icon */
-@media (max-width: 380px) {
-  .btn-save-view span {
-    display: none;
-  }
-}
 </style>
 
 <style lang="scss">
-/* Filters button: in the toolbar row, after Save View */
+/* Save Filter, beside the Filters button (Common/FiltersButton.vue) */
 .inventory-module-page {
-  .btn-more-filters {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .btn-save-filter {
+    flex: 0 0 auto;
     height: 36px;
-    padding: 0 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #ffffff;
-    /* Same text style as Save View */
-    color: #1d4ed8;
+    padding: 0 14px;
+    border: 1px solid #2563eb;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
     font-size: 13.635px;
     font-weight: 600;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
-
-    i {
-      font-size: 17.17px;
-      color: inherit;
-    }
-
-    &:hover {
-      background: #f8fafc;
-    }
-
-    &.active {
-      border-color: #93c5fd;
-    }
-
-    .more-filters-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #ffffff;
-      font-size: 11.11px;
-      font-weight: 600;
-    }
+    transition: background 0.15s ease;
+    &:hover { background: #dbeafe; }
+    &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
   }
 }
 
-/* Phones: Filters shows only its icon and count */
-@media (max-width: 576px) {
-  .inventory-module-page .btn-more-filters {
-    padding: 0 10px;
-
-    span:not(.more-filters-count) {
-      display: none;
-    }
-  }
-}
-
-/* ---------- Views dropdown (All Inventory) at the start of the Active Filters row ---------- */
+/* ---------- Views dropdown (All Inventory) at the start of the toolbar ---------- */
 .active-filters-wrap .inventory-views-dropdown {
   flex: 0 0 auto;
   margin-right: 4px;
@@ -4979,12 +4778,9 @@ export default {
 
   /* toolbar: views + filters on the left, view tools on the right; every control is 36px high (same as Leads) */
   .inventory-filter-toolbar {
-    .btn-views-toggle,
-    .btn-save-view,
-    .btn-more-filters { height: 36px; border-radius: 9px; font-size: 13.635px; }
+    .btn-views-toggle { height: 36px; border-radius: 9px; font-size: 13.635px; }
     .btn-views-toggle { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
     .inventory-views-dropdown { margin-right: 0; }
-    .active-chips-row { padding-left: 4px; }
     .toolbar-right { gap: 8px; }
     .toolbar-right .toolbar-icon-btn {
       border: 1px solid #e2e8f0;

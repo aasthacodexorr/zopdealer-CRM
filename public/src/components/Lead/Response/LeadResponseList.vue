@@ -163,18 +163,7 @@
               </div>
             </div>
 
-            <button
-              type="button"
-              class="lr-filter-btn"
-              :class="{ 'is-active': activeFilterCount > 0 }"
-              data-toggle="modal"
-              data-target="#filters"
-              title="Filters"
-            >
-              <i class="bx bx-filter-alt"></i>
-              <span>Filters</span>
-              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
-            </button>
+            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
 
             <!-- Quick filters (share state with the Filters modal) -->
             <div class="lr-select-wrap d-none d-lg-block">
@@ -231,14 +220,6 @@
               </select>
               <i class="bx bx-chevron-down lr-chevron"></i>
             </div>
-            <button
-              type="button"
-              class="lr-link-btn"
-              v-if="getFilterState"
-              @click="resetFilters"
-            >
-              <i class="bx bx-x"></i> Clear filters
-            </button>
 
             <div class="lr-toolbar-right">
               <button
@@ -742,13 +723,20 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <!-- Loading Indicator (when loading and empty or initial load) -->
-                  <tr v-if="!getLoadState || (isTableLoading && getEntities.length === 0)">
-                    <td :colspan="visibleColumnCount + 3" class="text-center py-5 text-muted">
-                      <div class="d-flex flex-column align-items-center justify-content-center py-4">
-                        <i class="bx bx-loader-alt bx-spin text-primary mb-2" style="font-size: 32px;"></i>
-                        <span style="font-size: 14px; font-weight: 500; color: #4b5563;">Loading leads...</span>
-                      </div>
+                  <!-- While loading, the "Loading leads..." card over the table shows instead -->
+                  <tr v-if="!isTableLoading && (!getLoadState || getEntities.length == 0)" class="lr-empty-row">
+                    <td>
+                      <list-empty
+                        noun="leads"
+                        icon="bx-user-x"
+                        :loading="!getLoadState && !loadFailed"
+                        :failed="loadFailed"
+                        :search="getSearch ? getSearchString : ''"
+                        :filters="Boolean(getFilterState)"
+                        :view="getViewTitle"
+                        @clear-search="clearSearch"
+                        @clear-filters="resetFilters"
+                      ></list-empty>
                     </td>
                   </tr>
                   <template v-else>
@@ -759,17 +747,6 @@
                       :childCheck="bulk_select"
                       v-bind:key="item.id + '_item_listing_view'"
                     ></lead-response-item>
-                    <tr v-if="getEntities.length == 0" class="lr-empty-row">
-                      <td :colspan="visibleColumnCount + 3">
-                        <div class="lr-empty">
-                          <i class="bx bx-user-x"></i>
-                          <p>No leads found</p>
-                          <span v-if="getSearch || getFilterState"
-                            >Try a different search or clear the filters.</span
-                          >
-                        </div>
-                      </td>
-                    </tr>
                   </template>
                 </tbody>
               </table>
@@ -820,7 +797,7 @@
                     <button
                       type="button"
                       class="lr-page-btn"
-                      :disabled="getPager.next == null"
+                      :disabled="getPager.next == null || getEntities.length == 0"
                       @click="paginationWithUrl(getPager.next)"
                       aria-label="Next page"
                     >
@@ -867,7 +844,10 @@ import LeadResponseItem from "./LeadResponseItem";
 import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import DatePicker from "../../Common/DatePickerAdapter.vue";
+import FiltersButton from "../../Common/FiltersButton.vue";
 import HeaderSearch from "../../Common/HeaderSearch.vue";
+import ListEmpty from "../../Common/ListEmpty.vue";
+import AppliedFiltersMixin from "../../../mixins/appliedFilters";
 import latestListRequest from "../../../mixins/latestListRequest";
 import "vue-datepicker-next/index.css";
 
@@ -877,9 +857,11 @@ import LeadResponseSnapShot from "./LeadResponseSnapShot.vue";
 export default {
   props: ["application", "app_metadata"],
   name: "LeadResponseList",
-  mixins: [latestListRequest],
+  mixins: [latestListRequest, AppliedFiltersMixin],
   components: {
+    FiltersButton,
     HeaderSearch,
+    ListEmpty,
     LeadResponseItem,
     draggable,
     "v-select": vSelect,
@@ -890,6 +872,7 @@ export default {
     return {
       load: false,
       isTableLoading: false,
+      loadFailed: false, // the newest load of the list failed
       single_search_lead: null,
       page: 1,
       number_of_items: 100,
@@ -1029,12 +1012,6 @@ export default {
         this.commitSearchString(value);
       },
     },
-    /** Number on the Filters button (a date range counts as one filter) */
-    activeFilterCount() {
-      if (!this.getFilterState) return 0;
-      const { date_start, date_end, ...others } = this.getFilters || {};
-      return Object.values(others).filter((value) => value).length + (date_start || date_end ? 1 : 0);
-    },
     isAuthorized() {
       return this.$helpers.isAuthorized(this.app_metadata.role);
     },
@@ -1073,6 +1050,15 @@ export default {
     },
     displayColumns() {
       return buildDisplayColumns(this.list);
+    },
+    // Filters that are on: names in the tooltip of the Filters button
+    appliedFilters() {
+      return this.describeFilters([
+        { key: "status", label: "Status" },
+        { key: "source", label: "Source" },
+        { key: "assignee", label: "Assignee", text: (id) => this.filterUserName(id, this.allUsers) },
+        { key: "date", label: "Lead Date", range: true },
+      ]);
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
@@ -1164,6 +1150,7 @@ export default {
 
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       await axios({
         method: "get",
         headers: {
@@ -1197,6 +1184,7 @@ export default {
           title: `Search for ${search} has been completed.`,
         });
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Search leads error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1293,6 +1281,7 @@ export default {
       vm.sort_column[column] = order;
       formData.append("sort", JSON.stringify(vm.sort_column));
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "post",
         data: formData,
@@ -1341,6 +1330,7 @@ export default {
       this.commitFilterState(true);
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: {
@@ -1375,6 +1365,7 @@ export default {
         });
       }).catch((err) => {
         if (this.isLatestListRequest(requestId)) this.commitFilterState(wasFiltered);
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Filter leads error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1418,6 +1409,7 @@ export default {
       const requestId = this.startListRequest();
       const viewRequestId = ++this.viewRequestId;
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: {
@@ -1478,6 +1470,7 @@ export default {
 
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Change lead response view error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1516,6 +1509,7 @@ export default {
       this.clearBulkSelection();
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
 
       axios({
         method: "get",
@@ -1540,6 +1534,7 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Pagination error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1550,6 +1545,7 @@ export default {
       this.clearBulkSelection();
       const requestId = this.startListRequest();
       this.isTableLoading = true;
+      this.loadFailed = false;
       axios({
         method: "get",
         headers: {
@@ -1573,6 +1569,7 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.loadFailed = true;
         console.error("Pagination with url error:", err);
       }).finally(() => {
         if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -1597,6 +1594,7 @@ export default {
         const requestId = this.startListRequest();
         const viewRequestId = ++this.viewRequestId;
         this.isTableLoading = true;
+        this.loadFailed = false;
         await axios({
           method: "get",
           headers: {
@@ -1634,6 +1632,7 @@ export default {
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
         }).catch((err) => {
+          if (this.isLatestListRequest(requestId)) this.loadFailed = true;
           console.error("Lead response listing error:", err);
         }).finally(() => {
           if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
@@ -2143,21 +2142,6 @@ export default {
     min-width: 68px;
     font-size: 0.858rem;
     padding: 2px 24px 2px 8px;
-  }
-  .lr-link-btn {
-    border: 0;
-    background: transparent;
-    color: var(--lr-primary);
-    font-size: 0.909rem;
-    font-weight: 500;
-    padding: 0.25rem 0.4rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    &:hover {
-      text-decoration: underline;
-    }
   }
 
   /* Views dropdown */
@@ -2710,22 +2694,7 @@ export default {
     }
   }
 
-  /* Empty state */
-  .lr-empty {
-    padding: 3.5rem 1rem;
-    text-align: center;
-    color: var(--lr-muted);
-    i {
-      font-size: 2.525rem;
-      color: #c3cad6;
-    }
-    p {
-      margin: 0.5rem 0 0.2rem;
-      font-size: 1.06rem;
-      font-weight: 500;
-      color: var(--lr-text-2);
-    }
-  }
+  /* Empty state: see Common/ListEmpty.vue */
   .lr-empty-row:hover {
     background: transparent !important;
   }
@@ -3246,37 +3215,6 @@ export default {
   /* Views + filters on the left, view tools on the right; every control is 36px high */
   .lr-toolbar .lr-select { border-radius: 9px; font-size: 13.635px; }
   .lr-toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .lr-filter-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #1d4ed8;
-    font-size: 13.635px;
-    font-weight: 600;
-    white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    cursor: pointer;
-    i { font-size: 17.17px; }
-    &:hover { background: #f8fafc; }
-    &.is-active { border-color: #93c5fd; }
-  }
-  .lr-filter-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: #2563eb;
-    color: #ffffff;
-    font-size: 11.11px;
-  }
 
   /* Small laptop and tablet: the cards swipe sideways when needed, so the buttons stay beside them */
   @media (max-width: 1199.98px) {
@@ -3298,8 +3236,6 @@ export default {
     .lr-header-actions { order: -1; margin-left: auto; }
     .lr-kpi-strip { flex: 0 0 100%; }
     .lr-kpi-item { min-width: 148px; }
-    .lr-filter-btn { padding: 0 10px;
-      span:not(.lr-filter-count) { display: none; } }
   }
 }
 @keyframes lr-row-flash {

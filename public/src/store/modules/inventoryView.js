@@ -3,6 +3,22 @@ import { emptyGroupValues } from "../../components/Inventory/inventoryFilterGrou
 
 const namespaced = true;
 
+// Saved filters of the signed-in user in this browser (localStorage)
+const savedFiltersKey = () => {
+  const user = window.global && window.global.app_metadata;
+  return "zd_inventory_saved_filters_" + ((user && user.id) || "guest");
+};
+const readSavedFilters = () => {
+  try {
+    const list = JSON.parse(window.localStorage.getItem(savedFiltersKey()));
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+};
+// Throws when the browser cannot store it, so "saved" is never shown for a filter that was not saved
+const writeSavedFilters = (list) => window.localStorage.setItem(savedFiltersKey(), JSON.stringify(list));
+
 const state = {
   id: 1,
   heading: "Inventories",
@@ -387,7 +403,7 @@ const state = {
     ...emptyGroupValues(),
   },
   // Saved filters of the Filter Inventory popup: [{ id, name, filters, created_at, updated_at }].
-  // Kept in memory only (lost on page refresh) until the backend API is ready.
+  // Kept in this browser, per user, until the backend API is ready (see readSavedFilters).
   saved_filters: [],
 };
 
@@ -541,17 +557,19 @@ const actions = {
     commit("fetchActiveSyndicationList");
   },
   // ---- Saved filters ----
-  // TODO API: these only change the state for now. When the backend API is ready, call it here
+  // TODO API: these only save in this browser for now. When the backend API is ready, call it here
   // and commit what it returns (map its keys to { id, name, filters, created_at, updated_at }):
   //   fetch  -> GET  /api/business/inventory/saved-filters
   //   create -> POST /api/business/inventory/saved-filters            { name, filters }
   //   update -> POST /api/business/inventory/saved-filters/update/{id} { name, filters }
   //   delete -> POST /api/business/inventory/saved-filters/delete/{id}
   // Every action returns a Promise, so the popup does not change when the API is added.
-  fetchSavedFilters({ state }) {
-    return Promise.resolve(state.saved_filters);
+  async fetchSavedFilters({ commit }) {
+    const list = readSavedFilters();
+    commit("setSavedFilters", list);
+    return list;
   },
-  createSavedFilter({ commit }, { name, filters }) {
+  async createSavedFilter({ commit }, { name, filters }) {
     const now = new Date().toISOString();
     const item = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -560,19 +578,25 @@ const actions = {
       created_at: now,
       updated_at: now,
     };
-    commit("addSavedFilter", item);
-    return Promise.resolve(item);
+    const list = [item, ...readSavedFilters()];
+    writeSavedFilters(list);
+    commit("setSavedFilters", list);
+    return item;
   },
-  updateSavedFilter({ commit, state }, { id, changes }) {
-    const current = state.saved_filters.find((item) => item.id === id);
-    if (!current) return Promise.reject(new Error("Saved filter not found"));
+  async updateSavedFilter({ commit }, { id, changes }) {
+    const list = readSavedFilters();
+    const current = list.find((x) => x.id === id);
+    if (!current) throw new Error("Saved filter not found");
     const item = { ...current, ...changes, updated_at: new Date().toISOString() };
-    commit("replaceSavedFilter", item);
-    return Promise.resolve(item);
+    const updated = list.map((x) => (x.id === id ? item : x));
+    writeSavedFilters(updated);
+    commit("setSavedFilters", updated);
+    return item;
   },
-  deleteSavedFilter({ commit }, id) {
-    commit("removeSavedFilter", id);
-    return Promise.resolve();
+  async deleteSavedFilter({ commit }, id) {
+    const list = readSavedFilters().filter((x) => x.id !== id);
+    writeSavedFilters(list);
+    commit("setSavedFilters", list);
   },
 };
 
@@ -740,11 +764,6 @@ const mutations = {
     });
   },
   setSavedFilters: (state, list) => (state.saved_filters = list),
-  addSavedFilter: (state, item) =>
-    (state.saved_filters = [item, ...state.saved_filters.filter((x) => x.id !== item.id)]),
-  replaceSavedFilter: (state, item) =>
-    (state.saved_filters = state.saved_filters.map((x) => (x.id === item.id ? item : x))),
-  removeSavedFilter: (state, id) => (state.saved_filters = state.saved_filters.filter((x) => x.id !== id)),
 };
 
 export default {

@@ -196,12 +196,14 @@
                     v-bind:key="item.id + '_item_listing_view'"
                   ></customer-item>
                   <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
-                    <td :colspan="visibleColumnCount + 2">
-                      <div class="lr-empty">
-                        <i class="bx bx-group"></i>
-                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No customers found" }}</p>
-                        <span v-if="!loadFailed && (getSearch)">Try a different search.</span>
-                      </div>
+                    <td>
+                      <list-empty
+                        noun="customers"
+                        icon="bx-group"
+                        :failed="loadFailed"
+                        :search="getSearch ? getSearchString : ''"
+                        @clear-search="clearSearch"
+                      ></list-empty>
                     </td>
                   </tr>
                 </tbody>
@@ -229,7 +231,7 @@
                     <button v-else type="button" class="lr-page-btn" :class="{ active: n === getCurrentPage }" @click="pagination(n)">{{ n }}</button>
                   </li>
                   <li>
-                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
+                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null || getEntities.length == 0" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
                       <i class="bx bx-chevron-right"></i>
                     </button>
                   </li>
@@ -263,6 +265,7 @@
 </template>
 <script>
 import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListEmpty from "../Common/ListEmpty.vue";
 import ListKpiCards from "../Common/ListKpiCards.vue";
 import draggable from "vuedraggable";
 import CustomerItem from "./CustomerItem";
@@ -275,6 +278,7 @@ export default {
   name: "CustomerList",
   components: {
     HeaderSearch,
+    ListEmpty,
     ListKpiCards,
     "v-select": vSelect,
     CustomerItem,

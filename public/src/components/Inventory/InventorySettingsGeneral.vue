@@ -1,270 +1,269 @@
 <template>
   <div
     role="tabpanel"
-    class="tab-pane active"
+    class="tab-pane"
     id="inventory-setting-file"
-    aria-labelledby="team-pill-1"
+    :aria-labelledby="'ivs-tab-' + section"
   >
-    <div class="ivs-scroll">
+    <div ref="scroll" class="ivs-scroll">
       <form class="webapp-form">
         <p class="ivs-note">
           <i class="bx bx-info-circle"></i>
           These settings do not affect existing inventories and will be applied only to new inventories.
         </p>
-        <div class="ivs-cols">
-          <!-- Left: title, description and tags -->
-          <div class="ivs-col">
-            <div class="ivs-card">
-              <div class="ivs-card-head">
-                <h4>Title &amp; Description</h4>
-              </div>
-              <div class="ivs-card-body">
-                <div class="ivs-field">
-                  <label class="ivs-label">Default Title</label>
-                  <text-editor
-                    name="description"
-                    :elementId="'text-editor-settings-1'"
-                    v-model="form.editor_default_title"
-                  ></text-editor>
-                </div>
-                <div class="ivs-field">
-                  <div class="ivs-label-row">
-                    <label class="ivs-label">Default Description</label>
-                    <div class="ivs-label-actions">
-                      <inventory-vehicle-description-re-writer-c-t-a />
-                      <inventory-vehicle-description-template-c-t-a />
-                    </div>
-                  </div>
-                  <text-editor
-                    name="description"
-                    :elementId="'inventory_settings_default_vehicle_description'"
-                    v-model="form.editor_default_vehicle_description"
-                  ></text-editor>
-                </div>
-                <div class="ivs-switch-row">
-                  <label class="ivs-label" for="default_vin_feature_value">Default VIN Decode Feature Selection</label>
-                  <div class="custom-control custom-switch">
-                    <input
-                      type="checkbox"
-                      class="custom-control-input"
-                      v-model="form.default_vin_feature_value"
-                      :true-value="'1'"
-                      :false-value="'0'"
-                      name="Default VIN Feature Value"
-                      id="default_vin_feature_value"
-                    />
-                    <label class="custom-control-label" for="default_vin_feature_value"></label>
-                  </div>
-                </div>
-              </div>
+        <!-- Title & Description (with the default tags) -->
+        <div v-show="section === 'title'">
+          <div class="ivs-card">
+            <div class="ivs-card-head">
+              <h4>Title &amp; Description</h4>
             </div>
-
-            <div class="ivs-card">
-              <div class="ivs-card-head">
-                <h4>Default Vehicle Tags</h4>
-                <button type="button" class="ivs-soft-btn" @click="count_of_vehicle_tags += 1">
-                  <i class="bx bx-plus"></i>Add New Tag
-                </button>
+            <div class="ivs-card-body">
+              <div class="ivs-field">
+                <label class="ivs-label">Default Title</label>
+                <text-editor
+                  name="description"
+                  :elementId="'text-editor-settings-1'"
+                  v-model="form.editor_default_title"
+                ></text-editor>
               </div>
-              <div class="ivs-card-body">
-                <div v-if="count_of_vehicle_tags > 0" class="ivs-tags">
-                  <div class="ivs-tag" v-for="n in this.count_of_vehicle_tags" :key="n">
-                    <input
-                      type="text"
-                      class="form-control"
-                      placeholder="Tag name"
-                      v-model="form.vehicle_default_vehicle_tags[n - 1]"
-                    />
-                    <button
-                      type="button"
-                      title="Remove tag"
-                      aria-label="Remove tag"
-                      @click="
-                        form.vehicle_default_vehicle_tags.splice(n - 1, 1);
-                        count_of_vehicle_tags -= 1;
-                      "
-                    >
-                      <i class="bx bx-x"></i>
-                    </button>
+              <div class="ivs-field">
+                <div class="ivs-label-row">
+                  <label class="ivs-label">Default Description</label>
+                  <div class="ivs-label-actions">
+                    <inventory-vehicle-description-re-writer-c-t-a />
+                    <inventory-vehicle-description-template-c-t-a />
                   </div>
                 </div>
-                <p v-else class="ivs-hint m-0">No default tags yet.</p>
+                <text-editor
+                  name="description"
+                  :elementId="'inventory_settings_default_vehicle_description'"
+                  v-model="form.editor_default_vehicle_description"
+                ></text-editor>
               </div>
-            </div>
-          </div>
-
-          <!-- Right: financing and stock number -->
-          <div class="ivs-col">
-            <div class="ivs-card">
-              <div class="ivs-card-head">
-                <h4>Default Financing</h4>
+              <div class="ivs-switch-row">
+                <label class="ivs-label" for="default_vin_feature_value">Default VIN Decode Feature Selection</label>
                 <div class="custom-control custom-switch">
                   <input
                     type="checkbox"
                     class="custom-control-input"
-                    v-model="form.vehicle_default_financing"
+                    v-model="form.default_vin_feature_value"
                     :true-value="'1'"
                     :false-value="'0'"
-                    name="Financing-Special"
-                    id="customSwitch11"
+                    name="Default VIN Feature Value"
+                    id="default_vin_feature_value"
                   />
-                  <label class="custom-control-label" for="customSwitch11" aria-label="Default Financing"></label>
+                  <label class="custom-control-label" for="default_vin_feature_value"></label>
                 </div>
               </div>
-              <div class="ivs-card-body">
-                <p v-if="form.vehicle_default_financing != '1'" class="ivs-hint m-0">
-                  Financing is off by default for new vehicles.
-                </p>
-                <div class="ivs-two" v-show="form.vehicle_default_financing == '1'">
-                  <div>
-                    <label class="ivs-label" for="downpayment">Downpayment</label>
-                    <div class="ivs-affix">
-                      <span>$</span>
-                      <input
-                        id="downpayment"
-                        min="0"
-                        type="number"
-                        step="0.01"
-                        @keyup="changeDownpayment()"
-                        v-model="form.vehicle_default_downpayment"
-                        class="form-control"
-                        name="vehicle_default_downpayment"
-                      />
-                    </div>
+            </div>
+          </div>
+
+          <div class="ivs-card">
+            <div class="ivs-card-head">
+              <h4>Default Vehicle Tags</h4>
+              <button type="button" class="ivs-soft-btn" @click="count_of_vehicle_tags += 1">
+                <i class="bx bx-plus"></i>Add New Tag
+              </button>
+            </div>
+            <div class="ivs-card-body">
+              <div v-if="count_of_vehicle_tags > 0" class="ivs-tags">
+                <div class="ivs-tag" v-for="n in this.count_of_vehicle_tags" :key="n">
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Tag name"
+                    v-model="form.vehicle_default_vehicle_tags[n - 1]"
+                  />
+                  <button
+                    type="button"
+                    title="Remove tag"
+                    aria-label="Remove tag"
+                    @click="
+                      form.vehicle_default_vehicle_tags.splice(n - 1, 1);
+                      count_of_vehicle_tags -= 1;
+                    "
+                  >
+                    <i class="bx bx-x"></i>
+                  </button>
+                </div>
+              </div>
+              <p v-else class="ivs-hint m-0">No default tags yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Default Financing -->
+        <div v-show="section === 'financing'">
+          <div class="ivs-card">
+            <div class="ivs-card-head">
+              <h4>Default Financing</h4>
+              <div class="custom-control custom-switch">
+                <input
+                  type="checkbox"
+                  class="custom-control-input"
+                  v-model="form.vehicle_default_financing"
+                  :true-value="'1'"
+                  :false-value="'0'"
+                  name="Financing-Special"
+                  id="customSwitch11"
+                />
+                <label class="custom-control-label" for="customSwitch11" aria-label="Default Financing"></label>
+              </div>
+            </div>
+            <div class="ivs-card-body">
+              <p v-if="form.vehicle_default_financing != '1'" class="ivs-hint m-0">
+                Financing is off by default for new vehicles.
+              </p>
+              <div class="ivs-fields" v-show="form.vehicle_default_financing == '1'">
+                <div>
+                  <label class="ivs-label" for="downpayment">Downpayment</label>
+                  <div class="ivs-affix">
+                    <span>$</span>
+                    <input
+                      id="downpayment"
+                      min="0"
+                      type="number"
+                      step="0.01"
+                      @keyup="changeDownpayment()"
+                      v-model="form.vehicle_default_downpayment"
+                      class="form-control"
+                      name="vehicle_default_downpayment"
+                    />
                   </div>
-                  <div>
-                    <label class="ivs-label" for="vehicle_default_interest_rate">Interest Rate</label>
-                    <div class="ivs-affix ivs-affix--end">
-                      <input
-                        id="vehicle_default_interest_rate"
-                        min="0"
-                        max="100"
-                        type="number"
-                        step="0.1"
-                        @keyup="changeInterestRate()"
-                        v-model="form.vehicle_default_interest_rate"
-                        class="form-control"
-                        name="vehicle_default_interest_rate"
-                      />
-                      <span>%</span>
-                    </div>
+                </div>
+                <div>
+                  <label class="ivs-label" for="vehicle_default_interest_rate">Interest Rate</label>
+                  <div class="ivs-affix ivs-affix--end">
+                    <input
+                      id="vehicle_default_interest_rate"
+                      min="0"
+                      max="100"
+                      type="number"
+                      step="0.1"
+                      @keyup="changeInterestRate()"
+                      v-model="form.vehicle_default_interest_rate"
+                      class="form-control"
+                      name="vehicle_default_interest_rate"
+                    />
+                    <span>%</span>
                   </div>
-                  <div>
-                    <label class="ivs-label" for="vehicle_default_term">Term</label>
-                    <div class="ivs-affix ivs-affix--end ivs-affix--word">
-                      <input
-                        min="0"
-                        max="100"
-                        type="number"
-                        step="1"
-                        @keyup="changeTerm()"
-                        v-model="form.vehicle_default_term"
-                        id="vehicle_default_term"
-                        class="form-control"
-                        name="vehicle_default_term"
-                      />
-                      <span>Months</span>
-                    </div>
+                </div>
+                <div>
+                  <label class="ivs-label" for="vehicle_default_term">Term</label>
+                  <div class="ivs-affix ivs-affix--end ivs-affix--word">
+                    <input
+                      min="0"
+                      max="100"
+                      type="number"
+                      step="1"
+                      @keyup="changeTerm()"
+                      v-model="form.vehicle_default_term"
+                      id="vehicle_default_term"
+                      class="form-control"
+                      name="vehicle_default_term"
+                    />
+                    <span>Months</span>
                   </div>
-                  <div>
-                    <label class="ivs-label" for="vehicle_default_payment_frequency">Payment Frequency</label>
-                    <select
-                      class="custom-select form-control"
-                      v-model="form.vehicle_default_payment_frequency"
-                      id="vehicle_default_payment_frequency"
-                      name="vehicle_default_payment_frequency"
-                    >
-                      <option value="Weekly">Weekly</option>
-                      <option value="Bi-Weekly">Bi-Weekly</option>
-                      <option value="Monthly">Monthly</option>
-                    </select>
-                  </div>
-                  <!-- Default for the vehicle's Additional Fees (financing_additional_fees) -->
-                  <div class="ivs-full">
-                    <label class="ivs-label" for="vehicle_default_financing_additional_fees">Additional Financing Fees</label>
-                    <div class="ivs-affix">
-                      <span>$</span>
-                      <input
-                        id="vehicle_default_financing_additional_fees"
-                        min="0"
-                        type="number"
-                        step="0.01"
-                        @change="changeAdditionalFees()"
-                        v-model="form.vehicle_default_financing_additional_fees"
-                        class="form-control"
-                        name="vehicle_default_financing_additional_fees"
-                      />
-                    </div>
+                </div>
+                <div>
+                  <label class="ivs-label" for="vehicle_default_payment_frequency">Payment Frequency</label>
+                  <select
+                    class="custom-select form-control"
+                    v-model="form.vehicle_default_payment_frequency"
+                    id="vehicle_default_payment_frequency"
+                    name="vehicle_default_payment_frequency"
+                  >
+                    <option value="Weekly">Weekly</option>
+                    <option value="Bi-Weekly">Bi-Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                  </select>
+                </div>
+                <!-- Default for the vehicle's Additional Fees (financing_additional_fees) -->
+                <div>
+                  <label class="ivs-label" for="vehicle_default_financing_additional_fees">Additional Financing Fees</label>
+                  <div class="ivs-affix">
+                    <span>$</span>
+                    <input
+                      id="vehicle_default_financing_additional_fees"
+                      min="0"
+                      type="number"
+                      step="0.01"
+                      @change="changeAdditionalFees()"
+                      v-model="form.vehicle_default_financing_additional_fees"
+                      class="form-control"
+                      name="vehicle_default_financing_additional_fees"
+                    />
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div class="ivs-card">
-              <div class="ivs-card-head">
-                <h4>Stock Number Preferences</h4>
-              </div>
-              <div class="ivs-card-body">
-                <div class="ivs-two">
-                  <div>
-                    <label class="ivs-label" for="inventory_stock_number_prefix">Stock Number Prefix</label>
-                    <input
-                      v-model="form.inventory_stock_number_prefix"
-                      class="form-control"
-                      id="inventory_stock_number_prefix"
-                      name="inventory_stock_number_prefix"
-                    />
-                  </div>
-                  <div>
-                    <label class="ivs-label" for="inventory_stock_number_length">Stock Number Length</label>
-                    <input
-                      min="0"
-                      max="14"
-                      type="number"
-                      v-model="form.inventory_stock_number_length"
-                      class="form-control"
-                      id="inventory_stock_number_length"
-                      name="inventory_stock_number_length"
-                    />
-                  </div>
-                  <p class="ivs-hint ivs-full">
-                    Length of stock number should be at least 4 digits to avoid any issues.
-                  </p>
-                  <div>
-                    <label class="ivs-label" for="inventory_stock_number_generator_strategy">Stock Number Strategy</label>
-                    <select
-                      class="custom-select form-control"
-                      id="inventory_stock_number_generator_strategy"
-                      v-model="form.inventory_stock_number_generator_strategy"
-                    >
-                      <option value="">None</option>
-                      <option value="1">Random</option>
-                      <option value="2">Based on VIN</option>
-                      <option value="3">Sequential</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="ivs-label" for="current_inventory_stock_number_index">Stock Number Index</label>
-                    <input
-                      min="0"
-                      type="number"
-                      v-model="form.current_inventory_stock_number_index"
-                      class="form-control"
-                      id="current_inventory_stock_number_index"
-                      name="current_inventory_stock_number_index"
-                    />
-                  </div>
-                  <p
-                    class="ivs-hint ivs-hint--warn ivs-full"
-                    v-if="
-                      form.inventory_stock_number_generator_strategy == '3' &&
-                      form.inventory_stock_number_prefix.trim() === ''
-                    "
-                  >
-                    We recommend setting a Stock Number Prefix, as some processes may not be able to
-                    differentiate between 0001 and 1.
-                  </p>
+        <!-- Stock Preferences -->
+        <div v-show="section === 'stock'">
+          <div class="ivs-card">
+            <div class="ivs-card-head">
+              <h4>Stock Preferences</h4>
+            </div>
+            <div class="ivs-card-body">
+              <div class="ivs-fields ivs-fields--stock">
+                <div>
+                  <label class="ivs-label" for="inventory_stock_number_prefix">Stock Number Prefix</label>
+                  <input
+                    v-model="form.inventory_stock_number_prefix"
+                    class="form-control"
+                    id="inventory_stock_number_prefix"
+                    name="inventory_stock_number_prefix"
+                  />
                 </div>
+                <div>
+                  <label class="ivs-label" for="inventory_stock_number_length">Stock Number Length</label>
+                  <input
+                    min="0"
+                    max="14"
+                    type="number"
+                    v-model="form.inventory_stock_number_length"
+                    class="form-control"
+                    id="inventory_stock_number_length"
+                    name="inventory_stock_number_length"
+                  />
+                  <p class="ivs-hint">Should be at least 4 digits to avoid any issues.</p>
+                </div>
+                <div>
+                  <label class="ivs-label" for="inventory_stock_number_generator_strategy">Stock Number Strategy</label>
+                  <select
+                    class="custom-select form-control"
+                    id="inventory_stock_number_generator_strategy"
+                    v-model="form.inventory_stock_number_generator_strategy"
+                  >
+                    <option value="">None</option>
+                    <option value="1">Random</option>
+                    <option value="2">Based on VIN</option>
+                    <option value="3">Sequential</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="ivs-label" for="current_inventory_stock_number_index">Stock Number Index</label>
+                  <input
+                    min="0"
+                    type="number"
+                    v-model="form.current_inventory_stock_number_index"
+                    class="form-control"
+                    id="current_inventory_stock_number_index"
+                    name="current_inventory_stock_number_index"
+                  />
+                </div>
+                <p
+                  class="ivs-hint ivs-hint--warn ivs-full"
+                  v-if="
+                    form.inventory_stock_number_generator_strategy == '3' &&
+                    form.inventory_stock_number_prefix.trim() === ''
+                  "
+                >
+                  We recommend setting a Stock Number Prefix, as some processes may not be able to
+                  differentiate between 0001 and 1.
+                </p>
               </div>
             </div>
           </div>
@@ -978,7 +977,6 @@
 <script>
 import TextEditor from "../WebComponents/TextEditor";
 import Toast from "../../library/Toast";
-import stickyCards from "../../mixins/stickyCards";
 import InventoryVehicleDescriptionTemplateCTA from "./InventoryVehicleDescriptionTemplateCTA.vue";
 import InventoryVehicleDescriptionTemplate from "./InventoryVehicleDescriptionTemplate.vue";
 import InventoryVehicleDescriptionReWriter from "./InventoryVehicleDescriptionReWriter.vue";
@@ -986,7 +984,16 @@ import InventoryVehicleDescriptionReWriterCTA from "./InventoryVehicleDescriptio
 
 export default {
   name: "InventorySettingsGeneral",
-  mixins: [stickyCards],
+  props: {
+    // Open section: "title", "financing" or "stock" (see InventorySettings.vue)
+    section: { type: String, default: "title" },
+  },
+  watch: {
+    // Each section opens from its top
+    section() {
+      this.$refs.scroll.scrollTop = 0;
+    },
+  },
   data() {
     return {
       count_of_vehicle_tags: 0,
@@ -1177,7 +1184,6 @@ export default {
   },
   mounted() {
     const vm = this;
-    this.$nextTick(() => this.setupStickyCards(".ivs-cols", ".ivs-col"));
     Event.listen("update_vehicle_description", (vehicle_description) => {
       vm.$data.form.editor_default_vehicle_description = vehicle_description;
     });

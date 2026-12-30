@@ -3,7 +3,7 @@
     role="tabpanel"
     class="tab-pane"
     id="image-setting"
-    aria-labelledby="team-pill-2"
+    aria-labelledby="ivs-tab-images"
   >
     <div class="ivs-head">
       <div>

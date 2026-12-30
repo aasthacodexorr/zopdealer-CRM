@@ -3,7 +3,7 @@
     role="tabpanel"
     class="tab-pane"
     id="locations-setting"
-    aria-labelledby="team-pill-4"
+    aria-labelledby="ivs-tab-locations"
   >
     <div class="ivs-head">
       <div>

@@ -38,18 +38,7 @@
 
           <!-- Toolbar : START (filters on the left, view tools on the right, same as Leads) -->
           <div class="lr-toolbar" v-show="getTestDriveIds.length == 0">
-            <button
-              type="button"
-              class="lr-filter-btn"
-              :class="{ 'is-active': activeFilterCount > 0 }"
-              data-toggle="modal"
-              data-target="#filters"
-              title="Filters"
-            >
-              <i class="bx bx-filter-alt"></i>
-              <span>Filters</span>
-              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
-            </button>
+            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
 
             <!-- Quick filters (share state with the Filters popup) -->
             <div class="lr-select-wrap d-none d-md-block">
@@ -66,9 +55,6 @@
               </select>
               <i class="bx bx-chevron-down lr-chevron"></i>
             </div>
-            <button type="button" class="lr-link-btn" v-if="getFilterState" @click="resetFilters">
-              <i class="bx bx-x"></i> Clear filters
-            </button>
             <div class="lr-toolbar-right">
               <button
                 type="button"
@@ -329,12 +315,16 @@
                     v-bind:key="item.id + '_item_listing_view'"
                   ></test-drive-item>
                   <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
-                    <td :colspan="visibleColumnCount + 2">
-                      <div class="lr-empty">
-                        <i class="bx bx-car"></i>
-                        <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No test drives found" }}</p>
-                        <span v-if="!loadFailed && (getSearch || getFilterState)">Try a different search or reset the filters.</span>
-                      </div>
+                    <td>
+                      <list-empty
+                        noun="test drives"
+                        icon="bx-car"
+                        :failed="loadFailed"
+                        :search="getSearch ? getSearchString : ''"
+                        :filters="Boolean(getFilterState)"
+                        @clear-search="clearSearch"
+                        @clear-filters="resetFilters"
+                      ></list-empty>
                     </td>
                   </tr>
                 </tbody>
@@ -361,7 +351,7 @@
                     <button v-else type="button" class="lr-page-btn" :class="{ active: n === getCurrentPage }" @click="pagination(n)">{{ n }}</button>
                   </li>
                   <li>
-                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
+                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null || getEntities.length == 0" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
                       <i class="bx bx-chevron-right"></i>
                     </button>
                   </li>
@@ -392,7 +382,10 @@
   <!-- END: Content-->
 </template>
 <script>
+import FiltersButton from "../Common/FiltersButton.vue";
 import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListEmpty from "../Common/ListEmpty.vue";
+import AppliedFiltersMixin from "../../mixins/appliedFilters";
 import ListKpiCards from "../Common/ListKpiCards.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
@@ -406,9 +399,11 @@ import "vue-datepicker-next/index.css";
 export default {
   props: ["application", "app_metadata"],
   name: "TestDriveList",
-  mixins: [ListLoaderMixin],
+  mixins: [ListLoaderMixin, AppliedFiltersMixin],
   components: {
+    FiltersButton,
     HeaderSearch,
+    ListEmpty,
     ListKpiCards,
     "v-select": vSelect,
     TestDriveItem,
@@ -476,6 +471,14 @@ export default {
     },
     rangeEnd() {
       return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
+    },
+    // Filters that are on: names in the tooltip of the Filters button
+    appliedFilters() {
+      return this.describeFilters([
+        { key: "status", label: "Status", text: this.statusLabel },
+        { key: "sales_rep_id", label: "Salesperson", text: (id) => this.filterUserName(id, this.getTestDriveSalesReps) },
+        { key: "date", label: "Test Drive Date", range: true },
+      ]);
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;

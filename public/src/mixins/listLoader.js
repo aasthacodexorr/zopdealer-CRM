@@ -19,17 +19,6 @@ export default {
       loadFailed: false,
     };
   },
-  computed: {
-    /** Number on the Filters button (a start + end date counts as one filter) */
-    activeFilterCount() {
-      if (!this.getFilterState) return 0;
-      const filters = this.getFilters || {};
-      const names = Object.keys(filters)
-        .filter((name) => filters[name])
-        .map((name) => name.replace(/_(start|end)$/, ""));
-      return new Set(names).size;
-    },
-  },
   methods: {
     /** One number card: counts the rows in the table that pass "test" (like the Leads and Deals cards) */
     kpiCard(label, icon, color, test) {

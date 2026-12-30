@@ -135,18 +135,7 @@
               </div>
             </div>
 
-            <button
-              type="button"
-              class="lr-filter-btn"
-              :class="{ 'is-active': activeFilterCount > 0 }"
-              data-toggle="modal"
-              data-target="#filters"
-              title="Filters"
-            >
-              <i class="bx bx-filter-alt"></i>
-              <span>Filters</span>
-              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
-            </button>
+            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
 
             <!-- Quick filters (share state with the Filters modal) -->
             <div class="lr-select-wrap d-none d-lg-block">
@@ -190,9 +179,6 @@
               </select>
               <i class="bx bx-chevron-down lr-chevron"></i>
             </div>
-            <button type="button" class="lr-link-btn" v-if="getFilterState" @click="resetFilters">
-              <i class="bx bx-x"></i> Clear filters
-            </button>
 
             <div class="lr-toolbar-right">
               <button
@@ -588,12 +574,17 @@
                       v-bind:key="item.id + '_item_listing_view'"
                     ></deal-item>
                     <tr v-if="!isTableLoading && getEntities.length == 0" class="lr-empty-row">
-                      <td :colspan="visibleColumnCount + 2">
-                        <div class="lr-empty">
-                          <i class="bx bx-purchase-tag"></i>
-                          <p>{{ loadFailed ? "Could not load the list. Please refresh the page." : "No deals found" }}</p>
-                          <span v-if="!loadFailed && (getSearch || getFilterState)">Try a different search or clear the filters.</span>
-                        </div>
+                      <td>
+                        <list-empty
+                          noun="deals"
+                          icon="bx-purchase-tag"
+                          :failed="loadFailed"
+                          :search="getSearch ? getSearchString : ''"
+                          :filters="Boolean(getFilterState)"
+                          :view="getViewTitle"
+                          @clear-search="clearSearch"
+                          @clear-filters="resetFilters"
+                        ></list-empty>
                       </td>
                     </tr>
                 </tbody>
@@ -621,7 +612,7 @@
                     <button v-else type="button" class="lr-page-btn" :class="{ active: n === getCurrentPage }" @click="pagination(n)">{{ n }}</button>
                   </li>
                   <li>
-                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
+                    <button type="button" class="lr-page-btn" :disabled="getPager.next == null || getEntities.length == 0" @click="paginationWithUrl(getPager.next)" aria-label="Next page">
                       <i class="bx bx-chevron-right"></i>
                     </button>
                   </li>
@@ -653,7 +644,10 @@
   <!-- END: Content-->
 </template>
 <script>
+import FiltersButton from "../Common/FiltersButton.vue";
 import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListEmpty from "../Common/ListEmpty.vue";
+import AppliedFiltersMixin from "../../mixins/appliedFilters";
 import ListLoaderMixin from "../../mixins/listLoader";
 import draggable from "vuedraggable";
 import DealItem from "./DealItem";
@@ -665,9 +659,11 @@ import "vue-datepicker-next/index.css";
 
 export default {
   name: "DealList",
-  mixins: [ListLoaderMixin],
+  mixins: [ListLoaderMixin, AppliedFiltersMixin],
   components: {
+    FiltersButton,
     HeaderSearch,
+    ListEmpty,
     DealItem,
     draggable,
     "v-select": vSelect,
@@ -747,6 +743,18 @@ export default {
     },
     rangeEnd() {
       return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
+    },
+    // Filters that are on: names in the tooltip of the Filters button
+    appliedFilters() {
+      return this.describeFilters([
+        { key: "type", label: "Type" },
+        { key: "status", label: "Status" },
+        { key: "retail_or_wholesale_flag", label: "RT-WHL" },
+        { key: "approved_by", label: "Approved By", text: (id) => this.filterUserName(id, this.allUsers) },
+        { key: "salesperson", label: "Salesperson", text: (id) => this.filterUserName(id, this.allUsers) },
+        { key: "date", label: "Deal Date", range: true },
+        { key: "delivery_date", label: "Delivery Date", range: true },
+      ]);
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
