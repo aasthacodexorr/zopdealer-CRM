@@ -17,24 +17,35 @@
           </div>
         </div>
       </div>
-      <!-- Pricing & Financing -->
-      <div class="zd-vi-box zd-vi-right">
-        <div class="card-header border-line-bottom-title"><span class="gs-bar gs-title"></span></div>
-        <div class="zd-vi zd-vi-body">
-          <div>
-            <span class="gs-bar gs-label" style="width: 60px"></span>
-            <div class="gs-line">
-              <span class="gs-bar gs-field gs-field--big"></span>
-              <span class="gs-bar gs-field gs-field--big"></span>
+      <!-- Pricing & Financing, Tags -->
+      <div class="zd-vi-right">
+        <div class="zd-vi-box">
+          <div class="card-header border-line-bottom-title"><span class="gs-bar gs-title"></span></div>
+          <div class="zd-vi zd-vi-body">
+            <div>
+              <span class="gs-bar gs-label" style="width: 60px"></span>
+              <div class="gs-line">
+                <span class="gs-bar gs-field gs-field--big"></span>
+                <span class="gs-bar gs-field gs-field--big"></span>
+              </div>
+            </div>
+            <div class="gs-two">
+              <span v-for="width in [84, 62, 50, 72]" :key="width" class="gs-bar gs-label" :style="{ width: width + '%' }"></span>
             </div>
           </div>
-          <div class="gs-two">
-            <span v-for="width in [84, 62, 50, 72]" :key="width" class="gs-bar gs-label" :style="{ width: width + '%' }"></span>
+        </div>
+        <div class="zd-vi-box">
+          <div class="card-header border-line-bottom-title"><span class="gs-bar gs-title" style="width: 60px"></span></div>
+          <div class="zd-vi zd-vi-body">
+            <div v-for="n in 2" :key="n">
+              <span class="gs-bar gs-label" style="width: 90px; margin-bottom: 8px"></span>
+              <span class="gs-bar gs-field"></span>
+            </div>
           </div>
         </div>
       </div>
     </div>
-    <!-- Title, tags and description -->
+    <!-- Title and description -->
     <div class="zd-vi-box gs-wide">
       <div class="card-header border-line-bottom-title"><span class="gs-bar gs-title"></span></div>
       <div class="gs-text">
