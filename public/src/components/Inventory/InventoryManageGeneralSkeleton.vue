@@ -10,7 +10,7 @@
           <div class="zd-vd-cols">
             <div v-for="column in ['a', 'b']" :key="column" class="zd-vd-col" :class="`zd-vd-col--${column}`">
               <template v-for="(width, index) in labels[column]" :key="index">
-                <span class="gs-bar gs-label" :style="{ width: width + '%' }"></span>
+                <span class="zd-l gs-bar gs-label" :style="{ width: width + '%' }"></span>
                 <span class="gs-bar gs-field"></span>
               </template>
             </div>
@@ -90,6 +90,7 @@ export default {
   }
   .gs-title { width: 150px; height: 19px; border-radius: 6px; }
   .gs-label { height: 13px; border-radius: 6px; }
+  .zd-l.gs-label { justify-self: end; }
   .gs-field { height: 34px; }
   .gs-field--big { flex: 1 1 0; height: 40px; }
   .gs-line { display: flex; gap: 10px; margin-top: 8px; }
@@ -113,8 +114,6 @@ export default {
 /* Phone: one column, so the bars keep a normal width */
 @media (max-width: 575.98px) {
   #general-block-list.tab-pane .gs .zd-vi.zd-vi-body {
-    .zd-vd-cols { grid-template-columns: minmax(0, 1fr); padding: 0; }
-    .zd-vd-col--a { padding-right: 0; border-right: 0; }
     .zd-vd-col--b { display: none; }
   }
 }
