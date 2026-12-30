@@ -4,8 +4,9 @@
     <div class="content-overlay"></div>
     <!-- form layout section start -->
     <form class="ivs-shell">
-        <!-- Sections: same tab row as the vehicle page -->
-        <nav class="inventory-top-tabs" aria-label="Inventory settings sections">
+        <!-- Sections: panel on the left; on phones the same tab row as the vehicle page -->
+        <nav class="inventory-top-tabs ivs-side" aria-label="Inventory settings sections">
+          <h2 class="ivs-side__title">Sections</h2>
           <ul class="nav inventory-top-tabs__list" role="tablist">
             <li class="nav-item">
               <a
@@ -95,7 +96,8 @@ export default {
 /* ==========================================================================
    Inventory Settings: Setting, Images, Syndication, Locations (classes: ivs-*).
    Same look as the vehicle page (tab row, cards, fields, Save bar) and the lists (tables).
-   The tab row and the Save bar styles are in InventoryManage.vue.
+   Sections: panel on the left (.ivs-side); on phones a tab row on top.
+   The phone tab row and the base Save bar styles are in InventoryManage.vue.
    ========================================================================== */
 .zd-inventory-settings-page {
   background: #f5f7fb;
@@ -103,7 +105,15 @@ export default {
   font-size: 14.13px;
   color: #0f172a;
 
-  /* Tabs on top and Save at the bottom stay in place; only the section scrolls */
+  .ivs-shell { margin: 0; }
+  .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
+  .ivs-scroll { padding: 8px 12px 16px; }
+  .ivs-side__title { display: none; margin: 0; padding: 0 12px; font-size: 15.64px; font-weight: 700; color: #0f172a; }
+
+  .ivs-head { padding: 10px 16px 2px; }
+  .ivs-save { position: static; margin: 0; }
+
+  /* Sections on the left and Save at the bottom stay in place; only the section scrolls */
   @media (min-width: 768px) {
     height: 100vh !important;
     overflow: hidden !important;
@@ -122,18 +132,63 @@ export default {
       overflow: hidden;
     }
 
-    .ivs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-  }
+    .ivs-shell > .tab-content { min-width: 0; }
 
-  .ivs-shell { margin: 0; }
-  .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
-  .ivs-scroll { padding: 8px 12px 16px; }
+    .ivs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+
+    /* ---------- Left panel ---------- */
+    .ivs-shell { flex-direction: row; }
+    .ivs-side {
+      flex: 0 0 220px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 10px;
+      margin: 12px;
+      padding: 16px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-y: auto;
+
+      .ivs-side__title { display: block; }
+      .inventory-top-tabs__list { flex: 0 0 auto; flex-direction: column; gap: 4px; overflow: visible; }
+      .nav-item { width: 100%; margin: 0; }
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        height: 40px;
+        margin: 0;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #334155;
+        font-size: 14.63px;
+        font-weight: 500;
+        transition: background .15s ease, color .15s ease;
+        i { margin: 0; font-size: 20px; color: #64748b; }
+        &::after { display: none; }
+        &:hover { background: #f5f7fb; color: #0f172a; }
+        &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+        &.active { background: #eaf1ff; color: #2563eb; font-weight: 600;
+          i { color: #2563eb; } }
+      }
+    }
+
+    /* Content starts at the panel's top edge and ends at its bottom edge */
+    .ivs-scroll { padding: 12px 12px 12px 0; }
+    .ivs-head { padding: 14px 12px 12px 0; }
+    /* Table sections: no space inside the scroll area above the table. The table heading sticks below
+       that space, so rows would show above the heading while scrolling */
+    .ivs-head ~ .ivs-scroll { padding-top: 0; }
+    .ivs-save { min-height: 54px; margin: 0 12px 12px 0; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
+  }
 
   .btn { border-radius: 6px !important; }
   .btn-primary { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important;
     &:hover:not(:disabled) { background: #1d4ed8 !important; border-color: #1d4ed8 !important; } }
-
-  .ivs-save { position: static; margin: 0; }
 
   /* ---------- Cards ---------- */
   .ivs-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; }
@@ -149,7 +204,7 @@ export default {
     i { font-size: 18px; flex: 0 0 auto; } }
 
   /* Wide column | narrow column; the shorter one stays in view (--zd-sticky-top: mixins/stickyCards.js) */
-  .ivs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 12px; align-items: start; }
+  .ivs-cols { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 12px; align-items: start; }
   .ivs-col { min-width: 0; position: sticky; top: var(--zd-sticky-top, 8px); }
 
   /* ---------- Fields ---------- */
@@ -162,7 +217,7 @@ export default {
     .btn i { font-size: 16px; top: 0; } }
   .ivs-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #eef2f6;
     .ivs-label { margin: 0; } }
-  .ivs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+  .ivs-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: end; /* fields stay in line when a label takes two lines */ }
   .ivs-full { grid-column: 1 / -1; }
   .ivs-hint { margin: -6px 0 0; font-size: 13.12px; color: #64748b; }
   .ivs-hint--warn { color: #b45309; }
@@ -196,13 +251,14 @@ export default {
     button:hover, button:focus-visible { background: #fef2f2; color: #dc2626; } }
 
   /* ---------- Images, Syndication, Locations: title row + tables ---------- */
-  .ivs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 2px; }
+  .ivs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .ivs-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
   .ivs-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
   .ivs-head-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-size: 14.13px; font-weight: 600;
     i { font-size: 18px; top: 0; } }
 
-  .ivs-table { width: 100%; margin: 0; border-collapse: collapse;
+  /* separate + 0 spacing: the line under the heading moves with it, and the corners below can be rounded */
+  .ivs-table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0;
     th { background: #fff; /* the heading stays on top while scrolling, so rows must not show through */ padding: 11px 16px; border-bottom: 1px solid #e2e8f0; font-size: 12.12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-align: left; color: #0f172a; white-space: nowrap; }
     td { height: 52px; padding: 7px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14.63px; color: #1e293b; text-align: left; vertical-align: middle; }
     tbody tr:last-child td { border-bottom: 0; }
@@ -211,6 +267,11 @@ export default {
     .ivs-hint { font-size: 13.12px; color: #64748b; }
     .dropdown > .bx { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: #475569; top: 0; }
     .dropdown > .bx:hover { background: #eef2f7; color: #0f172a; } }
+  /* The table fills the card, so its corner cells follow the card's rounded corners (12px less the 1px border) */
+  .ivs-card > .ivs-table-wrap:first-child th:first-child { border-top-left-radius: 11px; }
+  .ivs-card > .ivs-table-wrap:first-child th:last-child { border-top-right-radius: 11px; }
+  .ivs-card > .ivs-table-wrap:last-child tbody tr:last-child td:first-child { border-bottom-left-radius: 11px; }
+  .ivs-card > .ivs-table-wrap:last-child tbody tr:last-child td:last-child { border-bottom-right-radius: 11px; }
   .ivs-strong { font-weight: 600; color: #0f172a; }
   .ivs-file { overflow-wrap: anywhere; }
   .ivs-thumb { display: block; width: 56px; height: 42px; object-fit: contain; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
@@ -261,6 +322,9 @@ export default {
 
   @media (max-width: 1199px) {
     padding-top: 52px !important; /* the top header is taller here */
+  }
+  /* The left panel takes some width, so the two columns become one a little earlier */
+  @media (max-width: 1319px) {
     .ivs-cols { grid-template-columns: minmax(0, 1fr); }
     .ivs-col { position: static; }
   }
