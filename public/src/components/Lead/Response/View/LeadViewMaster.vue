@@ -670,6 +670,9 @@ body.zd-lead-detail-noscroll {
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
     min-height: 0 !important;
+    /* the theme hides overflow here, which cut off the 3-dots menu; z-index keeps it above the tabs */
+    overflow: visible !important;
+    z-index: 20;
   }
 
   .zd-lead-detail-body {
@@ -986,6 +989,21 @@ body.zd-lead-detail-noscroll {
       color: #0f172a;
       text-decoration: none;
     }
+  }
+
+  /* Phones: name on top, buttons on their own row below it (only Convert keeps its text) */
+  @media (max-width: 767.98px) {
+    .zd-lh { flex-wrap: wrap; }
+    .zd-lh__left { flex: 1 1 100%; }
+    .zd-lh__right { flex: 1 1 100%; }
+    .zd-lh__right > .zd-lh__action--primary { margin-left: auto; }
+  }
+  @media (max-width: 575.98px) {
+    .zd-lh__left { gap: 8px; }
+    .zd-lh__avatar { width: 36px; height: 36px; }
+    .zd-lh__info > span { max-width: 100%; padding-right: 0; white-space: normal; overflow-wrap: anywhere; }
+    .zd-lh__action:not(.zd-lh__action--primary) { width: 40px; padding: 0; justify-content: center; }
+    .zd-lh__action:not(.zd-lh__action--primary) > span { display: none; }
   }
 
   .zd-lead-back-btn {
