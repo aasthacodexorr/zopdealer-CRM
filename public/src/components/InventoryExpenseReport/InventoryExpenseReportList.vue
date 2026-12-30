@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -94,15 +94,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="inventory-expense-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterInventoryCost"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -119,20 +125,6 @@
                                 style="cursor: pointer;"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -261,153 +253,6 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable "
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body pt-3">
-                  <div class="row pt-3">
-                    <!-- expense name : START -->
-                    <div class="col-md-5">
-                      <label>Expense Name</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-expense-name"
-                        placeholder="Expense Name"
-                        v-model="expenseNameFilter"
-                        clearable
-                        :options="cost_setting_listing"
-                        label="name"
-                        :reduce="(cost) => cost.name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- expense name : END -->
-
-                    <!-- vendor : START -->
-                    <div class="col-md-5">
-                      <label>Vendor Name</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="fliter-reason"
-                        placeholder="Vendor"
-                        v-model="vendorNameFilter"
-                        clearable
-                        :reduce="(vendor) => vendor.company_name"
-                        :options="allVendors"
-                        label="company_name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- vendor : END -->
-
-                    <!-- amount filter : START -->
-                    <div class="col-md-12">
-                      <label>Line Total Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <input
-                        type="number"
-                        class="form-control"
-                        v-model="amountStartFilter"
-                      />
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <input
-                        type="number"
-                        class="form-control"
-                        v-model="amountEndFilter"
-                      />
-                    </div>
-                    <!-- amount filter  : END -->
-
-                    <!-- date filter : START -->
-                    <div class="col-md-12">
-                      <label>Expense Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                         
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                         
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- date filter  : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                        type="close"
-                        @click="filterInventoryCost"
-                        class="btn btn-primary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="close"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Reset"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- TODO: End Here Change Bulk Grid -->
           <div class="pr-0 pl-0">
@@ -590,9 +435,7 @@
 import draggable from "vuedraggable";
 import InventoryExpenseReportItem from "./InventoryExpenseReportItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 import Toast from "../../library/Toast";
 
 export default {
@@ -601,8 +444,7 @@ export default {
   components: {
     InventoryExpenseReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -645,6 +487,15 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "name", label: "Expense Name", placeholder: "All expenses", options: this.cost_setting_listing, value: "name", text: "name" },
+        { key: "vendor_name", label: "Vendor Name", placeholder: "All vendors", options: this.allVendors, value: "company_name", text: "company_name" },
+        { key: "sub_total", label: "Line Total", type: "money" },
+        { key: "purchase_date", label: "Expense Date", type: "date" },
+      ];
+    },
     ...mapGetters("inventoryCost", []),
     ...mapGetters("inventoryCostView", [
       "list",
@@ -687,54 +538,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    vendorNameFilter: {
-      get() {
-        return this.getFilters.vendor_name;
-      },
-      set(value) {
-        this.commitFilters({ name: "vendor_name", value: value });
-      },
-    },
-    expenseNameFilter: {
-      get() {
-        return this.getFilters.name;
-      },
-      set(value) {
-        this.commitFilters({ name: "name", value: value });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.purchase_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "purchase_date_start", value: value });
-      },
-    },
-    dateEndFilter: {
-      get() {
-        return this.getFilters.purchase_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "purchase_date_end", value: value });
-      },
-    },
-    amountStartFilter: {
-      get() {
-        return this.getFilters.sub_total_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "sub_total_start", value: value });
-      },
-    },
-    amountEndFilter: {
-      get() {
-        return this.getFilters.sub_total_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "sub_total_end", value: value });
       },
     },
     downloadFileName() {

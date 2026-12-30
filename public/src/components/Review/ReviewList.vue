@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-auto">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal"
                       v-if="getReviewIds.length == 0"
@@ -95,6 +95,7 @@
                           </div>
                         </div>
                       </li>
+                      <review-list-filter></review-list-filter>
                     </ul>
                     <!-- bulk update buttons -->
                     <div
@@ -121,7 +122,7 @@
                     </div>
                     <!-- end bulk update buttons -->
                   </div>
-                  <div class="col-md-4 col-xs-12 col-xl-5">
+                  <div class="col-md col-xs-12" style="min-width: 0">
                     <!-- Search : START -->
                     <review-search></review-search>
                     <!-- Search : END -->
@@ -134,9 +135,6 @@
                           style="top: 16px; right: 15px"
                         >
                           <ul>
-                            <!-- Filter : START -->
-                            <review-list-filter></review-list-filter>
-                            <!-- Filter : END -->
                             <li class="d-inline-block mr-1">
                               <review-create></review-create>
                             </li>

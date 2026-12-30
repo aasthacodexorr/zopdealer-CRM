@@ -1,9 +1,9 @@
 <template>
   <!-- Filters button of a list page (like Zoho CRM). With filters on: grey with a blue dot, a cross that
        removes them all, and their names in a tooltip on hover.
-       Used by: Inventory, Leads, Deals, Test Drives, DVI. Opens the page's own popup (id="filters").
-         <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
-       applied: [{ label: "Status", value: "Delivered" }], see mixins/appliedFilters.js. @open: the popup opens. -->
+       Used by: Inventory, and every other list through Common/ListFilters.vue. Opens the popup id="filters".
+         <filters-button :applied="appliedFilters" @remove="removeAppliedFilters"></filters-button>
+       applied: [{ label: "Status", value: "Delivered" }]. @open: the popup opens. -->
   <div class="filters-btn-group" :class="{ 'is-applied': applied.length > 0 }">
     <button
       type="button"
@@ -141,5 +141,23 @@ export default {
     .filters-text { display: none; }
     .filters-tooltip { max-width: 190px; }
   }
+}
+
+/* Save Filter, beside the Filters button (InventoryList.vue and ListFilters.vue) */
+button.btn-save-filter {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 13.635px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  &:hover { background: #dbeafe; }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
 }
 </style>

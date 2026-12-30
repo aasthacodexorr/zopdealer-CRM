@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -86,15 +86,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="customer-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterCustomer"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -111,20 +117,6 @@
                                 style="cursor: pointer"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -253,99 +245,6 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body">
-                  <div class="row">
-                    <!-- date filter : START -->
-                    <div class="col-md-12">
-                      <label>Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- date filter  : END -->
-
-                    <div class="col-md-12 p-5"></div>
-                    <div class="col-md-12 p-5"></div>
-
-                  </div>
-                </div>
-
-                <!-- Modal Footer : START -->
-                <div class="modal-footer pl-1 pr-1">
-                  <button
-                    type="close"
-                    @click="filterCustomer"
-                    class="btn btn-primary mr-1 mt-1"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    Apply Filters
-                  </button>
-                  <button
-                    type="close"
-                    @click="resetFilters"
-                    class="btn btn-light-secondary mr-1 mt-1"
-                    data-dismiss="modal"
-                    aria-label="Reset"
-                  >
-                    Reset
-                  </button>
-                </div>
-                <!-- Modal Footer : END -->
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <div class="pr-0 pl-0">
             <div class="content-body">
@@ -527,9 +426,7 @@
 import draggable from "vuedraggable";
 import CustomerReportItem from "./CustomerReportItem.vue";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 
 import Toast from "../../library/Toast";
 
@@ -539,8 +436,7 @@ export default {
   components: {
     CustomerReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -582,6 +478,12 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "date", label: "Date", type: "date" },
+      ];
+    },
     ...mapGetters("customerReportView", [
       "list",
       "getViewId",
@@ -622,22 +524,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    dateEndFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
       },
     },
     downloadFileName() {

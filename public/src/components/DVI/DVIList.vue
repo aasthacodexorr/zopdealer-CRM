@@ -90,7 +90,15 @@
               </div>
             </div>
 
-            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
+            <list-filters
+              page="dvi"
+              :fields="filterFields"
+              :filters="getFilters"
+              :on="getFilterState"
+              @set="commitFilters"
+              @apply="filterEntities"
+              @remove="resetFilters"
+            ></list-filters>
 
             <!-- Quick filters (share state with the Filters popup) -->
             <div class="lr-select-wrap d-none d-lg-block">
@@ -210,93 +218,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrFiltersTitle"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-              <div class="modal-content">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrFiltersTitle">Filters</h3>
-                    <p class="lr-modal-subtitle">Narrow down the DVIs shown in this list</p>
-                  </div>
-                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body lr-modal-body lr-filter-body">
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-status">Status</label>
-                    <v-select
-                      id="filter-status"
-                      placeholder="All statuses"
-                      v-model="statusFilter"
-                      clearable
-                      :options="getStatuses"
-                    >
-                    </v-select>
-                  </div>
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-assignee">Assignee</label>
-                    <v-select
-                      id="filter-assignee"
-                      placeholder="All assignees"
-                      v-model="assigneeFilter"
-                      clearable
-                      :options="allUsers"
-                      :reduce="(user) => user.user_id"
-                      label="name"
-                    >
-                    </v-select>
-                  </div>
-                  <div class="lr-field">
-                    <label class="lr-field-label">Date Range</label>
-                    <div class="lr-date-range">
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">From</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                      <span class="lr-date-sep">–</span>
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">To</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateEndFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="lr-modal-footer lr-modal-footer--split">
-                  <button type="button" @click="resetFilters" class="btn lr-btn-ghost" data-dismiss="modal" aria-label="Reset">
-                    <i class="bx bx-reset"></i> Reset
-                  </button>
-                  <button type="button" @click="filterEntities" class="btn btn-primary lr-modal-btn" data-dismiss="modal" aria-label="Apply Filters">
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- Table card : START -->
           <div class="lr-card">
@@ -435,31 +356,25 @@
   <!-- END: Content-->
 </template>
 <script>
-import FiltersButton from "../Common/FiltersButton.vue";
+import ListFilters from "../Common/ListFilters.vue";
 import HeaderSearch from "../Common/HeaderSearch.vue";
 import ListEmpty from "../Common/ListEmpty.vue";
-import AppliedFiltersMixin from "../../mixins/appliedFilters";
 import ListKpiCards from "../Common/ListKpiCards.vue";
 import draggable from "vuedraggable";
 import DVIItem from "./DVIItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
 import DVISnapShot from "./DVISnapShot.vue";
 import SmartViewMixin from "../../mixins/smartView";
 
 export default {
   name: "DVIList",
   components: {
-    FiltersButton,
+    ListFilters,
     HeaderSearch,
     ListEmpty,
     ListKpiCards,
     DVIItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
     DVISnapShot,
   },
   data() {
@@ -487,7 +402,7 @@ export default {
       entity_label: "DVI",
     };
   },
-  mixins: [SmartViewMixin, AppliedFiltersMixin],
+  mixins: [SmartViewMixin],
   computed: {
     ...mapGetters("dVI", ["getIds", "getStatuses"]),
     ...mapGetters("dVIView", [
@@ -527,13 +442,13 @@ export default {
     rangeEnd() {
       return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
     },
-    // Filters that are on: names in the tooltip of the Filters button
-    appliedFilters() {
-      return this.describeFilters([
-        { key: "status", label: "Status", text: this.formatHeader },
-        { key: "assignee", label: "Assignee", text: (id) => this.filterUserName(id, this.allUsers) },
-        { key: "date", label: "Date", range: true },
-      ]);
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getStatuses, text: this.formatHeader },
+        { key: "assignee", label: "Assignee", placeholder: "All assignees", options: this.allUsers, value: "user_id", text: "name" },
+        { key: "date", label: "Date", type: "date" },
+      ];
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
@@ -581,22 +496,6 @@ export default {
       },
       set(value) {
         this.commitFilters({ name: "status", value: value || "" });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    dateEndFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
       },
     },
   },

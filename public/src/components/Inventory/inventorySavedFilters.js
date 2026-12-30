@@ -1,6 +1,7 @@
 // Values of the Filters popup ("draft") and of the filters applied to the list ("store filters").
 // Used by InventoryFilterModal.vue (popup) and InventoryList.vue (Filters / Save Filter buttons).
 import { EXTRA_GROUPS, groupKeys, emptyGroupValues } from "./inventoryFilterGroups";
+import { compactDraft, sameFilters } from "../../library/savedFilters";
 
 // Every value the popup edits. Range filters are sent as <key>_min / <key>_max (or _from / _to).
 export const EMPTY_DRAFT = () => ({
@@ -44,29 +45,6 @@ export const PLAIN_KEYS = [
   "internal_tags", "vehicle_tags", "inventory_type",
   ...EXTRA_GROUPS.flatMap(groupKeys),
 ];
-
-export const hasValue = (v) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "");
-
-// Only the filled values of a draft (what a saved filter stores)
-export function compactDraft(draft) {
-  const out = {};
-  Object.keys(draft).forEach((key) => {
-    const v = draft[key];
-    if (hasValue(v)) out[key] = Array.isArray(v) ? [...v] : v;
-  });
-  return out;
-}
-
-// Same filters? (order of keys / number vs text does not matter)
-export function sameFilters(a, b) {
-  const norm = (obj) =>
-    JSON.stringify(
-      Object.keys(obj || {})
-        .sort()
-        .map((key) => [key, Array.isArray(obj[key]) ? obj[key].map(String).sort() : String(obj[key])])
-    );
-  return norm(a) === norm(b);
-}
 
 // Filters applied to the list -> popup values
 export function draftFromFilters(filters) {

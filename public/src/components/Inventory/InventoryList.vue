@@ -727,7 +727,7 @@
 
           <!-- 7. Filter Inventory popup (tabs) -->
           <inventory-filter-modal ref="filterModal" @apply="applyFilterValues"></inventory-filter-modal>
-          <save-filter-dialog ref="saveFilterDialog"></save-filter-dialog>
+          <save-filter-dialog ref="saveFilterDialog" :saved="getSavedFilters" :create="createSavedFilter"></save-filter-dialog>
 
           <!-- 8. PRESERVED MODALS: Bulk Update Modal -->
           <div
@@ -928,8 +928,9 @@ import InventoryItem from "./InventoryItem.vue";
 import InventoryCard from "./InventoryCard.vue";
 import InventoryPreviewPanel from "./InventoryPreviewPanel.vue";
 import InventoryFilterModal from "./InventoryFilterModal.vue";
-import SaveFilterDialog from "./SaveFilterDialog.vue";
-import { compactDraft, draftFromFilters, findSavedFilter } from "./inventorySavedFilters";
+import SaveFilterDialog from "../Common/SaveFilterDialog.vue";
+import { draftFromFilters, findSavedFilter } from "./inventorySavedFilters";
+import { compactDraft } from "../../library/savedFilters";
 import { EXTRA_GROUPS, groupChipValue } from "./inventoryFilterGroups";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
@@ -1384,6 +1385,7 @@ export default {
       "addEveryInventoryId",
     ]),
     ...mapActions("inventoryView", [
+      "createSavedFilter",
       "updateView",
       "commitViewId",
       "commitViewTitle",
@@ -4570,26 +4572,6 @@ export default {
 </style>
 
 <style lang="scss">
-/* Save Filter, beside the Filters button (Common/FiltersButton.vue) */
-.inventory-module-page {
-  .btn-save-filter {
-    flex: 0 0 auto;
-    height: 36px;
-    padding: 0 14px;
-    border: 1px solid #2563eb;
-    border-radius: 9px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 13.635px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background 0.15s ease;
-    &:hover { background: #dbeafe; }
-    &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
-  }
-}
-
 /* ---------- Views dropdown (All Inventory) at the start of the toolbar ---------- */
 .active-filters-wrap .inventory-views-dropdown {
   flex: 0 0 auto;

@@ -38,7 +38,15 @@
 
           <!-- Toolbar : START (filters on the left, view tools on the right, same as Leads) -->
           <div class="lr-toolbar" v-show="getTestDriveIds.length == 0">
-            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
+            <list-filters
+              page="test-drives"
+              :fields="filterFields"
+              :filters="getFilters"
+              :on="getFilterState"
+              @set="commitFilters"
+              @apply="filterTestDrive"
+              @remove="resetFilters"
+            ></list-filters>
 
             <!-- Quick filters (share state with the Filters popup) -->
             <div class="lr-select-wrap d-none d-md-block">
@@ -158,93 +166,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrFiltersTitle"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-              <div class="modal-content">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrFiltersTitle">Filters</h3>
-                    <p class="lr-modal-subtitle">Narrow down the test drives shown in this list</p>
-                  </div>
-                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body lr-modal-body lr-filter-body">
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-status">Status</label>
-                    <v-select
-                      id="filter-status"
-                      placeholder="All statuses"
-                      v-model="statusFilter"
-                      clearable
-                      :options="getTestDriveStatuses"
-                    >
-                    </v-select>
-                  </div>
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-assignee">Sales Person</label>
-                    <v-select
-                      id="filter-assignee"
-                      placeholder="All salespeople"
-                      v-model="assigneeFilter"
-                      clearable
-                      :options="getTestDriveSalesReps"
-                      :reduce="(user) => user.user_id"
-                      label="name"
-                    >
-                    </v-select>
-                  </div>
-                  <div class="lr-field">
-                    <label class="lr-field-label">Test Drive Date Range</label>
-                    <div class="lr-date-range">
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">From</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                      <span class="lr-date-sep">–</span>
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">To</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="endStartFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="lr-modal-footer lr-modal-footer--split">
-                  <button type="button" @click="resetFilters" class="btn lr-btn-ghost" data-dismiss="modal" aria-label="Reset">
-                    <i class="bx bx-reset"></i> Reset
-                  </button>
-                  <button type="button" @click="filterTestDrive" class="btn btn-primary lr-modal-btn" data-dismiss="modal" aria-label="Apply Filters">
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- Table card : START -->
           <div class="lr-card">
@@ -382,33 +303,27 @@
   <!-- END: Content-->
 </template>
 <script>
-import FiltersButton from "../Common/FiltersButton.vue";
+import ListFilters from "../Common/ListFilters.vue";
 import HeaderSearch from "../Common/HeaderSearch.vue";
 import ListEmpty from "../Common/ListEmpty.vue";
-import AppliedFiltersMixin from "../../mixins/appliedFilters";
 import ListKpiCards from "../Common/ListKpiCards.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
 import TestDriveItem from "./TestDriveItem";
 import {mapGetters, mapActions} from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
 
 export default {
   props: ["application", "app_metadata"],
   name: "TestDriveList",
-  mixins: [ListLoaderMixin, AppliedFiltersMixin],
+  mixins: [ListLoaderMixin],
   components: {
-    FiltersButton,
+    ListFilters,
     HeaderSearch,
     ListEmpty,
     ListKpiCards,
-    "v-select": vSelect,
     TestDriveItem,
     draggable,
-    DatePicker,
   },
   data() {
     return {
@@ -472,13 +387,13 @@ export default {
     rangeEnd() {
       return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
     },
-    // Filters that are on: names in the tooltip of the Filters button
-    appliedFilters() {
-      return this.describeFilters([
-        { key: "status", label: "Status", text: this.statusLabel },
-        { key: "sales_rep_id", label: "Salesperson", text: (id) => this.filterUserName(id, this.getTestDriveSalesReps) },
-        { key: "date", label: "Test Drive Date", range: true },
-      ]);
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getTestDriveStatuses, text: this.statusLabel },
+        { key: "sales_rep_id", label: "Salesperson", placeholder: "All salespeople", options: this.getTestDriveSalesReps, value: "user_id", text: "name" },
+        { key: "date", label: "Test Drive Date", type: "date" },
+      ];
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
@@ -546,22 +461,6 @@ export default {
       },
       set(value) {
         this.commitFilters({name: "sales_rep_id", value: value || ""});
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({name: "date_start", value: value});
-      },
-    },
-    endStartFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({name: "date_end", value: value});
       },
     },
   },

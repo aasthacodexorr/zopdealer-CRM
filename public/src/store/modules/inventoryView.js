@@ -1,23 +1,8 @@
 import axios from "axios";
 import { emptyGroupValues } from "../../components/Inventory/inventoryFilterGroups";
+import { readSavedFilters, addSavedFilter, changeSavedFilter, removeSavedFilter } from "../../library/savedFilters";
 
 const namespaced = true;
-
-// Saved filters of the signed-in user in this browser (localStorage)
-const savedFiltersKey = () => {
-  const user = window.global && window.global.app_metadata;
-  return "zd_inventory_saved_filters_" + ((user && user.id) || "guest");
-};
-const readSavedFilters = () => {
-  try {
-    const list = JSON.parse(window.localStorage.getItem(savedFiltersKey()));
-    return Array.isArray(list) ? list : [];
-  } catch (e) {
-    return [];
-  }
-};
-// Throws when the browser cannot store it, so "saved" is never shown for a filter that was not saved
-const writeSavedFilters = (list) => window.localStorage.setItem(savedFiltersKey(), JSON.stringify(list));
 
 const state = {
   id: 1,
@@ -403,7 +388,7 @@ const state = {
     ...emptyGroupValues(),
   },
   // Saved filters of the Filter Inventory popup: [{ id, name, filters, created_at, updated_at }].
-  // Kept in this browser, per user, until the backend API is ready (see readSavedFilters).
+  // Kept in this browser, per user, until the backend API is ready (library/savedFilters.js).
   saved_filters: [],
 };
 
@@ -565,38 +550,16 @@ const actions = {
   //   delete -> POST /api/business/inventory/saved-filters/delete/{id}
   // Every action returns a Promise, so the popup does not change when the API is added.
   async fetchSavedFilters({ commit }) {
-    const list = readSavedFilters();
-    commit("setSavedFilters", list);
-    return list;
+    commit("setSavedFilters", readSavedFilters("inventory"));
   },
-  async createSavedFilter({ commit }, { name, filters }) {
-    const now = new Date().toISOString();
-    const item = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name,
-      filters,
-      created_at: now,
-      updated_at: now,
-    };
-    const list = [item, ...readSavedFilters()];
-    writeSavedFilters(list);
-    commit("setSavedFilters", list);
-    return item;
+  async createSavedFilter({ commit }, filter) {
+    commit("setSavedFilters", addSavedFilter("inventory", filter));
   },
   async updateSavedFilter({ commit }, { id, changes }) {
-    const list = readSavedFilters();
-    const current = list.find((x) => x.id === id);
-    if (!current) throw new Error("Saved filter not found");
-    const item = { ...current, ...changes, updated_at: new Date().toISOString() };
-    const updated = list.map((x) => (x.id === id ? item : x));
-    writeSavedFilters(updated);
-    commit("setSavedFilters", updated);
-    return item;
+    commit("setSavedFilters", changeSavedFilter("inventory", id, changes));
   },
   async deleteSavedFilter({ commit }, id) {
-    const list = readSavedFilters().filter((x) => x.id !== id);
-    writeSavedFilters(list);
-    commit("setSavedFilters", list);
+    commit("setSavedFilters", removeSavedFilter("inventory", id));
   },
 };
 

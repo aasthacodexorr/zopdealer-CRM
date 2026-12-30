@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -100,15 +100,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="inventory-purchase-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterInventoryPurchase"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -125,20 +131,6 @@
                                 style="cursor: pointer;"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -267,372 +259,6 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable "
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body">
-                  <div class="row">
-                    <!-- vendor : START -->
-                    <div class="col-md-5">
-                      <label>Company Name</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="fliter-reason"
-                        placeholder="Company Name"
-                        v-model="companyNameFilter"
-                        clearable
-                        :reduce="(vendor) => vendor.company_name"
-                        :options="allVendors"
-                        label="company_name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- vendor : END -->
-
-                    <!-- has_been_paid_for : START -->
-                    <div class="col-md-5">
-                      <label>Paid Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-has_been_paid_for"
-                        placeholder="Payment Status"
-                        v-model="paymentStatusFilter"
-                        clearable
-                        :reduce="(payment_status) => payment_status.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '0' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- has_been_paid_for : END -->
-
-                    <!-- has_title_been_received : START -->
-                    <div class="col-md-5">
-                      <label>Title Received</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-has_title_been_received"
-                        placeholder="Title Received"
-                        v-model="titleReceivedStatusFilter"
-                        clearable
-                        :reduce="(status) => status.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '0' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- has_title_been_received : END -->
-
-                    <!-- has_title_been_transferred : START -->
-                    <div class="col-md-5">
-                      <label>Title Transferred</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-has_title_been_transferred"
-                        placeholder="Title Transferred"
-                        v-model="titleTransferStatusFilter"
-                        clearable
-                        :reduce="(status) => status.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '0' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- has_title_been_transferred : END -->
-
-                    <!-- has_lien : START -->
-                    <div class="col-md-5">
-                      <label>Has Lien</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-has_lien"
-                        placeholder="Has Lien"
-                        v-model="lienStatusFilter"
-                        clearable
-                        :reduce="(status) => status.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '2' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- has_lien : END -->
-
-                    <!-- lien_has_been_paid : START -->
-                    <div class="col-md-5">
-                      <label>Lien Has Been Paid</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-lien_has_been_paid"
-                        placeholder="Lien Has Been Paid"
-                        v-model="lienHasBeenPaidStatusFilter"
-                        clearable
-                        :reduce="(status) => status.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '2' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- lien_has_been_paid : END -->
-
-                    <!-- purchase filter : START -->
-                    <div class="col-md-12">
-                      <label>Purchase Price</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <input
-                        type="number"
-                        class="form-control"
-                        v-model="amountStartFilter"
-                      />
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <input
-                        type="number"
-                        class="form-control"
-                        v-model="amountEndFilter"
-                      />
-                    </div>
-                    <!-- purchase filter  : END -->
-
-                    <!-- date filter : START -->
-                    <div class="col-md-12">
-                      <label>Purchase Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- date filter  : END -->
-
-                    <!-- payment filter : START -->
-                    <div class="col-md-12">
-                      <label>Payment Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="paymentDateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="paymentDateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- payment filter  : END -->
-
-                    <!-- title received filter : START -->
-                    <div class="col-md-12">
-                      <label>Title Received Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="titleReceivedDateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="titleReceivedDateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- title received filter  : END -->
-
-                    <!-- title Transfer filter : START -->
-                    <div class="col-md-12">
-                      <label>Title Transfer Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="titleTransferDateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="titleTransferDateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- title Transfer filter  : END -->
-
-                    <!-- Lien Paid Date : START -->
-                    <div class="col-md-12">
-                      <label>Lien Paid Date</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="lienDateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="lienDateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- Lien Paid Date  : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-                  </div>
-                </div>
-                <!-- modal footer : start -->
-                <div class="modal-footer">
-                  <div class="justify-content-left">
-                    <button
-                      type="close"
-                      @click="filterInventoryPurchase"
-                      class="btn btn-primary mr-1"
-                      data-dismiss="modal"
-                      aria-label="Close"
-                    >
-                      Apply Filters
-                    </button>
-                    <button
-                      type="close"
-                      @click="resetFilters"
-                      class="btn btn-light-secondary mr-1"
-                      data-dismiss="modal"
-                      aria-label="Reset"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                </div>
-                <!-- modal footer : end -->
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <div class="pr-0 pl-0">
             <div class="content-body">
@@ -814,9 +440,7 @@
 import draggable from "vuedraggable";
 import InventoryPurchaseReportItem from "./InventoryPurchaseReportItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 import Toast from "../../library/Toast";
 
 export default {
@@ -825,8 +449,7 @@ export default {
   components: {
     InventoryPurchaseReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -868,6 +491,23 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "company_name", label: "Company Name", placeholder: "All companies", options: this.allVendors, value: "company_name", text: "company_name" },
+        { key: "has_been_paid_for", label: "Paid Status", options: [{ value: "1", label: "YES" }, { value: "0", label: "NO" }], buttons: true },
+        { key: "has_title_been_received", label: "Title Received", options: [{ value: "1", label: "YES" }, { value: "0", label: "NO" }], buttons: true },
+        { key: "has_title_been_transferred", label: "Title Transferred", options: [{ value: "1", label: "YES" }, { value: "0", label: "NO" }], buttons: true },
+        { key: "has_lien", label: "Has Lien", options: [{ value: "1", label: "YES" }, { value: "2", label: "NO" }], buttons: true },
+        { key: "lien_has_been_paid", label: "Lien Has Been Paid", options: [{ value: "1", label: "YES" }, { value: "2", label: "NO" }], buttons: true },
+        { key: "price", label: "Purchase Price", type: "money" },
+        { key: "purchase_date", label: "Purchase Date", type: "date" },
+        { key: "payment_date", label: "Payment Date", type: "date" },
+        { key: "title_received_date", label: "Title Received Date", type: "date" },
+        { key: "title_transfer_date", label: "Title Transfer Date", type: "date" },
+        { key: "lien_paid_date", label: "Lien Paid Date", type: "date" },
+      ];
+    },
     ...mapGetters("inventoryPurchase", []),
     ...mapGetters("inventoryPurchaseView", [
       "list",
@@ -910,159 +550,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    companyNameFilter: {
-      get() {
-        return this.getFilters.company_name;
-      },
-      set(value) {
-        this.commitFilters({ name: "company_name", value: value });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.purchase_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "purchase_date_start", value: value });
-      },
-    },
-    dateEndFilter: {
-      get() {
-        return this.getFilters.purchase_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "purchase_date_end", value: value });
-      },
-    },
-    paymentDateStartFilter: {
-      get() {
-        return this.getFilters.payment_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "payment_date_start", value: value });
-      },
-    },
-    paymentDateEndFilter: {
-      get() {
-        return this.getFilters.payment_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "payment_date_end", value: value });
-      },
-    },
-    titleTransferDateStartFilter: {
-      get() {
-        return this.getFilters.title_transfer_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "title_transfer_date_start", value: value });
-      },
-    },
-    titleTransferDateEndFilter: {
-      get() {
-        return this.getFilters.title_transfer_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "title_transfer_date_end", value: value });
-      },
-    },
-    titleReceivedDateStartFilter: {
-      get() {
-        return this.getFilters.title_received_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "title_received_date_start", value: value });
-      },
-    },
-    titleReceivedDateEndFilter: {
-      get() {
-        return this.getFilters.title_received_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "title_received_date_end", value: value });
-      },
-    },
-    amountStartFilter: {
-      get() {
-        return this.getFilters.price_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "price_start", value: value });
-      },
-    },
-    amountEndFilter: {
-      get() {
-        return this.getFilters.price_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "price_end", value: value });
-      },
-    },
-    paymentStatusFilter: {
-      get() {
-        return this.getFilters.has_been_paid_for;
-      },
-      set(value) {
-        this.commitFilters({ name: "has_been_paid_for", value: value });
-      },
-    },
-    titleReceivedStatusFilter: {
-      get() {
-        return this.getFilters.has_title_been_received;
-      },
-      set(value) {
-        this.commitFilters({ name: "has_title_been_received", value: value });
-      },
-    },
-    titleTransferStatusFilter: {
-      get() {
-        return this.getFilters.has_title_been_transferred;
-      },
-      set(value) {
-        this.commitFilters({
-          name: "has_title_been_transferred",
-          value: value,
-        });
-      },
-    },
-    lienStatusFilter: {
-      get() {
-        return this.getFilters.has_lien;
-      },
-      set(value) {
-        this.commitFilters({
-          name: "has_lien",
-          value: value,
-        });
-      },
-    },
-    lienHasBeenPaidStatusFilter: {
-      get() {
-        return this.getFilters.lien_has_been_paid;
-      },
-      set(value) {
-        this.commitFilters({
-          name: "lien_has_been_paid",
-          value: value,
-        });
-      },
-    },
-    lienDateStartFilter: {
-      get() {
-        return this.getFilters.lien_paid_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "lien_paid_date_start", value: value });
-      },
-    },
-    lienDateEndFilter: {
-      get() {
-        return this.getFilters.lien_paid_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "lien_paid_date_end", value: value });
       },
     },
     downloadFileName() {

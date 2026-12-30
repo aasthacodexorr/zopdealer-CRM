@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -119,15 +119,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="lead-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterLeads"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -144,20 +150,6 @@
                                 style="cursor: pointer"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -286,147 +278,6 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="document"
-            >
-              <div class="modal-content" id="filterLeadModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body pt-4">
-                  <div class="row">
-                    <!-- status : START -->
-                    <div class="col-md-5">
-                      <label>Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Status"
-                        v-model="statusFilter"
-                        clearable
-                        :options="getLeadStatuses"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- status : END -->
-
-                    <!-- source : START -->
-                    <div class="col-md-5">
-                      <label>Source</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-source"
-                        placeholder="Source"
-                        v-model="sourceFilter"
-                        clearable
-                        :options="getLeadSources"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- source : END -->
-
-                    <!-- assignee: START -->
-                    <div class="col-md-5">
-                      <label>Assignee</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-assignee"
-                        placeholder="Assignee"
-                        v-model="assigneeFilter"
-                        clearable
-                        :options="allUsers"
-                        :reduce="(user) => user.user_id"
-                        label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- assignee : END -->
-
-                    <!-- dates: START -->
-                    <div class="col-md-12 mt-5">
-                      <label>Lead Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                          :clearable="false"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="endStartFilter"
-                          :clearable="false"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- dates : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                        type="close"
-                        @click="filterLeads"
-                        class="btn btn-primary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="close"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Reset"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- TODO: End Here Change Bulk Grid -->
           <div class="pr-0 pl-0">
@@ -609,9 +460,7 @@
 import draggable from "vuedraggable";
 import LeadReportItem from "./LeadReportItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 
 import Toast from "../../library/Toast";
 
@@ -621,8 +470,7 @@ export default {
   components: {
     LeadReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -657,6 +505,15 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getLeadStatuses },
+        { key: "source", label: "Source", placeholder: "All sources", options: this.getLeadSources },
+        { key: "assignee", label: "Assignee", placeholder: "All assignees", options: this.allUsers, value: "user_id", text: "name" },
+        { key: "date", label: "Lead Date", type: "date" },
+      ];
+    },
     ...mapGetters("leadReportView", [
       "list",
       "getViewId",
@@ -704,46 +561,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    statusFilter: {
-      get() {
-        return this.getFilters.status;
-      },
-      set(value) {
-        this.commitFilters({ name: "status", value: value });
-      },
-    },
-    sourceFilter: {
-      get() {
-        return this.getFilters.source;
-      },
-      set(value) {
-        this.commitFilters({ name: "source", value: value });
-      },
-    },
-    assigneeFilter: {
-      get() {
-        return this.getFilters.assignee;
-      },
-      set(value) {
-        this.commitFilters({ name: "assignee", value: value });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    endStartFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
       },
     },
     scheduleButtonLable() {

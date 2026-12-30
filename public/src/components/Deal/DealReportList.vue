@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -121,15 +121,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="deal-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterDeal"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -146,20 +152,6 @@
                                 style="cursor: pointer"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -288,220 +280,6 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body">
-                  <div class="row">
-                    <!-- type : START -->
-                    <div class="col-md-5">
-                      <label>Type</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-type"
-                        placeholder="Type"
-                        v-model="typeFilter"
-                        clearable
-                        :options="['Cash', 'Financed']"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- type : END -->
-
-                    <!-- status : START -->
-                    <div class="col-md-5">
-                      <label>Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Status"
-                        v-model="statusFilter"
-                        clearable
-                        :options="getDealStatuses"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- status : END -->
-
-                    <!-- rt-whl : START -->
-                    <div class="col-md-5">
-                      <label>RT-WHL</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-rt-whl"
-                        placeholder="RT-WHL"
-                        v-model="rtWhlFilter"
-                        clearable
-                        :options="[
-                          { label: 'Retail', value: '0' },
-                          { label: 'Wholesale', value: '1' },
-                        ]"
-                        :reduce="(option) => option.value"
-                        label="label"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- rt-whl : END -->
-
-                    <!-- approved_by: START -->
-                    <div class="col-md-5">
-                      <label>Approved By</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Approved By"
-                        v-model="approvedByFilter"
-                        clearable
-                        :options="allUsers"
-                        :reduce="(user) => user.user_id"
-                        label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- approved_by : END -->
-
-                    <!-- salesperson: START -->
-                    <div class="col-md-5">
-                      <label>Salesperson</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-salesperson"
-                        placeholder="Salesperson"
-                        v-model="salespersonFilter"
-                        clearable
-                        :options="allUsers"
-                        :reduce="(user) => user.user_id"
-                        label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- salesperson : END -->
-
-                    <!-- date filter : START -->
-                    <div class="col-md-12">
-                      <label>Deal Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                         
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                         
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- date filter  : END -->
-
-                    <!-- delivery date: START -->
-                    <div class="col-md-12">
-                      <label>Delivery Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateDeliveryStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateDeliveryEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- delivery date : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                        type="close"
-                        @click="filterDeal"
-                        class="btn btn-primary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="close"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Reset"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <div class="pr-0 pl-0">
             <div class="content-body">
@@ -683,9 +461,7 @@
 import draggable from "vuedraggable";
 import DealReportItem from "./DealReportItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 
 import Toast from "../../library/Toast";
 
@@ -695,8 +471,7 @@ export default {
   components: {
     DealReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -739,6 +514,18 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getDealStatuses },
+        { key: "type", label: "Type", options: ["Cash", "Financed"], buttons: true },
+        { key: "retail_or_wholesale_flag", label: "RT-WHL", options: [{ value: "0", label: "Retail" }, { value: "1", label: "Wholesale" }], buttons: true },
+        { key: "salesperson", label: "Salesperson", placeholder: "Anyone", options: this.allUsers, value: "user_id", text: "name" },
+        { key: "approved_by", label: "Approved By", placeholder: "Anyone", options: this.allUsers, value: "user_id", text: "name" },
+        { key: "date", label: "Deal Date", type: "date" },
+        { key: "delivery_date", label: "Delivery Date", type: "date" },
+      ];
+    },
     ...mapGetters("deal", ["getDealStatuses"]),
     ...mapGetters("dealReportView", [
       "list",
@@ -786,78 +573,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    typeFilter: {
-      get() {
-        return this.getFilters.type;
-      },
-      set(value) {
-        this.commitFilters({ name: "type", value: value });
-      },
-    },
-    rtWhlFilter: {
-      get() {
-        return this.getFilters.retail_or_wholesale_flag;
-      },
-      set(value) {
-        this.commitFilters({ name: "retail_or_wholesale_flag", value: value });
-      },
-    },
-    salespersonFilter: {
-      get() {
-        return this.getFilters.salesperson;
-      },
-      set(value) {
-        this.commitFilters({ name: "salesperson", value: value });
-      },
-    },
-    approvedByFilter: {
-      get() {
-        return this.getFilters.approved_by;
-      },
-      set(value) {
-        this.commitFilters({ name: "approved_by", value: value });
-      },
-    },
-    statusFilter: {
-      get() {
-        return this.getFilters.status;
-      },
-      set(value) {
-        this.commitFilters({ name: "status", value: value });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    dateEndFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
-      },
-    },
-    dateDeliveryStartFilter: {
-      get() {
-        return this.getFilters.delivery_date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "delivery_date_start", value: value });
-      },
-    },
-    dateDeliveryEndFilter: {
-      get() {
-        return this.getFilters.delivery_date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "delivery_date_end", value: value });
       },
     },
     downloadFileName() {

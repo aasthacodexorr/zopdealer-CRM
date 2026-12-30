@@ -1,0 +1,1562 @@
+/* Filters popup of the list pages. Used (scoped) by Inventory/InventoryFilterModal.vue and Common/ListFilters.vue */
+
+/* Same size on every tab: fixed width, and a body height that fits the Inventory tab */
+.zd-filter-dialog {
+  width: 880px;
+  max-width: calc(100vw - 40px);
+}
+
+.modal-content {
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+
+/* ---------- Header ---------- */
+.zd-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 24px;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.zd-filter-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20.2px;
+  font-weight: 700;
+  color: #0f172a;
+
+  i {
+    font-size: 24.24px;
+    color: #1d4ed8;
+  }
+}
+
+.zd-filter-close {
+  border: 0;
+  background: transparent;
+  font-size: 24.24px;
+  line-height: 1;
+  color: #334155;
+  cursor: pointer;
+
+  &:hover {
+    color: #0f172a;
+  }
+}
+
+/* ---------- Saved Filters (header dropdown) ---------- */
+.zd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.zd-saved {
+  position: relative;
+}
+
+.zd-saved-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 300px;
+  padding: 4px 10px;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 13.635px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  > .bx {
+    flex: 0 0 auto;
+    font-size: 16.16px;
+  }
+
+  &:hover,
+  &.is-open {
+    background: #f8fafc;
+    border-color: #bfcbdc;
+  }
+
+  &.is-applied {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  .zd-saved-chevron {
+    color: #475569;
+    transition: transform 0.15s ease;
+  }
+
+  &.is-open .zd-saved-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+/* Long names wrap instead of being cut */
+.zd-saved-btn-label {
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.3;
+}
+
+.zd-saved-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11.615px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.zd-saved-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 330px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.zd-saved-search {
+  position: relative;
+  padding: 10px 10px 6px;
+
+  i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    margin-top: 2px;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 16.16px;
+  }
+
+  input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px 0 32px;
+    border: 1px solid #d5dbe5;
+    border-radius: 8px;
+    font-size: 13.635px;
+    color: #1e293b;
+
+    &:focus {
+      outline: 0;
+      border-color: #93c5fd;
+    }
+  }
+}
+
+.zd-saved-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 4px 6px 6px;
+}
+
+.zd-saved-empty {
+  padding: 22px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13.13px;
+
+  > i {
+    font-size: 28.28px;
+    color: #94a3b8;
+  }
+
+  &.is-small {
+    padding: 16px;
+  }
+}
+
+.zd-saved-empty-title {
+  margin: 6px 0 4px;
+  font-size: 14.14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.zd-saved-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &.is-applied {
+    background: #eff6ff;
+  }
+
+  &.is-editing {
+    cursor: default;
+    background: #f8fafc;
+  }
+
+  /* Actions show on hover (always on touch screens) */
+  &:hover .zd-saved-actions,
+  &.is-applied .zd-saved-actions {
+    opacity: 1;
+  }
+}
+
+.zd-saved-row-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 16.16px;
+  color: #94a3b8;
+
+  &.bx-check {
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+}
+
+.zd-saved-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zd-saved-name {
+  font-size: 13.635px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.zd-saved-meta {
+  margin-top: 2px;
+  font-size: 12.12px;
+  color: #64748b;
+}
+
+.zd-saved-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+@media (hover: none) {
+  .zd-saved-actions {
+    opacity: 1;
+  }
+}
+
+.zd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 16.16px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  &:disabled {
+    color: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  &.is-danger:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  &.is-ok {
+    color: #1d4ed8;
+  }
+}
+
+/* ---------- Tabs: icon above the label, thin line between tabs ---------- */
+.zd-filter-tabs {
+  display: flex;
+  margin: 8px 24px 0;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Tab name + count badge on one line */
+.zd-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.zd-tab-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 11.11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.zd-filter-tab.active .zd-tab-count {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.zd-filter-tab {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 96px;
+  padding: 8px 12px 7px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 10px 10px 0 0;
+  background: transparent;
+  color: #1e293b;
+  font-size: 14.14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  i {
+    font-size: 20.2px;
+  }
+
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 0;
+    bottom: 10px;
+    width: 1px;
+    background: #e2e8f0;
+  }
+
+  &:hover {
+    color: #1d4ed8;
+  }
+
+  /* No dark focus box after a click; keyboard focus still shows a light ring */
+  &:focus {
+    outline: 0;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: -2px;
+  }
+
+  &.active {
+    color: #1d4ed8;
+    background: #eaf2ff;
+    border-bottom-color: #1d4ed8;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* ---------- Body ---------- */
+.zd-filter-body {
+  padding: 16px 24px 10px;
+  /* Fixed height on every tab; longer content scrolls inside */
+  height: min(480px, calc(100vh - 260px));
+  overflow-y: auto;
+}
+
+/* Save / Edit mode: the name bar takes ~60px, the body gives it back so the popup keeps its size */
+.modal-content.is-naming .zd-filter-body {
+  height: min(420px, calc(100vh - 320px));
+}
+
+/* ---------- Name bar (Save / Edit mode), above the tabs ---------- */
+.zd-name-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 10px 24px 0;
+  padding: 10px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.zd-name-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 36px;
+  margin: 0;
+  font-size: 14.14px;
+  font-weight: 700;
+  color: #1d4ed8;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+
+  i {
+    font-size: 17.17px;
+  }
+}
+
+.zd-name-field {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  .zd-input.has-error {
+    border-color: #f87171;
+  }
+}
+
+.zd-field-error {
+  margin-top: 5px;
+  font-size: 12.625px;
+  color: #dc2626;
+}
+
+/* Saved Filters button is locked while saving / editing */
+.zd-saved-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Footer text in Save / Edit mode wraps instead of being cut */
+.zd-filter-footer.is-naming .zd-selected-count {
+  min-width: 0;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.zd-footer-actions .zd-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Only the open tab is shown, so a short tab never gets a scrollbar */
+.zd-pane {
+  min-width: 0;
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+/* Short tabs fill the fixed height: the free space is shared between the rows, not left at the bottom */
+.zd-pane-rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  > .zd-row {
+    flex: 1 0 auto;
+    align-content: center;
+  }
+
+  > .zd-tab-search,
+  > .zd-no-match {
+    flex: 0 0 auto;
+  }
+}
+
+/* Inventory: a little less space between the rows */
+.zd-pane-inventory .zd-grid {
+  gap: 12px 16px;
+  margin-bottom: 12px;
+}
+
+/* A line under a row (end of the Vehicle part, under Status / Substatus / Location) */
+.zd-pane-inventory .zd-grid.zd-grid-line {
+  margin-bottom: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e9f0;
+
+  + .zd-grid {
+    margin-top: 12px;
+  }
+}
+
+.zd-span-2 {
+  grid-column: span 2;
+}
+
+/* Inventory Age | dates, Tags | Inventory Type: smaller first column */
+.zd-row.zd-row-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+}
+
+/* Stock Date and Purchase Date side by side in one column */
+.zd-cell.zd-cell-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Tag dropdowns with a tag icon in front */
+.zd-icon-select {
+  position: relative;
+
+  + .zd-icon-select {
+    margin-top: 8px;
+  }
+
+  > i {
+    position: absolute;
+    top: 18px;
+    left: 11px;
+    z-index: 1;
+    transform: translateY(-50%);
+    font-size: 17.17px;
+    color: #475569;
+    pointer-events: none;
+  }
+}
+
+.zd-field .zd-icon-select :deep(.v-select .vs__dropdown-toggle) {
+  padding-left: 30px;
+}
+
+
+.zd-grid {
+  display: grid;
+  gap: 16px 18px;
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.zd-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  &.zd-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  &.zd-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.zd-field {
+  min-width: 0;
+
+  > label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13.635px;
+    font-weight: 600;
+    color: #0f172a;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+.zd-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .zd-range-sep {
+    flex: 0 0 auto;
+    color: #475569;
+  }
+}
+
+/* Half-width dropdowns (Min / Max): less inner space so "Max Years" / "Max Year" fit in full */
+.zd-range :deep(.v-select) {
+  .vs__dropdown-toggle {
+    padding: 0 2px 0 4px;
+  }
+
+  .vs__selected-options {
+    min-width: 0;
+    padding: 0 2px;
+  }
+
+  .vs__search,
+  .vs__search::placeholder,
+  .vs__selected {
+    padding: 0;
+    font-size: 13.13px;
+  }
+
+  .vs__actions {
+    padding: 0 4px 0 0;
+  }
+}
+
+/* Every box: 40px, 14px text, light border, 8px corners */
+.zd-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 14.14px;
+  color: #1e293b;
+
+  &::placeholder {
+    color: #475569;
+  }
+
+  &:focus {
+    outline: 0;
+    border-color: #93c5fd;
+  }
+}
+
+.zd-field :deep(.v-select) {
+  .vs__dropdown-toggle {
+    min-height: 36px;
+    padding: 0 4px 0 6px;
+    border: 1px solid #d5dbe5;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+
+  .vs__selected,
+  .vs__search,
+  .vs__search::placeholder {
+    margin: 0;
+    font-size: 13.635px;
+    color: #1e293b;
+  }
+
+  .vs__search::placeholder {
+    color: #334155;
+  }
+
+  .vs__selected-options {
+    padding: 0 4px;
+  }
+
+  /* Thin chevron like the design */
+  .vs__open-indicator {
+    fill: #475569;
+    transform: scale(0.72);
+  }
+
+  .vs__clear {
+    fill: #94a3b8;
+    transform: scale(0.85);
+  }
+
+  &.vs--open .vs__dropdown-toggle {
+    border-color: #93c5fd;
+  }
+
+  &.vs--open .vs__open-indicator {
+    transform: rotate(180deg) scale(0.72);
+  }
+
+  /* Small loading ring (Model / Trim lists) */
+  .vs__spinner {
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+    margin-right: 4px;
+  }
+
+  /* Multi-select: selected values as small blue pills with a thin × */
+  &.vs--multiple {
+    .vs__selected-options {
+      gap: 4px;
+      padding: 3px 2px;
+    }
+
+    .vs__selected {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      margin: 0;
+      padding: 0 4px 0 9px;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.625px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .vs__deselect {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      fill: #3b82f6;
+      transform: none;
+
+      svg {
+        width: 8px;
+        height: 8px;
+      }
+
+      &:hover {
+        background: #dbeafe;
+        fill: #1d4ed8;
+      }
+    }
+
+    .vs__search {
+      flex: 1 1 40px;
+      min-width: 40px;
+    }
+  }
+
+  /* ---- Same box for every dropdown: 36px, value / chips centred top to bottom ---- */
+  .vs__dropdown-toggle {
+    display: flex;
+    align-items: center;
+    padding-bottom: 0;
+  }
+
+  .vs__selected-options {
+    align-items: center;
+    align-content: center;
+    min-height: 34px;
+  }
+
+  .vs__search,
+  .vs__search:focus {
+    height: 26px;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    line-height: 26px;
+    box-shadow: none;
+  }
+
+  .vs__actions {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    padding: 0 4px 0 2px;
+  }
+
+  /* Single select: the chosen value sits where the placeholder was, on the same line,
+     so the box keeps its height (a long value wraps inside instead of being cut) */
+  &.vs--single {
+    .vs__selected-options {
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .vs__selected {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0 4px;
+      border: 0;
+      line-height: 1.3;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    &:not(.vs--open) .vs__selected + .vs__search {
+      flex: 0 0 0;
+      width: 0;
+      min-width: 0;
+      padding: 0;
+    }
+  }
+
+  /* Multi select: chips centred, wrap to a new line when they do not fit */
+  &.vs--multiple {
+    .vs__selected-options {
+      padding: 4px 2px 4px 4px;
+    }
+
+    .vs__selected {
+      height: auto;
+      min-height: 24px;
+      gap: 6px;
+      padding: 2px 6px 2px 9px;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    /* Chip ×: the library icon has no viewBox, so resizing it cuts it. It is hidden and a thin,
+       crisp × is drawn with two 1.5px lines instead (the app-wide black style is overridden here). */
+    .vs__deselect {
+      position: relative;
+      flex: 0 0 auto;
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      background: transparent !important;
+      opacity: 1 !important;
+
+      svg {
+        display: none !important;
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 9px;
+        height: 1.5px;
+        border-radius: 1px;
+        background: #ef4444;
+      }
+
+      &::before {
+        transform: translate(-50%, -50%) rotate(45deg);
+      }
+
+      &::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+      }
+
+      &:hover {
+        background: #fee2e2 !important;
+
+        &::before,
+        &::after {
+          background: #dc2626;
+        }
+      }
+    }
+  }
+}
+
+/* Half-width Min / Max dropdowns keep their tighter inner space (so "Max Years" fits in full) */
+.zd-field .zd-range :deep(.v-select) {
+  .vs__search,
+  .vs__search:focus,
+  &.vs--single .vs__selected {
+    padding: 0;
+  }
+
+  .vs__actions {
+    padding: 0 4px 0 0;
+  }
+}
+
+.zd-segment {
+  display: inline-flex;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #ffffff;
+
+  button {
+    min-width: 84px;
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-right: 1px solid #d5dbe5;
+    border-radius: 0;
+    background: transparent;
+    color: #1e293b;
+    font-size: 13.635px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:last-child {
+      border-right: 0;
+    }
+
+    &.active {
+      margin: -1px;
+      border: 1.5px solid #1d4ed8;
+      border-radius: 8px;
+      background: #eaf2ff;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+  }
+}
+
+.zd-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+
+  button {
+    padding: 4px 12px;
+    border: 1px solid #d5dbe5;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13.13px;
+    cursor: pointer;
+
+    &.active {
+      border-color: #93c5fd;
+      background: #eaf2ff;
+      color: #1d4ed8;
+    }
+  }
+}
+
+.zd-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding-top: 8px;
+}
+
+.zd-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14.645px;
+  font-weight: 400;
+  color: #1e293b;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+
+  input {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    accent-color: #1d4ed8;
+    cursor: pointer;
+  }
+}
+
+/* Date boxes in a half-width pair: smaller text so dd-mm-yyyy fits */
+.zd-range input[type="date"] {
+  padding: 0 4px 0 32px; /* room for the calendar icon */
+  font-size: 13.13px;
+}
+
+/* Checkboxes one under the other (narrow columns) */
+.zd-checks.zd-checks-col {
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 2px;
+}
+
+/* ---------- Pricing / Readiness / Ownership / Marketing / Leads: rows of two columns ---------- */
+.zd-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid #e5e9f0;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  /* Small first column (e.g. Last Price Change next to the presets) */
+  &.zd-row-narrow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  }
+
+  /* Three sections side by side (Ownership, Marketing) */
+  &.zd-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.zd-cell {
+  position: relative;
+  padding: 12px 0;
+
+  &:not(:last-child) {
+    padding-right: 24px;
+  }
+
+  /* Line between the columns */
+  & + .zd-cell {
+    padding-left: 24px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      left: 0;
+      width: 1px;
+      background: #e5e9f0;
+    }
+  }
+
+  > label {
+    margin-bottom: 8px;
+    font-size: 15.15px;
+    font-weight: 700;
+  }
+
+  &.zd-wide {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+}
+
+.zd-row:first-child .zd-cell {
+  padding-top: 4px;
+
+  &::before {
+    top: 4px;
+  }
+}
+
+/* Amount box with "$" inside */
+.zd-money {
+  position: relative;
+
+  span {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #334155;
+    font-size: 14.14px;
+    pointer-events: none;
+  }
+
+  .zd-input {
+    padding-left: 30px;
+  }
+}
+
+/* Price Range Presets: one row of equal buttons, they wrap on small screens */
+.zd-presets.zd-presets-row {
+  margin-top: 0;
+  gap: 8px;
+
+  button {
+    flex: 1 1 auto;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13.635px;
+    font-weight: 500;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+}
+
+/* Checkbox rows: normal case, the ticked row gets a light blue band */
+.zd-cell .zd-checks-col {
+  gap: 2px;
+  padding-top: 0;
+
+  .zd-check {
+    display: flex;
+    margin-left: -10px;
+    padding: 3px 10px;
+    border-radius: 6px;
+
+    &:has(input:checked) {
+      background: #eaf2ff;
+    }
+  }
+}
+
+.zd-empty {
+  font-size: 13.13px;
+  color: #64748b;
+}
+
+/* Search box at the top of a tab (Readiness, Ownership), full width */
+.zd-tab-search {
+  position: relative;
+  width: 100%;
+  margin-bottom: 6px;
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    font-size: 18.18px;
+    color: #475569;
+    pointer-events: none;
+  }
+
+  .zd-input {
+    padding-left: 38px;
+  }
+}
+
+.zd-no-match {
+  margin: 18px 0 0;
+}
+
+/* (i) note next to a heading */
+.zd-info {
+  margin-left: 4px;
+  font-size: 16.16px;
+  color: #64748b;
+  vertical-align: -2px;
+  cursor: help;
+}
+
+/* Radio buttons one under the other */
+.zd-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zd-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14.645px;
+  font-weight: 400;
+  color: #1e293b;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+
+  input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #1d4ed8;
+    cursor: pointer;
+  }
+}
+
+/* Missing / Incomplete Items: boxes with an icon, each as wide as its text */
+.zd-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zd-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  white-space: nowrap;
+  border: 1px solid #d5dbe5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14.14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+
+  i {
+    flex: 0 0 auto;
+    font-size: 18.18px;
+    color: #475569;
+  }
+
+  &:hover {
+    border-color: #93c5fd;
+  }
+
+  &.active {
+    border-color: #1d4ed8;
+    background: #eaf2ff;
+    color: #1d4ed8;
+
+    i {
+      color: #1d4ed8;
+    }
+  }
+}
+
+/* Small CARFAX mark in place of an icon */
+.zd-carfax {
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: #475569;
+  color: #ffffff;
+  font-size: 9.09px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.zd-tile.active .zd-carfax {
+  background: #1d4ed8;
+}
+
+/* Syndication: channels side by side, four in a row */
+.zd-checks.zd-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 18px;
+  padding-top: 0;
+}
+
+/* Lead Activity / Activity: checkboxes on one line, the ticked one gets a light blue band */
+.zd-checks.zd-checks-row {
+  gap: 8px 14px;
+  margin-left: -10px;
+  padding-top: 2px;
+
+  .zd-check {
+    padding: 5px 10px;
+    border-radius: 6px;
+
+    &:has(input:checked) {
+      background: #eaf2ff;
+    }
+  }
+}
+
+/* Date box: calendar icon on the left, placeholder text while empty */
+.zd-date {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+
+  > i {
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    transform: translateY(-50%);
+    font-size: 17.17px;
+    color: #475569;
+    pointer-events: none;
+    /* Above the input (its white background was hiding the icon and leaving an empty gap) */
+    z-index: 2;
+  }
+
+  .zd-input {
+    position: relative;
+    padding: 0 8px 0 34px;
+    font-size: 13.635px;
+    cursor: pointer;
+  }
+
+  /* The whole box opens the calendar */
+  .zd-input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .zd-date-placeholder {
+    display: none;
+    position: absolute;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+    top: 50%;
+    left: 34px;
+    transform: translateY(-50%);
+    font-size: 13.635px;
+    color: #475569;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  &.is-empty {
+    .zd-input {
+      color: transparent;
+    }
+
+    .zd-date-placeholder {
+      display: block;
+    }
+  }
+}
+
+/* Two date pairs side by side are narrow: with a date in it the box shows the date alone, so it fits */
+.zd-cell-pair .zd-date:not(.is-empty) {
+  > i {
+    display: none;
+  }
+
+  .zd-input {
+    padding-left: 10px;
+  }
+}
+
+/* Featured: two checkboxes on one line */
+.zd-checks.zd-checks-inline {
+  gap: 10px 48px;
+  padding-top: 8px;
+}
+
+/* ---------- Footer ---------- */
+.zd-filter-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.zd-selected-count {
+  font-size: 14.14px;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.zd-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zd-link-btn {
+  margin-right: 10px;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 14.14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+}
+
+.zd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 14.14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  i {
+    font-size: 16.16px;
+  }
+}
+
+.zd-btn-outline {
+  border: 1px solid #d5dbe5;
+  background: #ffffff;
+  color: #0f172a;
+
+  &:hover {
+    background: #f8fafc;
+  }
+}
+
+/* Save Filter: blue text; faded when nothing is chosen */
+.zd-btn-save-filter {
+  color: #1d4ed8;
+  margin-right: 10px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+.zd-btn-primary {
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+
+  &:hover {
+    background: #1e40af;
+  }
+}
+
+/* ---------- Tablet: 2 columns ---------- */
+@media (max-width: 991px) {
+  .zd-grid.zd-grid-3,
+  .zd-grid.zd-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zd-checks.zd-checks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Phone: full screen, one column, buttons wrap ---------- */
+@media (max-width: 576px) {
+  .zd-filter-dialog {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    min-height: 100%;
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  .zd-filter-header,
+  .zd-filter-tabs {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .zd-filter-title {
+    font-size: 20.2px;
+  }
+
+  /* Save / Edit mode: body keeps the phone layout; name label sits above the field */
+  .modal-content.is-naming .zd-filter-body {
+    height: auto;
+  }
+
+  .zd-name-bar {
+    flex-direction: column;
+    gap: 6px;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .zd-name-label {
+    height: auto;
+  }
+
+  .zd-name-field {
+    width: 100%;
+  }
+
+  /* Saved Filters button: smaller, its name may wrap */
+  .zd-header-actions {
+    gap: 8px;
+  }
+
+  .zd-saved-btn {
+    max-width: 170px;
+  }
+
+  .zd-filter-body {
+    height: auto;
+    max-height: none;
+    flex: 1 1 auto;
+    padding: 18px 16px 8px;
+  }
+
+  .zd-grid.zd-grid-2,
+  .zd-grid.zd-grid-3,
+  .zd-grid.zd-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .zd-segment {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  /* Rows: one column, no line between the columns */
+  .zd-row,
+  .zd-row.zd-row-narrow,
+  .zd-row.zd-row-3,
+  .zd-row.zd-row-split,
+  .zd-cell.zd-cell-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zd-span-2 {
+    grid-column: auto;
+  }
+
+
+  .zd-checks.zd-checks-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zd-cell,
+  .zd-cell:not(:last-child),
+  .zd-cell + .zd-cell {
+    padding: 12px 0;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .zd-filter-footer {
+    flex-direction: column;
+    align-items: stretch;
+    position: sticky;
+    bottom: 0;
+    z-index: 3; /* above the calendar icons and "From Date" */
+    padding: 12px 16px;
+    background: #ffffff;
+  }
+
+  .zd-footer-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .zd-link-btn,
+  .dropdown .zd-btn-outline {
+    margin-right: 0;
+  }
+}

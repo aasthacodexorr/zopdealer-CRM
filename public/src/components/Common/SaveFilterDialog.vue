@@ -1,7 +1,9 @@
 <template>
   <!--
-    "Save Filter" popup of the inventory list: asks for a name (like Zoho CRM). Same frame as Common/ConfirmDialog.vue.
-    Usage: <save-filter-dialog ref="saveFilterDialog" /> then this.$refs.saveFilterDialog.open(filters)
+    "Save Filter" popup of a list page: asks for a name (like Zoho CRM). Same frame as ConfirmDialog.vue.
+    Usage: <save-filter-dialog ref="saveFilterDialog" :saved="savedFilters" :create="createSavedFilter" />
+           then this.$refs.saveFilterDialog.open(filters)
+    saved: the saved filters (names must differ). create({ name, filters }): stores it, may return a Promise.
   -->
   <teleport to="body">
     <transition name="zd-confirm-fade">
@@ -34,19 +36,17 @@
 </template>
 
 <script>
-import { mapGetters, mapActions } from "vuex";
-
 export default {
   name: "SaveFilterDialog",
+  props: {
+    saved: { type: Array, required: true },
+    create: { type: Function, required: true },
+  },
   data() {
     return { visible: false, filters: {}, name: "", error: "", saving: false };
   },
-  computed: {
-    ...mapGetters("inventoryView", ["getSavedFilters"]),
-  },
   methods: {
-    ...mapActions("inventoryView", ["createSavedFilter"]),
-    // filters = the filled popup values (compactDraft in inventorySavedFilters.js)
+    // filters = the filled popup values (compactDraft in library/savedFilters.js)
     open(filters) {
       this.filters = filters;
       this.name = "";
@@ -61,27 +61,24 @@ export default {
     focus() {
       this.$nextTick(() => this.$refs.input && this.$refs.input.focus());
     },
-    save() {
+    async save() {
       const name = this.name.trim();
-      const taken = this.getSavedFilters.some((item) => String(item.name).trim().toLowerCase() === name.toLowerCase());
+      const taken = this.saved.some((item) => String(item.name).trim().toLowerCase() === name.toLowerCase());
       if (!name || taken) {
         this.error = name ? "A filter with this name already exists" : "Please enter a name";
         this.focus();
         return;
       }
       this.saving = true;
-      this.createSavedFilter({ name, filters: this.filters })
-        .then(() => {
-          this.close();
-          this.$swal({ showConfirmButton: false, icon: "success", toast: true, timer: 2000, position: "bottom", title: "Filter saved" });
-        })
-        .catch((err) => {
-          console.error("Save filter error:", err);
-          this.error = "Could not save the filter. Please try again.";
-        })
-        .finally(() => {
-          this.saving = false;
-        });
+      try {
+        await this.create({ name, filters: this.filters });
+        this.close();
+        this.$swal({ showConfirmButton: false, icon: "success", toast: true, timer: 2000, position: "bottom", title: "Filter saved" });
+      } catch (err) {
+        console.error("Save filter error:", err);
+        this.error = "Could not save the filter. Please try again.";
+      }
+      this.saving = false;
     },
   },
 };

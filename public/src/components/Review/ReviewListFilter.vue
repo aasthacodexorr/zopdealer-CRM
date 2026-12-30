@@ -1,91 +1,20 @@
 <template>
-  <li class="d-none d-sm-none d-md-inline-block">
-    <span
-      href="#"
-      :class="getFilterState ? 'bg-secondary bx-tada text-white' : ''"
-      class="list-space border bx bxs-filter-alt"
-      title="Filters"
-      data-toggle="modal"
-      data-target="#filters"
-    ></span>
-    <!-- Filter Model : START -->
-    <div
-      class="modal fade text-left"
-      id="filters"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="Filter Products"
-      aria-hidden="true"
-    >
-      <div
-        class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-        role="document"
-      >
-        <div class="modal-content" id="filterEntityModel">
-          <div class="modal-header pl-1 pr-1">
-            <h3 class="content-header-title">Filters</h3>
-            <button
-              type="button"
-              class="close"
-              data-dismiss="modal"
-              aria-label="Close"
-            >
-              <i class="bx bx-x"></i>
-            </button>
-          </div>
-          <div class="modal-body">
-            <div class="row">
-              <!-- Filters to be here-->
-
-              <!-- source : START -->
-              <div class="col-md-5">
-                <label>Source</label>
-              </div>
-              <div class="col-md-7 form-group">
-                <v-select
-                  id="filter-source"
-                  placeholder="Source"
-                  v-model="sourceFilter"
-                  clearable
-                  :options="getSources"
-                >
-                </v-select>
-              </div>
-              <!-- source : END -->
-
-              <div class="col-xs-12 p-1"></div>
-
-              <div class="col-sm-12 d-flex justify-content-left pb-1">
-                <button
-                  type="close"
-                  @click="filterEntity"
-                  class="btn btn-primary mr-1 mt-1"
-                  data-dismiss="modal"
-                  aria-label="Close"
-                >
-                  Apply Filters
-                </button>
-                <button
-                  type="close"
-                  @click="resetFilters"
-                  class="btn btn-light-secondary mr-1 mt-1"
-                  data-dismiss="modal"
-                  aria-label="Reset"
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Filter Model : END -->
+  <li class="list-filters-item">
+    <list-filters
+      page="reviews"
+      :fields="filterFields"
+      :filters="getFilters"
+      :on="getFilterState"
+      @set="commitFilters"
+      @apply="filterEntity"
+      @remove="resetFilters"
+    ></list-filters>
   </li>
 </template>
+
 <script>
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
+import ListFilters from "../Common/ListFilters.vue";
 export default {
   name: "ReviewListFilter",
   data() {
@@ -96,9 +25,15 @@ export default {
     };
   },
   components: {
-    "v-select": vSelect,
+    ListFilters,
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "source", label: "Source", placeholder: "All sources", options: this.getSources },
+      ];
+    },
     ...mapGetters("review", ["getSources"]),
     ...mapGetters("reviewView", [
       "getSearchString",
@@ -106,14 +41,6 @@ export default {
       "getFilters",
       "getFilterState",
     ]),
-    sourceFilter: {
-      get() {
-        return this.getFilters.source;
-      },
-      set(value) {
-        this.commitFilters({ name: "source", value: value });
-      },
-    },
   },
   methods: {
     ...mapActions("reviewView", [

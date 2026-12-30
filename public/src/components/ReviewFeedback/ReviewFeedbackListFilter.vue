@@ -1,107 +1,20 @@
 <template>
-  <li class="d-none d-sm-none d-md-inline-block">
-    <span
-      href="#"
-      :class="getFilterState ? 'bg-secondary bx-tada text-white' : ''"
-      class="list-space border bx bxs-filter-alt"
-      title="Filters"
-      data-toggle="modal"
-      data-target="#filters"
-    ></span>
-    <!-- Filter Model : START -->
-    <div
-      class="modal fade text-left"
-      id="filters"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="Filter Products"
-      aria-hidden="true"
-    >
-      <div
-        class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-        role="document"
-      >
-        <div class="modal-content" id="filterEntityModel">
-          <div class="modal-header pl-1 pr-1">
-            <h3 class="content-header-title">Filters</h3>
-            <button
-              type="button"
-              class="close"
-              data-dismiss="modal"
-              aria-label="Close"
-            >
-              <i class="bx bx-x"></i>
-            </button>
-          </div>
-          <div class="modal-body">
-            <div class="row">
-              <!-- Filters to be here-->
-
-              <!-- status : START -->
-              <div class="col-md-5">
-                <label>Status</label>
-              </div>
-              <div class="col-md-7 form-group">
-                <v-select
-                  id="filter-status"
-                  placeholder="Status"
-                  v-model="statusFilter"
-                  clearable
-                  :options="getStatuses"
-                >
-                </v-select>
-              </div>
-              <!-- status : END -->
-
-              <!-- response : START -->
-              <div class="col-md-5">
-                <label>Response</label>
-              </div>
-              <div class="col-md-7 form-group">
-                <v-select
-                  id="filter-response"
-                  placeholder="Response"
-                  v-model="responseFilter"
-                  clearable
-                  :options="getResponses"
-                >
-                </v-select>
-              </div>
-              <!-- response : END -->
-
-              <div class="col-xs-12 p-1"></div>
-
-              <div class="col-sm-12 d-flex justify-content-left pb-1">
-                <button
-                  type="close"
-                  @click="filterEntity"
-                  class="btn btn-primary mr-1 mt-1"
-                  data-dismiss="modal"
-                  aria-label="Close"
-                >
-                  Apply Filters
-                </button>
-                <button
-                  type="close"
-                  @click="resetFilters"
-                  class="btn btn-light-secondary mr-1 mt-1"
-                  data-dismiss="modal"
-                  aria-label="Reset"
-                >
-                  Reset
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- Filter Model : END -->
+  <li class="list-filters-item">
+    <list-filters
+      page="feedbacks"
+      :fields="filterFields"
+      :filters="getFilters"
+      :on="getFilterState"
+      @set="commitFilters"
+      @apply="filterEntity"
+      @remove="resetFilters"
+    ></list-filters>
   </li>
 </template>
+
 <script>
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
+import ListFilters from "../Common/ListFilters.vue";
 export default {
   name: "ReviewFeedbackListFilter",
   data() {
@@ -112,9 +25,16 @@ export default {
     };
   },
   components: {
-    "v-select": vSelect,
+    ListFilters,
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getStatuses },
+        { key: "response", label: "Response", options: this.getResponses, buttons: true },
+      ];
+    },
     ...mapGetters("reviewFeedback", ["getStatuses", "getResponses"]),
     ...mapGetters("reviewFeedbackView", [
       "getSearchString",
@@ -122,22 +42,6 @@ export default {
       "getFilters",
       "getFilterState",
     ]),
-    statusFilter: {
-      get() {
-        return this.getFilters.status;
-      },
-      set(value) {
-        this.commitFilters({ name: "status", value: value });
-      },
-    },
-    responseFilter: {
-      get() {
-        return this.getFilters.response;
-      },
-      set(value) {
-        this.commitFilters({ name: "response", value: value });
-      },
-    },
   },
   methods: {
     ...mapActions("reviewFeedbackView", [

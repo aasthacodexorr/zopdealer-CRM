@@ -163,7 +163,15 @@
               </div>
             </div>
 
-            <filters-button :applied="appliedFilters" @remove="resetFilters"></filters-button>
+            <list-filters
+              page="leads"
+              :fields="filterFields"
+              :filters="getFilters"
+              :on="getFilterState"
+              @set="commitFilters"
+              @apply="filterLeads"
+              @remove="resetFilters"
+            ></list-filters>
 
             <!-- Quick filters (share state with the Filters modal) -->
             <div class="lr-select-wrap d-none d-lg-block">
@@ -374,143 +382,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Filter Model : START -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrFiltersTitle"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered"
-              role="document"
-            >
-              <div class="modal-content" id="filterLeadModel">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrFiltersTitle">Filters</h3>
-                    <p class="lr-modal-subtitle">
-                      Narrow down the leads shown in this list
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    class="lr-modal-close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body lr-modal-body lr-filter-body">
-                  <!-- status : START -->
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-status"
-                      >Status</label
-                    >
-                    <v-select
-                      id="filter-status"
-                      placeholder="All statuses"
-                      v-model="statusFilter"
-                      clearable
-                      :options="getLeadStatuses"
-                    >
-                    </v-select>
-                  </div>
-                  <!-- status : END -->
-
-                  <!-- source : START -->
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-source"
-                      >Source</label
-                    >
-                    <v-select
-                      id="filter-source"
-                      placeholder="All sources"
-                      v-model="sourceFilter"
-                      clearable
-                      :options="getLeadSources"
-                    >
-                    </v-select>
-                  </div>
-                  <!-- source : END -->
-
-                  <!-- assignee: START -->
-                  <div class="lr-field">
-                    <label class="lr-field-label" for="filter-assignee"
-                      >Assignee</label
-                    >
-                    <v-select
-                      id="filter-assignee"
-                      placeholder="All assignees"
-                      v-model="assigneeFilter"
-                      clearable
-                      :options="allUsers"
-                      :reduce="(user) => user.user_id"
-                      label="name"
-                    >
-                    </v-select>
-                  </div>
-                  <!-- assignee : END -->
-
-                  <!-- dates: START -->
-                  <div class="lr-field">
-                    <label class="lr-field-label">Lead Date Range</label>
-                    <div class="lr-date-range">
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">From</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                      <span class="lr-date-sep">–</span>
-                      <div class="lr-date-field">
-                        <span class="lr-date-caption">To</span>
-                        <date-picker
-                          :inputAttributes="{ readonly: true }"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="endStartFilter"
-                          placeholder="MM/DD/YYYY"
-                        >
-                        </date-picker>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- dates : END -->
-                </div>
-                <div class="lr-modal-footer lr-modal-footer--split">
-                  <button
-                    type="button"
-                    @click="resetFilters"
-                    class="btn lr-btn-ghost"
-                    data-dismiss="modal"
-                    aria-label="Reset"
-                  >
-                    <i class="bx bx-reset"></i> Reset
-                  </button>
-                  <button
-                    type="button"
-                    @click="filterLeads"
-                    class="btn btn-primary lr-modal-btn"
-                    data-dismiss="modal"
-                    aria-label="Apply Filters"
-                  >
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- bulk grid list modal -->
           <div
@@ -842,14 +713,10 @@
 import draggable from "vuedraggable";
 import LeadResponseItem from "./LeadResponseItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../../Common/DatePickerAdapter.vue";
-import FiltersButton from "../../Common/FiltersButton.vue";
+import ListFilters from "../../Common/ListFilters.vue";
 import HeaderSearch from "../../Common/HeaderSearch.vue";
 import ListEmpty from "../../Common/ListEmpty.vue";
-import AppliedFiltersMixin from "../../../mixins/appliedFilters";
 import latestListRequest from "../../../mixins/latestListRequest";
-import "vue-datepicker-next/index.css";
 
 import { buildDisplayColumns } from "./leadDisplayColumns.js";
 import LeadResponseSnapShot from "./LeadResponseSnapShot.vue";
@@ -857,16 +724,14 @@ import LeadResponseSnapShot from "./LeadResponseSnapShot.vue";
 export default {
   props: ["application", "app_metadata"],
   name: "LeadResponseList",
-  mixins: [latestListRequest, AppliedFiltersMixin],
+  mixins: [latestListRequest],
   components: {
-    FiltersButton,
+    ListFilters,
     HeaderSearch,
     ListEmpty,
     LeadResponseItem,
     draggable,
-    "v-select": vSelect,
     LeadResponseSnapShot,
-    DatePicker,
   },
   data() {
     return {
@@ -988,22 +853,6 @@ export default {
         this.commitFilters({ name: "assignee", value: value });
       },
     },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    endStartFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
-      },
-    },
     searchString: {
       get() {
         return this.getSearchString;
@@ -1051,14 +900,14 @@ export default {
     displayColumns() {
       return buildDisplayColumns(this.list);
     },
-    // Filters that are on: names in the tooltip of the Filters button
-    appliedFilters() {
-      return this.describeFilters([
-        { key: "status", label: "Status" },
-        { key: "source", label: "Source" },
-        { key: "assignee", label: "Assignee", text: (id) => this.filterUserName(id, this.allUsers) },
-        { key: "date", label: "Lead Date", range: true },
-      ]);
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getLeadStatuses },
+        { key: "source", label: "Source", placeholder: "All sources", options: this.getLeadSources },
+        { key: "assignee", label: "Assignee", placeholder: "All assignees", options: this.allUsers, value: "user_id", text: "name" },
+        { key: "date", label: "Lead Date", type: "date" },
+      ];
     },
     visibleColumnCount() {
       return this.list.filter((element) => element.visibility == "1").length;
@@ -2799,7 +2648,7 @@ export default {
     text-transform: none;
   }
 
-  /* ---------- Modals (Columns / Filters) ---------- */
+  /* ---------- Modals (Columns) ---------- */
   .lr-modal {
     .modal-content {
       border: 1px solid var(--lr-border);
@@ -2813,19 +2662,6 @@ export default {
     .lr-modal-sm {
       max-width: 400px;
     }
-  }
-  /* Filters: let dropdown menus and date popups extend past the dialog */
-  #filters .modal-content {
-    overflow: visible;
-  }
-  #filters .lr-modal-header {
-    border-radius: 16px 16px 0 0;
-  }
-  #filters .lr-modal-footer {
-    border-radius: 0 0 16px 16px;
-  }
-  #filters .lr-modal-body {
-    max-height: none;
   }
   .lr-modal-header {
     display: flex;
@@ -2890,35 +2726,11 @@ export default {
     border-top: 1px solid var(--lr-border);
     background: var(--lr-surface);
   }
-  .lr-modal-footer--split {
-    justify-content: space-between;
-  }
   .lr-modal-btn {
     height: 40px;
     padding: 0 1.25rem;
     border-radius: 10px;
     font-weight: 500;
-  }
-  .lr-btn-ghost {
-    height: 40px;
-    padding: 0 0.9rem;
-    border-radius: 10px;
-    border: 1px solid var(--lr-border);
-    background: var(--lr-surface);
-    color: var(--lr-text-2);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-weight: 500;
-    i {
-      position: static;
-      top: 0;
-      font-size: 1.111rem;
-    }
-    &:hover {
-      background: #f8fafc;
-      color: var(--lr-text);
-    }
   }
 
   /* Column list */
@@ -3014,106 +2826,6 @@ export default {
     }
     input:focus-visible + .lr-switch-track {
       box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);
-    }
-  }
-
-  /* Filters */
-  .lr-filter-body {
-    padding: 1.25rem 1.4rem 0.5rem;
-    overflow: visible;
-  }
-  .lr-field {
-    margin-bottom: 1.1rem;
-  }
-  .lr-field-label {
-    display: block;
-    margin-bottom: 0.4rem;
-    font-size: 0.858rem;
-    font-weight: 500;
-    color: var(--lr-text-2);
-    text-transform: none;
-    letter-spacing: 0;
-  }
-  .lr-filter-body .v-select {
-    .vs__dropdown-toggle {
-      min-height: 44px;
-      padding: 0 0.5rem 0 0.4rem;
-      border: 1px solid var(--lr-border);
-      border-radius: 10px;
-      background: var(--lr-surface);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    &:hover .vs__dropdown-toggle {
-      border-color: var(--lr-border-strong);
-    }
-    &.vs--open .vs__dropdown-toggle {
-      border-color: var(--lr-primary);
-      box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);
-    }
-    .vs__search,
-    .vs__selected {
-      font-size: 0.959rem;
-      color: var(--lr-text);
-    }
-    .vs__search::placeholder {
-      color: var(--lr-muted);
-    }
-    .vs__dropdown-menu {
-      border: 1px solid var(--lr-border);
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
-      margin-top: 4px;
-      padding: 0.3rem 0;
-    }
-    .vs__dropdown-option {
-      padding: 0.5rem 0.9rem;
-    }
-    .vs__dropdown-option--highlight {
-      background: var(--lr-primary-soft);
-      color: var(--lr-primary);
-    }
-    .vs__clear,
-    .vs__open-indicator {
-      fill: var(--lr-muted);
-    }
-  }
-  .lr-date-range {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.6rem;
-  }
-  .lr-date-field {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .lr-date-caption {
-    display: block;
-    margin-bottom: 0.25rem;
-    font-size: 0.758rem;
-    color: var(--lr-muted);
-  }
-  .lr-date-sep {
-    padding-bottom: 0.7rem;
-    color: var(--lr-muted);
-  }
-  .lr-date-field .mx-datepicker {
-    width: 100%;
-  }
-  .lr-date-field .mx-input {
-    height: 44px;
-    padding: 0 2.2rem 0 0.9rem;
-    border: 1px solid var(--lr-border);
-    border-radius: 10px;
-    box-shadow: none;
-    background: var(--lr-surface) !important;
-    font-size: 0.959rem;
-    color: var(--lr-text);
-    &:hover {
-      border-color: var(--lr-border-strong);
-    }
-    &:focus {
-      border-color: var(--lr-primary);
-      box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.15);
     }
   }
 

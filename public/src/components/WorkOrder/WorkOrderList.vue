@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-auto">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal"
                       v-if="getWorkOrderIds.length == 0"
@@ -103,6 +103,9 @@
                           </div>
                         </div>
                       </li>
+                      <work-order-list-filter
+                        :allUsers="allUsers"
+                      ></work-order-list-filter>
                     </ul>
                     <!-- bulk update buttons -->
                     <div
@@ -134,7 +137,7 @@
                     </div>
                     <!-- end bulk update buttons -->
                   </div>
-                  <div class="col-md-4 col-xs-12 col-xl-5">
+                  <div class="col-md col-xs-12" style="min-width: 0">
                     <!-- Search : START -->
                     <work-order-search></work-order-search>
                     <!-- Search : END -->
@@ -155,11 +158,6 @@
                             >
                               <a class="btn btn-primary">Add Work Order</a>
                             </router-link>
-                            <!-- Filter : START -->
-                            <work-order-list-filter
-                              :allUsers="allUsers"
-                            ></work-order-list-filter>
-                            <!-- Filter : END -->
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
                                 href="#"

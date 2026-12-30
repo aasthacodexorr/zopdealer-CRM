@@ -13,7 +13,7 @@
             <div class="content-wrapper pt-0 pb-1 mt-0">
               <div class="card shadow-none mb-0">
                 <div class="row">
-                  <div class="d-none d-sm-none d-md-block col-md-3">
+                  <div class="d-none d-md-block col-md-6">
                     <ul class="ml-0 mt-1 list-group list-group-horizontal">
                       <li class="d-inline-block mr-1">
                         <div
@@ -133,15 +133,21 @@
                           </div>
                         </div>
                       </li>
+                      <li class="list-filters-item">
+                        <!-- On a report getSearch means: filters are on -->
+                        <list-filters
+                          page="inventory-report"
+                          :fields="filterFields"
+                          :filters="getFilters"
+                          :on="getSearch"
+                          @set="commitFilters"
+                          @apply="filterInventory"
+                          @remove="resetFilters"
+                        ></list-filters>
+                      </li>
                     </ul>
                   </div>
-                  <div
-                    class="col-md-5 col-xs-12"
-                    style="position: relative; top: -0.5em"
-                  >
-                    <div class="col-12"></div>
-                  </div>
-                  <div class="col-md-4 col-12">
+                  <div class="col-md-6 col-12">
                     <ul
                       class="ml-0 mt-1 list-group list-group-horizontal text-right"
                     >
@@ -158,20 +164,6 @@
                                 style="cursor: pointer"
                                 >{{ scheduleButtonLable }}</a
                               >
-                            </li>
-                            <li class="d-none d-sm-none d-md-inline-block">
-                              <span
-                                href="#"
-                                :class="
-                                  getSearch
-                                    ? 'bg-secondary bx-tada text-white'
-                                    : ''
-                                "
-                                class="list-space border bx bxs-filter-alt"
-                                data-toggle="modal"
-                                title="Filters"
-                                data-target="#filters"
-                              ></span>
                             </li>
                             <li class="d-none d-sm-none d-md-inline-block">
                               <span
@@ -299,168 +291,6 @@
               </div>
             </div>
           </div>
-          <div
-            class="modal fade text-left"
-            id="filters"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body pt-4">
-                  <div class="row">
-                    <!-- status : START -->
-                    <div class="col-md-5">
-                      <label>Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Status"
-                        v-model="statusFilter"
-                        clearable
-                        :options="getStatuses"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- status : END -->
-
-                    <!-- visibility : START -->
-                    <div class="col-md-5">
-                      <label>Visibility</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-visibility"
-                        placeholder="Visibility"
-                        v-model="visibilityFilter"
-                        clearable
-                        :reduce="(visibility) => visibility.value"
-                        :options="[
-                          { label: 'ON', value: '1' },
-                          { label: 'OFF', value: '0' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- visibility : END -->
-
-                    <!-- featured_listing : START -->
-                    <div class="col-md-5">
-                      <label>Featured</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-featured_listing"
-                        placeholder="Featured Listing"
-                        v-model="featuredFilter"
-                        clearable
-                        :reduce="(featured) => featured.value"
-                        :options="[
-                          { label: 'YES', value: '1' },
-                          { label: 'NO', value: '0' },
-                        ]"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- featured_listing : END -->
-
-                    <!-- vehicle_type : START -->
-                    <div class="col-md-5">
-                      <label>Vehicle Type</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-vehicle_type"
-                        placeholder="Vehicle Type"
-                        v-model="vehicleTypeFilter"
-                        clearable
-                        :options="['New', 'Used', 'Demo', 'As-is']"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- vehicle_type : END -->
-
-                    <!-- dates: START -->
-                    <div class="col-md-12">
-                      <label>Stock Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                          :clearable="false"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
-                        <date-picker
-                          style="border: 1px solid #eee"
-                          :format="'MM/DD/YYYY'"
-                          :value-type="'MM/DD/YYYY'"
-                          v-model="endStartFilter"
-                          :clearable="false"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- dates : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                        type="close"
-                        @click="filterInventory"
-                        class="btn btn-primary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="close"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Reset"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Filter Model : END -->
 
           <!-- TODO: End Here Change Bulk Grid -->
           <div class="pr-0 pl-0">
@@ -643,9 +473,7 @@
 import draggable from "vuedraggable";
 import InventoryReportItem from "./InventoryReportItem";
 import { mapGetters, mapActions } from "vuex";
-import vSelect from "vue-select";
-import DatePicker from "../Common/DatePickerAdapter.vue";
-import "vue-datepicker-next/index.css";
+import ListFilters from "../Common/ListFilters.vue";
 
 import Toast from "../../library/Toast";
 
@@ -655,8 +483,7 @@ export default {
   components: {
     InventoryReportItem,
     draggable,
-    "v-select": vSelect,
-    DatePicker,
+    ListFilters,
   },
   data() {
     return {
@@ -690,6 +517,16 @@ export default {
     },
   },
   computed: {
+    // Filters of the popup (Common/ListFilters.vue)
+    filterFields() {
+      return [
+        { key: "status", label: "Status", placeholder: "All statuses", options: this.getStatuses },
+        { key: "vehicle_type", label: "Vehicle Type", placeholder: "All types", options: ["New", "Used", "Demo", "As-is"] },
+        { key: "visibility", label: "Visibility", options: [{ value: "1", label: "ON" }, { value: "0", label: "OFF" }], buttons: true },
+        { key: "feature_listing", label: "Featured", options: [{ value: "1", label: "YES" }, { value: "0", label: "NO" }], buttons: true },
+        { key: "date", label: "Stock Date", type: "date" },
+      ];
+    },
     ...mapGetters("inventoryReportView", [
       "list",
       "getViewId",
@@ -737,54 +574,6 @@ export default {
       set(value) {
         this.commitEntitiesCount(value);
         this.pagination();
-      },
-    },
-    visibilityFilter: {
-      get() {
-        return this.getFilters.visibility;
-      },
-      set(value) {
-        this.commitFilters({ name: "visibility", value: value });
-      },
-    },
-    vehicleTypeFilter: {
-      get() {
-        return this.getFilters.vehicle_type;
-      },
-      set(value) {
-        this.commitFilters({ name: "vehicle_type", value: value });
-      },
-    },
-    featuredFilter: {
-      get() {
-        return this.getFilters.feature_listing;
-      },
-      set(value) {
-        this.commitFilters({ name: "feature_listing", value: value });
-      },
-    },
-    statusFilter: {
-      get() {
-        return this.getFilters.status;
-      },
-      set(value) {
-        this.commitFilters({ name: "status", value: value });
-      },
-    },
-    dateStartFilter: {
-      get() {
-        return this.getFilters.date_start;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_start", value: value });
-      },
-    },
-    endStartFilter: {
-      get() {
-        return this.getFilters.date_end;
-      },
-      set(value) {
-        this.commitFilters({ name: "date_end", value: value });
       },
     },
     scheduleButtonLable() {
