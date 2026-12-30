@@ -14,7 +14,6 @@
             <div class="card-content">
               <div class="card-body pb-1 mx-25">
                 <div class="dcr-head" v-if="updateView">
-                  <span class="dcr-head-icon"><i class="bx bx-briefcase-alt-2"></i></span>
                   <div>
                     <h4 class="card-title">{{ tabTitle }}</h4>
                     
@@ -23,7 +22,6 @@
                 <!-- Details Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <span class="dcr-ico dcr-ico--blue"><i class="bx bx-calendar-event"></i></span>
                     <div class="dcr-ht">
                       <h5 class="card-title">Details</h5>
                       <p class="dcr-hint">Date, type and status of the deal.</p>
@@ -141,7 +139,6 @@
                 <!-- Customer Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <span class="dcr-ico dcr-ico--purple"><i class="bx bx-user"></i></span>
                     <div class="dcr-ht">
                       <h5 class="card-title">Customers</h5>
                       <p class="dcr-hint">Who is buying: primary and secondary customer.</p>
@@ -355,7 +352,6 @@
                 <!-- Inventory Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <span class="dcr-ico dcr-ico--teal"><i class="bx bx-car"></i></span>
                     <div class="dcr-ht">
                       <h5 class="card-title">Inventory</h5>
                       <p class="dcr-hint">Pick the vehicle for this deal.</p>
@@ -488,7 +484,6 @@
                   "
                 >
                   <div class="card-header border-line-bottom-title">
-                    <span class="dcr-ico dcr-ico--rose"><i class="bx bx-file"></i></span>
                     <div class="dcr-ht">
                       <h5 class="card-title">Disclosures</h5>
                       <p class="dcr-hint">Printed on the deal paperwork.</p>
@@ -568,7 +563,6 @@
                 <!-- Delivery Section : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <span class="dcr-ico dcr-ico--amber"><i class="bx bx-package"></i></span>
                     <div class="dcr-ht">
                       <h5 class="card-title">Delivery</h5>
                       <p class="dcr-hint">When and how the vehicle is delivered.</p>
@@ -1705,7 +1699,6 @@ export default {
   .row.match-height .card-body { padding-top: 0 !important; }
   .row.match-height > [class*="col-"] > .card { margin-bottom: 0; }
   .dcr-head { display: flex; align-items: center; gap: 12px; padding: 0 0 14px; }
-  .dcr-head-icon { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #eef4ff; color: #5a8dee; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
   .dcr-head .card-title { margin: 0; padding: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: #1f2937; }
   .dcr-sub { margin: 2px 0 0; font-size: 14.13px; color: #8a94a6; }
 
@@ -1713,10 +1706,6 @@ export default {
   .m-width-s { margin: 0 0 14px; border: 1px solid var(--dc-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); padding: 0 0 8px;
     > .card-header { display: flex; align-items: center; gap: 10px; background: #fff; border: 0; border-bottom: 1px solid var(--dc-border) !important; border-radius: 14px 14px 0 0; padding: 10px 18px; margin: 0 0 14px; }
     > .row { padding: 0 18px; } }
-  .dcr-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
-    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; } }
-  .dcr-ico--rose { background: #ffe9ec; color: #c0364c; }
   .dcr-ht { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .m-width-s > .card-header .card-title { font-size: 15.64px; font-weight: 600; white-space: nowrap; }
   .dcr-hint { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -22,7 +22,6 @@
           <!-- Modal Header : START -->
           <div class="ap-header">
             <div class="ap-heading">
-              <span class="ap-header-icon"><i class="bx bx-credit-card"></i></span>
               <div>
                 <h5 class="ap-title" id="paymentHeader">Payment</h5>
                 <p class="ap-subtitle">
@@ -810,18 +809,6 @@ select {
   .ap-heading {
     display: flex;
     gap: 0.85rem;
-  }
-  .ap-header-icon {
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: #e3f6e8;
-    color: #1e8a43;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.35rem;
   }
   .ap-title {
     margin: 0;

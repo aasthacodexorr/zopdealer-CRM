@@ -10,7 +10,6 @@
       <form class="form form-horizontal webapp-form">
         <div class="m-width-s eq-card eq-toggle-card">
           <div class="eq-toggle-row">
-            <span class="eq-icon"><i class="bx bx-calculator"></i></span>
             <label class="eq-toggle-label">Override Default Finance Terms</label>
             <div class="custom-control custom-switch">
               <input
@@ -391,18 +390,6 @@ export default {
     align-items: center;
     gap: 12px;
     .custom-switch { margin-left: auto; min-height: 30px; display: flex; align-items: center; }
-  }
-  .eq-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: #eff6ff;
-    color: #2563eb;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19.18px;
-    flex-shrink: 0;
   }
   .eq-toggle-label {
     margin: 0;

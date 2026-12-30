@@ -41,7 +41,6 @@
             <!-- 1. Test Drive Information -->
             <div class="vd-card">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--blue"><i class="bx bx-car"></i></span>
                 <h5>Test Drive Information</h5>
                 <p>Time, odometer and sales rep</p>
               </div>
@@ -84,7 +83,6 @@
             <!-- 2. Customer Information -->
             <div class="vd-card" v-if="printData.customer">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--purple"><i class="bx bx-user"></i></span>
                 <h5>Customer Information</h5>
                 <p>Contact details and driver license</p>
               </div>
@@ -137,7 +135,6 @@
             <!-- 3. Photos -->
             <div class="vd-card" v-if="printData.photos && printData.photos.length > 0">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--teal"><i class="bx bx-image"></i></span>
                 <h5>Photos</h5>
               </div>
               <div class="tdd-photos">
@@ -155,7 +152,6 @@
             <!-- 4. Documents -->
             <div class="vd-card" v-if="printData.documents && printData.documents.length > 0">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--amber"><i class="bx bx-file"></i></span>
                 <h5>Documents</h5>
               </div>
               <div class="tdd-photos tdd-photos--wide">
@@ -173,7 +169,6 @@
             <!-- 5. Notes -->
             <div class="vd-card" v-if="printData.test_drive.notes">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--gray"><i class="bx bx-note"></i></span>
                 <h5>Notes</h5>
               </div>
               <div class="tdd-notes">{{ printData.test_drive.notes }}</div>
@@ -182,7 +177,6 @@
             <!-- 6. GPS Tracking Summary -->
             <div class="vd-card" v-if="printData.gps_points && printData.gps_points.length > 0">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--teal"><i class="bx bx-map"></i></span>
                 <h5>GPS Tracking Summary</h5>
               </div>
               <div class="row vd-body">
@@ -204,7 +198,6 @@
             <!-- 7. Audit Trail -->
             <div class="vd-card" v-if="printData.events && printData.events.length > 0">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--gray"><i class="bx bx-history"></i></span>
                 <h5>Audit Trail</h5>
                 <p>What happened on this test drive</p>
               </div>

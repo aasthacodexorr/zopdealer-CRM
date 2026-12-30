@@ -13,7 +13,7 @@
         <!-- ===== Left card: Vehicle Information (label left of the input) ===== -->
         <div class="zd-vi-box zd-vi-left">
           <div class="card-header border-line-bottom-title">
-            <h4 class="card-title"><i class="bx bx-car zd-vi-title-icon"></i>Vehicle Details</h4>
+            <h4 class="card-title">Vehicle Details</h4>
           </div>
           <form
             class="form webapp-form zd-vi zd-vi-body"
@@ -601,7 +601,7 @@
         <!-- ===== Right card: Pricing & Financing ===== -->
         <div class="zd-vi-box zd-vi-right zd-pf">
           <div class="card-header border-line-bottom-title zd-pf-head" @click="pricingOpen = !pricingOpen">
-            <h4 class="card-title"><i class="bx bx-layer zd-vi-title-icon"></i>Pricing &amp; Financing</h4>
+            <h4 class="card-title">Pricing &amp; Financing</h4>
             <i class="bx zd-pf-chev" :class="pricingOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
           </div>
           <form
@@ -650,7 +650,7 @@
               <!-- Price history: PREVIEW data (no history in the backend yet) -->
               <div v-if="showPriceHistory" class="zd-pf-history">
                 <div class="zd-pf-history-head">
-                  <span class="zd-pf-history-title"><i class="bx bx-trending-up"></i>Price History</span>
+                  <span class="zd-pf-history-title">Price History</span>
                   <span class="zd-pf-history-total">Total Change: <b>-$3,000 (-18.8%)</b></span>
                   <button type="button" class="zd-pf-x" @click="showPriceHistory = false">
                     <i class="bx bx-x"></i>
@@ -2551,12 +2551,6 @@ export default {
   &:hover {
     background: #dbe8ff;
   }
-}
-#general-block-list.tab-pane .zd-vi-title-icon {
-  margin-right: 8px;
-  font-size: 1.35em;
-  color: #2563eb;
-  vertical-align: -3px;
 }
 
 #general-block-list.tab-pane .zd-vi-box {

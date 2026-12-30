@@ -3265,23 +3265,6 @@ export default {
     &:hover { background: #f8fafc; }
     &.is-active { border-color: #93c5fd; }
   }
-  /* Link to a sister page, e.g. Test Drives -> Test Drive Customers */
-  .lr-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 14px;
-    border: 1px solid #bfdbfe;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #2563eb;
-    font-size: 13.635px;
-    font-weight: 600;
-    white-space: nowrap;
-    i { font-size: 17.17px; }
-    &:hover { background: #eff6ff; color: #1d4ed8; text-decoration: none; }
-  }
   .lr-filter-count {
     display: inline-flex;
     align-items: center;

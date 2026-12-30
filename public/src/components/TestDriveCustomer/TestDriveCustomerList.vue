@@ -37,7 +37,7 @@
               >
                 <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
               </button>
-              <router-link :to="{ name: 'test-drive-list' }" class="lr-nav-btn" title="Back To Test Drives" exact>
+              <router-link :to="{ name: 'test-drive-list' }" class="btn btn-primary lr-primary-btn" title="Back To Test Drives" exact>
                 <i class="bx bx-car"></i> Test Drives
               </router-link>
             </div>

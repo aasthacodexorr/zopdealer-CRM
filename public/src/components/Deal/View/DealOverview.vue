@@ -126,7 +126,7 @@
         <div class="zd-col zd-col--left">
           <div class="zd-card">
             <div class="zd-card-head">
-              <h4><i class="bx bx-user"></i>Customer Information</h4>
+              <h4>Customer Information</h4>
               <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
             </div>
             <div class="zd-card-body">
@@ -152,7 +152,7 @@
 
           <div class="zd-card">
             <div class="zd-card-head">
-              <h4><i class="bx bx-group"></i>Co-Applicant Information</h4>
+              <h4>Co-Applicant Information</h4>
               <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
             </div>
             <div class="zd-card-body">
@@ -183,7 +183,7 @@
 
           <div class="zd-card">
             <div class="zd-card-head">
-              <h4><i class="bx bx-file"></i>Disclosures</h4>
+              <h4>Disclosures</h4>
             </div>
             <div class="zd-card-body">
               <div class="zd-disc" :class="{ 'is-open': discOpen }" @click="discOpen = !discOpen">
@@ -198,14 +198,14 @@
         <div class="zd-col zd-col--mid">
           <!-- template bar (same logic as the Worksheet) -->
         <div class="zd-card zd-tpl" v-if="templates.length || canTpl">
-          <span class="zd-tpl-l"><i class="bx bx-layout"></i> Select Template</span>
+          <span class="zd-tpl-l">Select Template</span>
           <zd-select class="zd-tpl-sel" placeholder="-- Select Deal Template --" v-model="tpl" :options="templates" :disabled="locked"></zd-select>
           <button type="button" class="zd-tpl-apply" v-show="tpl !== ''" :disabled="tplBusy || locked" @click="applyTemplate">{{ tplBusy ? "Applying..." : "Apply" }}</button>
           <router-link v-if="canTpl" :to="{ name: 'deal-templates', query: { from: id } }" class="zd-tpl-new"><i class="bx bx-plus"></i> Create New Template</router-link>
         </div>
           <div class="zd-card">
             <div class="zd-card-head">
-              <h4><i class="bx bx-calculator"></i>Worksheet / Deal Structure</h4>
+              <h4>Worksheet / Deal Structure</h4>
               <div class="zd-head-right">
                 <span class="zd-seg">
                   <span :class="{ on: showFinance }" @click="wsView = 'finance'">Finance</span>
@@ -271,7 +271,7 @@
         <div class="zd-col zd-col--right">
           <div class="zd-card">
             <div class="zd-card-head">
-              <h4><i class="bx bx-calculator"></i>Deal Summary</h4>
+              <h4>Deal Summary</h4>
             </div>
             <div class="zd-card-body zd-sum">
               <div class="zd-srow" v-for="r in summaryRows" :key="r.label" :class="{ 'is-total': r.total }">
@@ -295,7 +295,6 @@
       <!-- ============ Row 3 : fees / accessories / warranties / guarantees / insurances ============ -->
       <div class="zd-card zd-sec" :id="'zd-sec-' + sec.key" v-for="sec in sections" :key="sec.key">
         <div class="zd-sec-head" @click="toggle(sec.key)">
-          <span class="zd-sec-ico"><i class="bx" :class="sec.icon"></i></span>
           <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
           <a class="zd-add" @click.stop.prevent="addItem(sec)"><i class="bx bx-plus"></i> {{ sec.add }}</a>
           <i class="bx zd-chev" :class="open[sec.key] ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
@@ -1064,7 +1063,7 @@ body.zd-ti-open { overflow: hidden; }
 #deal-general-panel.zd-do .zd-col--mid > .zd-card.zd-tpl { flex: 0 0 auto; }
 #deal-general-panel.zd-do .zd-tpl {
   display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-  .zd-tpl-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #0f172a; white-space: nowrap; i { font-size: 20px; color: #2563eb; } }
+  .zd-tpl-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #0f172a; white-space: nowrap; }
   .zd-tpl-sel { flex: 1 1 auto; min-width: 160px; }
   .zd-tpl-apply { height: 38px; padding: 0 22px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } }
   .zd-tpl-new { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 16px; border-radius: 8px; white-space: nowrap; flex: 0 0 auto; background: #eaf1ff; color: #1d4ed8; font-weight: 600; text-decoration: none; &:hover { background: #dbe8ff; } }
@@ -1329,7 +1328,6 @@ body.zd-ti-open { overflow: hidden; }
     background: #eef3fb; border-radius: 12px; margin: 8px 10px 0;
     h4 { margin: 0; flex: 1 1 auto; font-size: 16.15px; font-weight: 700; small { color: var(--zd-muted); font-weight: 500; font-size: 14.13px; } }
   }
-  .zd-sec-ico { color: #1e3a8a; font-size: 22px; display: inline-flex; }
   .zd-add {
     display: inline-flex; align-items: center; gap: 4px; padding: 5px 14px; border-radius: 999px; border: 1px solid #2563eb; background: #fff;
     color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none; white-space: nowrap;

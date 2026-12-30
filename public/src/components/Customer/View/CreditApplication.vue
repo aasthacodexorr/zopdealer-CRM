@@ -15,7 +15,7 @@
                 <h4 class="card-title col-12">Business Credit Application</h4>
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--blue"><i class="bx bx-buildings"></i></span><span>Business</span></h5>
+                    <h5 class="card-title"><span>Business</span></h5>
                   </div>
                   <div class="row">
                     <div class="col-xs-12 col-md-4">
@@ -162,7 +162,7 @@
                 <!-- Accountant : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--purple"><i class="bx bx-calculator"></i></span><span>Accountant</span></h5>
+                    <h5 class="card-title"><span>Accountant</span></h5>
                   </div>
                   <div class="row">
                     <!-- accountant_firm : START -->
@@ -315,7 +315,7 @@
                 <!-- Ownership details : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--teal"><i class="bx bx-id-card"></i></span><span>Ownership</span></h5>
+                    <h5 class="card-title"><span>Ownership</span></h5>
                   </div>
                   <div class="row">
                     <!-- principal_owner : START -->
@@ -559,7 +559,7 @@
                 <!-- Banking details: START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--amber"><i class="bx bx-wallet"></i></span><span>Banking</span></h5>
+                    <h5 class="card-title"><span>Banking</span></h5>
                   </div>
                   <div class="row">
                     <!-- bank_name : START -->
@@ -1058,7 +1058,7 @@
                 <!-- Personal Details : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--purple"><i class="bx bx-user"></i></span><span>Personal Details</span></h5>
+                    <h5 class="card-title"><span>Personal Details</span></h5>
                   </div>
                   <div class="row">
                     <!-- salutation : START -->
@@ -1151,7 +1151,7 @@
                 <!-- Home / Mortgage : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--blue"><i class="bx bx-home"></i></span><span>Home/Mortgage Details</span></h5>
+                    <h5 class="card-title"><span>Home/Mortgage Details</span></h5>
                   </div>
                   <div class="row">
                     <!-- Residence Ownership : START -->
@@ -1425,7 +1425,7 @@
                 <!-- Previous Address : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--amber"><i class="bx bx-map"></i></span><span>Previous Address (If less than 2 years at Current Residence)</span></h5>
+                    <h5 class="card-title"><span>Previous Address (If less than 2 years at Current Residence)</span></h5>
                   </div>
                   <div class="row">
                     <div class="col-xs-12 col-md-12">
@@ -1710,7 +1710,7 @@
                 <!-- Primary Employment & Income : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--teal"><i class="bx bx-briefcase"></i></span><span>Employment & Income</span></h5>
+                    <h5 class="card-title"><span>Employment & Income</span></h5>
                   </div>
                   <div class="row">
                     <!-- employment_type : START -->
@@ -2323,7 +2323,7 @@
                 <!-- Secondary Employment & Income : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--gray"><i class="bx bx-history"></i></span><span>Previous Employment & Income</span></h5>
+                    <h5 class="card-title"><span>Previous Employment & Income</span></h5>
                   </div>
                   <div class="row">
                     <!-- previous_employment_type : START -->
@@ -2977,7 +2977,7 @@
                 <!-- Other Source : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--green"><i class="bx bx-dollar-circle"></i></span><span>Other Income Source</span></h5>
+                    <h5 class="card-title"><span>Other Income Source</span></h5>
                   </div>
                   <div class="row">
                     <!-- other_income_source : START -->
@@ -3167,7 +3167,7 @@
                 <!-- Other details : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--gray"><i class="bx bx-info-circle"></i></span><span>Other Details</span></h5>
+                    <h5 class="card-title"><span>Other Details</span></h5>
                   </div>
                   <div class="row">
                     <div class="col-xs-12 col-md-3">
@@ -3950,10 +3950,6 @@ export default {
     display: flex; align-items: center; padding: 10px 18px; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--ca-border); border-radius: 14px 14px 0 0;
     .card-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; text-transform: none; letter-spacing: 0; }
   }
-  .ca-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
-    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
-    &--green { background: #e0f6e7; color: #1e8a43; } &--gray { background: #eef1f5; color: #475569; } }
   hr { border-top: 1px solid var(--ca-border); margin: 4px 0 12px; }
   /* the template forces a line break after almost every field; drop them so fields flow 3 per row */
   .m-width-s > .row > .w-100 { display: none; }

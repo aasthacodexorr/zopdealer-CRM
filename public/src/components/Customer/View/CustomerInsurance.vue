@@ -17,7 +17,7 @@
                 <!-- insurance_company_name : START -->
                 <div class="m-width-s">
                   <div class="card-header border-line-bottom-title">
-                    <h5 class="card-title"><span class="ca-ico ca-ico--blue"><i class="bx bx-shield"></i></span><span>Policy Details</span></h5>
+                    <h5 class="card-title"><span>Policy Details</span></h5>
                   </div>
                   <div class="row">
                     <h5 class="col-12 ca-note">
@@ -436,10 +436,6 @@ export default {
     display: flex; align-items: center; padding: 10px 18px; margin: 0; background: transparent; border: 0; border-bottom: 1px solid var(--ca-border); border-radius: 14px 14px 0 0;
     .card-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; text-transform: none; letter-spacing: 0; }
   }
-  .ca-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
-    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
-    &--green { background: #e0f6e7; color: #1e8a43; } &--gray { background: #eef1f5; color: #475569; } }
   hr { border-top: 1px solid var(--ca-border); margin: 4px 0 12px; }
   /* the template forces a line break after almost every field; drop them so fields flow 3 per row */
   .m-width-s > .row > .w-100 { display: none; }

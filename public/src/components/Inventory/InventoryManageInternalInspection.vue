@@ -35,9 +35,6 @@
           :key="`checkpoint_section_${sIndex}`"
         >
           <div class="dc-card-head" v-if="section.title">
-            <span class="dc-card-icon" :class="`dc-card-icon--${sIndex % 4}`">
-              <i class="bx bx-list-check"></i>
-            </span>
             <h5 class="dc-card-title">{{ pretty(section.title) }}</h5>
           </div>
 

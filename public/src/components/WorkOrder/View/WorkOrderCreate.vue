@@ -324,7 +324,6 @@
                     <div class="col-md-6 col-xs-12 text-left" v-else>
                       <div class="card-body">
                         <h4 class="card-title text-left">
-                          <i class="bx bxs-car mr-1"></i>
                           {{ inventory.year }} {{ inventory.make }}
                           {{ inventory.model }} #{{ inventory.stock_no }}
                         </h4>

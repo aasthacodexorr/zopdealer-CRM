@@ -15,10 +15,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i
-                  class="bx bxs-dollar-circle bx-sm"
-                  style="padding-right: 1em"
-                ></i>
                 <span style="display: inline-block; vertical-align: top"
                   >Fees</span
                 >
@@ -161,7 +157,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i class="bx bxs-widget bx-sm" style="padding-right: 1em;"></i>
                 <span style="display:inline-block;vertical-align:top;"
                   >Accessories</span
                 >
@@ -314,10 +309,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i
-                  class="bx bxs-shield-alt-2 bx-sm"
-                  style="padding-right: 1em;"
-                ></i>
                 <span style="display:inline-block;vertical-align:top;"
                   >Warranties</span
                 >
@@ -467,10 +458,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i
-                  class="bx bxs-check-shield bx-sm"
-                  style="padding-right: 1em;"
-                ></i>
                 <span style="display:inline-block;vertical-align:top;"
                   >Guarantees</span
                 >
@@ -623,10 +610,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i
-                  class="bx bxs-first-aid bx-sm"
-                  style="padding-right: 1em;"
-                ></i>
                 <span style="display:inline-block;vertical-align:top;"
                   >Insurances</span
                 >
@@ -779,10 +762,6 @@
           <div class="card-content">
             <div class="card-body pb-1 mx-25 row">
               <h4 class="card-title col-8">
-                <i
-                  class="bx bxs-credit-card-alt bx-sm"
-                  style="padding-right: 1em;"
-                ></i>
                 <span style="display:inline-block;vertical-align:top;"
                   >Payments</span
                 >

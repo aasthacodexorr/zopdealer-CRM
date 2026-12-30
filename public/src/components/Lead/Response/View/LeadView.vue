@@ -12,7 +12,7 @@
           <!-- Lead Details -->
           <div class="lv-card">
             <div class="lv-card-header">
-              <h4 class="lv-card-title"><i class="bx bx-user"></i>Lead Details</h4>
+              <h4 class="lv-card-title">Lead Details</h4>
               <router-link
                 class="lv-edit-btn"
                 :to="{ name: 'lead-response-update', params: { id: id } }"
@@ -189,7 +189,7 @@
             <!-- Trade In (preview) -->
             <div class="lv-card lv-trade">
               <div class="lv-card-header">
-                <h4 class="lv-card-title"><i class="bx bx-transfer"></i>Trade In</h4>
+                <h4 class="lv-card-title">Trade In</h4>
                 <span class="lv-soft-btn">Add Trade</span>
               </div>
               <div class="lv-trade-empty">
@@ -201,7 +201,7 @@
             <!-- Vehicle of Interest -->
             <div class="lv-card lv-vehicle">
               <div class="lv-card-header">
-                <h4 class="lv-card-title"><i class="bx bx-car"></i>Vehicle of Interest</h4>
+                <h4 class="lv-card-title">Vehicle of Interest</h4>
                 <router-link
                   class="lv-soft-btn"
                   :to="{ name: 'lead-response-update', params: { id: id } }"
@@ -250,7 +250,7 @@
           <!-- Lead Activity & Actions: latest activities, test drive and note of this lead -->
           <div class="lv-card lv-activity">
             <div class="lv-card-header lv-card-header--wrap">
-              <h4 class="lv-card-title"><i class="bx bx-bolt-circle"></i>Lead Activity &amp; Actions</h4>
+              <h4 class="lv-card-title">Lead Activity &amp; Actions</h4>
               <div class="lv-act-btns">
                 <button type="button" class="lv-soft-btn" @click="goTab('generic-view-activities-nav')"><i class="bx bx-plus-circle"></i>Add Activity</button>
                 <button type="button" class="lv-soft-btn" @click="goTab('lead-view-notes-nav')"><i class="bx bx-note"></i>Add Note</button>

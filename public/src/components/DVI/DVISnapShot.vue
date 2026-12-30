@@ -13,7 +13,6 @@
 
     <div class="zd-ls-header">
       <div class="zd-ls-header-left">
-        <span class="zd-ls-header-icon"><i class="bx bx-list-check"></i></span>
         <span class="zd-ls-header-title">DVI Information</span>
       </div>
       <button type="button" class="zd-ls-close" title="Close" @click="isOpen = false">
@@ -69,7 +68,7 @@
         <!-- Inspection (a row shows only when it has data) -->
         <div class="zd-ls-card" v-if="getAssigneeName(form.assignee) || form.odometer">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-clipboard"></i><span>Inspection</span></span>
+            <span class="zd-ls-head-title"><span>Inspection</span></span>
           </div>
           <div class="zd-ls-rows">
             <div class="zd-ls-row" v-if="getAssigneeName(form.assignee)">
@@ -86,7 +85,7 @@
         <!-- Inventory -->
         <div class="zd-ls-card" v-if="form.stock_no && form.stock_no != ''">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-car"></i><span>Inventory Information</span></span>
+            <span class="zd-ls-head-title"><span>Inventory Information</span></span>
           </div>
           <div class="zd-ls-rows">
             <div class="zd-ls-row" v-if="$helpers.hasValue(form.inventory.year)">
@@ -127,7 +126,7 @@
         <!-- Issues -->
         <div class="zd-ls-card" v-if="parseInt(form.issues_count, 10) > 0 || getFailedItems.length > 0">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-error-circle"></i><span>Issues</span></span>
+            <span class="zd-ls-head-title"><span>Issues</span></span>
             <span class="zd-ls-count zd-ls-count--red">{{ form.issues_count }}</span>
           </div>
           <div class="zd-ls-notes" v-if="getFailedItems.length > 0">
@@ -353,17 +352,6 @@ export default {
   gap: 8px;
 }
 
-.zd-ls-header-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #eff6ff;
-  color: #2563eb;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16.16px;
-}
 
 .zd-ls-header-title {
   font-size: 14.14px;

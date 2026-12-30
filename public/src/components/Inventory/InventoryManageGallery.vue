@@ -19,7 +19,7 @@
       <div class="mg-head">
         <div class="mg-head-text">
           <h4 class="mg-title">
-            <i class="bx bx-images"></i> Photos
+            Photos
             <span class="mg-count" v-if="imagesCount > 0">{{ imagesCount }}</span>
           </h4>
           <p class="mg-sub" v-if="imagesCount > 0">Click a photo to select it · drag to change the order · the first photo is the cover.</p>
@@ -102,7 +102,6 @@
         <span class="mg-empty-ico"><i class="bx bx-image-add"></i></span>
         <p class="mg-empty-title">No photos yet</p>
         <p class="mg-empty-sub">Drag photos here, or click to choose them from your computer.</p>
-        <span class="mg-btn mg-btn-primary"><i class="bx bxs-cloud-upload"></i><span>Upload Photos</span></span>
       </div>
 
       <!-- photos gallery -->
@@ -635,7 +634,7 @@ export default {
   }
   .mg-empty-ico { width: 64px; height: 64px; border-radius: 18px; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 6px; }
   .mg-empty-title { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; }
-  .mg-empty-sub { margin: 0 0 12px; font-size: 14px; color: #64748b; }
+  .mg-empty-sub { margin: 0; font-size: 14px; color: #64748b; }
 
   .mg-grid {
     display: grid;

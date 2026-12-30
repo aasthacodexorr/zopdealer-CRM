@@ -17,7 +17,6 @@
               <!-- Popular Features: list and icons come from Settings (vehicle_default_popular_tags) -->
               <div v-if="popular.length" class="ft-popular">
                 <div class="ft-bar">
-                  <i class="bx bx-diamond"></i>
                   <h5>Popular Features</h5>
                   <span class="ft-badge">Next Gen Platform</span>
                   <span class="ft-hint">
@@ -51,7 +50,6 @@
                   :aria-expanded="open[section.id] ? 'true' : 'false'"
                   @click="open[section.id] = !open[section.id]"
                 >
-                  <i class="bx bx-chalkboard"></i>
                   <h5>{{ section.title }}</h5>
                   <span v-if="section.selected" class="ft-count">{{ section.selected }} selected</span>
                   <i class="bx bx-chevron-down ft-arrow"></i>
@@ -85,7 +83,6 @@
               <!-- Custom Features -->
               <div class="ft-custom">
                 <div class="ft-bar">
-                  <i class="bx bx-list-plus"></i>
                   <h5>Custom Features</h5>
                   <button type="button" class="btn btn-primary ft-add" @click="addCustom">
                     <i class="bx bx-plus"></i>Add New Custom Feature

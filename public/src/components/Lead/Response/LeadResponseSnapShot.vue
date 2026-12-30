@@ -17,7 +17,6 @@
     <!-- Sticky Drawer Header -->
     <div class="zd-ls-header">
       <div class="zd-ls-header-left">
-        <span class="zd-ls-header-icon"><i class="bx bx-id-card"></i></span>
         <span class="zd-ls-header-title">Lead Information</span>
       </div>
       <button
@@ -58,7 +57,6 @@
         <div class="zd-ls-card">
           <div class="zd-ls-card-head">
             <span class="zd-ls-head-title">
-              <i class="bx bx-user"></i>
               <span>Personal Information</span>
             </span>
           </div>
@@ -72,7 +70,6 @@
         <div class="zd-ls-card">
           <div class="zd-ls-card-head">
             <span class="zd-ls-head-title">
-              <i class="bx bx-note"></i>
               <span>Additional Notes</span>
             </span>
           </div>
@@ -124,7 +121,6 @@
       <div class="zd-ls-card" v-if="hasPersonalInfo">
         <div class="zd-ls-card-head">
           <span class="zd-ls-head-title">
-            <i class="bx bx-user"></i>
             <span>Personal Information</span>
           </span>
         </div>
@@ -195,7 +191,6 @@
       <div class="zd-ls-card" v-show="all_notes.length > 0">
         <div class="zd-ls-card-head">
           <span class="zd-ls-head-title">
-            <i class="bx bx-note"></i>
             <span>Additional Notes</span>
           </span>
           <span class="zd-ls-count">{{ all_notes.length }}</span>
@@ -239,7 +234,6 @@
       <div class="zd-ls-card" v-show="website.stock_no !== ''">
         <div class="zd-ls-card-head">
           <span class="zd-ls-head-title">
-            <i class="bx bx-car"></i>
             <span>Inventory Details</span>
           </span>
         </div>
@@ -562,17 +556,6 @@ export default {
   gap: 8px;
 }
 
-.zd-ls-header-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #eff6ff;
-  color: #2563eb;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16.16px;
-}
 
 .zd-ls-header-title {
   font-size: 14.14px;

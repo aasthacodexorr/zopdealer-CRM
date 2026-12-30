@@ -26,7 +26,7 @@
               <router-link
                 v-if="isAuthorized"
                 :to="{ name: 'test-drive-customer-list' }"
-                class="lr-nav-btn"
+                class="btn btn-primary lr-primary-btn"
                 title="Test Drive Customers"
                 exact
               >

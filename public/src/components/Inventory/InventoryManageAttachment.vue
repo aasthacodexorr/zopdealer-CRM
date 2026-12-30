@@ -11,9 +11,6 @@
         <!-- ===== Left: attachments list ===== -->
         <div class="at-card at-main">
           <div class="at-head">
-            <span class="at-head-icon">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-            </span>
             <div>
               <h4 class="at-title">Attachments</h4>
               <p class="at-sub">Manage vehicle documents, reports and other files.</p>
@@ -507,7 +504,6 @@ export default {
   .at-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
 
   .at-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #eef2f6; }
-  .at-head-icon { color: #2563eb; display: inline-flex; width: 34px; justify-content: center; }
   .at-title { margin: 0; font-size: 19px; font-weight: 700; color: #0f172a; }
   .at-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
 

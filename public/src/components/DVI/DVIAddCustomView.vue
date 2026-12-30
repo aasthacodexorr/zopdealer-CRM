@@ -24,7 +24,6 @@
           <form class="webapp-form">
             <div class="vd-card">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--blue"><i class="bx bx-rename"></i></span>
                 <h5>Name <span class="vd-req">*</span></h5>
               </div>
               <div class="row vd-body">
@@ -63,7 +62,6 @@
             </div>
             <div class="vd-card">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--amber"><i class="bx bx-filter-alt"></i></span>
                 <h5>Define the Criteria (if any)</h5>
               </div>
               <div class="card-content">
@@ -223,7 +221,6 @@
             </div>
             <div class="vd-card">
               <div class="vd-head">
-                <span class="vd-ico vd-ico--purple"><i class="bx bx-columns"></i></span>
                 <h5>Choose Columns</h5>
               </div>
               <div class="card-content">

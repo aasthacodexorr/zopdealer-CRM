@@ -18,7 +18,6 @@
           <form class="form form-vertical" @submit.prevent>
           <div class="vd-card">
             <div class="vd-head">
-              <span class="vd-ico vd-ico--blue"><i class="bx bx-buildings"></i></span>
               <h5>Vendor</h5>
               <p>Company and contact person</p>
             </div>
@@ -69,7 +68,6 @@
           </div>
           <div class="vd-card">
             <div class="vd-head">
-              <span class="vd-ico vd-ico--purple"><i class="bx bx-id-card"></i></span>
               <h5>Registration</h5>
               <p>Tax and dealer registration numbers</p>
             </div>
@@ -134,7 +132,6 @@
           </div>
           <div class="vd-card">
             <div class="vd-head">
-              <span class="vd-ico vd-ico--amber"><i class="bx bx-map"></i></span>
               <h5>Address</h5>
               <p>Where the vendor is located</p>
             </div>
@@ -231,7 +228,6 @@
           </div>
           <div class="vd-card">
             <div class="vd-head">
-              <span class="vd-ico vd-ico--teal"><i class="bx bx-phone-call"></i></span>
               <h5>Contact Details</h5>
               <p>How to reach the vendor</p>
             </div>
@@ -296,7 +292,6 @@
           </div>
           <div class="vd-card">
             <div class="vd-head">
-              <span class="vd-ico vd-ico--gray"><i class="bx bx-note"></i></span>
               <h5>Additional Information</h5>
               <p>Notes about this vendor</p>
             </div>
@@ -557,10 +552,6 @@ export default {
   .vd-head { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--vd-border);
     h5 { margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; white-space: nowrap; }
     p { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-  .vd-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
-    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
-    &--gray { background: #eef1f5; color: #475569; } }
   .vd-body { margin: 0 10px; padding-top: 14px; > [class*="col-"] { padding: 0 8px; } }
 
   .vd-label { display: block; font-size: 14.12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #4b5563; margin: 0 0 5px; }

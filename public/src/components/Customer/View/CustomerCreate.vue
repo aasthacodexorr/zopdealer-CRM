@@ -17,7 +17,7 @@
                     <div class="row">
                       <div class="col-md-12 col-12">
                         <div class="m-width-s cu-card">
-                          <div class="cu-head"><span class="cu-ico cu-ico--blue"><i class="bx bx-user-circle"></i></span><h5>Customer Type</h5><p>Individual or company, and who looks after this customer.</p></div>
+                          <div class="cu-head"><h5>Customer Type</h5><p>Individual or company, and who looks after this customer.</p></div>
                           <div class="row">
                             <div
                               class="col-xs-12 col-md-12 alert alert-danger"
@@ -72,7 +72,7 @@
                         v-show="parseInt(form.customer_type) == 0"
                       >
                         <div class="m-width-s cu-card">
-                          <div class="cu-head"><span class="cu-ico cu-ico--purple"><i class="bx bx-user"></i></span><h5>Personal Details</h5><p>Name, date of birth and ID.</p></div>
+                          <div class="cu-head"><h5>Personal Details</h5><p>Name, date of birth and ID.</p></div>
                           <div class="row">
                             <div class="col-md-4 col-xs-12 form-group">
                               <label class="cu-label">First Name <span class="cu-req">*</span></label>
@@ -227,7 +227,7 @@
                         v-show="parseInt(form.customer_type) == 1"
                       >
                         <div class="m-width-s cu-card">
-                          <div class="cu-head"><span class="cu-ico cu-ico--teal"><i class="bx bx-buildings"></i></span><h5>Company Details</h5><p>Company name, registration and contact person.</p></div>
+                          <div class="cu-head"><h5>Company Details</h5><p>Company name, registration and contact person.</p></div>
                           <div class="row">
                             <div class="col-md-4 col-xs-12 form-group">
                               <label class="cu-label">Company Name</label>
@@ -393,7 +393,7 @@
                       <!-- Common Section : START -->
                       <div class="col-md-12 col-12">
                         <div class="m-width-s cu-card">
-                          <div class="cu-head"><span class="cu-ico cu-ico--amber"><i class="bx bx-map"></i></span><h5>Address & Contact</h5><p>Where the customer lives and how to reach them.</p></div>
+                          <div class="cu-head"><h5>Address & Contact</h5><p>Where the customer lives and how to reach them.</p></div>
                           <div class="row">
                             <div class="col-md-12 col-xs-12 form-group">
                               <label class="cu-label">Search address</label>
@@ -585,7 +585,7 @@
                       <!-- Additional Information : START -->
                       <div class="col-md-12 col-12">
                         <div class="m-width-s cu-card">
-                          <div class="cu-head"><span class="cu-ico cu-ico--green"><i class="bx bx-note"></i></span><h5>Additional Information</h5><p>Anything else worth remembering.</p></div>
+                          <div class="cu-head"><h5>Additional Information</h5><p>Anything else worth remembering.</p></div>
                           <div class="row">
                             <!-- additional_information : START -->
                             <div class="col-xs-12 col-md-12">
@@ -627,7 +627,7 @@
 
                     <!-- row : end -->
                     <div class="m-width-s cu-card cu-card--more" v-if="hasOtherData">
-                    <div class="cu-head"><span class="cu-ico cu-ico--gray"><i class="bx bx-info-circle"></i></span><h5>More Information</h5><p>Extra details that came in with the lead.</p></div>
+                    <div class="cu-head"><h5>More Information</h5><p>Extra details that came in with the lead.</p></div>
                     <!-- row : start -->
 
                     <!-- other Information : START -->
@@ -1051,10 +1051,6 @@ input:read-only {
     h5 { margin: 0; font-size: 15.64px; font-weight: 600; color: #1f2937; white-space: nowrap; }
     p { margin: 0; font-size: 13.62px; color: #8a94a6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
-  .cu-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &--blue { background: #e6efff; color: #2f62d6; } &--purple { background: #efe8ff; color: #6b46c1; }
-    &--teal { background: #def6f3; color: #11806f; } &--amber { background: #fff3d1; color: #a26a00; }
-    &--green { background: #e0f6e7; color: #1e8a43; } &--gray { background: #eef1f5; color: #475569; } }
 
   .cu-label, .cu-card label:not(.custom-control-label):not(.form-check-label) { display: block; font-size: 14.12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #4b5563; margin: 0 0 5px; }
   .cu-req { color: #c23434; }

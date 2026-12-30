@@ -60,7 +60,7 @@
           </div>
 
           <div class="dcx-card dcx-summary">
-            <div class="dcx-summary-title"><i class="bx bx-file"></i> Disclosure Summary</div>
+            <div class="dcx-summary-title">Disclosure Summary</div>
             <div class="dcx-summary-row">
               <span class="ok"><i class="bx bx-check-circle"></i> {{ stats.completed }} Completed</span>
               <span class="na"><i class="bx bx-block"></i> {{ stats.na }} Not Applicable</span>
@@ -71,7 +71,6 @@
         <!-- Disclosure sections: header + tiles (label on top, answer below) -->
         <div class="dcx-sec" v-for="(section, sIndex) in visibleSections" :key="`dcx_sec_${sIndex}`">
           <div class="dcx-sec-head" v-if="section.title">
-            <span class="dcx-sec-icon" :class="`dcx-sec-icon--${sIndex % 4}`"><i class="bx" :class="sectionIcon(section.title)"></i></span>
             <h5 class="dcx-sec-title">{{ section.title }}</h5>
           </div>
           <div class="dcx-grid">
@@ -262,13 +261,6 @@ export default {
       if (option === "Yes") return "is-active is-yes";
       if (option === "No") return "is-active is-no";
       return "is-active is-na";
-    },
-    sectionIcon(title) {
-      const t = String(title || "").toLowerCase();
-      if (t.includes("history")) return "bx-history";
-      if (t.includes("title") || t.includes("status")) return "bx-certification";
-      if (t.includes("damage") || t.includes("repair")) return "bx-wrench";
-      return "bx-list-check";
     },
     switchButtonColor(option, value) {
       if (option !== value) {
@@ -659,8 +651,6 @@ export default {
 #disclosure-block-list .dcx {
   .dcx-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
   .dcx-sec-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #eef2f6; }
-  .dcx-sec-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
-    &--0 { background: #ecfdf5; color: #059669; } &--1 { background: #eff6ff; color: #2563eb; } &--2 { background: #f5f3ff; color: #7c3aed; } &--3 { background: #fff7ed; color: #ea580c; } }
   .dcx-sec-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
   .dcx-grid { gap: 12px; }
   .dcx-tile { padding: 12px 14px; gap: 8px; align-items: stretch; justify-content: flex-start; min-height: 0; }

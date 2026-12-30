@@ -14,7 +14,6 @@
     <!-- Sticky Drawer Header -->
     <div class="zd-ls-header">
       <div class="zd-ls-header-left">
-        <span class="zd-ls-header-icon"><i class="bx bx-id-card"></i></span>
         <span class="zd-ls-header-title">Customer Information</span>
       </div>
       <button type="button" class="zd-ls-close" title="Close" @click="isOpen = false">
@@ -48,7 +47,7 @@
         </div>
         <div class="zd-ls-card">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-user"></i><span>Personal Information</span></span>
+            <span class="zd-ls-head-title"><span>Personal Information</span></span>
           </div>
           <div class="zd-ls-rows">
             <div class="zd-ls-row" v-for="n in 5" :key="'skel-row-' + n">
@@ -81,7 +80,7 @@
         <!-- Personal Information Card (a row shows only when it has data) -->
         <div class="zd-ls-card" v-if="hasPersonalInfo">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-user"></i><span>Personal Information</span></span>
+            <span class="zd-ls-head-title"><span>Personal Information</span></span>
           </div>
           <div class="zd-ls-rows">
             <div class="zd-ls-row" v-if="fullName">
@@ -129,7 +128,7 @@
         <!-- Address Card -->
         <div class="zd-ls-card" v-if="completeAddress">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-map"></i><span>Address</span></span>
+            <span class="zd-ls-head-title"><span>Address</span></span>
           </div>
           <div class="zd-ls-rows">
             <div class="zd-ls-row">
@@ -141,7 +140,7 @@
         <!-- Additional Notes Card -->
         <div class="zd-ls-card" v-show="form.additional_information || all_notes.length > 0">
           <div class="zd-ls-card-head">
-            <span class="zd-ls-head-title"><i class="bx bx-note"></i><span>Additional Notes</span></span>
+            <span class="zd-ls-head-title"><span>Additional Notes</span></span>
             <span class="zd-ls-count" v-if="all_notes.length > 0">{{ all_notes.length }}</span>
           </div>
           <div class="zd-ls-notes">
@@ -170,7 +169,6 @@
           <div class="zd-ls-card" v-if="hasInventories(deal) && hasInventoryDetails(deal.inventories)">
             <div class="zd-ls-card-head">
               <span class="zd-ls-head-title">
-                <i class="bx bx-car"></i>
                 <span>{{ deal.inventories[0]["details"]["year"] }} {{ deal.inventories[0]["details"]["make"] }} {{ deal.inventories[0]["details"]["model"] }}</span>
               </span>
             </div>
@@ -490,17 +488,6 @@ export default {
   gap: 8px;
 }
 
-.zd-ls-header-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #eff6ff;
-  color: #2563eb;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16.16px;
-}
 
 .zd-ls-header-title {
   font-size: 14.14px;

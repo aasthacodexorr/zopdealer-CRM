@@ -347,7 +347,7 @@
                   class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap"
                 >
                   <h5 class="card-title d-flex mb-25 mb-sm-0">
-                    <i class="bx bx-check font-medium-5 pl-25 pr-75"></i>Today's
+                    Today's
                     Activities
                   </h5>
                   <ul

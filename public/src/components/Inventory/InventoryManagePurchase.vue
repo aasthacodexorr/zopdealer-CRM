@@ -649,7 +649,7 @@
                         <div class="m-width-s pu-card pu-card--pricing">
                           <div class="row">
                             <h3 class="col-12 pu-card-title pu-title-ico">
-                              <i class="bx bx-purchase-tag-alt"></i> Purchase Price
+                              Purchase Price
                             </h3>
                             <div class="col-md-3">
                               <div class="col-xs-12">
@@ -853,7 +853,7 @@
                       <div class="col-md-12 col-12 pu-slot pu-slot--status">
                         <div class="m-width-s pu-card pu-card--status">
                           <h3 class="pu-card-title pu-title-ico pu-status-title">
-                            <i class="bx bx-layer"></i> Ownership &amp; Liens
+                            Ownership &amp; Liens
                           </h3>
                           <div class="pu-steps">
                             <div class="pu-step" :class="{ 'is-done': form.has_been_paid_for == '1' }">

@@ -33,7 +33,7 @@
     >
       <div v-if="!inline" class="zd-ds-panelhead">
         <span class="zd-ds-panelhead-title">
-          <i class="bx bx-check-circle"></i>Workflow
+          Workflow
         </span>
         <span class="zd-ds-panelhead-count">{{ workflowDoneCount }} of {{ workflowTotalCount }}</span>
         <button type="button" class="zd-ds-panelhead-x" title="Close" @click="toggleSidebar">

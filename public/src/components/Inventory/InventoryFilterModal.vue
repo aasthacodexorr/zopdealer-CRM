@@ -13,7 +13,7 @@
         <!-- Header -->
         <div class="zd-filter-header">
           <h4 class="zd-filter-title" id="filtersModalLabel">
-            <i class="bx bx-slider-alt"></i> Filters
+            Filters
           </h4>
           <div class="zd-header-actions">
             <!-- Saved Filters: list of filters the user saved with a name -->

@@ -30,7 +30,6 @@
               <div class="col-lg-7 col-12">
                 <div class="vd-card">
                   <div class="vd-head">
-                    <span class="vd-ico vd-ico--blue"><i class="bx bx-car"></i></span>
                     <h5>Vehicle Details</h5>
                     <p>{{ inventory.year }} {{ inventory.make }} {{ inventory.model }} {{ inventory.trim }}</p>
                   </div>
@@ -83,7 +82,6 @@
               <div class="col-lg-5 col-12">
                 <div class="vd-card">
                   <div class="vd-head">
-                    <span class="vd-ico vd-ico--purple"><i class="bx bx-wrench"></i></span>
                     <h5>Technician &amp; Status</h5>
                   </div>
                   <div class="row vd-body">

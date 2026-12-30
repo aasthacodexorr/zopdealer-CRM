@@ -13,7 +13,6 @@
           <!-- Contact information : START -->
           <div class="lc-card">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-blue"><i class="bx bx-id-card"></i></span>
               <div>
                 <h4 class="lc-card-title">Contact Information</h4>
                 <p class="lc-card-hint">How your team will reach this lead.</p>
@@ -138,7 +137,6 @@
           <!-- Lead details : START -->
           <div class="lc-card">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-purple"><i class="bx bx-target-lock"></i></span>
               <div>
                 <h4 class="lc-card-title">Lead Details</h4>
                 <p class="lc-card-hint">Where the lead came from and who owns it.</p>
@@ -228,7 +226,6 @@
           <!-- Vehicle of interest : START -->
           <div class="lc-card lc-vehicle" v-show="website.vin != null && website.vin != ''">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-green"><i class="bx bx-car"></i></span>
               <div>
                 <h4 class="lc-card-title">Vehicle of Interest</h4>
                 <p class="lc-card-hint">Selected from inventory.</p>
@@ -306,7 +303,6 @@
           <!-- Address : START -->
           <div class="lc-card" v-show="!updateView">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-teal"><i class="bx bx-map"></i></span>
               <div>
                 <h4 class="lc-card-title">More Details</h4>
                 <p class="lc-card-hint">Additional phone numbers and address.</p>
@@ -464,7 +460,6 @@
           <!-- Personal : START -->
           <div class="lc-card" v-show="!updateView">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-amber"><i class="bx bx-user-pin"></i></span>
               <div>
                 <h4 class="lc-card-title">Personal Details</h4>
                 <p class="lc-card-hint">Optional details used for paperwork and test drives.</p>
@@ -552,7 +547,6 @@
           <!-- Comments : START -->
           <div class="lc-card" v-show="!updateView">
             <div class="lc-card-header">
-              <span class="lc-card-icon lc-tone-gray"><i class="bx bx-comment-dots"></i></span>
               <div>
                 <h4 class="lc-card-title">Lead Comments</h4>
                 <p class="lc-card-hint">Anything the customer mentioned or your team should know.</p>
@@ -1048,16 +1042,6 @@ export default {
       gap: 0.6rem;
       min-width: 0;
     }
-  }
-  .lc-card-icon {
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1225rem;
   }
   .lc-tone-blue { background: #e6efff; color: #2f62d6; }
   .lc-tone-purple { background: #efe8ff; color: #6b46c1; }

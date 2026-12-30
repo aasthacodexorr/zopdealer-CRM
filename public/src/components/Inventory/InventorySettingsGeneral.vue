@@ -16,7 +16,7 @@
           <div class="ivs-col">
             <div class="ivs-card">
               <div class="ivs-card-head">
-                <h4><i class="bx bx-detail"></i>Title &amp; Description</h4>
+                <h4>Title &amp; Description</h4>
               </div>
               <div class="ivs-card-body">
                 <div class="ivs-field">
@@ -61,7 +61,7 @@
 
             <div class="ivs-card">
               <div class="ivs-card-head">
-                <h4><i class="bx bx-purchase-tag"></i>Default Vehicle Tags</h4>
+                <h4>Default Vehicle Tags</h4>
                 <button type="button" class="ivs-soft-btn" @click="count_of_vehicle_tags += 1">
                   <i class="bx bx-plus"></i>Add New Tag
                 </button>
@@ -97,7 +97,7 @@
           <div class="ivs-col">
             <div class="ivs-card">
               <div class="ivs-card-head">
-                <h4><i class="bx bx-dollar-circle"></i>Default Financing</h4>
+                <h4>Default Financing</h4>
                 <div class="custom-control custom-switch">
                   <input
                     type="checkbox"
@@ -202,7 +202,7 @@
 
             <div class="ivs-card">
               <div class="ivs-card-head">
-                <h4><i class="bx bx-hash"></i>Stock Number Preferences</h4>
+                <h4>Stock Number Preferences</h4>
               </div>
               <div class="ivs-card-body">
                 <div class="ivs-two">
