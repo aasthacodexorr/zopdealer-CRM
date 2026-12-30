@@ -1601,8 +1601,7 @@ export default {
         this.$route &&
         (this.$route.name === "lead-responses" ||
           this.$route.name === "lead-response-show" ||
-          this.$route.name === "lead-response-create" ||
-          this.$route.name === "lead-response-update")
+          this.$route.name === "lead-response-create")
       ) {
         return "Leads";
       }

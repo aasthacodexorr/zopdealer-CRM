@@ -11,14 +11,14 @@
       <div class="lc-layout">
         <form class="needs-validation lc-form" @submit.prevent>
           <!-- Contact information : START -->
-          <div class="lc-card">
+          <div class="lc-card lc-area-contact">
             <div class="lc-card-header">
               <div>
                 <h4 class="lc-card-title">Contact Information</h4>
                 <p class="lc-card-hint">How your team will reach this lead.</p>
               </div>
             </div>
-            <div class="lc-grid lc-grid-4 lc-grid-contact">
+            <div class="lc-grid">
               <!-- first name -->
               <div class="lc-field">
                 <label class="lc-label" for="first-name"
@@ -135,14 +135,14 @@
           <!-- Contact information : END -->
 
           <!-- Lead details : START -->
-          <div class="lc-card">
+          <div class="lc-card lc-area-lead">
             <div class="lc-card-header">
               <div>
                 <h4 class="lc-card-title">Lead Details</h4>
                 <p class="lc-card-hint">Where the lead came from and who owns it.</p>
               </div>
             </div>
-            <div class="lc-grid lc-grid-3">
+            <div class="lc-grid lc-grid-lead">
               <!-- source -->
               <div class="lc-field">
                 <label class="lc-label" for="source">Source</label>
@@ -176,132 +176,101 @@
               <!-- end : status -->
 
               <!-- assignee -->
-              <div class="lc-field">
+              <div class="lc-field lc-field-assignee">
                 <label class="lc-label" for="assignee">Assignee</label>
-                <div class="lc-input-icon">
-                  <i class="bx bx-user-check"></i>
-                  <select
-                    id="assignee"
-                    class="custom-select"
-                    name="assignee"
-                    v-model="form.assignee"
-                  >
-                    <option disabled value="">-- Select Assignee --</option>
-                    <option
-                      :value="user.user_id"
-                      v-for="user in allUsers"
-                      :key="user.user_id + '_assignee'"
-                      v-text="user.name"
-                    ></option>
-                  </select>
-                </div>
+                <select
+                  id="assignee"
+                  class="custom-select"
+                  name="assignee"
+                  v-model="form.assignee"
+                >
+                  <option disabled value="">-- Select Assignee --</option>
+                  <option
+                    :value="user.user_id"
+                    v-for="user in allUsers"
+                    :key="user.user_id + '_assignee'"
+                    v-text="user.name"
+                  ></option>
+                </select>
                 <small id="assignee-error" class="form-text invalid-feedback"></small>
               </div>
               <!-- end : assignee -->
+            </div>
+          </div>
+          <!-- Lead details : END -->
 
-              <!-- inventory_id -->
-              <div class="lc-field lc-span-full">
-                <label class="lc-label" for="inventory_id">Inventory</label>
+          <!-- Vehicle of interest : START (search on top, the picked vehicle below it) -->
+          <div class="lc-card lc-area-vehicle">
+            <div class="lc-card-header">
+              <div>
+                <h4 class="lc-card-title">Vehicle of Interest</h4>
+                <p class="lc-card-hint">The vehicle this lead is asking about.</p>
+              </div>
+            </div>
+            <div class="lc-vehicle-body">
+              <div class="lc-field">
+                <label class="lc-label" for="inventories">In-stock vehicle</label>
                 <v-select
                   id="inventories"
                   placeholder="Search by year, make, model, stock # or VIN"
                   label="label"
-                  @change="changeInventory"
                   v-model="form.inventory_id"
-                  :reduce="
-                    (createIndexForInventories) =>
-                      createIndexForInventories.inventory_id
-                  "
+                  :reduce="(vehicle) => vehicle.inventory_id"
                   clearable
                   :options="createIndexForInventories"
                 >
                 </v-select>
                 <small id="inventory_id-error" class="form-text invalid-feedback"></small>
               </div>
-              <!-- end : inventory_id -->
-            </div>
-          </div>
-          <!-- Lead details : END -->
 
-          <!-- Vehicle of interest : START -->
-          <div class="lc-card lc-vehicle" v-show="website.vin != null && website.vin != ''">
-            <div class="lc-card-header">
-              <div>
-                <h4 class="lc-card-title">Vehicle of Interest</h4>
-                <p class="lc-card-hint">Selected from inventory.</p>
-              </div>
-            </div>
-            <div class="lc-vehicle-row">
-            <router-link
-              class="lc-photo"
-              :to="{
-                name: 'inventory-update',
-                params: { id: form.inventory_id },
-              }"
-              exact
-              title="Open vehicle in inventory"
-            >
-              <i class="bx bx-car lc-photo-fallback"></i>
-              <img
-                :src="imageUrl"
-                :alt="website.year + ' ' + website.make + ' ' + website.model"
-                @error="$event.target.style.display = 'none'"
-              />
-            </router-link>
-            <div class="lc-vehicle-body">
-              <h3 class="lc-vehicle-title">
-                {{ website.year }} {{ website.make }} {{ website.model }}
-              </h3>
-              <p class="lc-vehicle-trim" v-if="website.trim">{{ website.trim }}</p>
-              <div class="lc-spec-grid">
-                <div class="lc-spec lc-spec--wide">
-                  <span class="lc-spec-label">VIN</span>
-                  <span class="lc-spec-value lc-mono" v-text="website.vin"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Stock #</span>
-                  <span class="lc-spec-value lc-mono" v-text="website.stock_no"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Year</span>
-                  <span class="lc-spec-value" v-text="website.year"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Make</span>
-                  <span class="lc-spec-value" v-text="website.make"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Model</span>
-                  <span class="lc-spec-value" v-text="website.model"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Trim</span>
-                  <span class="lc-spec-value" v-text="website.trim || '—'"></span>
-                </div>
-                <div class="lc-spec">
-                  <span class="lc-spec-label">Odometer</span>
-                  <span class="lc-spec-value"
-                    >{{ website.odometer }} {{ website.km_miles }}</span
+              <div v-if="hasVehicle" class="lc-vehicle">
+                <div class="lc-vehicle-main">
+                  <router-link
+                    class="lc-photo"
+                    :class="{ 'is-placeholder': !website.image_url }"
+                    :to="{ name: 'inventory-update', params: { id: form.inventory_id } }"
+                    exact
+                    title="Open vehicle in inventory"
                   >
+                    <i class="bx bx-car lc-photo-fallback"></i>
+                    <img
+                      :key="imageUrl"
+                      :src="imageUrl"
+                      :alt="vehicleTitle"
+                      @error="$event.target.style.display = 'none'"
+                    />
+                  </router-link>
+                  <div class="lc-vehicle-info">
+                    <h3 class="lc-vehicle-title">{{ vehicleTitle }}</h3>
+                    <p class="lc-vehicle-trim" v-if="website.trim">{{ website.trim }}</p>
+                    <p class="lc-vehicle-id">Stock #: <b>{{ website.stock_no || "—" }}</b></p>
+                    <p class="lc-vehicle-id">VIN: <b class="lc-mono">{{ website.vin || "—" }}</b></p>
+                  </div>
+                </div>
+                <div class="lc-specs">
+                  <div class="lc-spec"><span>Year</span><b>{{ website.year || "—" }}</b></div>
+                  <div class="lc-spec"><span>Make</span><b :title="website.make">{{ website.make || "—" }}</b></div>
+                  <div class="lc-spec"><span>Model</span><b :title="website.model">{{ website.model || "—" }}</b></div>
+                  <div class="lc-spec"><span>Odometer</span><b>{{ website.odometer || "—" }}</b></div>
                 </div>
               </div>
-            </div>
-            </div>
-          </div>
-          <div class="lc-card lc-vehicle-empty" v-show="!(website.vin != null && website.vin != '')">
-            <div class="lc-empty">
-              <span class="lc-empty-icon"><i class="bx bx-car"></i></span>
-              <p class="lc-empty-title">No vehicle selected</p>
-              <p class="lc-empty-text">
-                Choose a vehicle in the <strong>Inventory</strong> field to link
-                it to this lead and preview it here.
-              </p>
+              <div v-else class="lc-empty">
+                <template v-if="vehicleLoading">
+                  <i class="bx bx-loader-alt bx-spin"></i>
+                  <p class="lc-empty-title">Loading vehicle...</p>
+                </template>
+                <template v-else>
+                  <i class="bx bx-car"></i>
+                  <p class="lc-empty-title">No vehicle selected</p>
+                  <p class="lc-empty-text">Search above to link a vehicle to this lead.</p>
+                </template>
+              </div>
             </div>
           </div>
           <!-- Vehicle of interest : END -->
 
           <!-- Address : START -->
-          <div class="lc-card" v-show="!updateView">
+          <div class="lc-card lc-area-full">
             <div class="lc-card-header">
               <div>
                 <h4 class="lc-card-title">More Details</h4>
@@ -458,7 +427,7 @@
           <!-- Address : END -->
 
           <!-- Personal : START -->
-          <div class="lc-card" v-show="!updateView">
+          <div class="lc-card lc-area-full">
             <div class="lc-card-header">
               <div>
                 <h4 class="lc-card-title">Personal Details</h4>
@@ -545,7 +514,7 @@
           <!-- Personal : END -->
 
           <!-- Comments : START -->
-          <div class="lc-card" v-show="!updateView">
+          <div class="lc-card lc-area-full">
             <div class="lc-card-header">
               <div>
                 <h4 class="lc-card-title">Lead Comments</h4>
@@ -595,7 +564,9 @@ export default {
     return {
       errors: [],
       inventories: [],
+      vehicleLoading: false,
       website: {
+        id: "", // inventory id of the vehicle shown in the card
         placeholder: "",
         image_url: "",
         vin: "",
@@ -639,8 +610,15 @@ export default {
     SuggestLocation,
   },
   watch: {
-    imageUrl: function (newVal, oldVal) {
-      console.log("");
+    // A vehicle was picked: show its details. Cleared: remove it from the lead
+    "form.inventory_id"(id) {
+      if (id) {
+        this.getInventory(id);
+        this.getImage(id);
+      } else {
+        this.form.inventory_id = "";
+        this.form.stock_no = "";
+      }
     },
   },
   methods: {
@@ -654,6 +632,7 @@ export default {
       });
     },
     getInventory(inventory_id) {
+      this.vehicleLoading = true;
       axios({
         method: "get",
         url:
@@ -661,14 +640,18 @@ export default {
           "/api/website/inventory/show/" +
           inventory_id,
       }).then(({ data }) => {
+        if (String(this.form.inventory_id) !== String(inventory_id)) return; // another vehicle was picked meanwhile
+        this.website.id = inventory_id;
         this.website.vin = data.vin;
         this.website.year = data.year;
         this.website.make = data.make;
         this.website.model = data.model;
         this.website.trim = data.trim;
         this.website.stock_no = data.stock_no;
-        this.website.odometer = `${data.odometer} ${data.km_miles}`;
+        this.website.odometer = data.odometer ? `${data.odometer} ${data.km_miles || ""}` : "";
         this.form.stock_no = data.stock_no;
+      }).finally(() => {
+        this.vehicleLoading = false;
       });
     },
     getImage(inventory_id) {
@@ -679,6 +662,7 @@ export default {
           "/api/website/inventory/images/" +
           inventory_id,
       }).then(({ data }) => {
+        if (String(this.form.inventory_id) !== String(inventory_id)) return;
         if (data.hasOwnProperty("gallery")) {
           if (data["gallery"].length > 0) {
             this.website.image_url = data["gallery"][0]["image_url"];
@@ -697,69 +681,6 @@ export default {
       }).then(({ data }) => {
         this.inventories = data.inventory;
       });
-    },
-    findByStockNumber(stock_no) {
-      axios({
-        method: "get",
-        url:
-          window.location.origin +
-          "/api/website/inventory?zm_stock_no[]=" +
-          stock_no,
-      })
-        .then(({ data }) => {
-          if (data.hasOwnProperty("inventory")) {
-            if (data["inventory"].hasOwnProperty("0")) {
-              this.website.vin = data["inventory"]["0"].vin;
-              this.website.year = data["inventory"]["0"].year;
-              this.website.make = data["inventory"]["0"].make;
-              this.website.model = data["inventory"]["0"].model;
-              this.website.trim = data["inventory"]["0"].trim;
-              this.website.stock_no = data["inventory"]["0"].stock_no;
-              this.form.stock_no = data["inventory"]["0"].stock_no;
-              this.form.inventory_id = data["inventory"]["0"].inventory_id;
-              if (data["inventory"]["0"].image_urls != null) {
-                this.website.image_url =
-                  data["inventory"]["0"].image_urls.split(", ")[0];
-              }
-            }
-          }
-        })
-        .catch(() => {});
-    },
-    getLeadResponse(id) {
-      const vm = this;
-      axios({
-        method: "get",
-        url: window.location.origin + "/api/leads/responses/show/" + id,
-        headers: {
-          Authorization: "Bearer " + window.$cookies.get("_token"),
-        },
-      })
-        .then(({ data }) => {
-          //this.form = data;
-          for (const key in this.form) {
-            if (
-              this.form.hasOwnProperty(key) &&
-              data.hasOwnProperty(key) &&
-              key != "inventory_id"
-            ) {
-              this.form[key] = data[key];
-            }
-          }
-          if (data.assignee == null) {
-            this.form["assignee"] = "";
-          }
-          if (data.stock_no != "" && data.stock_no != null) {
-            this.findByStockNumber(data.stock_no);
-          }
-        })
-        .catch(({ response }) => {
-          let error = "There were some errors in retrieving the lead";
-          const toast = new Toast(error);
-          toast.fire();
-          toast.fail(error);
-          toast.close();
-        });
     },
   },
   computed: {
@@ -816,21 +737,12 @@ export default {
         image_url
       );
     },
-    changeInventory() {
-      if (this.form.inventory_id != "") {
-        this.getInventory(this.form.inventory_id);
-        this.getImage(this.form.inventory_id);
-      }
+    hasVehicle() {
+      return Boolean(this.form.inventory_id) && String(this.website.id) === String(this.form.inventory_id);
     },
-    updateView() {
-      return (
-        this.$route.name == "lead-response-update" && this.$route.params.id
-      );
-    },
-    title() {
-      return this.$route.name == "lead-response-update"
-        ? "Update The Lead"
-        : "Create New Lead";
+    vehicleTitle() {
+      const { year, make, model } = this.website;
+      return [year, make, model].filter(Boolean).join(" ");
     },
   },
   created() {
@@ -873,17 +785,9 @@ export default {
         }
       }
 
-      let request_url = window.location.origin;
-      request_url = !this.updateView
-        ? `${request_url}/api/business/leads/responses/create`
-        : `${request_url}/api/business/leads/responses/update/${this.id}`;
-      let success_message = !this.updateView
-        ? `Lead created successfully`
-        : `Lead updated successfully.`;
-
-      let message = !this.updateView
-        ? `Creating lead ...`
-        : `Updating lead ...`;
+      const request_url = `${window.location.origin}/api/business/leads/responses/create`;
+      const success_message = `Lead created successfully`;
+      const message = `Creating lead ...`;
 
       const toast = new Toast(message);
       toast.fire();
@@ -918,11 +822,7 @@ export default {
         });
     });
 
-    if (this.updateView) {
-      this.getLeadResponse(this.id);
-    } else {
-      this.form.assignee = this.app_metadata.id;
-    }
+    this.form.assignee = this.app_metadata.id;
 
     Event.listen("autopopulate_location_lead_address", (data) => {
       if (data.hasOwnProperty("place")) {
@@ -949,7 +849,7 @@ export default {
 
 <style lang="scss">
 /* ==========================================================================
-   Create / Update Lead form. Scoped to #lead-create.
+   Create Lead form. Scoped to #lead-create.
    ========================================================================== */
 #lead-create {
   /* top gap 10px (same as Deals list / Create Deal); sides keep the page area's 20px */
@@ -962,64 +862,32 @@ export default {
   --lc-muted: #8a94a6;
   --lc-primary: #5a8dee;
   --lc-primary-soft: #eef4ff;
+  --lc-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 
   .lc-page {
     /* the page area already adds 1.25rem at the sides and 1.15rem on top: same gutters as the Deals list */
-    padding: 0 0 5.5rem;
+    padding: 0;
     background: var(--lc-bg);
     min-height: 100%;
     color: var(--lc-text);
   }
 
-  /* Header */
-  .lc-header {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.9rem;
-  }
-  .lc-header-icon {
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: var(--lc-primary-soft);
-    color: var(--lc-primary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4265rem;
-  }
-  .lc-title {
-    margin: 0;
-    font-size: 1.4265rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--lc-text);
-  }
-  .lc-subtitle {
-    margin: 0.1rem 0 0;
-    font-size: 0.9205rem;
-    color: var(--lc-muted);
-  }
   .lc-required {
     color: #c23434;
   }
 
-  /* Layout */
-  .lc-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
+  /* Layout: contact and lead details on the left, the vehicle on the right, the other cards below */
   .lc-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 14px;
     min-width: 0;
   }
-  .lc-aside {
-    position: sticky;
-    top: 1rem;
-  }
+  .lc-area-contact { grid-column: 1; grid-row: 1; }
+  .lc-area-lead { grid-column: 1; grid-row: 2; }
+  .lc-area-vehicle { grid-column: 2; grid-row: 1 / span 2; }
+  .lc-area-full { grid-column: 1 / -1; }
 
   /* Cards */
   .lc-card {
@@ -1027,7 +895,7 @@ export default {
     border: 1px solid var(--lc-border);
     border-radius: 14px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    margin-bottom: 0.9rem;
+    min-width: 0;
   }
   /* Single-line card header: icon · title · hint */
   .lc-card-header {
@@ -1043,12 +911,6 @@ export default {
       min-width: 0;
     }
   }
-  .lc-tone-blue { background: #e6efff; color: #2f62d6; }
-  .lc-tone-purple { background: #efe8ff; color: #6b46c1; }
-  .lc-tone-teal { background: #def6f3; color: #11806f; }
-  .lc-tone-amber { background: #fff3d1; color: #a26a00; }
-  .lc-tone-green { background: #e3f6e8; color: #1e8a43; }
-  .lc-tone-gray { background: #f1f4f8; color: #5b6575; }
   .lc-card-title {
     margin: 0;
     font-size: 15.635px;
@@ -1076,20 +938,12 @@ export default {
   .lc-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  /* Contact row: the email field gets the most room */
-  .lc-grid-contact {
-    grid-template-columns: 1fr 1fr 1.5fr 1.1fr;
+  .lc-grid-lead {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .lc-body {
     padding: 0.85rem 1.1rem;
   }
-  .lc-span-2 {
-    grid-column: span 2;
-  }
-  .lc-span-full {
-    grid-column: 1 / -1;
-  }
-
   /* Fields */
   .lc-field {
     margin-bottom: 0.75rem;
@@ -1141,6 +995,10 @@ export default {
       background-image: none;
       padding-right: 0.9rem;
     }
+  }
+  /* one thin arrow on every dropdown */
+  .custom-select {
+    background: var(--lc-surface) var(--lc-chevron) no-repeat right 11px center / 15px;
   }
   .lc-textarea {
     height: auto;
@@ -1227,9 +1085,26 @@ export default {
       background: var(--lc-primary-soft);
       color: var(--lc-primary);
     }
-    .vs__clear,
+    .vs__actions {
+      align-items: center;
+      padding: 0 5px 0 0;
+    }
+    .vs__clear {
+      display: inline-flex;
+      align-items: center;
+      fill: #64748b;
+      transform: scale(0.8);
+    }
+    .vs__clear[style*="display: none"] {
+      display: none !important;
+    }
     .vs__open-indicator {
-      fill: var(--lc-muted);
+      width: 15px;
+      height: 15px;
+      background: var(--lc-chevron) no-repeat center / 15px;
+      path {
+        fill: none;
+      }
     }
   }
   .lc-location .form-group,
@@ -1237,27 +1112,44 @@ export default {
     margin-bottom: 0;
   }
 
-  /* Vehicle preview */
-  .lc-vehicle-row {
+  /* Vehicle of interest */
+  .lc-area-vehicle {
     display: flex;
-    align-items: stretch;
-    gap: 1.25rem;
-    padding: 1rem 1.25rem 1.25rem;
-    > .lc-photo {
-      flex: 0 0 280px;
-      align-self: flex-start;
-      border-radius: 12px;
+    flex-direction: column;
+  }
+  .lc-vehicle-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0.85rem 1.1rem 1.1rem;
+  }
+  .lc-vehicle-main {
+    display: flex;
+    gap: 14px;
+  }
+  .lc-photo {
+    position: relative;
+    flex: 0 0 176px;
+    align-self: flex-start;
+    aspect-ratio: 16 / 11;
+    border-radius: 10px;
+    background: #f1f4f8;
+    overflow: hidden;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
-    > .lc-vehicle-body {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 0;
-      .lc-spec-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .lc-spec--wide {
-        grid-column: span 2;
-      }
+    /* no photo yet: show the dealer's "no photo" picture whole, not cropped */
+    &.is-placeholder {
+      background: #ffffff;
+      border: 1px solid var(--lc-border);
+    }
+    &.is-placeholder img {
+      padding: 6px;
+      object-fit: contain;
     }
   }
   .lc-photo-fallback {
@@ -1266,146 +1158,149 @@ export default {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
+    font-size: 2.6rem;
     color: #cbd5e1;
   }
-  .lc-photo {
-    position: relative;
-    img {
-      position: absolute;
-      inset: 0;
-    }
-  }
-  .lc-photo {
-    display: block;
-    aspect-ratio: 16 / 10;
-    background: #f1f4f8;
-    overflow: hidden;
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s ease;
-    }
-    &:hover img {
-      transform: scale(1.03);
-    }
-  }
-  .lc-vehicle-body {
-    padding: 1rem 1.25rem 1.25rem;
+  .lc-vehicle-info {
+    min-width: 0;
   }
   .lc-vehicle-title {
     margin: 0;
-    font-size: 1.2235rem;
+    font-family: inherit;
+    font-size: 17.17px;
     font-weight: 700;
-    color: var(--lc-text);
+    line-height: 1.3;
+    color: #0f172a;
+    overflow-wrap: anywhere;
   }
   .lc-vehicle-trim {
-    margin: 0.15rem 0 0;
-    font-size: 0.9515rem;
-    color: var(--lc-muted);
+    margin: 2px 0 0;
+    font-size: 14.13px;
+    color: #64748b;
   }
-  .lc-spec-grid {
+  .lc-vehicle-id {
+    margin: 6px 0 0;
+    font-size: 13.615px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+    b {
+      font-weight: 600;
+      color: var(--lc-text);
+    }
+  }
+  .lc-specs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
-    margin-top: 0.9rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
   }
   .lc-spec {
-    padding: 0.55rem 0.7rem;
-    border-radius: 10px;
-    background: var(--lc-bg);
     min-width: 0;
-  }
-  .lc-spec--wide {
-    grid-column: 1 / -1;
-  }
-  .lc-spec-label {
-    display: block;
-    font-size: 0.8095rem;
-    font-weight: 500;
-    color: var(--lc-muted);
-  }
-  .lc-spec-value {
-    display: block;
-    font-size: 0.9915rem;
-    font-weight: 500;
-    color: var(--lc-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--lc-bg);
+    span,
+    b {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    span {
+      font-size: 12.62px;
+      color: #64748b;
+    }
+    b {
+      font-size: 14.13px;
+      font-weight: 600;
+      color: var(--lc-text);
+    }
   }
   .lc-mono {
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
   }
   .lc-empty {
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-    padding: 2.25rem 1.5rem;
-  }
-  .lc-empty-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: var(--lc-primary-soft);
-    color: var(--lc-primary);
-    font-size: 1.7795rem;
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    margin-bottom: 0.75rem;
+    min-height: 150px;
+    padding: 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    text-align: center;
+    > i {
+      margin-bottom: 8px;
+      font-size: 32px;
+      color: #94a3b8;
+    }
   }
   .lc-empty-title {
     margin: 0;
-    font-size: 1.0725rem;
+    font-size: 14.625px;
     font-weight: 600;
     color: var(--lc-text);
   }
   .lc-empty-text {
-    margin: 0.3rem 0 0;
-    font-size: 0.9415rem;
-    color: var(--lc-muted);
+    margin: 2px 0 0;
+    font-size: 13.615px;
+    color: #64748b;
   }
 
   @media (max-width: 1399.98px) {
     .lc-grid-4 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-  @media (max-width: 767.98px) {
-    .lc-vehicle-row {
-      flex-direction: column;
-      > .lc-photo { flex: none; width: 100%; }
-      > .lc-vehicle-body .lc-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lc-grid-lead {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lc-field-assignee {
+      grid-column: 1 / -1;
     }
   }
+  /* Tablet: one card below the other */
   @media (max-width: 1199.98px) {
-    .lc-layout {
-      grid-template-columns: 1fr;
+    .lc-form {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .lc-area-contact,
+    .lc-area-lead,
+    .lc-area-vehicle {
+      grid-column: 1;
+      grid-row: auto;
     }
     .lc-card-hint {
       display: none;
     }
-    .lc-aside {
-      position: static;
-      order: -1;
+    .lc-grid-lead {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lc-field-assignee {
+      grid-column: auto;
     }
   }
   @media (max-width: 767.98px) {
-    .lc-page {
-      padding: 1rem 1rem 6rem;
-    }
-    .lc-grid,
     .lc-grid-3,
     .lc-grid-4 {
       grid-template-columns: 1fr;
     }
-    .lc-span-2 {
-      grid-column: auto;
+  }
+  @media (max-width: 576px) {
+    .lc-grid,
+    .lc-grid-lead {
+      grid-template-columns: 1fr;
+    }
+    .lc-vehicle-main {
+      flex-direction: column;
+    }
+    .lc-photo {
+      flex: none;
+      width: 100%;
+    }
+    .lc-specs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }

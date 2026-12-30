@@ -5,7 +5,7 @@
     aria-labelledby="lead-view"
     role="tabpanel"
   >
-    <section id="lead-view-main" class="lv-page" :class="{ 'is-loading': loading }">
+    <section id="lead-view-main" class="lv-page" :class="{ 'is-loading': loading, 'has-changes': isDirty }">
       <div class="lv-layout">
         <!-- ================= LEFT COLUMN ================= -->
         <div class="lv-col lv-col--left">
@@ -13,113 +13,64 @@
           <div class="lv-card">
             <div class="lv-card-header">
               <h4 class="lv-card-title">Lead Details</h4>
-              <router-link
-                class="lv-edit-btn"
-                :to="{ name: 'lead-response-update', params: { id: id } }"
-                exact
-                ><i class="bx bxs-pencil"></i>Edit</router-link
-              >
             </div>
-            <div class="lv-form">
-              <div class="lv-frow">
-                <span class="lv-flabel">Full Name <b class="lv-req">*</b></span>
-                <div class="lv-fcell">
-                  <span class="lv-fbox"><span class="lv-fv">{{ leadName || "—" }}</span></span>
-                </div>
-              </div>
-              <div class="lv-frow">
-                <span class="lv-flabel">Phone</span>
-                <div class="lv-fcell">
-                  <span class="lv-fbox"><span class="lv-fv">{{ phoneFormat || "—" }}</span></span>
-                  <a
-                    v-if="phoneFormat != ''"
-                    class="lv-fbtn lv-fbtn--green"
-                    :href="'tel:' + form.phone"
-                    title="Call"
-                    ><i class="bx bx-phone-call"></i
-                  ></a>
-                </div>
-              </div>
-              <div class="lv-frow">
-                <span class="lv-flabel">Email</span>
-                <div class="lv-fcell">
-                  <span class="lv-fbox"><span class="lv-fv lv-truncate" :title="form.email">{{ form.email || "—" }}</span></span>
-                  <a
-                    v-if="form.email"
-                    class="lv-fbtn lv-fbtn--green"
-                    :href="'mailto:' + form.email"
-                    title="Email"
-                    ><i class="bx bx-envelope"></i
-                  ></a>
-                </div>
-              </div>
-              <!-- Preview values (not stored on the lead yet) -->
-              <div class="lv-frow">
-                <span class="lv-flabel">Preferred Contact</span>
-                <div class="lv-fcell">
-                  <div class="lv-seg">
-                    <span class="lv-seg-item is-active"><i class="bx bx-phone-call"></i>Phone</span>
-                    <span class="lv-seg-item"><i class="bx bx-envelope"></i>Email</span>
-                    <span class="lv-seg-item"><i class="bx bx-message-rounded"></i>Text</span>
+            <!-- Every field is edited right here; the Save bar shows up once something changed -->
+            <fieldset class="lv-fields" :disabled="!ready || savingDetails">
+              <div class="lv-form">
+                <div class="lv-frow" v-for="field in mainFields" :key="field.key">
+                  <label class="lv-flabel" :for="'lead-' + field.key">{{ field.label }} <b class="lv-req" v-if="field.required">*</b></label>
+                  <div class="lv-fcell lv-fcell--wrap">
+                    <input
+                      class="lv-input"
+                      :class="{ 'is-invalid': errors[field.key] }"
+                      :id="'lead-' + field.key"
+                      :ref="field.key"
+                      :type="field.type"
+                      :placeholder="field.label"
+                      v-model="draft[field.key]"
+                      @input="clearError(field.key)"
+                    />
+                    <a v-if="field.key === 'phone' && form.phone" class="lv-fbtn lv-fbtn--green" :href="'tel:' + form.phone" title="Call"
+                      ><i class="bx bx-phone-call"></i
+                    ></a>
+                    <a v-if="field.key === 'email' && form.email" class="lv-fbtn lv-fbtn--green" :href="'mailto:' + form.email" title="Email"
+                      ><i class="bx bx-envelope"></i
+                    ></a>
+                    <small class="lv-error" v-if="errors[field.key]">{{ errors[field.key] }}</small>
                   </div>
                 </div>
+                <lead-field v-for="row in details.contactRows" :key="row.key" :row="row" v-model="draft.extra[row.key]"></lead-field>
               </div>
-              <div class="lv-frow">
-                <span class="lv-flabel">Best Time To Contact</span>
-                <div class="lv-fcell">
-                  <span class="lv-fbox"><span class="lv-fv">Anytime</span></span>
-                </div>
-              </div>
-              <div class="lv-frow">
-                <span class="lv-flabel">Gender</span>
-                <div class="lv-fcell">
-                  <span class="lv-fbox"><span class="lv-fv">Prefer Not To Say / Other</span></span>
-                </div>
-              </div>
-            </div>
 
-            <!-- More Details (collapsible) -->
-            <div class="lv-more">
-              <button type="button" class="lv-more-head" @click="moreOpen = !moreOpen">
-                <span>More Details</span>
-                <i class="bx" :class="moreOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
-              </button>
-              <div class="lv-form lv-form--compact" v-show="moreOpen">
-                <div class="lv-frow" v-for="row in moreRows" :key="row.label">
-                  <span class="lv-flabel">{{ row.label }}</span>
-                  <div class="lv-fcell">
-                    <span class="lv-fbox"><span class="lv-fv">{{ row.value }}</span></span>
+              <!-- More Details (collapsible): the rows are listed in leadFields.js -->
+              <div class="lv-more">
+                <button type="button" class="lv-more-head" @click="moreOpen = !moreOpen">
+                  <span>More Details</span>
+                  <i class="bx" :class="moreOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
+                </button>
+                <div v-show="moreOpen">
+                  <p class="lv-note" v-if="detailsUnreadable">The extra details of this lead could not be read, so they can't be changed here.</p>
+                  <div class="lv-form" v-for="group in details.moreGroups" :key="group.title">
+                    <h5 class="lv-subtitle">{{ group.title }}</h5>
+                    <lead-field v-for="row in group.rows" :key="row.key" :row="row" v-model="draft.extra[row.key]"></lead-field>
+                    <!-- links and lists from a website form: shown only -->
+                    <div class="lv-frow" v-for="entry in group.fixed" :key="entry.key">
+                      <span class="lv-flabel">{{ entry.label }}</span>
+                      <div class="lv-fcell">
+                        <span class="lv-fbox">
+                          <a v-if="entry.isUrl" class="lv-fv lv-ext-link" :href="entry.value" target="_blank" rel="noopener noreferrer">{{ entry.value }}</a>
+                          <span v-else class="lv-fv" :title="entry.value">{{ entry.value }}</span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <!-- Birth date, month and year on one line -->
-                <div class="lv-birth" v-if="birthRows.length">
-                  <div class="lv-birth-item" v-for="row in birthRows" :key="row.label">
-                    <span class="lv-flabel">{{ row.label }}</span>
-                    <span class="lv-fbox"><span class="lv-fv">{{ row.value }}</span></span>
+                  <div class="lv-advisory" v-if="priceAdvisory">
+                    <h5 class="lv-subtitle">Price Advisory</h5>
+                    <div class="lv-advisory-body" v-html="priceAdvisory"></div>
                   </div>
-                </div>
-                <div class="lv-frow" v-for="entry in otherDataEntries" :key="'other_data_' + entry.key">
-                  <span class="lv-flabel text-capitalize">{{ formatHeader(entry.key) }}</span>
-                  <div class="lv-fcell">
-                    <span class="lv-fbox">
-                      <a
-                        v-if="entry.isUrl"
-                        class="lv-fv lv-ext-link lv-truncate"
-                        :href="entry.value"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >{{ entry.value }}</a
-                      >
-                      <span v-else class="lv-fv lv-truncate" :title="entry.value">{{ entry.value }}</span>
-                    </span>
-                  </div>
-                </div>
-                <div class="lv-advisory" v-if="priceAdvisory">
-                  <h5 class="lv-subtitle text-capitalize">{{ formatHeader("price_advisory") }}</h5>
-                  <div class="lv-advisory-body" v-html="priceAdvisory"></div>
                 </div>
               </div>
-            </div>
+            </fieldset>
           </div>
         </div>
 
@@ -159,8 +110,8 @@
               <span class="lv-strip-icon"><i class="bx bx-car"></i></span>
               <div class="lv-strip-body">
                 <span class="lv-strip-label">Lead Type</span>
-                <span class="lv-fbox lv-fbox--select lv-fbox--edit" :class="{ 'lv-open': openDd === 'type' }" title="Preview only: Lead Type is not saved yet" @click.stop="toggleDd('type')">
-                  <span class="lv-fv">{{ demo.leadType }}</span><i class="bx bx-chevron-down"></i>
+                <span class="lv-fbox lv-fbox--select lv-fbox--edit" :class="{ 'lv-saving': saving.type, 'lv-open': openDd === 'type' }" @click.stop="toggleDd('type')">
+                  <span class="lv-fv">{{ leadType || "—" }}</span><i class="bx bx-chevron-down"></i>
                   <ul v-if="openDd === 'type'" class="lv-dd-menu" @click.stop>
                     <li v-for="opt in ddOptions('type')" :key="'type_' + opt.value" :class="{ 'is-selected': isSelected('type', opt.value) }" @click="pickDd('type', opt.value)">
                       <i class="bx bx-check"></i><span>{{ opt.label }}</span>
@@ -186,38 +137,40 @@
           </div>
 
           <div class="lv-pair">
-            <!-- Trade In (preview) -->
-            <div class="lv-card lv-trade">
-              <div class="lv-card-header">
-                <h4 class="lv-card-title">Trade In</h4>
-                <span class="lv-soft-btn">Add Trade</span>
-              </div>
-              <div class="lv-trade-empty">
-                <i class="bx bx-car"></i>
-                <span>No trade-in added</span>
-              </div>
-            </div>
+            <!-- Trade In: the customer's car, added and edited in a popup -->
+            <lead-trade-in :value="details.tradeIn.values" :disabled="!ready || detailsUnreadable" :save-trade="saveTradeIn"></lead-trade-in>
 
             <!-- Vehicle of Interest -->
             <div class="lv-card lv-vehicle">
               <div class="lv-card-header">
                 <h4 class="lv-card-title">Vehicle of Interest</h4>
-                <router-link
-                  class="lv-soft-btn"
-                  :to="{ name: 'lead-response-update', params: { id: id } }"
-                  exact
-                  ><i class="bx bx-transfer-alt"></i>Change Vehicle</router-link
-                >
+                <button type="button" class="lv-soft-btn" :disabled="!ready || vehicleLoading" @click="togglePicker">
+                  <template v-if="pickerOpen">Close</template>
+                  <template v-else><i class="bx" :class="hasVehicle ? 'bx-transfer-alt' : 'bx-plus'"></i>{{ hasVehicle ? "Change Vehicle" : "Add Vehicle" }}</template>
+                </button>
+              </div>
+              <div class="lv-picker" v-if="pickerOpen">
+                <v-select
+                  ref="picker"
+                  :placeholder="stockLoading ? 'Loading vehicles...' : 'Search by year, make, model, stock # or VIN'"
+                  label="label"
+                  :value="null"
+                  :clearable="false"
+                  :loading="stockLoading"
+                  :options="stockVehicles"
+                  @input="pickVehicle"
+                ></v-select>
+                <button type="button" class="lv-remove" v-if="hasVehicle || draft.stock_no" @click="pickVehicle(null)"><i class="bx bx-trash"></i>Remove vehicle from this lead</button>
               </div>
               <div class="lv-vehicle-main" v-if="hasVehicle">
                 <router-link
                   class="lv-photo"
-                  :to="{ name: 'inventory-update', params: { id: form.inventory_id } }"
+                  :to="{ name: 'inventory-update', params: { id: website.inventory_id } }"
                   exact
                   title="Open vehicle in inventory"
                 >
                   <i class="bx bx-car lv-photo-fallback"></i>
-                  <img :src="activeImage" :alt="vehicleTitle" @error="onImageError" />
+                  <img :key="activeImage" :src="activeImage" :alt="vehicleTitle" @error="onImageError" />
                 </router-link>
                 <div class="lv-vehicle-info">
                   <h3 class="lv-vehicle-title">{{ vehicleTitle }}</h3>
@@ -235,13 +188,13 @@
               </div>
               <div class="lv-empty-state" v-else>
                 <i class="bx bx-car"></i>
-                <span>No vehicle is linked to this lead.</span>
+                <span v-if="draft.stock_no">Stock # <b>{{ draft.stock_no }}</b> is saved on this lead, but it is not in inventory.</span>
+                <span v-else>No vehicle is linked to this lead.</span>
               </div>
               <div class="lv-specs" v-if="hasVehicle">
                 <div class="lv-spec"><span>Year</span><b>{{ website.year || "—" }}</b></div>
                 <div class="lv-spec"><span>Make</span><b>{{ website.make || "—" }}</b></div>
                 <div class="lv-spec"><span>Model</span><b>{{ website.model || "—" }}</b></div>
-                <div class="lv-spec"><span>Trim</span><b>{{ website.trim || "—" }}</b></div>
                 <div class="lv-spec"><span>Odometer</span><b>{{ website.odometer ? formattedOdometer + " " + (website.km_miles || "") : "—" }}</b></div>
               </div>
             </div>
@@ -274,11 +227,35 @@
         </div>
       </div>
     </section>
+    <!-- Save bar: only while there are unsaved changes -->
+    <div v-if="isDirty" class="custom-footer-fixed-action-bar lv-save-bar">
+      <span class="lv-save-text">Unsaved changes</span>
+      <button type="button" class="btn btn-secondary" :disabled="savingDetails" @click="resetChanges">Cancel</button>
+      <button type="button" class="btn btn-primary" :disabled="savingDetails" @click="saveDetails">{{ savingDetails ? "Saving..." : "Save" }}</button>
+    </div>
   </div>
 </template>
 <script>
 import { mapGetters, mapActions } from "vuex";
+import Inputmask from "inputmask";
+import vSelect from "vue-select";
 import Toast from "../../../../library/Toast";
+import LeadField from "./LeadField.vue";
+import LeadTradeIn from "./LeadTradeIn.vue";
+import { readLeadDetails, OLD_BIRTH_KEYS } from "./leadFields";
+
+const NO_VEHICLE = {
+  inventory_id: "",
+  images: [],
+  vin: "",
+  year: "",
+  make: "",
+  model: "",
+  trim: "",
+  stock_no: "",
+  odometer: "",
+  km_miles: "",
+};
 
 export default {
   props: {
@@ -289,37 +266,39 @@ export default {
     recent: { type: Object, default: () => ({ activities: [], testdrives: [], notes: [] }) },
   },
   name: "LeadView",
+  components: { "v-select": vSelect, LeadField, LeadTradeIn },
   data() {
     return {
       loading: true,
       vehicleLoading: false,
       openDd: null,
-      saving: { assignee: false, status: false, source: false },
+      saving: { assignee: false, status: false, source: false, type: false },
       leadTypes: ["Sales", "Service", "Finance", "Trade-In"],
       moreOpen: true,
-      // PREVIEW values: not stored on the lead yet, shown only to match the design
-      demo: {
-        leadType: "Sales",
-        more: [
-          { label: "Vehicle Type", value: "SUV" },
-          { label: "Credit Rating", value: "Over 650" },
-          { label: "Birth Date", value: "15" },
-          { label: "Birth Month", value: "12" },
-          { label: "Birth Year", value: "1997" },
-        ],
-      },
+      mainFields: [
+        { key: "first_name", label: "First Name", type: "text", required: true },
+        { key: "last_name", label: "Last Name", type: "text" },
+        { key: "phone", label: "Phone", type: "tel", required: true },
+        { key: "email", label: "Email", type: "email", required: true },
+      ],
+      // ---- Editing: "draft" is what the fields show, "saved" is what the server has.
+      // They differ = unsaved changes. saveDetails() sends the difference.
+      ready: false,
+      detailsUnreadable: false,
+      details: readLeadDetails(null),
+      draft: { first_name: "", last_name: "", phone: "", email: "", inventory_id: "", stock_no: "", extra: readLeadDetails(null).values },
+      saved: null,
+      savedVehicle: null,
+      savingDetails: false,
+      errors: {},
+      // ---- Vehicle search
+      pickerOpen: false,
+      stockLoading: false,
+      stockVehicles: [],
       active_image: 0,
       website: {
         placeholder: "",
-        images: [],
-        vin: "",
-        year: "",
-        make: "",
-        model: "",
-        trim: "",
-        stock_no: "",
-        odometer: "",
-        km_miles: "",
+        ...NO_VEHICLE,
       },
       form: {
         first_name: "",
@@ -385,11 +364,11 @@ export default {
       });
       return rows;
     },
-    moreRows() {
-      return this.demo.more.filter((r) => !/^Birth /.test(r.label));
+    isDirty() {
+      return this.saved !== null && JSON.stringify(this.draft) !== JSON.stringify(this.saved);
     },
-    birthRows() {
-      return this.demo.more.filter((r) => /^Birth /.test(r.label));
+    leadType() {
+      return (this.form.other_data && this.form.other_data.lead_type) || "";
     },
     ...mapGetters("leadResponse", ["getLeadStatuses", "getLeadSources"]),
     sourceOptions() {
@@ -470,20 +449,6 @@ export default {
         return "lv-pill--teal";
       return "lv-pill--gray";
     },
-    /** other_data as a list, skipping empty values and the price advisory (rendered separately) */
-    otherDataEntries() {
-      const data = this.form.other_data;
-      if (!data || typeof data !== "object") return [];
-      return Object.keys(data)
-        .filter(
-          (key) =>
-            key !== "price_advisory" && data[key] != null && data[key] !== ""
-        )
-        .map((key) => {
-          const value = this.formatOtherValue(data[key]);
-          return { key, value, isUrl: /^https?:\/\/\S+$/i.test(value) };
-        });
-    },
     priceAdvisory() {
       const data = this.form.other_data;
       return data && typeof data === "object" && data.price_advisory
@@ -491,7 +456,7 @@ export default {
         : "";
     },
     hasVehicle() {
-      return this.website.vin != null && this.website.vin != "";
+      return Boolean(this.website.inventory_id);
     },
     vehicleTitle() {
       return [this.website.year, this.website.make, this.website.model]
@@ -508,7 +473,210 @@ export default {
       return isNaN(value) ? this.website.odometer || "—" : value.toLocaleString();
     },
   },
+  watch: {
+    // the Save bar covers the bottom of the screen: pin the columns above it
+    isDirty() {
+      this.$nextTick(() => this._stickyUpdate && this._stickyUpdate());
+    },
+  },
   methods: {
+    // ---- Editing the lead ------------------------------------------------------------
+    copy(value) {
+      return JSON.parse(JSON.stringify(value));
+    },
+    // Fill the fields from the lead (this.form)
+    startEditing() {
+      const text = (value) => (value === null || value === undefined ? "" : String(value));
+      this.details = readLeadDetails(this.form.other_data, this.form.source);
+      if (this.detailsUnreadable) {
+        this.details.contactRows = [];
+        this.details.moreGroups = [];
+      }
+      this.draft = {
+        first_name: text(this.form.first_name),
+        last_name: text(this.form.last_name),
+        phone: text(this.form.phone),
+        email: text(this.form.email),
+        inventory_id: text(this.form.inventory_id),
+        stock_no: text(this.form.stock_no),
+        extra: this.details.values,
+      };
+      this.saved = this.copy(this.draft);
+      this.errors = {};
+      this.ready = true;
+      this.$nextTick(this.maskPhones);
+    },
+    // (999) 999-9999 while typing. A longer number (other country) stays as it is
+    maskPhones() {
+      ["phone", "home_phone", "work_phone"].forEach((key) => {
+        const input = document.getElementById("lead-" + key);
+        const digits = String((key === "phone" ? this.draft.phone : this.draft.extra[key]) || "").replace(/\D/g, "");
+        if (input && !input.inputmask && (digits.length === 0 || digits.length === 10))
+          Inputmask({ mask: "(999) 999-9999", autoUnmask: true, showMaskOnHover: false }).mask(input);
+      });
+    },
+    clearError(key) {
+      if (this.errors[key]) this.errors = { ...this.errors, [key]: "" };
+    },
+    resetChanges() {
+      this.draft = this.copy(this.saved);
+      this.website = { ...this.website, ...(this.savedVehicle || NO_VEHICLE) };
+      this.active_image = 0;
+      this.pickerOpen = false;
+      this.errors = {};
+    },
+    // Only the extra details that changed: { key: new value }, null removes a key
+    changedExtra() {
+      const { extra } = this.draft;
+      const changes = {};
+      Object.keys(extra).forEach((key) => {
+        if (extra[key] !== this.saved.extra[key]) changes[key] = extra[key] === "" ? null : extra[key];
+      });
+      if ("birthdate" in changes) {
+        OLD_BIRTH_KEYS.forEach((key) => {
+          if (this.form.other_data && key in this.form.other_data) changes[key] = null;
+        });
+      }
+      return changes;
+    },
+    // What the Save button sends
+    detailsToSave() {
+      const data = { form_id: 1 };
+      ["first_name", "last_name", "phone", "email"].forEach((key) => {
+        data[key] = this.draft[key].trim();
+      });
+      ["source", "status", "assignee"].forEach((key) => {
+        if (this.form[key]) data[key] = this.form[key];
+      });
+      if (this.draft.stock_no !== this.saved.stock_no || this.draft.inventory_id !== this.saved.inventory_id) {
+        data.stock_no = this.draft.stock_no;
+        data.inventory_id = this.draft.inventory_id;
+      }
+      const extra = this.changedExtra();
+      if (Object.keys(extra).length) data.extra_data = JSON.stringify(extra);
+      return data;
+    },
+    saveDetails() {
+      if (this.savingDetails || !this.isDirty) return;
+      const data = this.detailsToSave();
+      const sent = this.copy(this.draft);
+      const extra = this.changedExtra();
+      const formData = new FormData();
+      Object.keys(data).forEach((key) => formData.append(key, data[key]));
+
+      this.savingDetails = true;
+      this.errors = {};
+      const toast = new Toast("Updating lead ...");
+      toast.fire();
+      axios({
+        method: "post",
+        url: window.location.origin + "/api/business/leads/responses/update/" + this.id,
+        data: formData,
+        headers: {
+          Authorization: "Bearer " + window.$cookies.get("_token"),
+          "Content-Type": "multipart/form-data",
+        },
+      })
+        .then(({ data: response }) => {
+          if (!response || !response.success) throw new Error("not saved");
+          ["first_name", "last_name", "phone", "email", "inventory_id", "stock_no"].forEach((key) => {
+            this.form[key] = sent[key];
+          });
+          this.applyExtra(extra);
+          this.saved = sent;
+          this.savedVehicle = { ...this.website };
+          this.pickerOpen = false;
+          toast.success("Lead updated successfully.");
+          toast.close();
+          this.leadChanged();
+        })
+        .catch(({ response }) => {
+          const errors = response && response.data && response.data.errors;
+          this.errors = errors && typeof errors === "object" ? errors : {};
+          // errors of fields that are not on this page are told in the message
+          const shown = this.mainFields.map((field) => field.key);
+          const other = typeof errors === "string" ? [errors] : Object.keys(this.errors).filter((key) => !shown.includes(key)).map((key) => this.errors[key]);
+          toast.fail(other.length ? other.join(" ") : Object.keys(this.errors).length ? "Please check the marked fields." : "There was some error updating the lead");
+          toast.close();
+        })
+        .finally(() => {
+          this.savingDetails = false;
+        });
+    },
+    // Keep our copy of other_data the same as the server's after a save
+    applyExtra(changes) {
+      const current = this.form.other_data;
+      const next = current && typeof current === "object" && !Array.isArray(current) ? { ...current } : {};
+      Object.keys(changes).forEach((key) => {
+        if (changes[key] === null) delete next[key];
+        else next[key] = changes[key];
+      });
+      this.form.other_data = next;
+    },
+    // Page header, the other tabs and the leads list show these too
+    leadChanged() {
+      this.form.updated_at = new Date().toISOString().slice(0, 19).replace("T", " ");
+      Event.fire("get_lead_email", this.form.email);
+      Event.fire("get_lead_phone", this.form.phone);
+      Event.fire("get_lead_name", this.leadName);
+      this.fireHeader();
+      this.commitOnlyEntities();
+    },
+    warnBeforeClosing(event) {
+      if (!this.isDirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    },
+    // ---- Vehicle of interest: search the in-stock vehicles ------------------------------
+    togglePicker() {
+      this.pickerOpen = !this.pickerOpen;
+      if (this.pickerOpen && !this.stockVehicles.length) this.loadStockVehicles();
+    },
+    loadStockVehicles() {
+      if (this.stockLoading) return;
+      this.stockLoading = true;
+      axios({
+        method: "get",
+        url: window.location.origin + "/api/website/inventory?zm_status[]=instock&paginate=false&column=year&order=DESC",
+      })
+        .then(({ data }) => {
+          this.stockVehicles = Object.values(data.inventory || {}).map((vehicle) => ({
+            ...vehicle,
+            label:
+              [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(" ") +
+              [vehicle.stock_no, vehicle.vin].filter(Boolean).map((text) => " · " + text).join(""),
+          }));
+        })
+        .catch(() => {
+          const toast = new Toast("Could not load the vehicles");
+          toast.fire();
+          toast.fail("Could not load the vehicles");
+          toast.close();
+        })
+        .finally(() => {
+          this.stockLoading = false;
+        });
+    },
+    // Shown at once, saved with the Save button. null = no vehicle
+    pickVehicle(vehicle) {
+      this.draft.inventory_id = vehicle ? String(vehicle.inventory_id) : "";
+      this.draft.stock_no = vehicle ? String(vehicle.stock_no || "") : "";
+      this.showVehicle(vehicle);
+      this.pickerOpen = false;
+    },
+    showVehicle(vehicle) {
+      const shown = { ...NO_VEHICLE };
+      Object.keys(NO_VEHICLE).forEach((key) => {
+        if (vehicle && key !== "images") shown[key] = vehicle[key];
+      });
+      this.website = { ...this.website, ...shown };
+      this.active_image = 0;
+      if (!vehicle || !vehicle.image_urls) return Promise.resolve();
+      // the CDN host is loaded asynchronously: wait for it before building relative URLs
+      return this.ensureCdn().then((cdn) => {
+        if (this.website.inventory_id === vehicle.inventory_id) this.website.images = this.parseImageUrls(vehicle.image_urls, cdn);
+      });
+    },
     // ---- Sticky columns (Overview) -------------------------------------------------
     // Each column pins when its bottom reaches the bottom of the screen (or its top reaches
     // the tab bar if it is shorter than the screen). So when the right column is fully
@@ -524,7 +692,8 @@ export default {
         const gap = 16;
         cols.forEach((col) => {
           const h = col.offsetHeight;
-          const top = Math.min(gap, viewHeight - h - gap);
+          const bottomGap = this.isDirty ? 80 : gap; // room for the Save bar
+          const top = Math.min(gap, viewHeight - h - bottomGap);
           col.style.setProperty("--lv-sticky-top", top + "px");
         });
       };
@@ -565,18 +734,45 @@ export default {
         loaded: true,
       });
     },
+    // The dropdowns on top (assignee, status, source) save at once
     updateField(column, value) {
       const previous = this.form[column];
       if (value === "" || String(value) === String(previous)) return;
       this.form[column] = value;
-      this.saving[column] = true;
+      this.savePart(column, column, value, () => (this.form[column] = previous));
+    },
+    // ... and so does Lead Type, which is one of the extra details
+    updateLeadType(value) {
+      const previous = this.leadType || null;
+      if (value === previous) return;
+      this.applyExtra({ lead_type: value });
+      this.savePart("type", "extra_data", JSON.stringify({ lead_type: value }), () => this.applyExtra({ lead_type: previous }));
+    },
+    // Trade In popup: only the values that changed. Resolves true when saved
+    async saveTradeIn(car) {
+      const { keys, values } = this.details.tradeIn;
+      const changes = {};
+      Object.keys(keys).forEach((field) => {
+        if (car[field] !== values[field]) changes[keys[field]] = car[field] || null;
+      });
+      if (!Object.keys(changes).length) return true;
+      const saved = await this.savePart("trade", "extra_data", JSON.stringify(changes), () => {});
+      if (saved) {
+        this.applyExtra(changes);
+        this.details.tradeIn = { keys, values: { ...car } };
+      }
+      return saved;
+    },
+    // Saves one part of the lead right away. Resolves true when saved
+    savePart(name, column, value, undo) {
+      this.saving[name] = true;
       const formData = new FormData();
       formData.append("lead_id", this.id);
       formData.append("column", column);
       formData.append("value", value);
       const toast = new Toast("Updating lead ...");
       toast.fire();
-      axios({
+      return axios({
         method: "post",
         url: window.location.origin + "/api/business/leads/responses/partial/update",
         data: formData,
@@ -590,18 +786,20 @@ export default {
           toast.close();
           this.fireHeader();
           this.commitOnlyEntities();
+          return true;
         })
         .catch(() => {
-          this.form[column] = previous; // roll back
+          undo(); // roll back
           toast.fail("There was some error updating the lead");
           toast.close();
+          return false;
         })
         .finally(() => {
-          this.saving[column] = false;
+          this.saving[name] = false;
         });
     },
     toggleDd(key) {
-      if (this.saving[key]) return;
+      if (this.saving[key] || !this.ready || (key === "type" && this.detailsUnreadable)) return;
       this.openDd = this.openDd === key ? null : key;
     },
     closeDd() {
@@ -615,13 +813,13 @@ export default {
     },
     isSelected(key, value) {
       const cur =
-        key === "assignee" ? this.form.assignee : key === "status" ? this.form.status : key === "source" ? this.form.source : this.demo.leadType;
+        key === "assignee" ? this.form.assignee : key === "status" ? this.form.status : key === "source" ? this.form.source : this.leadType;
       return String(cur || "") === String(value);
     },
     pickDd(key, value) {
       this.openDd = null;
       if (key === "type") {
-        this.demo.leadType = value;
+        this.updateLeadType(value);
         return;
       }
       this.updateField(key, value);
@@ -638,9 +836,6 @@ export default {
     goTab(navId) {
       const el = document.getElementById(navId);
       if (el) el.click();
-    },
-    formatHeader(text) {
-      return text.replace(/_/g, " ");
     },
     onImageError(event) {
       // try the placeholder once; if that fails too, hide the broken image (the car icon shows instead)
@@ -665,24 +860,6 @@ export default {
           window.global.cdn,
           this.website.placeholder
         );
-      });
-    },
-    getInventory(inventory_id) {
-      axios({
-        method: "get",
-        url:
-          window.location.origin +
-          "/api/website/inventory/show/" +
-          inventory_id,
-      }).then(({ data }) => {
-        this.website.vin = data.vin;
-        this.website.year = data.year;
-        this.website.make = data.make;
-        this.website.model = data.model;
-        this.website.trim = data.trim;
-        this.website.odometer = data.odometer;
-        this.website.km_miles = data.km_miles;
-        this.website.stock_no = data.stock_no;
       });
     },
     /* resolves with the image CDN base URL, fetching it if the app has not loaded it yet */
@@ -722,24 +899,10 @@ export default {
         .then(({ data }) => {
           if (data.hasOwnProperty("inventory")) {
             if (data["inventory"].hasOwnProperty("0")) {
-              this.website.vin = data["inventory"]["0"].vin;
-              this.website.year = data["inventory"]["0"].year;
-              this.website.make = data["inventory"]["0"].make;
-              this.website.model = data["inventory"]["0"].model;
-              this.website.trim = data["inventory"]["0"].trim;
-              this.website.odometer = data["inventory"]["0"].odometer;
-              this.website.km_miles = data["inventory"]["0"].km_miles;
-              this.website.stock_no = data["inventory"]["0"].stock_no;
-              if (data["inventory"]["0"].image_urls != null) {
-                const rawUrls = data["inventory"]["0"].image_urls;
-                // the CDN host is loaded asynchronously: wait for it before building relative URLs
-                this.ensureCdn().then((cdn) => {
-                  this.website.images = this.parseImageUrls(rawUrls, cdn);
-                  this.active_image = 0;
-                  this.website.placeholder =
-                    this.website.images[0] || this.website.placeholder;
-                });
-              }
+              const vehicle = data["inventory"]["0"];
+              return this.showVehicle(vehicle).then(() => {
+                this.savedVehicle = { ...this.website };
+              });
             }
           }
         })
@@ -747,44 +910,6 @@ export default {
         .finally(() => {
           this.vehicleLoading = false;
         });
-    },
-    getImage(inventory_id) {
-      axios({
-        method: "get",
-        url:
-          window.location.origin +
-          "/api/website/inventory/images/" +
-          inventory_id,
-      }).then(({ data }) => {
-        if (data.hasOwnProperty("gallery")) {
-          if (data["gallery"].length > 0) {
-            this.website.placeholder = data["gallery"][0]["image_url"];
-
-            this.website.placeholder = this.$helpers.parseAbsoluteOrRelativeUrl(
-              window.global.cdn,
-              this.website.placeholder
-            );
-          }
-        }
-      });
-    },
-    // Plain text for the "More Details" values: lists lose their [ ] and quotes
-    formatOtherValue(raw) {
-      let value = raw;
-      if (typeof value === "string" && /^\s*[\[{]/.test(value)) {
-        try {
-          value = JSON.parse(value);
-        } catch (e) {
-          return value;
-        }
-      }
-      if (Array.isArray(value)) {
-        return value
-          .map((v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v)))
-          .join(", ");
-      }
-      if (value !== null && typeof value === "object") return JSON.stringify(value);
-      return String(value);
     },
     getLeadResponse(id) {
       const vm = this;
@@ -798,10 +923,15 @@ export default {
         .then(({ data }) => {
           this.loading = false;
           this.form = data;
-          this.form.other_data = JSON.parse(data["other_data"]);
+          try {
+            this.form.other_data = JSON.parse(data["other_data"] || "null");
+          } catch (e) {
+            this.form.other_data = null;
+            this.detailsUnreadable = true;
+          }
+          this.startEditing();
           if (data["stock_no"] != "" && data["stock_no"] != null) {
             this.findByStockNumber(data["stock_no"]);
-            //this.getImage(data["inventory_id"]);
           }
 
           Event.fire("get_lead_email", vm.form.email);
@@ -838,12 +968,16 @@ export default {
   },
   mounted() {
     document.addEventListener("click", this.closeDd);
+    window.addEventListener("beforeunload", this.warnBeforeClosing);
     this.setupStickyColumns();
     this.getLeadConfigurations();
     this.getPlaceholder();
     this.getLeadResponse(this.id);
   },
   beforeUnmount() {
+    document.removeEventListener("click", this.closeDd);
+    window.removeEventListener("beforeunload", this.warnBeforeClosing);
+    this.teardownStickyColumns();
     Event.vue.$off("save_complete", null);
     Event.vue.$off("save_lead", null);
     Event.vue.$off("get_lead_email", null);
@@ -922,8 +1056,7 @@ export default {
       color: var(--lv-primary);
     }
   }
-  .lv-soft-btn,
-  .lv-edit-btn {
+  .lv-soft-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -946,20 +1079,12 @@ export default {
       color: var(--lv-primary);
     }
   }
-  .lv-edit-btn {
-    font-size: 14.13px;
-    border-color: transparent;
-  }
-
   /* ---------- label-left form rows ---------- */
   .lv-form {
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 14px 16px;
-    &.lv-form--compact {
-      padding-top: 10px;
-    }
   }
   .lv-frow {
     display: grid;
@@ -981,6 +1106,86 @@ export default {
     align-items: center;
     gap: 8px;
     min-width: 0;
+  }
+  .lv-fcell--wrap {
+    flex-wrap: wrap;
+  }
+  .lv-frow--top {
+    align-items: start;
+    .lv-flabel {
+      padding-top: 10px;
+    }
+  }
+  .lv-fields {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .lv-frow .lv-flabel {
+    margin: 0;
+    text-transform: none;
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+  .lv-input,
+  .lv-frow .zd-sel-btn {
+    height: 40px;
+    border: 1px solid var(--lv-border);
+    border-radius: 9px;
+    background-color: #ffffff;
+    font-size: 14.6px;
+    color: var(--lv-text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    &:hover {
+      border-color: #cbd5e1;
+    }
+    &:focus {
+      outline: 0;
+      border-color: var(--lv-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+  }
+  .lv-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    padding: 0 12px;
+    font-family: inherit;
+    &::placeholder {
+      color: #a3acbb;
+    }
+    &.is-invalid {
+      border-color: #e05252;
+    }
+    &:disabled {
+      background-color: #f8fafc;
+      color: var(--lv-muted);
+    }
+  }
+  .lv-input--area {
+    height: auto;
+    min-height: 84px;
+    padding: 9px 12px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  .lv-error {
+    flex: 0 0 100%;
+    font-size: 13.12px;
+    color: #c23434;
+  }
+  .lv-note {
+    margin: 12px 0 0;
+    font-size: 13.615px;
+    color: var(--lv-muted);
+  }
+  .lv-subtitle {
+    margin: 6px 0 0;
+    font-size: 14.13px;
+    font-weight: 700;
+    color: var(--lv-text);
   }
   .lv-fbox {
     flex: 1 1 auto;
@@ -1045,11 +1250,18 @@ export default {
       justify-content: center;
       gap: 6px;
       height: 38px;
+      padding: 0;
+      border: 0;
+      background: #ffffff;
+      cursor: pointer;
       font-size: 14.13px;
       color: var(--lv-text);
       border-left: 1px solid var(--lv-border);
       &:first-child {
         border-left: 0;
+      }
+      &:hover {
+        background: #f8fafc;
       }
       &.is-active {
         background: var(--lv-primary);
@@ -1085,24 +1297,10 @@ export default {
   .lv-more .lv-frow {
     grid-template-columns: 124px minmax(0, 1fr);
   }
-  .lv-birth {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin: 4px 0;
-    .lv-birth-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-  }
   .lv-advisory {
     padding-top: 6px;
     .lv-subtitle {
-      margin: 0 0 6px;
-      font-size: 14.13px;
-      font-weight: 700;
+      margin-bottom: 6px;
     }
     .lv-advisory-body {
       font-size: 14.13px;
@@ -1262,6 +1460,65 @@ export default {
       color: #94a3b8;
     }
   }
+  .lv-picker {
+    padding: 14px 16px 0;
+    .vs__dropdown-toggle {
+      min-height: 40px;
+      padding: 0 6px;
+      border: 1px solid var(--lv-border);
+      border-radius: 9px;
+      background: #ffffff;
+    }
+    .vs--open .vs__dropdown-toggle {
+      border-color: var(--lv-primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .vs__search {
+      margin: 0;
+      font-size: 14.13px;
+      color: var(--lv-text);
+      &::placeholder {
+        color: #a3acbb;
+      }
+    }
+    .vs__dropdown-menu {
+      margin-top: 6px;
+      padding: 6px;
+      border: 1px solid var(--lv-border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+    .vs__dropdown-option {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 14.13px;
+      white-space: normal;
+      color: var(--lv-text);
+    }
+    .vs__dropdown-option--highlight {
+      background: #eaf1ff;
+      color: #1d4ed8;
+    }
+  }
+  .lv-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 13.12px;
+    font-weight: 600;
+    color: #c23434;
+    cursor: pointer;
+    i {
+      font-size: 16px;
+    }
+    &:hover {
+      text-decoration: underline;
+    }
+  }
   .lv-vehicle-main {
     display: flex;
     align-items: center;
@@ -1357,6 +1614,7 @@ export default {
     }
   }
   .lv-empty-state {
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1463,6 +1721,22 @@ export default {
       border-radius: 10px;
     }
   }
+  &.is-loading .lv-input,
+  &.is-loading .lv-seg,
+  &.is-loading .zd-sel-btn {
+    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) 0 0 / 400% 100% !important;
+    animation: lv-shimmer 1.3s ease infinite;
+    &::placeholder {
+      color: transparent;
+    }
+    > * {
+      visibility: hidden;
+    }
+  }
+  /* room for the Save bar */
+  &.has-changes {
+    padding-bottom: 84px;
+  }
   &.is-loading .lv-fv,
   &.is-loading .lv-strip-body .lv-fv {
     color: transparent;
@@ -1472,9 +1746,24 @@ export default {
     animation: lv-shimmer 1.3s ease infinite;
   }
 
+  /* Phone: label above its field */
+  @media (max-width: 575.98px) {
+    .lv-frow,
+    .lv-more .lv-frow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 5px;
+    }
+    .lv-frow--top .lv-flabel {
+      padding-top: 0;
+    }
+  }
   @media (max-width: 1099.98px) {
     .lv-layout {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* one column: nothing to pin, or the cards would slide over each other */
+    .lv-col {
+      position: static;
     }
   }
   @media (max-width: 1499.98px) {
@@ -1500,6 +1789,17 @@ export default {
         display: none;
       }
     }
+  }
+}
+.lv-save-bar .lv-save-text {
+  margin-right: auto;
+  font-size: 14.13px;
+  font-weight: 500;
+  color: #475569;
+}
+@media (max-width: 575.98px) {
+  .lv-save-bar.custom-footer-fixed-action-bar {
+    padding: 0.65rem 1rem !important;
   }
 }
 @keyframes lv-shimmer {

@@ -103,6 +103,38 @@ class LeadResponseRepository extends AdvanceRepository
 
 
     /**
+     * mergeExtraData Puts the changed extra details (gender, address, comments...) into the lead's other_data.
+     * Only the sent keys change, an empty value removes its key.
+     *
+     * @param  mixed $other_data the lead's current other_data, as show() returns it
+     * @param  mixed $changes    JSON object with the changed keys only
+     * @return array|null columns to save, null when either side can't be read (nothing must be saved then)
+     */
+    public static function mergeExtraData($other_data, $changes): ?array
+    {
+        $changes = json_decode((string) $changes, true);
+        $merged = empty($other_data) ? [] : json_decode((string) $other_data, true);
+
+        if (!is_array($changes) || !is_array($merged)) {
+            return null;
+        }
+
+        foreach ($changes as $key => $value) {
+            if ($value === null || $value === '') {
+                unset($merged[$key]);
+            } else {
+                $merged[$key] = $value;
+            }
+        }
+
+        // Saved as plain text: encryptLeadResponses() encrypts it again on its next run
+        return [
+            'other_data' => empty($merged) ? '{}' : json_encode($merged),
+            'is_encrypted' => static::NOT_ENCRYPTED,
+        ];
+    }
+
+    /**
      * multipleUpdates Update multiple lead responses by ids.
      *
      * @param  mixed $ids

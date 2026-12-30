@@ -106,11 +106,9 @@ let routes = [
       .default,
   },
   {
+    // Leads are edited on their own page (Overview tab): old edit links open it
     path: "/leads/responses/edit/:id",
-    name: "lead-response-update",
-    props: true,
-    component: require("./components/Lead/Response/View/LeadViewMaster")
-      .default,
+    redirect: (to) => ({ name: "lead-response-show", params: { id: to.params.id } }),
   },
   {
     path: "/syndications/companies/",

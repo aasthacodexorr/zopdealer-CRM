@@ -2,7 +2,7 @@
   <div v-if="tenantApp" class="zd-lead-detail-root">
     <div class="app-content content fixed-height-block zd-lead-detail-tabs-shell">
       <!-- Top Lead Header (above tabs, with back button) -->
-      <div v-if="!createorUpdateView" class="zd-lh" :class="{ 'is-loading': !leadHeader.loaded }">
+      <div v-if="!createView" class="zd-lh" :class="{ 'is-loading': !leadHeader.loaded }">
         <div class="zd-lh__left">
           <router-link
             title="Back To List"
@@ -83,11 +83,7 @@
               <i class="bx bx-dots-vertical-rounded"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="customerActionDropDown">
-              <router-link
-                class="dropdown-item"
-                :to="{ name: 'lead-response-update', params: { id: id } }"
-                exact
-              ><i class="bx bxs-edit-alt mr-50"></i>Edit lead</router-link>
+              <a class="dropdown-item" style="cursor: pointer" @click="goTab('lead-view-payment-nav')"><i class="bx bx-credit-card mr-50"></i>Payment log</a>
               <a class="dropdown-item" style="cursor: pointer" @click="downloadPDF('test-drive')"><i class="bx bx-printer mr-50"></i>Print test drive</a>
             </div>
           </div>
@@ -101,7 +97,7 @@
     <div class="app-content content zd-lead-layout">
       <aside class="zd-lead-side">
         <ul class="right-scroll-list nav nav-tabs zd-lead-top-tabs" role="tablist">
-          <li v-if="createorUpdateView" class="nav-item pr-0 pl-0 zd-lead-back-item">
+          <li v-if="createView" class="nav-item pr-0 pl-0 zd-lead-back-item">
             <router-link
               title="Back To List"
               tag="a"
@@ -112,14 +108,14 @@
               <i class="bx bx-arrow-back"></i>
             </router-link>
           </li>
-          <li v-if="createorUpdateView" class="zd-lead-page-title">
+          <li v-if="createView" class="zd-lead-page-title">
             <h2>{{ pageTitle }}</h2>
             <p>
               {{ pageSubtitle }}
               Fields marked <span class="zd-lead-required">*</span> are required.
             </p>
           </li>
-          <li class="nav-item" v-if="!createorUpdateView">
+          <li class="nav-item" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center active"
               id="lead-view-nav"
@@ -133,7 +129,7 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
+          <li class="nav-item" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center"
               id="generic-view-activities-nav"
@@ -152,7 +148,7 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
+          <li class="nav-item" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center"
               id="lead-view-notes-nav"
@@ -168,7 +164,7 @@
 
           <li
             class="nav-item"
-            v-if="!createorUpdateView && attachment_count != '0'"
+            v-if="!createView && attachment_count != '0'"
           >
             <a
               class="nav-link d-flex align-items-center"
@@ -188,7 +184,7 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
+          <li class="nav-item" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center"
               id="lead-view-testdrive-nav"
@@ -207,7 +203,7 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
+          <li class="nav-item" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center"
               id="lead-view-conversation-nav"
@@ -226,7 +222,8 @@
             </a>
           </li>
 
-          <li class="nav-item" v-if="!createorUpdateView">
+          <!-- Payment Log opens from the 3 dots menu: its tab stays here, hidden, because the tabs need it to switch -->
+          <li class="nav-item d-none" v-if="!createView">
             <a
               class="nav-link d-flex align-items-center"
               id="lead-view-payment-nav"
@@ -243,16 +240,17 @@
 
         </ul>
       </aside>
-    <div class="zd-lead-detail-body" :class="{ 'has-footer-bar': createorUpdateView }">
+    <div class="zd-lead-detail-body" :class="{ 'has-footer-bar': createView }">
       <div class="content-overlay"></div>
       <div class="">
         <div class="content-body mb-0">
           <!-- form layout section start -->
           <div class="tab-content">
             <lead-view
+              ref="leadView"
               :allUsers="allUsers"
               :id="id"
-              v-if="!createorUpdateView"
+              v-if="!createView"
               :key="viewKey"
               :time_zone="timeZoneName"
               :recent="recent"
@@ -261,7 +259,7 @@
               :allUsers="allUsers"
               :app_metadata="app_metadata"
               :id="id"
-              v-else-if="createorUpdateView"
+              v-else-if="createView"
               :key="viewKey + '_create'"
             ></lead-create>
             <module-wise-entity-activity
@@ -289,7 +287,7 @@
               :time_zone="timeZoneName"
               :module="`Lead`"
               :module_id="id"
-              :show="!createorUpdateView"
+              :show="!createView"
               :show_notice="true"
               :default_email="email"
               :default_phone="phone"
@@ -302,7 +300,7 @@
               :id="id"
               :module="`Lead`"
               :module_id="id"
-              :show="!createorUpdateView"
+              :show="!createView"
               :time_zone="timeZoneName"
             ></lead-test-drive>
             <email-conversation
@@ -325,11 +323,11 @@
     </div>
     <!-- END: Content-->
     <!-- Action Bar : START -->
-    <ul v-if="createorUpdateView" class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
+    <ul v-if="createView" class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
       <button
         class="btn btn-primary ml-1 mr-1"
         :disabled="!submit_button"
-        v-if="createorUpdateView"
+        v-if="createView"
         @click="createEvent"
       >
         Save
@@ -426,20 +424,13 @@ export default {
       return this.$route.params.id + "-" + this.$route.name;
     },
     pageTitle() {
-      return this.$route.name == "lead-response-update"
-        ? "Update The Lead"
-        : "Create New Lead";
+      return "Create New Lead";
     },
     pageSubtitle() {
-      return this.$route.name == "lead-response-update"
-        ? "Update the contact and lead details below."
-        : "Add a new lead with their contact details and the vehicle they're interested in.";
+      return "Add a new lead with their contact details and the vehicle they're interested in.";
     },
-    createorUpdateView() {
-      return (
-        this.$route.name == "lead-response-create" ||
-        this.$route.name == "lead-response-update"
-      );
+    createView() {
+      return this.$route.name == "lead-response-create";
     },
     tabTitle() {
       return this.$route.name == "lead-response-create" ? "Create" : "Update";
@@ -450,7 +441,28 @@ export default {
         : "Canada/Eastern";
     },
   },
+  // Leaving the lead with unsaved changes on its Overview tab: ask first
+  async beforeRouteLeave() {
+    return this.confirmLeave();
+  },
+  async beforeRouteUpdate() {
+    return this.confirmLeave();
+  },
   methods: {
+    async confirmLeave() {
+      const leadView = this.$refs.leadView;
+      if (!leadView || !leadView.isDirty) return true;
+      const result = await this.$swal({
+        showConfirmButton: true,
+        showCancelButton: true,
+        cancelButtonText: "Stay",
+        confirmButtonText: "Leave without saving",
+        toast: false,
+        position: "center",
+        text: "You have unsaved changes on this lead. Do you want to leave without saving them?",
+      });
+      return Boolean(result.isConfirmed);
+    },
     goTab(navId) {
       const el = document.getElementById(navId);
       if (el) el.click();

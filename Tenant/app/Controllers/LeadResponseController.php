@@ -460,6 +460,7 @@ class LeadResponseController extends \App\Controllers\BaseController
                 )->send();
                 exit;
             } else {
+                $data = $this->withExtraData($available_lead, $data);
                 $response = $this->repository->update($id, $data);
 
                 if (isset($response['success'])) {
@@ -476,6 +477,34 @@ class LeadResponseController extends \App\Controllers\BaseController
                 ['errors' => 'Need Valid Form Id']
             )->send();
         }
+    }
+
+    /**
+     * withExtraData Turns the posted "extra_data" (changed extra details) into the other_data column.
+     * Stops with an error when the lead's saved details can't be read, so they are never overwritten.
+     *
+     * @param  array $lead
+     * @param  array $data
+     * @return array
+     */
+    private function withExtraData(array $lead, array $data): array
+    {
+        if (!isset($data['extra_data'])) {
+            return $data;
+        }
+
+        $columns = LeadResponseRepository::mergeExtraData($lead['other_data'] ?? null, $data['extra_data']);
+
+        if ($columns === null) {
+            $this->response->setContentType('application/json')->setStatusCode('400')->setJSON([
+                'errors' => "The lead's extra details couldn't be read, so nothing was saved."
+            ])->send();
+            exit;
+        }
+
+        unset($data['extra_data']);
+
+        return array_merge($data, $columns);
     }
 
     public function partialUpdate()
@@ -503,6 +532,7 @@ class LeadResponseController extends \App\Controllers\BaseController
 
             $lead = [];
             $lead[$data['column']] = $data['value'];
+            $lead = $this->withExtraData($available_lead, $lead);
             $response = $this->repository->update($data['lead_id'], $lead);
 
             if (isset($response['success'])) {
