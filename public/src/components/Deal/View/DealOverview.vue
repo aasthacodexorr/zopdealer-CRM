@@ -1,6 +1,17 @@
 <template>
-  <div class="tab-pane active zd-do" :class="{ 'zd-loading': !loaded }" id="deal-general-panel" role="tabpanel" aria-labelledby="General">
+  <!-- data-loading, not a :class: changing the class here would bring back "active" after another tab was opened -->
+  <div class="tab-pane active zd-do" :data-loading="loaded ? null : '1'" id="deal-general-panel" role="tabpanel" aria-labelledby="General">
     <div class="zd-do-wrap">
+      <deal-vehicle-picker
+        v-if="vehicleOpen"
+        :vehicles="stockVehicles.list"
+        :loading="stockVehicles.loading"
+        :saving="vehicleSaving"
+        :current-stock="dealStock"
+        :current-price="breakdown.purchase_price"
+        @close="vehicleOpen = false"
+        @save="saveVehicle"
+      ></deal-vehicle-picker>
       <div v-show="tradeOpen" class="zd-ti-overlay" @mousedown.self="closeTradeIn">
         <div class="zd-ti-dialog">
           <div class="zd-ti-head">
@@ -35,6 +46,9 @@
       <!-- ============ Row 1 : vehicle / trade-in / deal info ============ -->
       <div class="zd-card zd-top">
         <div class="zd-top-vehicle">
+          <a class="zd-trade-btn" v-if="loaded && !locked" href="#" :title="dealStock ? 'Change vehicle' : 'Add vehicle'" @click.prevent="vehicleOpen = true">
+            <i class="bx" :class="dealStock ? 'bxs-edit-alt' : 'bx-plus'"></i>
+          </a>
           <div class="zd-top-img">
             <img v-if="vehicleImage" :src="vehicleImage" alt="Vehicle" @error="vehicleImage = ''" />
             <i v-else class="bx bx-car"></i>
@@ -204,15 +218,20 @@
           <router-link v-if="canTpl" :to="{ name: 'deal-templates', query: { from: id } }" class="zd-tpl-new"><i class="bx bx-plus"></i> Create New Template</router-link>
         </div>
           <div class="zd-card">
-            <div class="zd-card-head">
+            <div class="zd-card-head zd-ws-head">
               <h4>Worksheet / Deal Structure</h4>
               <div class="zd-head-right">
+                <span v-if="wsStatus" class="zd-ws-status" :class="'is-' + wsStatus" role="status">
+                  <template v-if="wsStatus === 'saving'">Saving...</template>
+                  <template v-else-if="wsStatus === 'saved'"><i class="bx bx-check"></i> Saved</template>
+                  <template v-else-if="wsStatus === 'unavailable'">Could not load the numbers. Please refresh the page.</template>
+                  <template v-else>Not saved <a href="#" @click.prevent="saveWorksheet">Try again</a></template>
+                </span>
                 <span class="zd-seg">
                   <span :class="{ on: showFinance }" @click="wsView = 'finance'">Finance</span>
                   <span :class="{ on: !showFinance }" @click="wsView = 'cash'">Cash</span>
                 </span>
-                <a class="zd-soft-btn" @click.prevent="openRoll"><i class="bx bx-refresh"></i> Roll A Deal</a>
-                <button type="button" class="zd-ws-save" :disabled="locked || wsSaving" @click="saveWorksheet"><i class="bx bxs-save"></i> {{ wsSaving ? "Saving..." : "Save" }}</button>
+                <button type="button" class="zd-ws-roll" :disabled="wsOff" @click="openRoll"><i class="bx bx-reset"></i> Roll A Deal</button>
               </div>
             </div>
             <div class="zd-card-body zd-ws" :class="{ 'zd-ws--cash': !showFinance }">
@@ -220,48 +239,48 @@
                 <h5>Deal Structure</h5>
                 <div class="zd-wrow" :class="{ 'has-act': r.add }" v-for="r in structureRows" :key="r.label">
                   <span class="zd-fl">{{ r.label }}</span>
-                  <span v-if="r.edit" class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="breakdown[r.edit]" :disabled="locked" @input="setWs('deal_dealbreakdown_form', r.edit, $event.target.value)" /></span>
+                  <span v-if="r.edit" class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="breakdown[r.edit]" :disabled="wsOff" @input="setWs('deal_dealbreakdown_form', r.edit, $event.target.value)" /></span>
                   <span v-else class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(r.value) }}</span></span>
                   <a v-if="r.add" class="zd-plus" @click.prevent="addItem(r.sec)"><i class="bx bx-plus"></i></a>
                   <a v-if="r.add" class="zd-list" title="Show the list below" @click.prevent="jumpTo(r.sec.key)"><i class="bx bx-list-ul"></i></a>
                 </div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Tax Type</span>
-                  <zd-select class="zd-ed-sel" :model-value="breakdown.purchase_tax_type" :options="taxOptions" :disabled="locked" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type', $event)"></zd-select>
+                  <zd-select class="zd-ed-sel" :model-value="breakdown.purchase_tax_type" :options="taxOptions" :disabled="wsOff" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type', $event)"></zd-select>
                 </div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Tax Type 2</span>
-                  <zd-select class="zd-ed-sel" placeholder="Tax Type" :model-value="breakdown.purchase_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...taxOptions]" :disabled="locked" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type_secondary', $event)"></zd-select>
+                  <zd-select class="zd-ed-sel" placeholder="Tax Type" :model-value="breakdown.purchase_tax_type_secondary" :options="[{ value: '', label: 'Tax Type' }, ...taxOptions]" :disabled="wsOff" @update:modelValue="setWs('deal_dealbreakdown_form', 'purchase_tax_type_secondary', $event)"></zd-select>
                 </div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Plate Type</span>
                   <span class="zd-radios">
-                    <label @click="!locked && setWs('deal_dealbreakdown_form', 'plate_type', 'New Plates')"><i class="bx" :class="breakdown.plate_type == 'New Plates' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> New Plates</label>
-                    <label @click="!locked && setWs('deal_dealbreakdown_form', 'plate_type', 'Renewal Only')"><i class="bx" :class="breakdown.plate_type == 'Renewal Only' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Renewal Only</label>
+                    <label @click="!wsOff && setWs('deal_dealbreakdown_form', 'plate_type', 'New Plates')"><i class="bx" :class="breakdown.plate_type == 'New Plates' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> New Plates</label>
+                    <label @click="!wsOff && setWs('deal_dealbreakdown_form', 'plate_type', 'Renewal Only')"><i class="bx" :class="breakdown.plate_type == 'Renewal Only' ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Renewal Only</label>
                   </span>
                 </div>
               </div>
               <div class="zd-ws-col zd-ws-col--fin" v-if="showFinance">
                 <h5>Finance
-                  <label class="zd-override"><input type="checkbox" :disabled="locked" :checked="finance.override_finance_calculation == '1'" @change="setWs('deal_finance_form', 'override_finance_calculation', $event.target.checked ? '1' : '0')" /> Override Finance Calculation</label>
+                  <label class="zd-override"><input type="checkbox" :disabled="wsOff" :checked="finance.override_finance_calculation == '1'" @change="setWs('deal_finance_form', 'override_finance_calculation', $event.target.checked ? '1' : '0')" /> Override Finance Calculation</label>
                 </h5>
                 <div class="zd-wrow"><span class="zd-fl">Total Amount</span><span class="zd-box zd-box--money zd-box--grey"><span class="zd-cur">$</span><span class="zd-v">{{ num(finance.total_amount) }}</span></span></div>
                 <div class="zd-wrow"><span class="zd-fl">Total Amortization</span><span class="zd-box zd-box--money"><span class="zd-cur">$</span><span class="zd-v">{{ num(totalAmortization) }}</span></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Finance Commission</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.finance_commission" :disabled="locked" @input="setWs('deal_finance_form', 'finance_commission', $event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Interest Rate</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_rate" :disabled="locked" @input="setWs('deal_finance_form', 'interest_rate', $event.target.value)" /><span class="zd-cur">%</span></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Finance Commission</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.finance_commission" :disabled="wsOff" @input="setWs('deal_finance_form', 'finance_commission', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Rate</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_rate" :disabled="wsOff" @input="setWs('deal_finance_form', 'interest_rate', $event.target.value)" /><span class="zd-cur">%</span></span></div>
                 <div class="zd-wrow">
                   <span class="zd-fl">Interest Type</span>
                   <span class="zd-radios">
-                    <label @click="!locked && setWs('deal_finance_form', 'interest_rate_type', 'Fixed')"><i class="bx" :class="isVariable ? 'bx-radio-circle' : 'bx-radio-circle-marked'"></i> Fixed</label>
-                    <label @click="!locked && setWs('deal_finance_form', 'interest_rate_type', 'Variable Rate')"><i class="bx" :class="isVariable ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Variable</label>
+                    <label @click="!wsOff && setWs('deal_finance_form', 'interest_rate_type', 'Fixed')"><i class="bx" :class="isVariable ? 'bx-radio-circle' : 'bx-radio-circle-marked'"></i> Fixed</label>
+                    <label @click="!wsOff && setWs('deal_finance_form', 'interest_rate_type', 'Variable Rate')"><i class="bx" :class="isVariable ? 'bx-radio-circle-marked' : 'bx-radio-circle'"></i> Variable</label>
                   </span>
                 </div>
-                <div class="zd-wrow"><span class="zd-fl">Term (Months)</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="numeric" :value="finance.term" :disabled="locked" @input="setWs('deal_finance_form', 'term', $event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Payment Frequency</span><zd-select class="zd-ed-sel" :model-value="finance.payment_frequency || 'Monthly'" :options="['Weekly', 'Bi-Weekly', 'Monthly']" :disabled="locked" @update:modelValue="setWs('deal_finance_form', 'payment_frequency', $event)"></zd-select></div>
-                <div class="zd-wrow"><span class="zd-fl">Interest Amount</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_amount" :disabled="locked" @input="setWs('deal_finance_form', 'interest_amount', $event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Payment</span><span class="zd-box zd-box--money zd-box--edit zd-box--bold"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.emi_amount" :disabled="locked" @input="setWs('deal_finance_form', 'emi_amount', $event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">Lien Holder</span><span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.lien }"><input class="zd-text" type="text" placeholder="—" :value="finance.lien_holder_name" :disabled="locked || saving.lien" @change="saveLien($event.target.value)" /></span></div>
-                <div class="zd-wrow"><span class="zd-fl">First Payment Date</span><span class="zd-box zd-box--edit"><input class="zd-text" type="date" :value="firstPaymentIso" :disabled="locked" @change="setFirstPayment($event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Term (Months)</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" inputmode="numeric" :value="finance.term" :disabled="wsOff" @input="setWs('deal_finance_form', 'term', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment Frequency</span><zd-select class="zd-ed-sel" :model-value="finance.payment_frequency || 'Monthly'" :options="['Weekly', 'Bi-Weekly', 'Monthly']" :disabled="wsOff" @update:modelValue="setWs('deal_finance_form', 'payment_frequency', $event)"></zd-select></div>
+                <div class="zd-wrow"><span class="zd-fl">Interest Amount</span><span class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.interest_amount" :disabled="wsOff" @input="setWs('deal_finance_form', 'interest_amount', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Payment</span><span class="zd-box zd-box--money zd-box--edit zd-box--bold"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="finance.emi_amount" :disabled="wsOff" @input="setWs('deal_finance_form', 'emi_amount', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">Lien Holder</span><span class="zd-box zd-box--edit"><input class="zd-text" type="text" placeholder="—" :value="finance.lien_holder_name" :disabled="wsOff" @change="setWs('deal_finance_form', 'lien_holder_name', $event.target.value)" /></span></div>
+                <div class="zd-wrow"><span class="zd-fl">First Payment Date</span><span class="zd-box zd-box--edit"><input class="zd-text" type="date" :value="firstPaymentIso" :disabled="wsOff" @change="setFirstPayment($event.target.value)" /></span></div>
               </div>
             </div>
           </div>
@@ -345,10 +364,11 @@
 import moment from "moment";
 import Toast from "../../../library/Toast";
 import ZdSelect from "../../Common/ZdSelect.vue";
+import DealVehiclePicker from "./DealVehiclePicker.vue";
 
 export default {
   name: "DealOverview",
-  components: { "zd-select": ZdSelect },
+  components: { "zd-select": ZdSelect, DealVehiclePicker },
   props: {
     id: { required: true },
     allUsers: { type: Array, default: () => [] },
@@ -362,6 +382,8 @@ export default {
       deal: {},
       vehicle: {},
       vehicleImage: "",
+      vehicleOpen: false,
+      vehicleSaving: false,
       trade: {},
       tradeOpen: false,
       tpl: "",
@@ -369,7 +391,8 @@ export default {
       templates: [],
       canTpl: false,
       taxOptions: [],
-      wsSaving: false,
+      wsReady: false, // the Worksheet has loaded its numbers, so they can be edited
+      wsStatus: "", // auto save: "saving", "saved", "failed" ("unavailable" = the numbers could not be loaded)
       rollOpen: false,
       rollBusy: false,
       rollCols: [],
@@ -385,7 +408,7 @@ export default {
       discOpen: false,
       openDd: null,
       wsView: '',
-      saving: { coType: false, date: false, salesperson: false, approved_by: false, salesType: false, lien: false },
+      saving: { coType: false, date: false, salesperson: false, approved_by: false, salesType: false },
       primaryId: null,
       secondaryId: null,
       secondaryType: 'co-buyer',
@@ -398,6 +421,9 @@ export default {
     },
     locked() {
       return String(this.deal.lock) === "1";
+    },
+    wsOff() {
+      return this.locked || !this.wsReady;
     },
     dateInput() {
       const d = moment(this.deal.date);
@@ -417,6 +443,16 @@ export default {
     salesType() {
       const kind = String(this.deal.retail_or_wholesale_flag ?? this.retail_or_wholesale_flag) === "1" ? "Wholesale" : "Retail";
       return `${kind} · ${this.deal.type || this.deal_type}`;
+    },
+    dealStock() {
+      const inv = this.deal.inventory && this.deal.inventory[0];
+      return String((inv && inv.stock_no) || "");
+    },
+    // In-stock vehicles: the Deal Details form has already loaded them for its own list
+    stockVehicles() {
+      const form = this.vehicleOpen ? this.formVm() : null;
+      if (!form) return { list: [], loading: false };
+      return { list: form.inventories || [], loading: !form.inventories_loaded };
     },
     vehicleTitle() {
       const v = this.vehicle;
@@ -580,9 +616,10 @@ export default {
         this.saveDeal({ [key]: value }, key);
       }
     },
-    /* Same payload the Deal Details form sends (the update endpoint rebuilds customers / vehicle from it). */
+    /* Same payload the Deal Details form sends (the update endpoint rebuilds customers / vehicle from it).
+       Resolves true when saved, false when not. */
     saveDeal(patch, flag, onFail) {
-      if (this.locked) return;
+      if (this.locked) return Promise.resolve(false);
       const key = flag || Object.keys(patch)[0];
       const d = Object.assign({}, this.deal, patch);
       const fmt = (v) => {
@@ -595,7 +632,8 @@ export default {
       };
       add("type", d.type || "Cash");
       add("import_inventory", false);
-      add("inventory_sub_status", (this.vehicle && this.vehicle.sub_status) || "Available For Sale");
+      const inv = d.inventory && d.inventory[0];
+      add("inventory_sub_status", (patch.inventory ? inv.sub_status : this.vehicle && this.vehicle.sub_status) || "Available For Sale");
       add("mark_inventory_as_sold", false);
       add("date", /^\d{4}-\d{2}-\d{2}/.test(String(d.date)) ? fmt(d.date) : d.date);
       add("retail_or_wholesale_flag", d.retail_or_wholesale_flag ?? 0);
@@ -620,10 +658,10 @@ export default {
         fd.append("secondary_customer", this.secondaryId);
         fd.append("secondary_customer_type", this.secondaryType);
       }
-      const inv = this.deal.inventory && this.deal.inventory[0];
       if (inv && inv.stock_no) {
         fd.append("inventory", inv.stock_no);
-        if (inv.odometer) fd.append("odometer", inv.odometer);
+        // the odometer kept on the deal; a newly picked vehicle uses its own
+        if (inv.odometer && !patch.inventory) fd.append("odometer", inv.odometer);
       }
       fd.append("delivery_date_time", dt.isValid() ? dt : null);
 
@@ -632,7 +670,7 @@ export default {
       this.saving[key] = true;
       const toast = new Toast("Updating deal ...");
       toast.fire();
-      axios({
+      return axios({
         method: "post",
         url: window.location.origin + "/api/business/deals/update/" + this.id,
         data: fd,
@@ -643,54 +681,64 @@ export default {
           toast.close();
           if (patch.retail_or_wholesale_flag !== undefined) Event.fire("change_retail_or_wholesale", patch.retail_or_wholesale_flag);
           if (patch.type !== undefined) Event.fire("change_deal_type", patch.type);
+          // Deal Details keeps its own copy: without this, saving there would bring the old values back
+          const form = this.formVm();
+          if (form) form.applySavedDeal(patch, key === "coType" ? this.secondaryType : null);
           this.load();
+          return true;
         })
         .catch(() => {
           this.deal = previous; // roll back
           if (onFail) onFail();
           toast.fail("There were some errors while updating the deal.");
           toast.close();
+          return false;
         })
         .finally(() => {
           this.saving[key] = false;
         });
     },
-    saveLien(value) {
-      if (this.locked || !this.finance || !this.finance.id) return;
-      const f = Object.assign({}, this.finance, { lien_holder_name: value });
-      const keys = ["total_amount", "finance_commission", "override_finance_calculation", "interest_rate", "interest_rate_type", "term", "payment_frequency", "interest_amount", "emi_amount", "first_payment_date", "lien_holder_name"];
-      const fd = new FormData();
-      keys.forEach((k) => {
-        let v = f[k];
-        if (k === "first_payment_date") {
-          const m = moment(v, ["MM/DD/YYYY", moment.ISO_8601]);
-          v = m.isValid() ? m.format("MM/DD/YYYY") : null;
+    formVm() {
+      const el = document.getElementById("deal-create-panel");
+      return el && el.__vueParentComponent && el.__vueParentComponent.proxy;
+    },
+    // Disclosure, brand and certified of a vehicle, as the Deal Details form takes them over. null = could not be loaded.
+    vehicleDisclosures(inventoryId) {
+      const url = window.location.origin + "/api/business/inventory/" + inventoryId + "/common/disclosures";
+      const answers = (data) => {
+        const find = (question) => ((Array.isArray(data) ? data : []).find((d) => d.question === question) || {}).answer || "";
+        return { disclosure: find("Complete Disclosure"), brand: find("Brand"), certified: find("Certified") };
+      };
+      return axios({ method: "get", url, headers: this.headers() })
+        .then(({ data }) => answers(data))
+        .catch(({ response }) => (response && [400, 404].includes(response.status) ? answers([]) : null)); // 400 / 404: it has none
+    },
+    // A deal holds one vehicle: the picked one takes the place of the current one. price = null keeps the selling price.
+    async saveVehicle({ vehicle, price }) {
+      if (this.vehicleSaving) return;
+      this.vehicleSaving = true;
+      try {
+        const disclosures = await this.vehicleDisclosures(vehicle.inventory_id || vehicle.id);
+        if (!disclosures) {
+          const toast = new Toast("Updating deal ...");
+          toast.fire();
+          toast.fail("Could not load this vehicle's disclosures. Please try again.");
+          toast.close();
+          return;
         }
-        if (v !== null && v !== undefined) fd.append(k, v);
-      });
-      const previous = this.finance;
-      this.finance = f;
-      this.saving.lien = true;
-      const toast = new Toast("Updating lien holder ...");
-      toast.fire();
-      axios({
-        method: "post",
-        url: window.location.origin + "/api/business/deals/" + this.id + "/common/finance/update/" + this.finance.id,
-        data: fd,
-        headers: Object.assign({ "Content-Type": "multipart/form-data" }, this.headers()),
-      })
-        .then(({ data }) => {
-          toast.success((data && data.success) || "Deal finance updated.");
-          toast.close();
-        })
-        .catch(() => {
-          this.finance = previous;
-          toast.fail("There were errors while updating the deal finance.");
-          toast.close();
-        })
-        .finally(() => {
-          this.saving.lien = false;
-        });
+        const saved = await this.saveDeal(Object.assign({ inventory: [vehicle] }, disclosures), "inventory");
+        if (!saved) return;
+        // page header, delivery checklist and printouts use this text
+        Event.fire("get_inventory_details", `${vehicle.year} ${vehicle.make} ${vehicle.model} - ${vehicle.vin} #${vehicle.stock_no}`);
+        if (price !== null && this.wsVm()) {
+          this.setWs("deal_dealbreakdown_form", "purchase_price", price);
+          await new Promise((resolve) => setTimeout(resolve, 300)); // let the Worksheet work out the taxes and totals
+          await this.saveWorksheet();
+        }
+        this.vehicleOpen = false;
+      } finally {
+        this.vehicleSaving = false;
+      }
     },
     headers() {
       return { Authorization: "Bearer " + window.$cookies.get("_token") };
@@ -788,6 +836,12 @@ export default {
     syncFromWorksheet() {
       const el = document.getElementById("deal-worksheet-panel");
       const ws = el && el.__vueParentComponent && el.__vueParentComponent.proxy;
+      if (ws) {
+        const states = Object.values(ws.worksheet_state);
+        this.wsReady = states.every((state) => state === "ready");
+        if (states.includes("failed")) this.wsStatus = "unavailable";
+        else if (this.wsStatus === "unavailable") this.wsStatus = "";
+      }
       if (!ws || !ws.is_deal_breakdown_loaded) return;
       const merge = (base, live) => {
         const out = Object.assign({}, base);
@@ -818,11 +872,15 @@ export default {
       const el = document.getElementById("deal-worksheet-panel");
       return el && el.__vueParentComponent && el.__vueParentComponent.proxy;
     },
-    // write into the Worksheet's own form: its watchers do all the calculations
+    // write into the Worksheet's own form: its watchers do all the calculations. Saved by itself a second after the last change.
     setWs(group, key, value) {
       const ws = this.wsVm();
       if (!ws || !ws[group]) return;
       ws[group][key] = value;
+      ws.unsaved_edits[group][key] = value;
+      this.wsStatus = "saving";
+      clearTimeout(this._wsSaveTimer);
+      this._wsSaveTimer = setTimeout(() => this.saveWorksheet(), 1000);
       if (group === "deal_dealbreakdown_form") this.breakdown = Object.assign({}, this.breakdown, { [key]: value });
       else this.finance = Object.assign({}, this.finance, { [key]: value });
       setTimeout(() => this.syncFromWorksheet(), 60);
@@ -839,9 +897,12 @@ export default {
       try {
         ws.roll_a_deal.adjust_amount = this.roll.amount;
         ws.roll_a_deal.adjust_column = this.roll.column;
+        const before = { price: ws.deal_dealbreakdown_form.purchase_price, term: ws.deal_finance_form.term };
         await ws.rollADeal();
         this.rollOpen = false;
-        await this.load();
+        // keep the rolled amount: same as typing it in, so it is saved too
+        if (ws.deal_dealbreakdown_form.purchase_price !== before.price) this.setWs("deal_dealbreakdown_form", "purchase_price", ws.deal_dealbreakdown_form.purchase_price);
+        if (ws.deal_finance_form.term !== before.term) this.setWs("deal_finance_form", "term", ws.deal_finance_form.term);
       } finally {
         this.rollBusy = false;
       }
@@ -861,16 +922,27 @@ export default {
         this.tplBusy = false;
       }
     },
-    async saveWorksheet() {
+    // Saves the worksheet now. Saves run one after the other, so an older one can never land last.
+    saveWorksheet() {
       const ws = this.wsVm();
-      if (!ws || this.wsSaving) return;
-      this.wsSaving = true;
-      try {
-        await ws.updateWorksheetAndFinance();
-        await this.load();
-      } finally {
-        this.wsSaving = false;
-      }
+      if (!ws) return Promise.resolve(false);
+      clearTimeout(this._wsSaveTimer);
+      this._wsSaveTimer = null;
+      this.wsStatus = "saving";
+      const run = (this._wsRun || Promise.resolve()).then(async () => {
+        const saved = await ws.autoSaveWorksheet(this._dealId);
+        if (this._wsRun !== run || this._wsSaveTimer) return saved; // changed again: a newer save reports the result
+        this.wsStatus = saved ? "saved" : "failed";
+        if (!saved) {
+          const toast = new Toast("Saving ...");
+          toast.fire();
+          toast.fail("The worksheet could not be saved. Please try again.");
+          toast.close();
+        }
+        return saved;
+      });
+      this._wsRun = run;
+      return run;
     },
     openTradeIn() {
       const panel = document.getElementById("deal-tradein-panel");
@@ -931,6 +1003,7 @@ export default {
         });
         const item = data && data.inventory && data.inventory[0];
         if (item) {
+          if (this.vehicle.stock_no !== item.stock_no) this.vehicleImage = ""; // not the previous vehicle's photo
           this.vehicle = item;
           let raw = item.image_urls || item.image_url || item.image || "";
           // the business list may not carry photos: the website inventory API (used by Leads) does
@@ -1020,7 +1093,16 @@ export default {
     },
   },
   mounted() {
+    this._dealId = this.id; // stays this deal's id while the page is being left
     this.load();
+    // closing or refreshing the page before the auto save is done: save now and let the browser ask
+    this._beforeLeave = (e) => {
+      if (!["saving", "failed"].includes(this.wsStatus)) return;
+      if (this._wsSaveTimer) this.saveWorksheet();
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", this._beforeLeave);
     this._wsTimer = setInterval(() => this.syncFromWorksheet(), 800);
     document.addEventListener("click", this.closeDd);
     // refresh when the worksheet / deal form is saved
@@ -1040,6 +1122,8 @@ export default {
     Event.listen("save_deal_trade_in_complete", this._tiDone);
   },
   beforeUnmount() {
+    if (this._wsSaveTimer) this.saveWorksheet(); // left within a second of the last change
+    window.removeEventListener("beforeunload", this._beforeLeave);
     this._gone = true;
     clearInterval(this._wsTimer);
     document.removeEventListener("click", this.closeDd);
@@ -1068,7 +1152,8 @@ body.zd-ti-open { overflow: hidden; }
   .zd-tpl-apply { height: 38px; padding: 0 22px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } }
   .zd-tpl-new { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 16px; border-radius: 8px; white-space: nowrap; flex: 0 0 auto; background: #eaf1ff; color: #1d4ed8; font-weight: 600; text-decoration: none; &:hover { background: #dbe8ff; } }
 }
-#deal-general-panel.zd-do .zd-ws-save { height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } i { color: #fff; } }
+#deal-general-panel.zd-do .zd-ws-status { display: inline-flex; align-items: center; gap: 4px; font-size: 13.12px; font-weight: 500; color: #475569; white-space: nowrap; i { font-size: 18px; color: #16a34a; } &.is-failed, &.is-unavailable { color: #b91c1c; } a { color: #2563eb; font-weight: 600; margin-left: 4px; } }
+#deal-general-panel.zd-do .zd-ws-roll { white-space: nowrap; height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } i { color: #fff; } }
 #deal-general-panel.zd-do .zd-ed-sel { flex: 1 1 auto; min-width: 0; }
 #deal-general-panel.zd-do .zd-radios label { cursor: pointer; }
 .zd-ti-overlay {
@@ -1084,9 +1169,9 @@ body.zd-ti-open { overflow: hidden; }
   #deal-tradein-panel.zd-ti-live #deal-trade-in-section h4.card-title.col-12 { display: none; }
   #deal-tradein-panel.zd-ti-live { display: block !important; opacity: 1 !important; visibility: visible !important; }
 }
-#deal-general-panel.zd-do .zd-top-trade { position: relative; }
-#deal-general-panel.zd-do .zd-top-trade { align-self: stretch; }
-#deal-general-panel.zd-do .zd-top-trade .zd-top-text { padding-right: 40px; }
+#deal-general-panel.zd-do :is(.zd-top-vehicle, .zd-top-trade) { position: relative; }
+#deal-general-panel.zd-do :is(.zd-top-vehicle, .zd-top-trade) { align-self: stretch; }
+#deal-general-panel.zd-do :is(.zd-top-vehicle, .zd-top-trade) .zd-top-text { padding-right: 40px; }
 #deal-general-panel.zd-do .zd-top-trade .zd-top-line { white-space: nowrap; }
 #deal-general-panel.zd-do .zd-trade-btn {
   position: absolute; top: -4px; right: 10px; width: 28px; height: 28px; border-radius: 8px;
@@ -1129,7 +1214,7 @@ body.zd-ti-open { overflow: hidden; }
   }
 
   /* ---------- shimmer while the deal is loading ---------- */
-  &.zd-loading {
+  &[data-loading] {
     .zd-box, .zd-sv, .zd-disc, .zd-frow .zd-v, .zd-sq, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-soft-btn, .zd-edit {
       position: relative;
       color: transparent !important;
@@ -1248,6 +1333,8 @@ body.zd-ti-open { overflow: hidden; }
     &:hover { background: #dbe8ff; color: #1d4ed8; }
   }
   .zd-head-right { display: flex; align-items: center; gap: 10px; }
+  .zd-ws-head { flex-wrap: wrap; .zd-head-right { flex-wrap: wrap; } }
+  .zd-ws .zd-text:disabled { background: transparent; }
   .zd-seg {
     display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px;
     &.is-saving { opacity: .6; pointer-events: none; }

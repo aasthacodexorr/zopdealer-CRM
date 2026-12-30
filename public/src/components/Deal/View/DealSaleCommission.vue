@@ -7,170 +7,82 @@
     v-show="isAuthorized"
   >
     <!-- Deal Sale Commission  form layout section start -->
-    <!-- Expenses  form layout section start -->
-    <section id="deal-sale-commission-section">
-      <div class="row">
-        <div class="col-12">
-          <div class="card shadow-none">
-            <div class="card-content">
-              <div class="card-body pt-0">
-                <div class="row p-1">
-                  <h5 class="col-xs-12 text-danger" style="font-size: 0.8em">
-                    Note : This information is visible only to the owner and
-                    managers. It is not shared with public nor with staff.
-                  </h5>
-                  <div class="col-xs-12 col-12 mb-1">
-                    <button
-                      style="font-weight: 800"
-                      type="button"
-                      class="btn btn-primary"
-                      data-toggle="modal"
-                      data-target="#dealSaleCommissionModal"
-                    >
-                      <i
-                        style="font-size: 1.4em; padding-right: 0.5em"
-                        class="bx bx-list-plus"
-                      ></i>
-                      Add Commission
-                    </button>
-
-                    <button
-                      style="font-weight: 800"
-                      type="button"
-                      class="btn btn-secondary float-right"
-                      @click.prevent="recalculateCommissionCalculatedPrice"
-                    >
-                      <i
-                        style="font-size: 1.4em; padding-right: 0.5em"
-                        class="bx bx-reset"
-                      ></i>
-                      Refresh Calculated Amount
-                    </button>
-                  </div>
-                  <div class="col-xs-12 col-12">
-                    <div class="table-responsive">
-                      <table class="table sales-commissions">
-                        <thead>
-                          <tr>
-                            <th class="text-center" scope="col">Date</th>
-                            <th class="text-center" scope="col">
-                              Commission Role
-                            </th>
-                            <th class="text-center" scope="col">User</th>
-                            <th class="text-center" scope="col">Rate Type</th>
-                            <th class="text-center" scope="col">Percentage</th>
-                            <th class="text-center" scope="col">
-                              Calculated Amount
-                            </th>
-                            <th class="text-center" scope="col">Paid Amount</th>
-                            <th
-                              class="text-center"
-                              scope="col"
-                              style="min-width: 100px"
-                            ></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr
-                            v-for="deal_sale_commission in deal_sale_commissions"
-                            :key="deal_sale_commission.id"
-                          >
-                            <td class="text-center">
-                              {{ formatDate(deal_sale_commission.paid_date) }}
-                            </td>
-                            <td class="text-center p-0">
-                              {{ deal_sale_commission.role }}
-                            </td>
-                            <td class="text-center p-0">
-                              {{ currentUser(deal_sale_commission.user) }}
-                            </td>
-                            <td class="text-center p-0">
-                              {{ deal_sale_commission.type }}
-                            </td>
-                            <td class="text-center p-0">
-                              <span v-if="deal_sale_commission.type !== 'Flat'">
-                                {{ deal_sale_commission.percentage }} %</span
-                              >
-                            </td>
-                            <td class="text-center p-0">
-                              {{
-                                `$ ${Number(
-                                  deal_sale_commission.calculated_amount
-                                ).toLocaleString()}`
-                              }}
-                            </td>
-                            <td class="text-center p-0">
-                              {{
-                                `$ ${Number(
-                                  deal_sale_commission.paid_amount
-                                ).toLocaleString()}`
-                              }}
-                            </td>
-                            <td class="p-0">
-                              <button
-                                class="btn btn-info"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                "
-                                @click.prevent="
-                                  editDealSaleCommission(
-                                    deal_sale_commission.id
-                                  )
-                                "
-                              >
-                                <i class="bx bx-edit"></i>
-                              </button>
-                              <button
-                                class="btn btn-danger"
-                                style="
-                                  padding-right: 0.8em;
-                                  padding-left: 0.8em;
-                                "
-                                @click.prevent="
-                                  deletionWarning(deal_sale_commission.id)
-                                "
-                              >
-                                <i class="bx bx-trash-alt"></i>
-                              </button>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td colspan="2" class="text-left font-weight-bold">
-                              Calculated Amount :
-                              <span v-show="calculateCalculatedAmount > 0">
-                                {{
-                                  `$ ${Number(
-                                    calculateCalculatedAmount
-                                  ).toLocaleString()}`
-                                }}</span
-                              >
-                            </td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td colspan="2" class="text-right font-weight-bold">
-                              Paid Amount :
-                              <span v-show="calculatePaidTotal > 0">
-                                {{
-                                  `$ ${Number(
-                                    calculatePaidTotal
-                                  ).toLocaleString()}`
-                                }}</span
-                              >
-                            </td>
-                            <td></td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <section id="deal-sale-commission-section" class="sc-page">
+      <div class="sc-head">
+        <p class="sc-private">
+          <i class="bx bx-lock-alt"></i>
+          Note : This information is visible only to the owner and managers. It is not shared with public nor with staff.
+        </p>
+        <div class="sc-head-actions">
+          <!-- Works out the calculated amounts again from the deal's current figures (saves on the server) -->
+          <button
+            type="button"
+            class="sc-btn"
+            :disabled="!deal_sale_commissions.length"
+            title="Update the calculated amounts from the current deal figures"
+            @click.prevent="recalculateCommissionCalculatedPrice"
+          >
+            <i class="bx bx-reset"></i> Refresh Calculated Amount
+          </button>
+          <button type="button" class="sc-btn sc-btn--primary" data-toggle="modal" data-target="#dealSaleCommissionModal">
+            <i class="bx bx-list-plus"></i> Add Commission
+          </button>
         </div>
       </div>
+
+      <!-- No commissions (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="!deal_sale_commissions.length"
+        :loading="commissions_loading"
+        :failed="commissions_failed"
+        icon="bx-dollar-circle"
+        title="No commissions yet"
+        text="Use Add Commission to record what each person earns from this deal."
+        @retry="getDealSaleCommissions($route.params.id)"
+      />
+      <template v-else>
+        <div class="sc-totals">
+          <div class="sc-total"><span>Calculated Amount</span><strong>{{ money(calculateCalculatedAmount) }}</strong></div>
+          <div class="sc-total"><span>Paid Amount</span><strong>{{ money(calculatePaidTotal) }}</strong></div>
+          <div class="sc-total">
+            <span>{{ remainingAmount < 0 ? "Paid Extra" : "Left to Pay" }}</span>
+            <strong>{{ money(Math.abs(remainingAmount)) }}</strong>
+          </div>
+        </div>
+
+        <div class="sc-card">
+          <table class="sc-table">
+            <thead>
+              <tr>
+                <th scope="col">User</th>
+                <th scope="col">Commission</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="is-num">Calculated Amount</th>
+                <th scope="col" class="is-num">Paid Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="commission in deal_sale_commissions" :key="commission.id">
+                <td class="sc-user">
+                  <div class="sc-name">{{ currentUser(commission.user) }}</div>
+                  <div class="sc-sub">{{ commission.role }}</div>
+                </td>
+                <td data-label="Commission">{{ rateText(commission) }}</td>
+                <td data-label="Date" class="sc-nowrap">{{ formatDate(commission.paid_date) || "—" }}</td>
+                <td data-label="Calculated Amount" class="is-num">{{ money(commission.calculated_amount) }}</td>
+                <td data-label="Paid Amount" class="is-num sc-strong">{{ money(commission.paid_amount) }}</td>
+                <td data-label="Status"><span class="sc-pill" :class="paidStatus(commission).color">{{ paidStatus(commission).label }}</span></td>
+                <td class="sc-actions">
+                  <button type="button" class="sc-icon-btn" title="Edit Commission" @click.prevent="editDealSaleCommission(commission.id)"><i class="bx bx-edit-alt"></i></button>
+                  <button type="button" class="sc-icon-btn is-danger" title="Delete Commission" @click.prevent="deletionWarning(commission)"><i class="bx bx-trash-alt"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
     </section>
     <!-- Deal Sale Commission  form layout section end -->
 
@@ -223,7 +135,7 @@
                   </fieldset>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="commission_role">Commission role</label>
+                  <label for="commission_role">Commission Role</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -271,7 +183,7 @@
                   </select>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="commission_type">Commission type</label>
+                  <label for="commission_type">Commission Type</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -317,7 +229,7 @@
 
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="calculated_amount">Calculated amount</label>
+                  <label for="calculated_amount">Calculated Amount</label>
                   <div class="zd-sc-money"><span>$</span>
                   <input
                     type="text"
@@ -334,7 +246,7 @@
                   </div>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="paid_amount">Paid amount</label>
+                  <label for="paid_amount">Paid Amount</label>
                   <div class="zd-sc-money"><span>$</span>
                   <input
                     type="text"
@@ -360,7 +272,7 @@
               class="btn zd-sc-close"
               data-dismiss="modal"
             >
-              Close
+              Cancel
             </button>
             <button
               type="button"
@@ -374,12 +286,15 @@
       </div>
     </div>
     <!-- Modal : END -->
+    <confirm-dialog ref="confirmDialog" />
   </div>
 </template>
 <script>
 import DatePicker from "../../Common/DatePickerAdapter.vue";
 import "vue-datepicker-next/index.css";
 import Toast from "../../../library/Toast";
+import ConfirmDialog from "../../Common/ConfirmDialog.vue";
+import InventoryTabEmpty from "../../Inventory/InventoryTabEmpty.vue";
 import { mapGetters, mapActions } from "vuex";
 
 export default {
@@ -392,10 +307,12 @@ export default {
   name: "DealSaleCommission",
   data() {
     return {
-      title: "Add Sale Commission",
+      title: "Add Commission",
       deal_sale_commission_id: null,
       errors: [],
       deal_sale_commissions: [],
+      commissions_loading: false,
+      commissions_failed: false,
       complete_deal_breakdown: null,
       form: {
         role: "Rep",
@@ -410,6 +327,8 @@ export default {
   },
   components: {
     DatePicker,
+    ConfirmDialog,
+    InventoryTabEmpty,
   },
   watch: {
     calculatedAmount: function (newVal, oldVal) {
@@ -452,6 +371,9 @@ export default {
         (total, commission) => total + parseFloat(commission.paid_amount),
         0
       );
+    },
+    remainingAmount() {
+      return Math.round((this.calculateCalculatedAmount - this.calculatePaidTotal) * 100) / 100;
     },
     calculatedAmount: {
       get: function () {
@@ -515,16 +437,34 @@ export default {
         this.form.calculated_amount =
         this.form.paid_amount =
           0;
-      this.form.title = "Add Sale Commission";
-      this.form.deal_sale_commission_id = null;
+      // Forget the commission that was being edited, so the next save adds a new one
+      this.title = "Add Commission";
+      this.deal_sale_commission_id = null;
       this.errors = [];
+    },
+    // -367.25 -> "-$367.25"
+    money(value) {
+      const amount = Number(value) || 0;
+      const text = Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${amount < 0 ? "-" : ""}$${text}`;
+    },
+    // "Vehicle Profit Percentage" at 5.00 -> "5% of Vehicle Profit"
+    rateText(commission) {
+      if (commission.type === "Flat") return "Flat amount";
+      return `${Number(commission.percentage) || 0}% of ${String(commission.type || "").replace(/ Percentage$/, "")}`;
+    },
+    paidStatus(commission) {
+      const paid = Number(commission.paid_amount) || 0;
+      const calculated = Number(commission.calculated_amount) || 0;
+      if (paid <= 0) return { label: "Not Paid", color: "" };
+      return paid >= calculated ? { label: "Paid", color: "is-green" } : { label: "Partly Paid", color: "is-amber" };
     },
     currentUser(user_id) {
       return this.$helpers.assigneeName(this.allUsers, user_id);
     },
     formatDate(date) {
       if (moment(date).isValid()) {
-        return moment(date).format("MM/DD/YYYY");
+        return moment(date).format("MMM D, YYYY");
       } else {
         return "";
       }
@@ -580,7 +520,8 @@ export default {
         });
     },
     async getDealSaleCommissions(deal_id) {
-      const vm = this;
+      this.commissions_loading = true;
+      this.commissions_failed = false;
       await axios({
         method: "get",
         url:
@@ -597,6 +538,11 @@ export default {
         })
         .catch(({ response }) => {
           this.deal_sale_commissions = [];
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.commissions_failed = !response || ![400, 404].includes(response.status);
+        })
+        .finally(() => {
+          this.commissions_loading = false;
         });
     },
     async editDealSaleCommission(id) {
@@ -715,23 +661,12 @@ export default {
         "save"
       );
     },
-    async deletionWarning(id) {
-      const vm = this;
-      await this.$swal({
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonText: "No",
-        confirmButtonText: "Yes",
-        toast: false,
-        position: "center",
-        text: "Please confirm if you would like to delete the sale commission.",
-      }).then((result) => {
-        console.log(result);
-        if (result.isDismissed) {
-        } else if (result.isConfirmed) {
-          vm.deleteSaleCommission(id);
-        }
+    async deletionWarning(commission) {
+      const confirmed = await this.$refs.confirmDialog.open({
+        title: "Delete this commission?",
+        message: `The commission of ${this.currentUser(commission.user)} (${this.money(commission.calculated_amount)}) will be removed from this deal.`,
       });
+      if (confirmed) await this.deleteSaleCommission(commission.id);
     },
     async deleteSaleCommission(id) {
       const vm = this;
@@ -821,6 +756,63 @@ export default {
 
 .small {
   width: 300px;
+}
+
+/* ---- Commission tab: same look as the vehicle's Expenses tab; where the table is too tight every commission is a card ---- */
+.sc-page { padding: 12px 16px 24px; font-family: var(--zd-font-family); color: #0f172a;
+  .sc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 12px; }
+  .sc-private { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; border-radius: 8px; background: #fef2f2; font-family: inherit; font-size: 13.12px; font-weight: 500; line-height: 1.45; color: #b91c1c;
+    i { flex: none; font-size: 16px; } }
+  .sc-head-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .sc-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--zd-btn-gap); height: var(--zd-btn-height); padding: 0 var(--zd-btn-padding-x); border: 1px solid var(--zd-btn-secondary-border); border-radius: var(--zd-btn-radius); background: var(--zd-btn-secondary-bg); font-family: inherit; font-size: var(--zd-btn-font-size); font-weight: var(--zd-btn-font-weight); line-height: 1; color: var(--zd-btn-secondary-color); white-space: nowrap; cursor: pointer;
+    i { font-size: var(--zd-btn-icon-size); }
+    &:hover:not(:disabled) { background: var(--zd-btn-secondary-hover-bg); }
+    &:disabled { opacity: .55; cursor: not-allowed; } }
+  .sc-btn--primary { background: var(--zd-btn-primary-bg); border-color: var(--zd-btn-primary-border); color: var(--zd-btn-primary-color);
+    &:hover:not(:disabled) { background: var(--zd-btn-primary-hover-bg); border-color: var(--zd-btn-primary-hover-border); } }
+
+  .sc-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .sc-total { padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    span { display: block; font-size: 13.12px; font-weight: 500; color: #475569; }
+    strong { display: block; margin-top: 2px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #0f172a; } }
+
+  .sc-card { container: commissions / inline-size; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); overflow: hidden; }
+  .sc-table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums;
+    th { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.6px; font-weight: 700; letter-spacing: .02em; text-align: left; text-transform: uppercase; color: #0f172a; white-space: nowrap; }
+    td { padding: 12px 16px; border-top: 1px solid #eef2f6; vertical-align: middle; font-size: 14.13px; color: #0f172a; }
+    tbody tr:first-child td { border-top: 0; }
+    tbody tr:hover { background: #f8fafc; }
+    .is-num { text-align: right; white-space: nowrap; } }
+  .sc-name { font-size: 14.63px; font-weight: 600; line-height: 1.4; }
+  .sc-sub { font-size: 13.12px; line-height: 1.45; color: #64748b; }
+  .sc-nowrap { white-space: nowrap; }
+  .sc-strong { font-weight: 600; }
+  .sc-pill { display: inline-flex; padding: 4px 11px; border-radius: 7px; background: #eef1f5; font-size: 13.62px; font-weight: 600; line-height: 1.2; color: #475569; white-space: nowrap;
+    &.is-green { background: #e3f6e8; color: #1e8a43; }
+    &.is-amber { background: #fef3c7; color: #92400e; } }
+  .sc-actions { width: 1%; text-align: right; white-space: nowrap; }
+  .sc-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 17px; color: #0f172a; cursor: pointer;
+    + .sc-icon-btn { margin-left: 6px; }
+    &:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    &.is-danger:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; } }
+
+  @container commissions (max-width: 820px) {
+    .sc-table, tbody { display: block; }
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 16px; border-top: 1px solid #e2e8f0;
+      &:first-child { border-top: 0; } }
+    tbody td { display: block; padding: 0 !important; border: 0 !important; text-align: left !important;
+      &[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 12.12px; font-weight: 500; color: #64748b; } }
+    .sc-user { grid-column: 1 / -1; grid-row: 1; padding-right: 84px !important; }
+    .sc-actions { grid-column: 1 / -1; grid-row: 1; align-self: start; justify-self: end; width: auto; }
+  }
+  @media (max-width: 575.98px) {
+    .sc-head-actions { width: 100%; }
+    .sc-btn { flex: 1 1 auto; }
+    .sc-totals { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .sc-total { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;
+      strong { margin: 0; font-size: 16.15px; } }
+  }
 }
 
 /* ---- Add Sale Commission popup: same look as the other redesigned popups ---- */

@@ -5084,6 +5084,11 @@ export default {
         is_downpayment_or_deposit: "0",
       },
 
+      // auto save (General tab): "" = still loading, "ready", "failed" = could not be loaded, so never save over it
+      worksheet_state: { deal_dealbreakdown_form: "", deal_finance_form: "" },
+      // edits made on the General tab that are not saved yet
+      unsaved_edits: { deal_dealbreakdown_form: {}, deal_finance_form: {} },
+
       deal_dealbreakdown_errors: [],
       deal_dealbreakdown_id: null,
       is_deal_breakdown_loaded: false,
@@ -7347,9 +7352,11 @@ export default {
           }
 
           this.is_deal_breakdown_loaded = true;
+          this.worksheetLoaded("deal_dealbreakdown_form");
         })
         .catch(({ response }) => {
           console.log(response);
+          this.worksheetNotLoaded("deal_dealbreakdown_form", response);
         });
     },
     async getDealFinance(deal_id) {
@@ -7386,9 +7393,11 @@ export default {
                 : null;
             }
           }
+          this.worksheetLoaded("deal_finance_form");
         })
         .catch(({ response }) => {
           console.log(response);
+          this.worksheetNotLoaded("deal_finance_form", response);
         });
     },
     async getDealFees(deal_id) {
@@ -7935,6 +7944,65 @@ export default {
         this.deal_insurances_form.tax_percentage = "";
         this.deal_insurances_form.cost_tax_percentage = "";
       }
+    },
+    // the saved numbers were just loaded again: keep what the user typed and is not saved yet
+    worksheetLoaded(form) {
+      Object.assign(this[form], this.unsaved_edits[form]);
+      this.worksheet_state[form] = "ready";
+    },
+    worksheetNotLoaded(form, response) {
+      if (this.worksheet_state[form] === "ready") return;
+      // 400 = this deal has no record yet, the first save creates it
+      this.worksheet_state[form] = response && response.status === 400 ? "ready" : "failed";
+    },
+    // Auto save of the General tab. Same requests as saveDealBreakDown + saveDealFinance, but quiet and
+    // without loading the forms again. Returns true only when both were really saved.
+    async autoSaveWorksheet(deal_id) {
+      const parts = [
+        { form: "deal_dealbreakdown_form", id: "deal_dealbreakdown_id", path: "dealbreakdown", id_field: "deal_break_down_id", reload: "getDealBreakDown" },
+        { form: "deal_finance_form", id: "deal_finance_id", path: "finance", id_field: "deal_finance_id", reload: "getDealFinance" },
+      ];
+      if (parts.some((part) => this.worksheet_state[part.form] !== "ready")) return false;
+
+      for (const part of parts) {
+        const values = Object.assign({}, this[part.form]);
+        if (part.path === "finance") {
+          const date = moment(values.first_payment_date);
+          values.first_payment_date = date.isValid() ? date.format("MM/DD/YYYY") : null;
+        }
+        const form_data = new FormData();
+        Object.keys(values).forEach((key) => {
+          if (values[key] !== null && values[key] !== undefined) form_data.append(key, values[key]);
+        });
+        const edits = Object.assign({}, this.unsaved_edits[part.form]);
+        const is_new = isNaN(this[part.id]) || this[part.id] === null;
+
+        try {
+          const { data } = await axios({
+            method: "post",
+            url: `${window.location.origin}/api/business/deals/${deal_id}/common/${part.path}/${is_new ? "create" : "update/" + this[part.id]}`,
+            data: form_data,
+            headers: {
+              Authorization: "Bearer " + window.$cookies.get("_token"),
+              "Content-Type": "multipart/form-data",
+            },
+          });
+          if (is_new && data && data[part.id_field]) this[part.id] = data[part.id_field];
+        } catch (error) {
+          return false;
+        }
+
+        // saved: forget these edits, unless the field was changed again meanwhile
+        Object.keys(edits).forEach((key) => {
+          if (this.unsaved_edits[part.form][key] === edits[key]) delete this.unsaved_edits[part.form][key];
+        });
+        if (is_new) {
+          await this[part.reload](deal_id);
+          if (this[part.id] === null) this.worksheet_state[part.form] = "failed"; // never create it twice
+        }
+        if (part.path === "dealbreakdown") Event.fire("refresh_complete_break_down", null);
+      }
+      return true;
     },
     async updateWorksheetAndFinance() {
       const toast = new Toast(`Updating the Deal Break Down & Finance ...`);
@@ -8484,13 +8552,17 @@ export default {
     await this.getBusinessTaxSettings();
     if (this.$route.params.id && this.$route.name == "deal-update") {
       await this.getDealBreakDown(this.$route.params.id);
-      await this.getDealFees(this.$route.params.id);
-      await this.getAccessories(this.$route.params.id);
-      await this.getWarranties(this.$route.params.id);
-      await this.getGuarantees(this.$route.params.id);
-      await this.getInsurances(this.$route.params.id);
-      await this.getPayments(this.$route.params.id);
-      await this.getDealFinance(this.$route.params.id);
+      // the lists are independent of each other: load them together. Finance comes last, its numbers build on them.
+      const deal_id = this.$route.params.id;
+      await Promise.all([
+        this.getDealFees(deal_id),
+        this.getAccessories(deal_id),
+        this.getWarranties(deal_id),
+        this.getGuarantees(deal_id),
+        this.getInsurances(deal_id),
+        this.getPayments(deal_id),
+      ]);
+      await this.getDealFinance(deal_id);
       await this.costSettingListing();
       await this.accessorySettingListing();
       await this.warrantySettingListing();

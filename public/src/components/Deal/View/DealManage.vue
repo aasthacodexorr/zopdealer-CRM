@@ -1892,6 +1892,8 @@ export default {
 /* ===== Deal detail (update view): header, journey and tab bar ===== */
 .zd-deal-root {
   background: #f5f7fb;
+  /* The page colour fills the window on short tabs too */
+  min-height: 100vh;
   font-family: var(--zd-font-family);
   font-size: 14.13px;
   color: #0f172a;
