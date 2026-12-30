@@ -59105,6 +59105,7 @@ var number = function number(text) {
     return {
       open: false,
       saving: false,
+      decoding: false,
       draft: {},
       errors: {},
       bodyTypes: []
@@ -59239,6 +59240,7 @@ var number = function number(text) {
       this.draft = _objectSpread({}, this.value);
       if (!this.hasTrade) this.draft.km_miles = "KM";
       this.errors = {};
+      this.decoding = false;
       this.open = true;
       if (!this.bodyTypes.length) this.loadBodyTypes();
       this.$nextTick(function () {
@@ -59258,10 +59260,17 @@ var number = function number(text) {
     },
     // Fills the car from its VIN: VINDecoder asks the server and answers with an event (see mounted)
     decode: function decode() {
+      this.decoding = true;
+      this.errors.vin = "";
       Event.fire("load_available_trims_for_a_vin_lead_trade", this.draft.vin.trim());
+    },
+    vinFailed: function vinFailed() {
+      this.decoding = false;
+      this.errors.vin = "Could not find this VIN. Check it, or fill in the car yourself.";
     },
     fillFromVin: function fillFromVin(data) {
       var _this2 = this;
+      this.decoding = false;
       if (!this.open || !data) return;
       ["year", "make", "model", "trim", "body_type"].forEach(function (name) {
         var found = Array.isArray(data[name]) ? data[name][0] : data[name];
@@ -59372,9 +59381,11 @@ var number = function number(text) {
   },
   mounted: function mounted() {
     this.offVin = Event.listen("load_available_data_for_a_vin_lead_trade", this.fillFromVin);
+    this.offVinFailed = Event.listen("vin_lookup_failed_lead_trade", this.vinFailed);
   },
   beforeUnmount: function beforeUnmount() {
     if (this.offVin) this.offVin();
+    if (this.offVinFailed) this.offVinFailed();
   }
 });
 
@@ -86004,6 +86015,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }
               toast.fail(_message);
               toast.close();
+              // for screens that show the problem next to their VIN field
+              Event.fire("vin_lookup_failed_".concat(_this.elementId));
             case 4:
               return _context.a(2);
           }
@@ -161013,11 +161026,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         key: 1,
         type: "button",
         "class": "btn btn-primary lt-decode",
-        disabled: !$data.draft.vin.trim(),
+        disabled: $data.decoding || !$data.draft.vin.trim(),
         onClick: _cache[2] || (_cache[2] = function () {
           return $options.decode && $options.decode.apply($options, arguments);
         })
-      }, "Decode", 8 /* PROPS */, _hoisted_19)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])), $data.errors[field.name] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors[field.name]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2 /* CLASS */);
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.decoding ? "Decoding..." : "Decode"), 9 /* TEXT, PROPS */, _hoisted_19)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])), $data.errors[field.name] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("small", _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors[field.name]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 2 /* CLASS */);
     }), 128 /* KEYED_FRAGMENT */)), group.title === 'Trade Value' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Trade Equity", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.money($options.equity($data.draft))), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]);
   }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [$options.hasTrade ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
     key: 0,

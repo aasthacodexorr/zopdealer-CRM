@@ -117,6 +117,8 @@ export default {
           }
           toast.fail(message);
           toast.close();
+          // for screens that show the problem next to their VIN field
+          Event.fire(`vin_lookup_failed_${this.elementId}`);
         }
       }
     },

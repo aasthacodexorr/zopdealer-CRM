@@ -61,7 +61,7 @@
                       v-model="draft[field.name]"
                       @input="errors[field.name] = ''"
                     />
-                    <button v-if="field.name === 'vin'" type="button" class="btn btn-primary lt-decode" :disabled="!draft.vin.trim()" @click="decode">Decode</button>
+                    <button v-if="field.name === 'vin'" type="button" class="btn btn-primary lt-decode" :disabled="decoding || !draft.vin.trim()" @click="decode">{{ decoding ? "Decoding..." : "Decode" }}</button>
                   </div>
                   <small v-if="errors[field.name]">{{ errors[field.name] }}</small>
                 </div>
@@ -110,6 +110,7 @@ export default {
     return {
       open: false,
       saving: false,
+      decoding: false,
       draft: {},
       errors: {},
       bodyTypes: [],
@@ -184,6 +185,7 @@ export default {
       this.draft = { ...this.value };
       if (!this.hasTrade) this.draft.km_miles = "KM";
       this.errors = {};
+      this.decoding = false;
       this.open = true;
       if (!this.bodyTypes.length) this.loadBodyTypes();
       this.$nextTick(() => {
@@ -201,9 +203,16 @@ export default {
     },
     // Fills the car from its VIN: VINDecoder asks the server and answers with an event (see mounted)
     decode() {
+      this.decoding = true;
+      this.errors.vin = "";
       Event.fire("load_available_trims_for_a_vin_lead_trade", this.draft.vin.trim());
     },
+    vinFailed() {
+      this.decoding = false;
+      this.errors.vin = "Could not find this VIN. Check it, or fill in the car yourself.";
+    },
     fillFromVin(data) {
+      this.decoding = false;
       if (!this.open || !data) return;
       ["year", "make", "model", "trim", "body_type"].forEach((name) => {
         const found = Array.isArray(data[name]) ? data[name][0] : data[name];
@@ -256,9 +265,11 @@ export default {
   },
   mounted() {
     this.offVin = Event.listen("load_available_data_for_a_vin_lead_trade", this.fillFromVin);
+    this.offVinFailed = Event.listen("vin_lookup_failed_lead_trade", this.vinFailed);
   },
   beforeUnmount() {
     if (this.offVin) this.offVin();
+    if (this.offVinFailed) this.offVinFailed();
   },
 };
 </script>
