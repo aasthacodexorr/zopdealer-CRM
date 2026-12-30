@@ -16690,7 +16690,10 @@ function _toPrimitive(t, e) { if ("object" != _typeof(t) || !t) return t; var r;
         label: "Status"
       }, {
         key: "retail_or_wholesale_flag",
-        label: "RT-WHL"
+        label: "RT-WHL",
+        text: function text(flag) {
+          return String(flag) === "1" ? "Wholesale" : "Retail";
+        }
       }, {
         key: "approved_by",
         label: "Approved By",
@@ -112107,138 +112110,122 @@ var _hoisted_45 = {
 };
 var _hoisted_46 = ["onUpdate:modelValue", "id", "aria-label"];
 var _hoisted_47 = {
-  "class": "modal fade text-left",
+  "class": "modal fade text-left lr-modal",
   id: "filters",
   tabindex: "-1",
   role: "dialog",
-  "aria-labelledby": "myModalLabel19",
+  "aria-labelledby": "lrFiltersTitle",
   "aria-hidden": "true"
 };
 var _hoisted_48 = {
-  "class": "modal-dialog modal-dialog-centered modal-dialog-scrollable",
+  "class": "modal-dialog modal-dialog-centered",
   role: "document"
 };
 var _hoisted_49 = {
-  "class": "modal-content",
-  id: "filterInventoryModel"
+  "class": "modal-content"
 };
 var _hoisted_50 = {
-  "class": "modal-body"
+  "class": "modal-body lr-modal-body lr-filter-body deal-filters-grid"
 };
 var _hoisted_51 = {
-  "class": "row"
+  "class": "lr-field is-status"
 };
 var _hoisted_52 = {
-  "class": "col-md-7 form-group"
+  "class": "lr-field"
 };
 var _hoisted_53 = {
-  "class": "col-md-7 form-group"
+  "class": "lr-field"
 };
 var _hoisted_54 = {
-  "class": "col-md-7 form-group"
+  "class": "lr-field is-half"
 };
 var _hoisted_55 = {
-  "class": "col-md-7 form-group"
+  "class": "lr-field is-half"
 };
 var _hoisted_56 = {
-  "class": "col-md-7 form-group"
+  "class": "lr-field is-full"
 };
 var _hoisted_57 = {
-  "class": "col-md-6 form-group"
+  "class": "lr-date-range"
 };
 var _hoisted_58 = {
-  "class": "has-icon-left",
-  style: {
-    "position": "relative"
-  }
+  "class": "lr-date-field"
 };
 var _hoisted_59 = {
-  "class": "col-md-6 form-group"
+  "class": "lr-date-field"
 };
 var _hoisted_60 = {
-  "class": "has-icon-left",
-  style: {
-    "position": "relative"
-  }
+  "class": "lr-field is-full"
 };
 var _hoisted_61 = {
-  "class": "col-md-6 form-group"
+  "class": "lr-date-range"
 };
 var _hoisted_62 = {
-  "class": "has-icon-left",
-  style: {
-    "position": "relative"
-  }
+  "class": "lr-date-field"
 };
 var _hoisted_63 = {
-  "class": "col-md-6 form-group"
+  "class": "lr-date-field"
 };
 var _hoisted_64 = {
-  "class": "has-icon-left",
-  style: {
-    "position": "relative"
-  }
+  "class": "lr-modal-footer lr-modal-footer--split"
 };
 var _hoisted_65 = {
-  "class": "col-sm-12 d-flex justify-content-left pb-1"
-};
-var _hoisted_66 = {
   "class": "lr-card"
 };
-var _hoisted_67 = {
+var _hoisted_66 = {
   key: 0,
   "class": "zd-deal-loading-overlay"
 };
-var _hoisted_68 = {
+var _hoisted_67 = {
   id: "table-extended-transactions",
   "class": "lr-table list-page-content-p mt-0 mb-0"
 };
-var _hoisted_69 = {
+var _hoisted_68 = {
   "class": "lr-col-check",
   id: "d-list"
 };
-var _hoisted_70 = {
+var _hoisted_69 = {
   "class": "lr-custom-chk-container"
 };
-var _hoisted_71 = {
+var _hoisted_70 = {
   key: 0,
   "class": "lr-sort"
 };
+var _hoisted_71 = ["onClick"];
 var _hoisted_72 = ["onClick"];
 var _hoisted_73 = ["onClick"];
-var _hoisted_74 = ["onClick"];
-var _hoisted_75 = {
+var _hoisted_74 = {
   key: 0,
   "class": "lr-empty-row"
 };
-var _hoisted_76 = {
+var _hoisted_75 = {
   "class": "lr-footer"
 };
-var _hoisted_77 = {
+var _hoisted_76 = {
   "class": "lr-footer-info",
   id: "table-extended-transactions_info",
   role: "status",
   "aria-live": "polite"
 };
-var _hoisted_78 = {
+var _hoisted_77 = {
   "class": "lr-footer-right"
 };
-var _hoisted_79 = {
+var _hoisted_78 = {
   "class": "lr-pagination",
   id: "table-extended-transactions_paginate"
 };
-var _hoisted_80 = ["disabled"];
-var _hoisted_81 = {
+var _hoisted_79 = ["disabled"];
+var _hoisted_80 = {
   key: 0,
   "class": "lr-page-gap"
 };
-var _hoisted_82 = ["onClick"];
-var _hoisted_83 = ["disabled"];
-var _hoisted_84 = {
+var _hoisted_81 = ["onClick"];
+var _hoisted_82 = ["disabled"];
+var _hoisted_83 = {
   "class": "lr-per-page",
   id: "table-extended-transactions_length"
 };
-var _hoisted_85 = {
+var _hoisted_84 = {
   "class": "lr-select-wrap"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -112250,7 +112237,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_date_picker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("date-picker");
   var _component_deal_item = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("deal-item");
   var _component_list_empty = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("list-empty");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" BEGIN: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" BEGIN: Content"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "content-overlay"
   }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section start "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("section", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue.\n               Off while rows are selected, as before: a new list would hide the selected rows "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_header_search, {
     modelValue: $options.searchString,
@@ -112553,44 +112540,36 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     type: "button",
     "class": "btn btn-primary lr-modal-btn",
     "data-dismiss": "modal"
-  }, "Done")], -1 /* CACHED */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Model : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [_cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "modal-header pl-1 pr-1"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", {
-    "class": "content-header-title"
-  }, "Filters"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
-    "class": "close",
-    "data-dismiss": "modal",
-    "aria-label": "Close"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
-    "class": "bx bx-x"
-  })])], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : START "), _cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Type")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
-    id: "filter-type",
-    placeholder: "Type",
-    modelValue: $options.typeFilter,
-    "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
-      return $options.typeFilter = $event;
-    }),
-    clearable: "",
-    options: ['Cash', 'Financed']
-  }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" type : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : START "), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Status")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, "Done")], -1 /* CACHED */))])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Model : START (same design as the Leads popup) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [_cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"lr-modal-header\"><div><h3 class=\"lr-modal-title\" id=\"lrFiltersTitle\">Filters</h3><p class=\"lr-modal-subtitle\">Narrow down the deals shown in this list</p></div><button type=\"button\" class=\"lr-modal-close\" data-dismiss=\"modal\" aria-label=\"Close\"><i class=\"bx bx-x\"></i></button></div>", 1)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label",
+    "for": "filter-status"
+  }, "Status", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     id: "filter-status",
-    placeholder: "Status",
+    placeholder: "All statuses",
     modelValue: $options.statusFilter,
-    "onUpdate:modelValue": _cache[14] || (_cache[14] = function ($event) {
+    "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
       return $options.statusFilter = $event;
     }),
     clearable: "",
     options: _ctx.getDealStatuses
-  }, null, 8 /* PROPS */, ["modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rt-whl : START "), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "RT-WHL")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["modelValue", "options"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label",
+    "for": "filter-type"
+  }, "Type", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    id: "filter-type",
+    placeholder: "All types",
+    modelValue: $options.typeFilter,
+    "onUpdate:modelValue": _cache[14] || (_cache[14] = function ($event) {
+      return $options.typeFilter = $event;
+    }),
+    clearable: "",
+    options: ['Cash', 'Financed']
+  }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [_cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label",
+    "for": "filter-rt-whl"
+  }, "RT-WHL", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     id: "filter-rt-whl",
-    placeholder: "RT-WHL",
+    placeholder: "All",
     modelValue: $options.rtWhlFilter,
     "onUpdate:modelValue": _cache[15] || (_cache[15] = function ($event) {
       return $options.rtWhlFilter = $event;
@@ -112607,28 +112586,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return option.value;
     },
     label: "label"
-  }, null, 8 /* PROPS */, ["modelValue", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" rt-whl : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" approved_by: START "), _cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Approved By")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
-    id: "filter-status",
-    placeholder: "Approved By",
-    modelValue: $options.approvedByFilter,
-    "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
-      return $options.approvedByFilter = $event;
-    }),
-    clearable: "",
-    options: _ctx.allUsers,
-    reduce: function reduce(user) {
-      return user.user_id;
-    },
-    label: "name"
-  }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" approved_by : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salesperson: START "), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Salesperson")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+  }, null, 8 /* PROPS */, ["modelValue", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label",
+    "for": "filter-salesperson"
+  }, "Salesperson", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
     id: "filter-salesperson",
-    placeholder: "Salesperson",
+    placeholder: "Anyone",
     modelValue: $options.salespersonFilter,
-    "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
+    "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
       return $options.salespersonFilter = $event;
     }),
     clearable: "",
@@ -112637,75 +112602,107 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return user.user_id;
     },
     label: "name"
-  }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" salesperson : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" date filter : START "), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-12"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Deal Date Range")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+  }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label",
+    "for": "filter-approved-by"
+  }, "Approved By", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    id: "filter-approved-by",
+    placeholder: "Anyone",
+    modelValue: $options.approvedByFilter,
+    "onUpdate:modelValue": _cache[17] || (_cache[17] = function ($event) {
+      return $options.approvedByFilter = $event;
+    }),
+    clearable: "",
+    options: _ctx.allUsers,
+    reduce: function reduce(user) {
+      return user.user_id;
+    },
+    label: "name"
+  }, null, 8 /* PROPS */, ["modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [_cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label"
+  }, "Deal Date Range", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-caption"
+  }, "From", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    inputAttributes: {
+      readonly: true
+    },
     format: 'MM/DD/YYYY',
     "value-type": 'MM/DD/YYYY',
     modelValue: $options.dateStartFilter,
     "onUpdate:modelValue": _cache[18] || (_cache[18] = function ($event) {
       return $options.dateStartFilter = $event;
     }),
-    style: {
-      "border": "1px solid #eee"
-    }
-  }, null, 8 /* PROPS */, ["modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
-    style: {
-      "border": "1px solid #eee"
+    placeholder: "MM/DD/YYYY"
+  }, null, 8 /* PROPS */, ["modelValue"])]), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-sep"
+  }, "–", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_59, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-caption"
+  }, "To", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    inputAttributes: {
+      readonly: true
     },
     format: 'MM/DD/YYYY',
     "value-type": 'MM/DD/YYYY',
     modelValue: $options.dateEndFilter,
     "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
       return $options.dateEndFilter = $event;
-    })
-  }, null, 8 /* PROPS */, ["modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" date filter  : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" delivery date: START "), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-md-12"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Delivery Date Range")], -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    }),
+    placeholder: "MM/DD/YYYY"
+  }, null, 8 /* PROPS */, ["modelValue"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [_cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+    "class": "lr-field-label"
+  }, "Delivery Date Range", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-caption"
+  }, "From", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    inputAttributes: {
+      readonly: true
+    },
     format: 'MM/DD/YYYY',
     "value-type": 'MM/DD/YYYY',
     modelValue: $options.dateDeliveryStartFilter,
     "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
       return $options.dateDeliveryStartFilter = $event;
     }),
-    style: {
-      "border": "1px solid #eee"
-    }
-  }, null, 8 /* PROPS */, ["modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("fieldset", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
-    style: {
-      "border": "1px solid #eee"
+    placeholder: "MM/DD/YYYY"
+  }, null, 8 /* PROPS */, ["modelValue"])]), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-sep"
+  }, "–", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [_cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    "class": "lr-date-caption"
+  }, "To", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_date_picker, {
+    inputAttributes: {
+      readonly: true
     },
     format: 'MM/DD/YYYY',
     "value-type": 'MM/DD/YYYY',
     modelValue: $options.dateDeliveryEndFilter,
     "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
       return $options.dateDeliveryEndFilter = $event;
-    })
-  }, null, 8 /* PROPS */, ["modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" delivery date : END "), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "col-xs-12 p-1"
-  }, null, -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "close",
-    onClick: _cache[22] || (_cache[22] = function () {
-      return $options.filterDeal && $options.filterDeal.apply($options, arguments);
     }),
-    "class": "btn btn-primary mr-1 mt-1",
-    "data-dismiss": "modal",
-    "aria-label": "Close"
-  }, " Apply Filters "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "close",
-    onClick: _cache[23] || (_cache[23] = function () {
+    placeholder: "MM/DD/YYYY"
+  }, null, 8 /* PROPS */, ["modelValue"])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    onClick: _cache[22] || (_cache[22] = function () {
       return $options.resetFilters && $options.resetFilters.apply($options, arguments);
     }),
-    "class": "btn btn-light-secondary mr-1 mt-1",
+    "class": "btn lr-btn-ghost",
     "data-dismiss": "modal",
     "aria-label": "Reset"
-  }, " Reset ")])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Model : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Table card : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading overlay (same as Inventory): shown for every load, search, filter and page change "), _ctx.isTableLoading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_67, _toConsumableArray(_cache[69] || (_cache[69] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, _toConsumableArray(_cache[73] || (_cache[73] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    "class": "bx bx-reset"
+  }, null, -1 /* CACHED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Reset ", -1 /* CACHED */)]))), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    onClick: _cache[23] || (_cache[23] = function () {
+      return $options.filterDeal && $options.filterDeal.apply($options, arguments);
+    }),
+    "class": "btn btn-primary lr-modal-btn",
+    "data-dismiss": "modal",
+    "aria-label": "Apply Filters"
+  }, " Apply Filters ")])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Filter Model : END "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Table card : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading overlay (same as Inventory): shown for every load, search, filter and page change "), _ctx.isTableLoading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_66, _toConsumableArray(_cache[75] || (_cache[75] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "zd-loading-indicator-card"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-loader-alt bx-spin"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Loading deals...")], -1 /* CACHED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["table-responsive lr-table-wrap check-bulk", _ctx.getCompact ? 'compact' : ''])
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     "class": "select_check lr-custom-chk-input",
     type: "checkbox",
     "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
@@ -112714,7 +112711,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "true-value": '1',
     "false-value": '0',
     "aria-label": "Select all deals on this page"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.bulk_select]]), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.bulk_select]]), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "lr-custom-chk-box"
   }, null, -1 /* CACHED */))])]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.list, function (element) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [element.visibility == '1' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("th", {
@@ -112723,33 +112720,33 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         'is-sorted': _ctx.getSortColumn.hasOwnProperty(element.column)
       }),
       key: element.header
-    }, [_ctx.getSortColumn.hasOwnProperty(element.column) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_71, [_ctx.getSortColumn[element.column] == 'DESC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    }, [_ctx.getSortColumn.hasOwnProperty(element.column) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_70, [_ctx.getSortColumn[element.column] == 'DESC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
       key: 0,
       onClick: function onClick($event) {
         return $options.updateSortColumn(element.column, 'ASC');
       },
       title: "Sorted descending — click to sort ascending"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-down-arrow-alt"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_72)) : _ctx.getSortColumn[element.column] == 'ASC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_71)) : _ctx.getSortColumn[element.column] == 'ASC' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
       key: 1,
       onClick: function onClick($event) {
         return $options.updateSortColumn(element.column, 'DESC');
       },
       title: "Sorted ascending — click to sort descending"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-up-arrow-alt"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_73)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_72)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
       key: 1,
       "class": "lr-sort",
       onClick: function onClick($event) {
         return $options.updateSortColumn(element.column, 'ASC');
       },
       title: "Sort"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatHeader(element.header)) + " ", 1 /* TEXT */), _cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
       "class": "bx bx-sort lr-sort-idle"
-    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_74))], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 256 /* UNKEYED_FRAGMENT */)), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+    }, null, -1 /* CACHED */))], 8 /* PROPS */, _hoisted_73))], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
+  }), 256 /* UNKEYED_FRAGMENT */)), _cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
     "class": "lr-col-actions"
   }, null, -1 /* CACHED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(_ctx.getEntities, function (item) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_deal_item, {
@@ -112758,7 +112755,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       childCheck: $data.bulk_select,
       key: item.id + '_item_listing_view'
     }, null, 8 /* PROPS */, ["allUsers", "item", "childCheck"]);
-  }), 128 /* KEYED_FRAGMENT */)), !_ctx.isTableLoading && _ctx.getEntities.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_list_empty, {
+  }), 128 /* KEYED_FRAGMENT */)), !_ctx.isTableLoading && _ctx.getEntities.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_list_empty, {
     noun: "deals",
     icon: "bx-purchase-tag",
     failed: _ctx.loadFailed,
@@ -112767,11 +112764,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     view: _ctx.getViewTitle,
     onClearSearch: _ctx.clearSearch,
     onClearFilters: $options.resetFilters
-  }, null, 8 /* PROPS */, ["failed", "search", "filters", "view", "onClearSearch", "onClearFilters"])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" datatable ends "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [$options.totalRecords > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+  }, null, 8 /* PROPS */, ["failed", "search", "filters", "view", "onClearSearch", "onClearFilters"])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" datatable ends "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : START "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [$options.totalRecords > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Showing " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.rangeStart) + "–" + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.rangeEnd) + " of " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.totalRecords) + " deals ", 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 1
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Total Records 0")], 64 /* STABLE_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Total Records 0")], 64 /* STABLE_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "lr-page-btn",
     disabled: _ctx.getPager.previous == null,
@@ -112779,12 +112776,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.paginationWithUrl(_ctx.getPager.previous);
     }),
     "aria-label": "Previous page"
-  }, _toConsumableArray(_cache[75] || (_cache[75] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[81] || (_cache[81] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-chevron-left"
-  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_80)]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.pageList, function (n, idx) {
+  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_79)]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.pageList, function (n, idx) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
       key: 'nav_id' + idx
-    }, [n === '…' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_81, "…")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+    }, [n === '…' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_80, "…")) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
       key: 1,
       type: "button",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["lr-page-btn", {
@@ -112793,7 +112790,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return $options.pagination(n);
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 11 /* TEXT, CLASS, PROPS */, _hoisted_82))]);
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(n), 11 /* TEXT, CLASS, PROPS */, _hoisted_81))]);
   }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "lr-page-btn",
@@ -112802,16 +112799,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.paginationWithUrl(_ctx.getPager.next);
     }),
     "aria-label": "Next page"
-  }, _toConsumableArray(_cache[76] || (_cache[76] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[82] || (_cache[82] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-chevron-right"
-  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_83)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_84, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Rows per page", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_85, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
+  }, null, -1 /* CACHED */)])), 8 /* PROPS */, _hoisted_82)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_83, [_cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Rows per page", -1 /* CACHED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_84, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
     "onUpdate:modelValue": _cache[27] || (_cache[27] = function ($event) {
       return $options.getNumberOfEntities = $event;
     }),
     name: "table-extended-transactions_length",
     "aria-controls": "table-extended-transactions",
     "class": "lr-select lr-select-sm"
-  }, _toConsumableArray(_cache[77] || (_cache[77] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option><option value=\"100\">100</option><option value=\"200\">200</option><option value=\"250\">250</option>", 6)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $options.getNumberOfEntities]]), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+  }, _toConsumableArray(_cache[83] || (_cache[83] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option><option value=\"100\">100</option><option value=\"200\">200</option><option value=\"250\">250</option>", 6)])), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $options.getNumberOfEntities]]), _cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
     "class": "bx bx-chevron-down lr-chevron"
   }, null, -1 /* CACHED */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Navigation Pagination : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Table card : END ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form layout section end ")])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" END: Content")], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */);
 }
@@ -225186,7 +225183,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_laravel_mix_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "#deal-list-section {\n  /* even left/right gutters (same on both sides), no extra theme margins */\n  padding-left: 0;\n  padding-right: 0;\n}\n#deal-list-section .lr-page {\n  padding: 54px 12px 0.85rem;\n  /* same side gap as Inventory and Leads */\n  width: 100%;\n  margin: 0;\n}\n#deal-list-section .lr-kpi-row,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-card {\n  margin-left: 0;\n  margin-right: 0;\n}\n#deal-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#deal-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.4em;\n}\n#deal-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#deal-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.4em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#deal-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.4em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#deal-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#deal-list-section .notification-icon-small {\n  font-size: 0.5em;\n  height: 50px;\n  width: 50px;\n}\n#deal-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n#deal-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n#deal-list-section .lr-card {\n  position: relative;\n}\n#deal-list-section .lr-table-wrap {\n  min-height: 320px;\n}\n#deal-list-section .zd-deal-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 50;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: 12px;\n}\n#deal-list-section .zd-deal-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #fff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#deal-list-section .zd-deal-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #5a8dee;\n}", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "#deal-list-section {\n  /* even left/right gutters (same on both sides), no extra theme margins */\n  padding-left: 0;\n  padding-right: 0;\n}\n#deal-list-section .lr-page {\n  padding: 54px 12px 0.85rem;\n  /* same side gap as Inventory and Leads */\n  width: 100%;\n  margin: 0;\n}\n#deal-list-section .lr-kpi-row,\n#deal-list-section .lr-toolbar,\n#deal-list-section .lr-bulkbar,\n#deal-list-section .lr-card {\n  margin-left: 0;\n  margin-right: 0;\n}\n#deal-list-section .vdpComponent {\n  height: 3.9em !important;\n}\n#deal-list-section .vdpComponent > input {\n  padding-left: 2.2em !important;\n  line-height: 1.4;\n  color: #777;\n  background-color: #ffffff !important;\n  background-clip: padding-box;\n  border: 1px solid #dfe3e7;\n  border-radius: 0.267rem;\n  font-size: 1.4em;\n}\n#deal-list-section .vdpComponent input {\n  background: white;\n  border: 0px;\n}\n#deal-list-section .vdpComponent input:-moz-read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.4em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#deal-list-section .vdpComponent input:read-only {\n  display: inline-block;\n  width: 80%;\n  background: white !important;\n  padding-right: 0em;\n  font-size: 1.4em;\n  border: 0px;\n  padding-left: 0px !important;\n  margin-left: 3em !important;\n}\n#deal-list-section .vdpComponent .vdpTimeUnit {\n  min-width: 50px;\n}\n#deal-list-section .notification-icon-small {\n  font-size: 0.5em;\n  height: 50px;\n  width: 50px;\n}\n#deal-list-section .vdpComponent .vdpClearInput {\n  display: none !important;\n}\n#deal-list-section .smart-view-edit-action:hover {\n  font-weight: 800;\n}\n\n/* Filters popup: Status, Type, RT-WHL in one row, the two people below, then the dates.\n   Deals has more filters than Leads, so the fields sit side by side */\n#deal-list-section .deal-filters-grid {\n  display: grid;\n  grid-template-columns: repeat(6, minmax(0, 1fr));\n  -moz-column-gap: 14px;\n       column-gap: 14px;\n  /* a long name stays on one line */\n}\n#deal-list-section .deal-filters-grid .lr-field {\n  grid-column: span 2;\n  min-width: 0;\n}\n#deal-list-section .deal-filters-grid .lr-field.is-half {\n  grid-column: span 3;\n}\n#deal-list-section .deal-filters-grid .lr-field.is-full {\n  grid-column: 1/-1;\n}\n#deal-list-section .deal-filters-grid .vs__selected-options {\n  flex-wrap: nowrap;\n  align-items: center;\n  min-width: 0;\n}\n#deal-list-section .deal-filters-grid .vs__selected {\n  display: block;\n  flex: 0 1 auto;\n  min-width: 0;\n  margin: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#deal-list-section .deal-filters-grid .vs__selected + .vs__search {\n  flex: 1 1 0;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n}\n@media (max-width: 576px) {\n#deal-list-section .deal-filters-grid .lr-field {\n    grid-column: span 3;\n}\n#deal-list-section .deal-filters-grid .lr-field.is-status,\n#deal-list-section .deal-filters-grid .lr-field.is-full {\n    grid-column: 1/-1;\n}\n}\n#deal-list-section .lr-card {\n  position: relative;\n}\n#deal-list-section .lr-table-wrap {\n  min-height: 320px;\n}\n#deal-list-section .zd-deal-loading-overlay {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  z-index: 50;\n  background: rgba(255, 255, 255, 0.76);\n  backdrop-filter: blur(2px);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: 12px;\n}\n#deal-list-section .zd-deal-loading-overlay .zd-loading-indicator-card {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.65rem;\n  padding: 0.85rem 1.6rem;\n  background: #fff;\n  border: 1px solid #e5e7eb;\n  border-radius: 10px;\n  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);\n  color: #374151;\n  font-size: 0.959rem;\n  font-weight: 600;\n}\n#deal-list-section .zd-deal-loading-overlay .zd-loading-indicator-card i {\n  font-size: 1.464rem;\n  color: #5a8dee;\n}", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

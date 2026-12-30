@@ -291,214 +291,146 @@
             </div>
           </div>
 
-          <!-- Filter Model : START -->
+          <!-- Filter Model : START (same design as the Leads popup) -->
           <div
-            class="modal fade text-left"
+            class="modal fade text-left lr-modal"
             id="filters"
             tabindex="-1"
             role="dialog"
-            aria-labelledby="myModalLabel19"
+            aria-labelledby="lrFiltersTitle"
             aria-hidden="true"
           >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable"
-              role="document"
-            >
-              <div class="modal-content" id="filterInventoryModel">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title">Filters</h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
+            <div class="modal-dialog modal-dialog-centered" role="document">
+              <div class="modal-content">
+                <div class="lr-modal-header">
+                  <div>
+                    <h3 class="lr-modal-title" id="lrFiltersTitle">Filters</h3>
+                    <p class="lr-modal-subtitle">Narrow down the deals shown in this list</p>
+                  </div>
+                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
                     <i class="bx bx-x"></i>
                   </button>
                 </div>
-                <div class="modal-body">
-                  <div class="row">
-                    <!-- type : START -->
-                    <div class="col-md-5">
-                      <label>Type</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-type"
-                        placeholder="Type"
-                        v-model="typeFilter"
-                        clearable
-                        :options="['Cash', 'Financed']"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- type : END -->
-
-                    <!-- status : START -->
-                    <div class="col-md-5">
-                      <label>Status</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Status"
-                        v-model="statusFilter"
-                        clearable
-                        :options="getDealStatuses"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- status : END -->
-
-                    <!-- rt-whl : START -->
-                    <div class="col-md-5">
-                      <label>RT-WHL</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-rt-whl"
-                        placeholder="RT-WHL"
-                        v-model="rtWhlFilter"
-                        clearable
-                        :options="[
-                          { label: 'Retail', value: '0' },
-                          { label: 'Wholesale', value: '1' },
-                        ]"
-                        :reduce="(option) => option.value"
-                        label="label"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- rt-whl : END -->
-
-                    <!-- approved_by: START -->
-                    <div class="col-md-5">
-                      <label>Approved By</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-status"
-                        placeholder="Approved By"
-                        v-model="approvedByFilter"
-                        clearable
-                        :options="allUsers"
-                        :reduce="(user) => user.user_id"
-                        label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- approved_by : END -->
-
-                    <!-- salesperson: START -->
-                    <div class="col-md-5">
-                      <label>Salesperson</label>
-                    </div>
-                    <div class="col-md-7 form-group">
-                      <v-select
-                        id="filter-salesperson"
-                        placeholder="Salesperson"
-                        v-model="salespersonFilter"
-                        clearable
-                        :options="allUsers"
-                        :reduce="(user) => user.user_id"
-                        label="name"
-                      >
-                      </v-select>
-                    </div>
-                    <!-- salesperson : END -->
-
-                    <!-- date filter : START -->
-                    <div class="col-md-12">
-                      <label>Deal Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
+                <div class="modal-body lr-modal-body lr-filter-body deal-filters-grid">
+                  <div class="lr-field is-status">
+                    <label class="lr-field-label" for="filter-status">Status</label>
+                    <v-select
+                      id="filter-status"
+                      placeholder="All statuses"
+                      v-model="statusFilter"
+                      clearable
+                      :options="getDealStatuses"
+                    ></v-select>
+                  </div>
+                  <div class="lr-field">
+                    <label class="lr-field-label" for="filter-type">Type</label>
+                    <v-select
+                      id="filter-type"
+                      placeholder="All types"
+                      v-model="typeFilter"
+                      clearable
+                      :options="['Cash', 'Financed']"
+                    ></v-select>
+                  </div>
+                  <div class="lr-field">
+                    <label class="lr-field-label" for="filter-rt-whl">RT-WHL</label>
+                    <v-select
+                      id="filter-rt-whl"
+                      placeholder="All"
+                      v-model="rtWhlFilter"
+                      clearable
+                      :options="[
+                        { label: 'Retail', value: '0' },
+                        { label: 'Wholesale', value: '1' },
+                      ]"
+                      :reduce="(option) => option.value"
+                      label="label"
+                    ></v-select>
+                  </div>
+                  <div class="lr-field is-half">
+                    <label class="lr-field-label" for="filter-salesperson">Salesperson</label>
+                    <v-select
+                      id="filter-salesperson"
+                      placeholder="Anyone"
+                      v-model="salespersonFilter"
+                      clearable
+                      :options="allUsers"
+                      :reduce="(user) => user.user_id"
+                      label="name"
+                    ></v-select>
+                  </div>
+                  <div class="lr-field is-half">
+                    <label class="lr-field-label" for="filter-approved-by">Approved By</label>
+                    <v-select
+                      id="filter-approved-by"
+                      placeholder="Anyone"
+                      v-model="approvedByFilter"
+                      clearable
+                      :options="allUsers"
+                      :reduce="(user) => user.user_id"
+                      label="name"
+                    ></v-select>
+                  </div>
+                  <div class="lr-field is-full">
+                    <label class="lr-field-label">Deal Date Range</label>
+                    <div class="lr-date-range">
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">From</span>
                         <date-picker
+                          :inputAttributes="{ readonly: true }"
                           :format="'MM/DD/YYYY'"
                           :value-type="'MM/DD/YYYY'"
                           v-model="dateStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
+                          placeholder="MM/DD/YYYY"
+                        ></date-picker>
+                      </div>
+                      <span class="lr-date-sep">–</span>
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">To</span>
                         <date-picker
-                          style="border: 1px solid #eee"
+                          :inputAttributes="{ readonly: true }"
                           :format="'MM/DD/YYYY'"
                           :value-type="'MM/DD/YYYY'"
                           v-model="dateEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
+                          placeholder="MM/DD/YYYY"
+                        ></date-picker>
+                      </div>
                     </div>
-                    <!-- date filter  : END -->
-
-                    <!-- delivery date: START -->
-                    <div class="col-md-12">
-                      <label>Delivery Date Range</label>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
+                  </div>
+                  <div class="lr-field is-full">
+                    <label class="lr-field-label">Delivery Date Range</label>
+                    <div class="lr-date-range">
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">From</span>
                         <date-picker
+                          :inputAttributes="{ readonly: true }"
                           :format="'MM/DD/YYYY'"
                           :value-type="'MM/DD/YYYY'"
                           v-model="dateDeliveryStartFilter"
-                          style="border: 1px solid #eee"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <div class="col-md-6 form-group">
-                      <fieldset
-                        class="has-icon-left"
-                        style="position: relative"
-                      >
+                          placeholder="MM/DD/YYYY"
+                        ></date-picker>
+                      </div>
+                      <span class="lr-date-sep">–</span>
+                      <div class="lr-date-field">
+                        <span class="lr-date-caption">To</span>
                         <date-picker
-                         
-                          style="border: 1px solid #eee"
+                          :inputAttributes="{ readonly: true }"
                           :format="'MM/DD/YYYY'"
                           :value-type="'MM/DD/YYYY'"
                           v-model="dateDeliveryEndFilter"
-                        >
-                        </date-picker>
-                      </fieldset>
-                    </div>
-                    <!-- delivery date : END -->
-
-                    <div class="col-xs-12 p-1"></div>
-
-                    <div class="col-sm-12 d-flex justify-content-left pb-1">
-                      <button
-                        type="close"
-                        @click="filterDeal"
-                        class="btn btn-primary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Close"
-                      >
-                        Apply Filters
-                      </button>
-                      <button
-                        type="close"
-                        @click="resetFilters"
-                        class="btn btn-light-secondary mr-1 mt-1"
-                        data-dismiss="modal"
-                        aria-label="Reset"
-                      >
-                        Reset
-                      </button>
+                          placeholder="MM/DD/YYYY"
+                        ></date-picker>
+                      </div>
                     </div>
                   </div>
+                </div>
+                <div class="lr-modal-footer lr-modal-footer--split">
+                  <button type="button" @click="resetFilters" class="btn lr-btn-ghost" data-dismiss="modal" aria-label="Reset">
+                    <i class="bx bx-reset"></i> Reset
+                  </button>
+                  <button type="button" @click="filterDeal" class="btn btn-primary lr-modal-btn" data-dismiss="modal" aria-label="Apply Filters">
+                    Apply Filters
+                  </button>
                 </div>
               </div>
             </div>
@@ -749,7 +681,7 @@ export default {
       return this.describeFilters([
         { key: "type", label: "Type" },
         { key: "status", label: "Status" },
-        { key: "retail_or_wholesale_flag", label: "RT-WHL" },
+        { key: "retail_or_wholesale_flag", label: "RT-WHL", text: (flag) => (String(flag) === "1" ? "Wholesale" : "Retail") },
         { key: "approved_by", label: "Approved By", text: (id) => this.filterUserName(id, this.allUsers) },
         { key: "salesperson", label: "Salesperson", text: (id) => this.filterUserName(id, this.allUsers) },
         { key: "date", label: "Deal Date", range: true },
@@ -1615,6 +1547,27 @@ export default {
   }
 }
 
+/* Filters popup: Status, Type, RT-WHL in one row, the two people below, then the dates.
+   Deals has more filters than Leads, so the fields sit side by side */
+#deal-list-section .deal-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 14px;
+  .lr-field { grid-column: span 2; min-width: 0; }
+  .lr-field.is-half { grid-column: span 3; }
+  .lr-field.is-full { grid-column: 1 / -1; }
+  /* a long name stays on one line */
+  .vs__selected-options { flex-wrap: nowrap; align-items: center; min-width: 0; }
+  .vs__selected { display: block; flex: 0 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vs__selected + .vs__search { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; }
+}
+@media (max-width: 576px) {
+  #deal-list-section .deal-filters-grid {
+    .lr-field { grid-column: span 3; }
+    .lr-field.is-status,
+    .lr-field.is-full { grid-column: 1 / -1; }
+  }
+}
 #deal-list-section .lr-card { position: relative; }
 #deal-list-section .lr-table-wrap { min-height: 320px; }
 #deal-list-section .zd-deal-loading-overlay {
