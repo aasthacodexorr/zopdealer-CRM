@@ -20,6 +20,7 @@
                   ></a>
                 </li>
               </ul>
+              <back-arrow-link v-if="backLink" class="zd-topbar-back" :to="backLink.to" :label="backLink.label"></back-arrow-link>
               <h1 v-if="pageTitle" class="zd-topbar-page-title mb-0">{{ pageTitle }}</h1>
               <!-- Page tools (search / filters) teleported here by the page, e.g. Inventory list -->
               <div id="zd-header-tools" class="zd-header-tools"></div>
@@ -1393,6 +1394,7 @@ import Notification from "../../library/Notification";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
 import VueSlider from "vue-slider-component";
+import BackArrowLink from "../Common/BackArrowLink.vue";
 
 export default {
   props: {
@@ -1585,6 +1587,13 @@ export default {
     ...mapGetters("configuration", ["businessTaxSettings"]),
     ...mapGetters("calendarView", ["getTodayCount"]),
     ...mapGetters("leadResponseView", ["getLoadState"]),
+    // Back arrow beside the page title, on the pages listed here
+    backLink() {
+      if (this.$route && this.$route.name === "inventory-settings") {
+        return { to: { name: "inventory-list" }, label: "Back To Inventory" };
+      }
+      return null;
+    },
     pageTitle() {
       if (
         this.$route &&
@@ -1681,6 +1690,7 @@ export default {
     },
   },
   components: {
+    BackArrowLink,
     VueSlider,
   },
   methods: {

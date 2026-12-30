@@ -4,13 +4,8 @@
     <div class="content-overlay"></div>
     <!-- form layout section start -->
     <form class="ivs-shell">
-        <!-- Sections: panel on the left; on phones the same tab row as the vehicle page -->
+        <!-- Sections (back arrow: Layout/Header.vue > backLink): panel on the left; on phones the same tab row as the vehicle page -->
         <nav class="inventory-top-tabs ivs-side" aria-label="Inventory settings sections">
-          <!-- Common back arrow (same as the vehicle page) -->
-          <div class="ivs-side__head">
-            <back-arrow-link :to="{ name: 'inventory-list' }" label="Back To Inventory"></back-arrow-link>
-            <h2 class="ivs-side__title">Sections</h2>
-          </div>
           <ul class="nav inventory-top-tabs__list" role="tablist">
             <li v-for="item in sections" :key="item.key" class="nav-item">
               <a
@@ -45,7 +40,6 @@
   <!-- END: Content-->
 </template>
 <script>
-import BackArrowLink from "../Common/BackArrowLink.vue";
 import InventorySettingsGeneral from "./InventorySettingsGeneral";
 import InventorySettingsLocation from "./InventorySettingsLocation";
 import InventorySettingsImage from "./InventorySettingsImage";
@@ -53,7 +47,6 @@ import InventorySettingsSyndication from './InventorySettingsSyndication';
 export default {
   name: "InventorySettings",
   components: {
-    BackArrowLink,
     InventorySettingsGeneral,
     InventorySettingsLocation,
     InventorySettingsImage,
@@ -91,8 +84,6 @@ export default {
   .ivs-shell { margin: 0; }
   .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
   .ivs-scroll { padding: 8px 12px 16px; }
-  .ivs-side__head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
-  .ivs-side__title { display: none; margin: 0; font-size: 15.64px; font-weight: 700; color: #0f172a; }
 
   .ivs-head { padding: 10px 16px 2px; }
   .ivs-save { position: static; margin: 0; }
@@ -127,15 +118,12 @@ export default {
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
-      gap: 10px;
       margin: 12px;
-      padding: 16px 10px;
+      padding: 10px;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       overflow-y: auto;
 
-      .ivs-side__head { padding: 0 10px; }
-      .ivs-side__title { display: block; }
       .inventory-top-tabs__list { flex: 0 0 auto; flex-direction: column; gap: 4px; overflow: visible; }
       .nav-item { width: 100%; margin: 0; }
       .nav-link {
