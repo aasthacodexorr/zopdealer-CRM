@@ -1,7 +1,8 @@
 <template>
+  <!-- data-loading, not a :class: changing the class here would bring back "active" after another tab was opened -->
   <div
     class="tab-pane active"
-    :class="{ 'zd-gen-loading': dataLoading }"
+    :data-loading="dataLoading ? '1' : null"
     id="general-block-list"
     aria-labelledby="information-tab"
     role="tabpanel"

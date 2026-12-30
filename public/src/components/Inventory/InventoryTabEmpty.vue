@@ -82,8 +82,6 @@ export default {
     &:last-child { width: 65%; }
   }
 }
-/* Inspection already is a white card */
-#inventory-inspection-panel .zd-tab-empty { border: 0; }
 /* Notes: a small message under the note form, no extra box */
 #inventory-notes .zd-tab-empty { min-height: 0; padding: 20px; border: 0; background: transparent; }
 </style>

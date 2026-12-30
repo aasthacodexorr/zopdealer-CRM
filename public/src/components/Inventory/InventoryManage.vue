@@ -3389,7 +3389,7 @@ ul.nav.nav-tabs {
     padding-bottom: 0 !important;
   }
 
-  :is(.pu-card, .eq-card, .at-card-head, .wi-report, .wi-section-head, .ex-card, .dl-card, .dvi-card) {
+  :is(.pu-card, .eq-card, .at-card-head, .wi-report, .wi-section-head, .dvi-card) {
     padding-left: 16px !important;
     padding-right: 16px !important;
   }
@@ -3407,13 +3407,25 @@ ul.nav.nav-tabs {
     height: 36px;
   }
 
-  /* Inspection: Internal / Web / Digital Vehicle Inspection tabs stay at the top while the content scrolls */
-  .ins-pills {
+  /* Inspection: Internal / Web / Digital Vehicle Inspection tabs stay at the top while the content scrolls.
+     The row is as wide as the page and has its colour, so nothing shows beside or behind it. */
+  .ins-bar {
     position: sticky;
     top: 0;
     z-index: 4;
-    /* covers the content scrolling behind it */
-    box-shadow: 0 0 0 8px #f8fafc;
+    margin: -8px -12px 0;
+    padding: 8px 12px 12px;
+    background: #f5f7fb;
+
+    /* Phones: the tabs are stacked and too tall to stay */
+    @media (max-width: 767.98px) { position: static; }
+  }
+  .ins-bar + .tab-content {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
@@ -3435,16 +3447,6 @@ ul.nav.nav-tabs {
       max-width: none;
     }
   }
-}
-
-/* Deals: the icon buttons (the icon is the button itself, e.g. "bx bxs-user btn") keep their own 34px square
-   style; the common button rule above skips .bx buttons. Icon centred both ways. */
-.inventory-manage-root #customer-deals.dl-page .dl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  vertical-align: middle;
 }
 
 /* ==========================================================================

@@ -60,11 +60,17 @@
           </div>
 
           <div class="dcx-card dcx-summary">
-            <div class="dcx-summary-title">Disclosure Summary</div>
-            <div class="dcx-summary-row">
-              <span class="ok"><i class="bx bx-check-circle"></i> {{ stats.completed }} Completed</span>
-              <span class="na"><i class="bx bx-block"></i> {{ stats.na }} Not Applicable</span>
+            <div class="dcx-head-text">
+              <h3>Disclosure Summary</h3>
+              <p>{{ stats.completed }} of {{ stats.total }} disclosures completed</p>
             </div>
+            <div class="dcx-progress" role="progressbar" aria-label="Disclosures completed" aria-valuemin="0" :aria-valuemax="stats.total" :aria-valuenow="stats.completed">
+              <span :style="{ width: (stats.total ? (stats.completed / stats.total) * 100 : 0) + '%' }"></span>
+            </div>
+            <ul class="dcx-counts">
+              <li class="is-done"><span class="dcx-counts__name">Completed</span><b>{{ stats.completed }}</b></li>
+              <li><span class="dcx-counts__name">Not Applicable</span><b>{{ stats.na }}</b></li>
+            </ul>
           </div>
         </div>
 
@@ -550,13 +556,11 @@ export default {
 <style lang="scss">
 /* ==========================================================================
    Inventory — Disclosures tab. Scoped to #disclosure-block-list.
-   Shared checklist design lives in assets/scss/_checklist-form.scss.
+   The tiles are shared with Internal Inspection: assets/scss/_checklist-form.scss.
    ========================================================================== */
 @import "../../assets/scss/checklist-form";
 
-#disclosure-block-list {
-  @include checklist-form;
-}
+#disclosure-block-list .dc-page { color: #0f172a; }
 
 /* Loading skeleton and empty state */
 #disclosures {
@@ -591,12 +595,7 @@ export default {
 
 /* ===== Disclosures tab: compact tile layout ===== */
 #disclosure-block-list .dcx {
-  font-family: var(--zd-font-family);
-  font-size: 14.13px;
-  color: #0f172a;
-  --dc-border: #e2e8f0;
-  --dc-muted: #64748b;
-  --dc-blue: #2563eb;
+  @include checklist-tiles;
 
   .dcx-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; margin-bottom: 12px; align-items: stretch; }
   .dcx-card { background: #fff; border: 1px solid var(--dc-border); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
@@ -613,50 +612,18 @@ export default {
     &:hover { background: #f1f5f9; color: #1d4ed8; } }
   .dcx-complete { margin-top: 14px; border-top: 1px solid #eef2f6; padding-top: 12px;
     label { display: block; font-weight: 700; margin-bottom: 6px; } }
-  .dcx-textarea { width: 100%; min-height: 84px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14.13px; resize: vertical; background: #fff;
-    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
 
-  .dcx-summary { padding: 14px; background: #f8fafc; }
-  .dcx-summary-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; padding: 10px 12px; background: #f1f5f9; border-radius: 10px; i { color: var(--dc-blue); font-size: 20px; } }
-  .dcx-summary-row { display: flex; gap: 18px; padding: 14px 6px 4px; font-size: 13.12px; font-weight: 600;
-    span { display: inline-flex; align-items: center; gap: 6px; }
-    .ok i { color: #16a34a; font-size: 20px; } .na { color: var(--dc-muted); } .na i { font-size: 20px; } }
+  .dcx-summary { padding: 16px 18px; }
+  .dcx-progress { height: 8px; margin-top: 14px; border-radius: 999px; background: #e8edf3; overflow: hidden;
+    span { display: block; height: 100%; border-radius: inherit; background: #16a34a; transition: width .25s ease; } }
+  .dcx-counts { margin: 10px 0 0; padding: 0; list-style: none;
+    li { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 14.13px; color: #0f172a;
+      & + li { border-top: 1px solid #eef2f6; }
+      &::before { content: ""; flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+      &.is-done::before { background: #16a34a; } }
+    b { margin-left: auto; font-size: 15.64px; font-weight: 700; } }
 
-  .dcx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  .dcx-tile { background: #f8fafc; border: 1px solid var(--dc-border); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); padding: 8px 14px; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  .dcx-tile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .dcx-q { font-weight: 700; font-size: 14.13px; color: #0f172a; line-height: 1.25; min-width: 0; }
-  .dcx-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--dc-border); border-radius: 999px; background: #fff; padding: 2px; gap: 3px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
-  .dcx-seg-btn { border: 1.5px solid transparent; background: transparent; border-radius: 999px; padding: 5px 14px; font-size: 13.12px; font-weight: 500; color: #475569; cursor: pointer; transition: background .15s, border-color .15s;
-    position: relative;
-    &:not(:first-child):not(.is-active):not(.is-active + .dcx-seg-btn)::before { content: ""; position: absolute; left: -2px; top: 22%; height: 56%; width: 1px; background: #dbe3ec; }
-    &:hover:not(.is-active) { background: #f1f5f9; }
-    &:focus, &:focus-visible, &:active { outline: none !important; box-shadow: none !important; }
-    &.is-active { font-weight: 700; }
-    &.is-active.is-yes { background: #dcfce7 !important; border: 1.5px solid #22c55e !important; color: #15803d !important; }
-    &.is-active.is-no { background: #fee2e2 !important; border: 1.5px solid #ef4444 !important; color: #b91c1c !important; }
-    &.is-active.is-na { background: #eaf1ff !important; border: 1.5px solid #3b82f6 !important; color: #1d4ed8 !important; } }
-  .dcx-ctl { flex: 0 1 200px; min-width: 120px; }
-  .dcx-input { width: 100%; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 13.5px; background: #fff;
-    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
-  .dcx-additional { height: 34px; }
-  .dcx-none { grid-column: 1 / -1; text-align: center; color: var(--dc-muted); padding: 28px 0; background: #fff; border: 1px dashed var(--dc-border); border-radius: 12px; }
-
-  @media (max-width: 1399.98px) { .dcx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 1099.98px) { .dcx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dcx-top { grid-template-columns: 1fr; } }
-  @media (max-width: 699.98px) { .dcx-grid { grid-template-columns: 1fr; } }
-}
-
-/* ===== Disclosures: section cards, tile = label on top, answer below ===== */
-#disclosure-block-list .dcx {
-  .dcx-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
-  .dcx-sec-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #eef2f6; }
-  .dcx-sec-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
-  .dcx-grid { gap: 12px; }
-  .dcx-tile { padding: 12px 14px; gap: 8px; align-items: stretch; justify-content: flex-start; min-height: 0; }
-  .dcx-q { font-size: 14.13px; font-weight: 700; }
-  .dcx-seg { align-self: flex-start; }
-  .dcx-ctl { flex: none; width: 100%; max-width: 260px; }
+  @media (max-width: 1099.98px) { .dcx-top { grid-template-columns: 1fr; } }
 }
 
 @keyframes dc-shimmer {

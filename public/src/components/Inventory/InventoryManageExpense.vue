@@ -34,190 +34,103 @@
         text="Use Add Expense to record repairs, parts and other costs for this vehicle."
         @retry="getInventoryExpensesData($route.params.id)"
       />
-      <div class="ex-card" v-else>
-        <div class="table-responsive">
-          <table class="table inventory_costs ex-table">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Details</th>
-                <th scope="col">Vendor</th>
-                <th class="text-right" scope="col">Price</th>
-                <th class="text-center" scope="col">Qty</th>
-                <th class="text-right" scope="col">Discount</th>
-                <th class="text-right" scope="col">Total Tax</th>
-                <th class="text-right" scope="col">Sub Total</th>
-                <th class="text-right" scope="col" style="width: 200px"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="cost in inventory_costs" :key="cost.id">
-                <td class="ex-muted ex-nowrap">
-                  {{ formatDate(cost.purchase_date) }}
-                </td>
-                <td>
-                  <h6 class="ex-name">{{ cost.name }}</h6>
-                  <p class="ex-desc">
-                    {{ $helpers.truncate(cost.description, 50, "...") }}
-                  </p>
-                </td>
-                <td class="ex-muted">
-                  {{ cost.vendor_name }}
-                </td>
-                <td class="text-right">
-                  <div class="ex-amount">
-                    {{ `$ ${Number(cost.price).toLocaleString()}` }}
-                  </div>
-                  <span
-                    :title="cost.tax_percentage + ` %`"
-                    class="ex-tax-chip"
-                  >
-                    {{ cost.tax_type }}
-                  </span>
-                  <span
-                    v-show="cost.tax_type_secondary !== ''"
-                    :title="cost.tax_percentage_secondary + ` %`"
-                    class="ex-tax-chip"
-                  >
-                    {{ cost.tax_type_secondary }}
-                  </span>
-                </td>
-                <td class="text-center">{{ cost.quantity }}</td>
-                <td class="text-right ex-muted">
-                  {{
-                    `$ ${Number(cost.discount).toLocaleString()}`
-                  }}
-                </td>
-                <td class="text-right ex-muted">
-                  {{
-                    `$ ${Number(
-                      cost.tax_amount_total,
-                    ).toLocaleString()}`
-                  }}
-                </td>
-                <td class="text-right ex-amount">
-                  {{
-                    `$ ${Number(cost.sub_total).toLocaleString()}`
-                  }}
-                </td>
-                <td class="text-right">
-                  <div class="ex-actions">
-                    <button
-                      class="btn btn-info ex-icon-btn"
-                      @click.prevent="editExpense(cost.id)"
-                    >
-                      <i class="bx bx-edit"></i>
-                    </button>
-                    <button
-                      class="btn btn-danger ex-icon-btn ex-icon-btn--danger"
-                      @click.prevent="deleteExpense(cost.id)"
-                    >
-                      <i class="bx bx-trash-alt"></i>
-                    </button>
-                  </div>
-                  <div class="ex-actions ex-actions--file">
-                    <a
-                      :href="parseAttachmentUrl(cost.url)"
-                      class="btn btn-secondary ex-file-btn"
-                      target="_blank"
-                      v-show="showAttachment(cost.url)"
-                      rel="noopener noreferrer"
-                    >
-                      View File
-                    </a>
-                    <button
-                      @click.prevent="
-                        deleteAttachmentConfirmation(cost.url)
-                      "
-                      class="btn btn-danger ex-icon-btn ex-icon-btn--danger"
-                      target="_blank"
-                      v-show="showAttachment(cost.url)"
-                      rel="noopener noreferrer"
-                    >
-                      <i class="bx bx-folder-minus"></i>
-                    </button>
-                    <label
-                      class="btn btn-secondary ex-file-btn ex-file-btn--upload"
-                      v-show="!showAttachment(cost.url)"
-                      :for="`inventory_expense_attachment_${cost.id}`"
-                    >
-                      Upload File
-                    </label>
-                    <input
-                      :id="`inventory_expense_attachment_${cost.id}`"
-                      class="d-none"
-                      type="file"
-                      ref="attachment"
-                      @change="saveExpenseAttachment($event, cost.id)"
-                    />
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="ex-card ex-list" v-else>
+        <table class="ex-table">
+          <thead>
+            <tr>
+              <th scope="col">Expense</th>
+              <th scope="col">Vendor</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="is-num">Price</th>
+              <th scope="col" class="is-num">Qty</th>
+              <th scope="col" class="is-num">Discount</th>
+              <th scope="col" class="is-num">Tax</th>
+              <th scope="col" class="is-num">Total</th>
+              <th scope="col">File</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="cost in inventory_costs" :key="cost.id">
+              <td class="ex-expense">
+                <div class="ex-name">{{ cost.name || "—" }}</div>
+                <div v-if="cost.description" class="ex-sub" :title="cost.description">{{ $helpers.truncate(cost.description, 50, "...") }}</div>
+                <div v-if="cost.invoice" class="ex-sub">Invoice {{ cost.invoice }}</div>
+                <div v-if="cost.payment_reference" class="ex-sub">Payment {{ cost.payment_reference }}</div>
+              </td>
+              <td data-label="Vendor">{{ cost.vendor_name || "—" }}</td>
+              <td data-label="Date" class="ex-nowrap">{{ formatDate(cost.purchase_date) || "—" }}</td>
+              <td data-label="Price" class="is-num">{{ money(cost.price) }}</td>
+              <td data-label="Qty" class="is-num">{{ cost.quantity }}</td>
+              <td data-label="Discount" class="is-num">{{ Number(cost.discount) ? money(cost.discount) : "—" }}</td>
+              <td data-label="Tax" class="is-num">
+                {{ money(cost.tax_amount_total) }}
+                <div v-if="taxNames(cost)" class="ex-sub">{{ taxNames(cost) }}</div>
+              </td>
+              <td data-label="Total" class="is-num ex-total">{{ money(cost.sub_total) }}</td>
+              <td data-label="File" class="ex-nowrap">
+                <span v-if="showAttachment(cost.url)" class="ex-file">
+                  <a :href="parseAttachmentUrl(cost.url)" class="ex-link" target="_blank" rel="noopener noreferrer">View File</a>
+                  <button type="button" class="ex-file-remove" title="Delete File" @click.prevent="deleteAttachmentConfirmation(cost.url)"><i class="bx bx-x"></i></button>
+                </span>
+                <label v-else class="ex-link" :for="`inventory_expense_attachment_${cost.id}`">Upload File</label>
+                <input
+                  :id="`inventory_expense_attachment_${cost.id}`"
+                  class="d-none"
+                  type="file"
+                  ref="attachment"
+                  @change="saveExpenseAttachment($event, cost.id)"
+                />
+              </td>
+              <td class="ex-actions">
+                <button type="button" class="ex-icon-btn" title="Edit Expense" @click.prevent="editExpense(cost.id)"><i class="bx bx-edit-alt"></i></button>
+                <button type="button" class="ex-icon-btn is-danger" title="Delete Expense" @click.prevent="deleteExpenseConfirmation(cost)"><i class="bx bx-trash-alt"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- Totals -->
-      <div class="ex-card ex-summary" v-show="showTotal">
-        <div class="ex-chart">
-          <div class="small">
-            <doughnut :chart-data="chartData"></doughnut>
+      <div class="ex-totals" v-if="showTotal">
+        <!-- The ring shows only what adds up to the Total Amount; profit or loss is its own line -->
+        <div class="ex-card ex-box">
+          <h5 class="ex-title">Cost Breakdown</h5>
+          <div class="ex-breakdown">
+            <div class="ex-ring">
+              <doughnut :chart-data="chartData" :options="chartOptions"></doughnut>
+              <div class="ex-ring-center">
+                <strong>{{ money(getTotal) }}</strong>
+                <span>Total Amount</span>
+              </div>
+            </div>
+            <ul class="ex-legend">
+              <li v-for="part in costParts" :key="part.label">
+                <i :style="{ background: part.color }"></i>
+                <span>{{ part.label }}</span>
+                <b>{{ part.percent }}</b>
+              </li>
+            </ul>
+          </div>
+          <div class="ex-profit">
+            <div>
+              <strong>{{ getProfitOrLoss > 0 ? "Profit" : "Loss" }}</strong>
+              <span>Selling price {{ money(getSellingPrice) }} minus purchase and expenses, before tax</span>
+            </div>
+            <b :class="getProfitOrLoss > 0 ? 'is-profit' : 'is-loss'">{{ money(getProfitOrLoss) }}</b>
           </div>
         </div>
-        <div class="ex-totals">
-          <div class="ex-total-row">
-            <h5>Vehicle Purchase Price</h5>
-            <h5>
-              {{
-                `$ ${Number(
-                  vehiclePurchasePrice,
-                ).toLocaleString()}`
-              }}
-            </h5>
-          </div>
-          <div class="ex-total-row">
-            <h5>Additional Expenses Total</h5>
-            <h5>
-              {{
-                `$ ${Number(getTotalPrice).toLocaleString()}`
-              }}
-            </h5>
-          </div>
-          <div class="ex-total-row">
-            <h5>Discount</h5>
-            <h5 class="text-success">
-              <span>-</span>{{
-                `$ ${Number(
-                  getTotalDiscount,
-                ).toLocaleString()}`
-              }}
-            </h5>
-          </div>
-          <div class="ex-total-row ex-total-row--line">
-            <h5>Sub Total</h5>
-            <h5>
-              {{
-                `$ ${Number(
-                  getTotalBeforTax,
-                ).toLocaleString()}`
-              }}
-            </h5>
-          </div>
-          <div class="ex-total-row">
-            <h5>Total Tax</h5>
-            <h5 class="text-danger">
-              <span>+</span>{{
-                `$ ${Number(getTotalTax).toLocaleString()}`
-              }}
-            </h5>
-          </div>
-          <div class="ex-total-row ex-total-row--grand">
-            <h5>Total Amount</h5>
-            <h5>
-              {{ `$ ${Number(getTotal).toLocaleString()}` }}
-            </h5>
-          </div>
+
+        <div class="ex-card ex-box">
+          <h5 class="ex-title">Cost Summary</h5>
+          <dl class="ex-sum">
+            <div><dt>Vehicle Purchase Price</dt><dd>{{ money(vehiclePurchasePrice) }}</dd></div>
+            <div><dt>Additional Expenses</dt><dd>{{ money(getTotalPrice) }}</dd></div>
+            <div><dt>Discount</dt><dd>{{ money(-getTotalDiscount) }}</dd></div>
+            <div class="is-line"><dt>Sub Total</dt><dd>{{ money(getTotalBeforTax) }}</dd></div>
+            <div><dt>Total Tax</dt><dd>{{ money(getTotalTax) }}</dd></div>
+            <div class="is-grand"><dt>Total Amount</dt><dd>{{ money(getTotal) }}</dd></div>
+          </dl>
         </div>
       </div>
     </section>
@@ -253,12 +166,11 @@
                 role="alert"
                 class="alert alert-light-warning mb-0 fade show d-block"
               >
-                You can now enter negative quantities to reflect negative
-                amounts.
+                For a credit or refund, enter a negative quantity.
               </small>
               <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="expense_purchase_date">Date : </label>
+                <div class="form-group col-md-6">
+                  <label for="expense_purchase_date">Date</label>
                   <fieldset
                     class="has-icon-left"
                     style="position: relative"
@@ -277,13 +189,25 @@
                     ></date-picker>
                   </fieldset>
                 </div>
+                <div class="form-group col-md-6">
+                  <label for="vendors">Vendor</label>
+                  <v-select
+                    taggable
+                    placeholder="Select Vendor"
+                    label="company_name"
+                    :reduce="(vendor) => vendor.company_name"
+                    v-model="form.vendor_name"
+                    clearable
+                    :options="allVendors"
+                  ></v-select>
+                </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="costs">Search Expense : </label>
+                  <label for="costs">Search Expense</label>
                   <v-select
                     taggable
-                    placeholder="Search Expense Name"
+                    placeholder="Pick a saved expense to fill this form"
                     label="name"
                     :reduce="(cost) => cost.id"
                     v-model="selected_cost_name"
@@ -294,7 +218,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="name">Name : </label>
+                  <label for="name">Name</label>
                   <input
                     type="text"
                     class="form-control"
@@ -311,7 +235,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="invoice">Invoice Reference : </label>
+                  <label for="invoice">Invoice Reference</label>
                   <input
                     type="text"
                     class="form-control"
@@ -327,7 +251,7 @@
                 </div>
 
                 <div class="form-group col-md-6">
-                  <label for="payment_reference">Payment Reference : </label>
+                  <label for="payment_reference">Payment Reference</label>
                   <input
                     type="text"
                     class="form-control"
@@ -344,7 +268,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-12">
-                  <label for="description">Description : </label>
+                  <label for="description">Description</label>
                   <textarea
                     type="text"
                     class="form-control"
@@ -359,21 +283,6 @@
                   ></textarea>
                 </div>
               </div>
-              <div class="form-row">
-                <div class="form-group col-md-12">
-                  <label for="vendors">Select Vendor : </label>
-                  <v-select
-                    taggable
-                    placeholder="Vendor Name"
-                    label="company_name"
-                    :reduce="(vendor) => vendor.company_name"
-                    v-model="form.vendor_name"
-                    clearable
-                    :options="allVendors"
-                  ></v-select>
-                </div>
-              </div>
-
               <div class="form-row">
                 <div class="form-group col-md-4">
                   <label for="price">Price</label>
@@ -451,7 +360,7 @@
                 </div>
                 <!-- secondary tax : START -->
                 <div class="form-group col-md-4">
-                  <label for="tax_type_secondary">Tax Type</label>
+                  <label for="tax_type_secondary">Second Tax Type</label>
                   <select
                     class="custom-select form-control mr-1"
                     :class="{
@@ -464,7 +373,7 @@
                     placeholder="Tax Type"
                     id="tax_type_secondary"
                   >
-                    <option value="" selected>Tax Type</option>
+                    <option value="" selected>None</option>
                     <option
                       :value="tax.name"
                       v-for="tax in businessTaxSettings"
@@ -491,8 +400,8 @@
                     id="tax_amount_total"
                   />
                 </div>
-                <div class="form-group col-md-4">
-                  <label for="sub_total">Sub Total</label>
+                <div class="form-group col-md-12 ex-form-total">
+                  <label for="sub_total">Total (including tax)</label>
                   <input
                     readonly
                     type="text"
@@ -516,7 +425,7 @@
               class="btn btn-secondary"
               data-dismiss="modal"
             >
-              Close
+              Cancel
             </button>
             <button
               type="button"
@@ -530,6 +439,7 @@
       </div>
     </div>
     <!-- Modal END -->
+    <confirm-dialog ref="confirmDialog" />
     <!-- // Expenses  form layout section end -->
   </div>
 </template>
@@ -541,6 +451,7 @@ import Toast from "../../library/Toast";
 import { mapGetters, mapActions } from "vuex";
 import Doughnut from "../Charts/Doughnut";
 import InventoryTabEmpty from "./InventoryTabEmpty.vue";
+import ConfirmDialog from "../Common/ConfirmDialog.vue";
 
 export default {
   props: {
@@ -557,24 +468,10 @@ export default {
     DatePicker,
     Doughnut,
     InventoryTabEmpty,
+    ConfirmDialog,
   },
   data() {
     return {
-      cdata: {
-        datasets: [
-          {
-            data: [10, 20, 30],
-            backgroundColor: [
-              "rgba(255, 0, 0, 0.1)",
-              "rgba(0, 255, 0, 0.1)",
-              "rgba(0, 0, 255, 0.1)",
-            ],
-          },
-        ],
-
-        // These labels appear in the legend and in the tooltips when hovering different arcs
-        labels: ["Red", "Yellow", "Blue"],
-      },
       errors: [],
       title: "Add New Expense",
       action: "create",
@@ -848,38 +745,63 @@ export default {
         (this.getSubTotal + this.getVehiclePurchasePriceAfterDiscount)
       );
     },
+    // The parts of the Total Amount, for the ring and the list beside it
+    costParts() {
+      const parts = [
+        { label: "Purchase", amount: this.getVehiclePurchasePriceAfterDiscount, color: "#2563eb" },
+        { label: "Expenses", amount: this.getSubTotal, color: "#d97706" },
+        { label: "Tax", amount: parseFloat(this.getTotalTax), color: "#0d9488" },
+      ];
+      const total = parts.reduce((sum, part) => sum + Math.max(part.amount || 0, 0), 0);
+      return parts.map((part) => {
+        const share = total ? (Math.max(part.amount || 0, 0) / total) * 100 : 0;
+        return { ...part, percent: `${share.toFixed(1)}%` };
+      });
+    },
     chartData() {
-      let profit_loss_label = this.getProfitOrLoss > 0 ? "Profit" : "Loss";
-      let color_for_profit_loss =
-        this.getProfitOrLoss > 0
-          ? "rgba(129, 178, 154, 1)"
-          : "rgba(224, 122, 95,1)";
       return {
+        labels: this.costParts.map((part) => part.label),
         datasets: [
           {
-            data: [
-              this.getVehiclePurchasePriceAfterDiscount,
-              this.getSubTotal,
-              parseFloat(this.getTotalTax),
-              this.getProfitOrLoss,
-            ],
-            backgroundColor: [
-              "rgba(61, 64, 91, 1)",
-              "rgba(162, 210, 255, 1)",
-              "rgba(242, 204, 143, 1)",
-              color_for_profit_loss,
-            ],
+            // A credit (negative amount) has no slice
+            data: this.costParts.map((part) => Math.max(part.amount || 0, 0)),
+            backgroundColor: this.costParts.map((part) => part.color),
+            borderColor: "#ffffff",
+            borderWidth: 2,
           },
         ],
-
-        // These labels appear in the legend and in the tooltips when hovering different arcs
-        labels: ["Purchase", "Expenses", "Tax", profit_loss_label],
+      };
+    },
+    chartOptions() {
+      return {
+        cutout: "74%",
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (item) => ` ${item.label}: ${this.money(this.costParts[item.dataIndex].amount)}` } },
+        },
       };
     },
   },
   methods: {
     ...mapActions("configuration", ["getBusinessTaxSettings"]),
     ...mapActions("vendor", ["getAllVendors"]),
+    // -367.25 -> "-$367.25"
+    money(value) {
+      const amount = Number(value) || 0;
+      const text = Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${amount < 0 ? "-" : ""}$${text}`;
+    },
+    // "HST 13%" or "GST 5% + PST 7%"
+    taxNames(cost) {
+      return [
+        [cost.tax_type, cost.tax_percentage],
+        [cost.tax_type_secondary, cost.tax_percentage_secondary],
+      ]
+        .filter(([name]) => name)
+        .map(([name, rate]) => (Number(rate) ? `${name} ${Number(rate)}%` : name))
+        .join(" + ");
+    },
     parseAttachmentUrl(url) {
       return this.$helpers.parseAbsoluteOrRelativeUrl(window.global.cdn, url);
     },
@@ -892,7 +814,7 @@ export default {
     },
     formatDate(date) {
       if (moment(date).isValid()) {
-        return moment(date).format("MM/DD/YYYY");
+        return moment(date).format("MMM D, YYYY");
       } else {
         return "";
       }
@@ -1057,6 +979,13 @@ export default {
         .finally(() => {
           this.costs_loading = false;
         });
+    },
+    async deleteExpenseConfirmation(cost) {
+      const confirmed = await this.$refs.confirmDialog.open({
+        title: "Delete this expense?",
+        message: `${cost.name || "This expense"} (${this.money(cost.sub_total)}) will be removed from this vehicle.`,
+      });
+      if (confirmed) await this.deleteExpense(cost.id);
     },
     async deleteExpense(id) {
       const vm = this;
@@ -1265,25 +1194,11 @@ export default {
         });
     },
     async deleteAttachmentConfirmation(url) {
-      const vm = this;
-      await this.$swal({
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonText: "Cancel",
-        confirmButtonText: "Confirm",
-        toast: false,
-        position: "center",
-        text: "Please confirm if you want to delete the attachment.",
-      }).then((result) => {
-        console.log(result);
-        if (result.isDismissed) {
-        } else if (result.isConfirmed) {
-          //delete the disclosures
-          (async () => {
-            await vm.deleteExpenseAttachment(url);
-          })();
-        }
+      const confirmed = await this.$refs.confirmDialog.open({
+        title: "Delete this file?",
+        message: "The file will be removed from this expense.",
       });
+      if (confirmed) await this.deleteExpenseAttachment(url);
     },
   },
   created() {
@@ -1377,168 +1292,77 @@ export default {
     &:hover { background: #1d4ed8 !important; }
   }
 
-  .ex-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .table-responsive { margin: 0; }
-  .ex-table {
-    margin: 0;
-    th {
-      padding: 12px 14px;
-      background: #f8fafc;
-      border-top: 0;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 13.12px;
-      font-weight: 600;
-      color: #475569;
-      text-transform: none;
-      letter-spacing: 0;
-      white-space: nowrap;
-    }
-    td {
-      padding: 12px 14px;
-      border-top: 1px solid #f1f5f9;
-      vertical-align: middle;
-      font-size: 14.13px;
-      color: #1e293b;
-    }
+  /* Same table look as the Deals tab; where it is too narrow for the table every expense is a small card */
+  .ex-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); overflow: hidden; }
+  .ex-list { container: expenses / inline-size; }
+  .ex-table { width: 100%; margin: 0; border-collapse: collapse; font-variant-numeric: tabular-nums;
+    th { padding: 12px 10px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.6px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #0f172a; white-space: nowrap; }
+    td { padding: 12px 10px; border-top: 1px solid #eef2f6; vertical-align: middle; font-size: 14.13px; color: #0f172a; }
+    th:first-child, td:first-child { padding-left: 16px; }
+    th:last-child, td:last-child { padding-right: 16px; }
     tbody tr:first-child td { border-top: 0; }
-    tbody tr:hover td { background: #fafbfd; }
-  }
+    tbody tr:hover { background: #f8fafc; }
+    .is-num { text-align: right; white-space: nowrap; } }
   .ex-nowrap { white-space: nowrap; }
-  .ex-muted { color: #64748b; }
-  .ex-name {
-    margin: 0;
-    font-size: 15.14px;
-    font-weight: 600;
-    color: #0f172a;
-  }
-  .ex-desc {
-    margin: 2px 0 0;
-    font-size: 13.12px;
-    color: #64748b;
-  }
-  .ex-amount { font-weight: 600; color: #0f172a; white-space: nowrap; }
-  .ex-tax-chip {
-    display: inline-block;
-    margin: 4px 0 0 4px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 12.11px;
-    font-weight: 600;
-  }
-  .ex-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 6px;
-  }
-  .ex-actions--file { margin-top: 8px; }
-  .ex-icon-btn,
-  .ex-file-btn {
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    margin: 0;
-    border-radius: 8px;
-    font-size: 13.12px;
-    font-weight: 500;
-    text-transform: none;
-    letter-spacing: 0;
-    box-shadow: none !important;
-    cursor: pointer;
-    i { position: static; top: 0; font-size: 17.16px; }
-  }
-  .ex-icon-btn {
-    width: 32px;
-    padding: 0;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    color: #2563eb !important;
-    &:hover { background: #eff6ff !important; }
-  }
-  .ex-icon-btn--danger {
-    border-color: #fecaca !important;
-    color: #dc2626 !important;
-    &:hover { background: #fef2f2 !important; }
-  }
-  .ex-file-btn {
-    padding: 0 10px;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    color: #334155 !important;
-    &:hover { background: #f8fafc !important; }
-  }
-  .ex-file-btn--upload {
-    border-style: dashed !important;
-    color: #2563eb !important;
-    &::before {
-      font-family: "boxicons";
-      content: "\eb01";
-      font-size: 16.15px;
-    }
-    &:hover { background: #eff6ff !important; }
-  }
+  .ex-name { font-size: 14.63px; font-weight: 600; line-height: 1.4; color: #0f172a; }
+  .ex-sub { font-size: 13.12px; line-height: 1.45; color: #64748b; }
+  .ex-total { font-weight: 600; }
+  .ex-link { margin: 0; font-size: 13.62px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #1d4ed8; cursor: pointer;
+    &:hover { text-decoration: underline; } }
+  .ex-file { display: inline-flex; align-items: center; gap: 2px; }
+  .ex-file-remove { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; font-size: 18px; color: #64748b;
+    &:hover { background: #fef2f2; color: #dc2626; } }
+  .ex-actions { width: 1%; white-space: nowrap; text-align: right; }
+  .ex-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-size: 17px; color: #0f172a; cursor: pointer;
+    + .ex-icon-btn { margin-left: 6px; }
+    &:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    &.is-danger:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; } }
 
-  .ex-summary {
-    display: grid;
-    grid-template-columns: minmax(260px, 340px) 1fr;
-    align-items: center;
-    gap: 24px;
-    padding: 20px 24px;
-  }
-  .ex-chart {
-    display: flex;
-    justify-content: center;
-    .small { max-width: 100%; }
-  }
-  .ex-totals {
-    max-width: 460px;
-    width: 100%;
-    margin-left: auto;
-  }
-  .ex-total-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    padding: 8px 0;
-    h5 {
-      margin: 0;
-      font-size: 15.14px;
-      font-weight: 500;
-      color: #475569;
-    }
-    h5:last-child {
-      font-weight: 600;
-      color: #0f172a;
-      white-space: nowrap;
-      &.text-success { color: #16a34a !important; }
-      &.text-danger { color: #dc2626 !important; }
-      span { margin-right: 2px; }
-    }
-  }
-  .ex-total-row--line { border-top: 1px dashed #e2e8f0; margin-top: 4px; }
-  .ex-total-row--grand {
-    margin-top: 8px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #eff6ff;
-    h5 { color: #1e40af; font-weight: 600; }
-    h5:last-child { color: #1d4ed8; font-size: 19.18px; }
-  }
+  .ex-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .ex-box { display: flex; flex-direction: column; padding: 16px; }
+  .ex-title { margin: 0 0 14px; font-size: 15.64px; font-weight: 600; color: #0f172a; }
+  .ex-breakdown { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 36px; }
+  .ex-ring { position: relative; flex: none; width: 180px; height: 180px; }
+  .ex-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+    strong { font-size: 17.66px; font-weight: 700; line-height: 1.3; color: #0f172a; }
+    span { font-size: 12.6px; color: #64748b; } }
+  .ex-legend { flex: 1 1 180px; max-width: 260px; margin: 0; padding: 0; list-style: none;
+    li { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 14.13px; color: #0f172a; }
+    li + li { border-top: 1px solid #eef2f6; }
+    i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+    b { margin-left: auto; font-weight: 600; } }
+  .ex-profit { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+    strong { display: block; font-size: 14.63px; font-weight: 600; color: #0f172a; }
+    span { font-size: 13.12px; color: #64748b; }
+    b { font-size: 16.15px; font-weight: 700; white-space: nowrap; }
+    .is-profit { color: #1e8a43; }
+    .is-loss { color: #c23434; } }
+  .ex-sum { margin: 0; font-variant-numeric: tabular-nums;
+    > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 0; }
+    dt { font-size: 14.13px; font-weight: 500; color: #0f172a; }
+    dd { margin: 0; font-size: 14.63px; font-weight: 600; color: #0f172a; white-space: nowrap; }
+    .is-line { margin-top: 4px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+    .is-grand { margin-top: 8px; padding: 12px 14px; border-radius: 10px; background: #eff6ff;
+      dt { font-weight: 600; }
+      dd { font-size: 18.67px; font-weight: 700; color: #1d4ed8; } } }
 
+  @container expenses (max-width: 980px) {
+    .ex-table, tbody { display: block; }
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; padding: 14px 16px; border-top: 1px solid #e2e8f0;
+      &:first-child { border-top: 0; } }
+    tbody td { display: block; width: auto; padding: 0 !important; border: 0 !important; text-align: left !important;
+      &[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 12.12px; font-weight: 500; color: #64748b; } }
+    .ex-expense { grid-column: 1 / 4; }
+    .ex-actions { grid-column: 4; grid-row: 1; width: auto; text-align: right !important; }
+  }
+  @container expenses (max-width: 600px) {
+    tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ex-expense { grid-column: 1 / -1; grid-row: 1; padding-right: 84px !important; }
+    .ex-actions { grid-column: 1 / -1; align-self: start; justify-self: end; }
+  }
   @media (max-width: 991px) {
-    .ex-summary { grid-template-columns: 1fr; }
-    .ex-totals { margin: 0 auto; }
+    .ex-totals { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* ---------- Add / Edit expense modal ---------- */
@@ -1579,13 +1403,16 @@ export default {
     .alert-light-warning {
       margin-bottom: 14px !important;
       padding: 8px 12px;
+      border: 1px solid #bfdbfe !important;
       border-radius: 8px;
+      background: #eff6ff !important;
       font-size: 13.12px;
+      color: #0f172a !important;
     }
     label {
-      font-size: 13.12px;
-      font-weight: 500;
-      color: #475569;
+      font-size: 14.12px;
+      font-weight: 600;
+      color: #0f172a;
       text-transform: none;
       letter-spacing: 0;
       margin-bottom: 6px;
@@ -1603,7 +1430,11 @@ export default {
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
       }
     }
-    textarea.form-control { height: auto; min-height: 80px; }
+    #expense_purchase_date .mx-datepicker { width: 100%; }
+    #expense_purchase_date .mx-input { height: 38px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14.13px; color: #0f172a; box-shadow: none; }
+    .form-control::placeholder { color: #94a3b8; }
+    textarea.form-control { height: auto; min-height: 64px; }
+    .form-group { margin-bottom: 14px; }
     #sub_total {
       font-weight: 600;
       color: #1d4ed8;

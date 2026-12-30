@@ -77,7 +77,7 @@ export default {
 
 <style lang="scss">
 /* The real form stays in place (so editors and sliders measure correctly) but fully hidden while loading */
-#general-block-list.zd-gen-loading {
+#general-block-list[data-loading] {
   position: relative;
   pointer-events: none;
   > *:not(.gs) {

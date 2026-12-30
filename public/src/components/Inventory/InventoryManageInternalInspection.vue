@@ -7,16 +7,11 @@
   >
     <!-- form layout section start -->
     <section id="inventory-manage-internal-inspection-section" class="dc-page">
-      <div class="dc-header dc-header--split">
-        <h5 class="dc-notice">
-          <i class="bx bx-info-circle"></i>
-          <strong
-            >NOTE: This section is not shared on the website. Kindly download
-            the Checklist from the print section to share with customer.</strong
-          >
-        </h5>
-        <!-- Reset and Save are in the page's Save bar at the bottom (they call the same functions) -->
-      </div>
+      <!-- Reset and Save are in the page's Save bar at the bottom (they call the same functions) -->
+      <p class="dcx-notice">
+        <i class="bx bx-info-circle"></i>
+        <span>NOTE: This section is not shared on the website. Kindly download the Checklist from the print section to share with customer.</span>
+      </p>
 
       <!-- No checklist (or still loading / could not be loaded) -->
       <inventory-tab-empty
@@ -28,125 +23,70 @@
         text="The internal inspection checklist has not been set up yet."
         @retry="loadChecklist"
       />
-      <form v-else class="form form-horizontal webapp-form dc-form">
-        <div
-          class="dc-card"
-          v-for="(section, sIndex) in sections"
-          :key="`checkpoint_section_${sIndex}`"
-        >
-          <div class="dc-card-head" v-if="section.title">
-            <h5 class="dc-card-title">{{ pretty(section.title) }}</h5>
+      <!-- Same tiles as Disclosures: question on top, answer below -->
+      <form v-else class="form webapp-form dcx" @submit.prevent>
+        <div class="dcx-sec" v-for="(section, sIndex) in sections" :key="`checkpoint_section_${sIndex}`">
+          <div class="dcx-sec-head" v-if="section.title">
+            <h5 class="dcx-sec-title">{{ pretty(section.title) }}</h5>
           </div>
+          <div class="dcx-grid">
+            <div
+              class="dcx-tile"
+              :class="{ 'dcx-tile--full': checkpoint.type === 'Textbox' }"
+              v-for="{ checkpoint, index } in section.items"
+              :key="`checkpoint_div_${index}`"
+            >
+              <label class="dcx-q" :for="['Switch', 'Dropdown'].includes(checkpoint.type) ? null : `checkpoint_${index}`">{{ pretty(checkpoint.question) }}</label>
 
-          <div class="dc-grid">
-            <!-- loop through internal inspection checkpoints : START -->
-            <template v-for="{ checkpoint, index } in section.items">
-              <!-- textbox : START -->
-              <div
-                class="dc-item dc-item--full"
-                :key="`checkpoint_div_${index}`"
-                v-if="checkpoint.type === `Textbox`"
-              >
-                <label class="dc-label" :for="`checkpoint_${index}`">{{ pretty(checkpoint.question) }}</label>
-                <textarea
-                  :id="`checkpoint_${index}`"
-                  v-model="internal_inspection_checkpoints[index].answer"
-                  class="form-control dc-textarea"
-                  rows="2"
-                ></textarea>
+              <!-- Yes / No / N/A, Passed / Failed / N/A -->
+              <div v-if="checkpoint.type === 'Switch'" class="dcx-seg" role="group" :aria-label="checkpoint.question">
+                <button
+                  type="button"
+                  class="dcx-seg-btn"
+                  :class="segmentClass(option, internal_inspection_checkpoints[index].answer)"
+                  v-for="option in orderedOptions(checkpoint.options)"
+                  :key="`checkpoint_div_${index}_${option}`"
+                  @click="internal_inspection_checkpoints[index].answer = option"
+                >{{ optionLabel(option) }}</button>
               </div>
-              <!-- textbox : END -->
 
-              <!-- InputField : START -->
-              <div
-                class="dc-item dc-item--quarter"
-                :key="`checkpoint_div_${index}`"
-                v-if="checkpoint.type === `InputField`"
-              >
-                <label class="dc-label" :for="`checkpoint_${index}`">{{ pretty(checkpoint.question) }}</label>
+              <!-- Dropdown -->
+              <div v-else-if="checkpoint.type === 'Dropdown'" class="dcx-ctl">
+                <zd-select
+                  placeholder="Select..."
+                  :model-value="internal_inspection_checkpoints[index].answer"
+                  :options="(checkpoint.options || []).map((o) => ({ value: o, label: o == '' ? 'Not Applicable' : o }))"
+                  @update:modelValue="(v) => (internal_inspection_checkpoints[index].answer = v)"
+                ></zd-select>
+              </div>
+
+              <!-- Long text -->
+              <textarea
+                v-else-if="checkpoint.type === 'Textbox'"
+                :id="`checkpoint_${index}`"
+                v-model="internal_inspection_checkpoints[index].answer"
+                class="dcx-textarea"
+                rows="2"
+              ></textarea>
+
+              <!-- Text input -->
+              <div v-else class="dcx-ctl">
                 <input
                   :id="`checkpoint_${index}`"
                   type="text"
                   v-model="internal_inspection_checkpoints[index].answer"
-                  class="form-control dc-input"
+                  class="dcx-input"
                 />
               </div>
-              <!-- InputField : END -->
 
-              <!-- button group : START -->
-              <div
-                class="dc-item dc-item--half dc-choice"
-                :key="`checkpoint_div_${index}`"
-                v-if="checkpoint.type === `Switch`"
-              >
-                <div class="dc-choice-row">
-                  <div class="dc-choice-text">
-                    <span class="dc-question">{{ pretty(checkpoint.question) }}</span>
-                  </div>
-                  <div class="dc-segmented" role="group" :aria-label="checkpoint.question">
-                    <button
-                      @click="internal_inspection_checkpoints[index].answer = option"
-                      type="button"
-                      class="dc-seg-btn"
-                      :class="segmentClass(option, internal_inspection_checkpoints[index].answer)"
-                      v-for="option in checkpoint.options"
-                      :key="`checkpoint_div_${index}_${option}`"
-                    >
-                      {{ optionLabel(option) }}
-                    </button>
-                  </div>
-                </div>
-                <input
-                  v-if="
-                    checkpoint.has_additional_information === '1' &&
-                    internal_inspection_checkpoints[index].answer === 'Yes'
-                  "
-                  type="text"
-                  v-model="internal_inspection_checkpoints[index].additional_information"
-                  :placeholder="internal_inspection_checkpoints[index].additional_information_placeholder"
-                  class="form-control dc-input dc-additional"
-                />
-              </div>
-              <!-- button group : END -->
-
-              <!-- dropdown : START -->
-              <div
-                class="dc-item dc-item--half dc-choice"
-                :key="`checkpoint_div_${index}`"
-                v-if="checkpoint.type === `Dropdown`"
-              >
-                <div class="dc-choice-row">
-                  <div class="dc-choice-text">
-                    <span class="dc-question">{{ pretty(checkpoint.question) }}</span>
-                  </div>
-                  <select
-                    :name="checkpoint.question"
-                    class="form-control dc-select"
-                    v-model="internal_inspection_checkpoints[index].answer"
-                  >
-                    <option
-                      :value="option"
-                      v-for="option in checkpoint.options"
-                      :key="`checkpoint_div_${index}_${option}`"
-                    >
-                      {{ option == "" ? "Not Applicable" : option }}
-                    </option>
-                  </select>
-                </div>
-                <input
-                  v-if="
-                    checkpoint.has_additional_information === '1' &&
-                    internal_inspection_checkpoints[index].answer === 'Yes'
-                  "
-                  type="text"
-                  v-model="internal_inspection_checkpoints[index].additional_information"
-                  :placeholder="internal_inspection_checkpoints[index].additional_information_placeholder"
-                  class="form-control dc-input dc-additional"
-                />
-              </div>
-              <!-- dropdown : END -->
-            </template>
-            <!-- loop through internal inspection checkpoints : END -->
+              <input
+                v-if="checkpoint.has_additional_information === '1' && internal_inspection_checkpoints[index].answer === 'Yes'"
+                type="text"
+                v-model="internal_inspection_checkpoints[index].additional_information"
+                :placeholder="internal_inspection_checkpoints[index].additional_information_placeholder"
+                class="dcx-input dcx-additional"
+              />
+            </div>
           </div>
         </div>
       </form>
@@ -154,14 +94,15 @@
   </div>
 </template>
 <script>
-import vSelect from "vue-select";
+import ZdSelect from "../Common/ZdSelect.vue";
 import Toast from "../../library/Toast";
+import prettyLabel from "../../library/prettyLabel";
 import InventoryTabEmpty from "./InventoryTabEmpty.vue";
 
 export default {
   name: "InventoryManageInternalInspection",
   components: {
-    "v-select": vSelect,
+    "zd-select": ZdSelect,
     InventoryTabEmpty,
   },
   data() {
@@ -209,25 +150,15 @@ export default {
         this.checklist_loading = false;
       }
     },
+    // Always show Yes / Passed, then No / Failed, then N/A (the saved option order can differ)
+    orderedOptions(options) {
+      const rank = (o) => (["Yes", "Passed"].includes(o) ? 0 : ["No", "Failed"].includes(o) ? 1 : 2);
+      return [...(options || [])].sort((a, b) => rank(a) - rank(b));
+    },
     optionLabel(option) {
       return option == "" || option == "Not Applicable" ? "N/A" : option;
     },
-    // Labels saved in ALL CAPS are shown as "Title Case" (short codes like ABS / TMPS stay capital)
-    pretty(text) {
-      const t = String(text == null ? "" : text);
-      if (!t || t !== t.toUpperCase() || !/[A-Z]/.test(t)) return t;
-      const keep = ["ABS", "TMPS", "TPMS", "VIN", "VIN#", "MFG", "MFR", "USA", "RIN", "DL", "SRS", "AWD", "4WD", "FWD", "RWD", "DOT", "LED", "HID", "PDF", "AC", "A/C", "HVAC", "OEM", "RPM", "ID", "N/A"];
-      const small = ["OF", "AND", "OR", "THE", "A", "AN", "TO", "IN", "ON", "AT", "BY", "FOR"];
-      return t
-        .split(" ")
-        .map((w, i) => {
-          if (keep.includes(w)) return w;
-          const lw = w.toLowerCase();
-          if (i > 0 && small.includes(w)) return lw;
-          return lw.replace(/(^|[\/&(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
-        })
-        .join(" ");
-    },
+    pretty: prettyLabel,
     segmentClass(option, value) {
       if (option !== value) return "";
       if (option === "Yes") return "is-active is-yes";
@@ -235,13 +166,6 @@ export default {
       if (option === "Passed") return "is-active is-passed";
       if (option === "Failed") return "is-active is-failed";
       return "is-active is-na";
-    },
-    switchButtonColor(option, value) {
-      if (option !== value) {
-        return "";
-      }
-
-      return "btn-secondary";
     },
     async confirmResetAction() {
       const vm = this;
@@ -481,46 +405,22 @@ export default {
 </script>
 <style lang="scss">
 /* ==========================================================================
-   Inventory — Internal Inspection. Shares the Disclosures checklist design.
+   Inventory — Internal Inspection. Same tiles as Disclosures (shared file).
+   Scoped by the section id: the root element's id is overridden by the
+   parent's fall-through `id` attribute.
    ========================================================================== */
 @import "../../assets/scss/checklist-form";
 
-/* Scoped by the section id: the root element's id is overridden by the
-   parent's fall-through `id` attribute. */
 #inventory-manage-internal-inspection-section {
-  @include checklist-form;
-  &.dc-page { padding: 0 0 24px; }
+  color: #0f172a;
 
-  /* 4 columns on wide screens, 3 on laptops, 2 on tablets, 1 on phones */
-  .dc-grid { gap: 10px 12px; }
-  .dc-item--half,
-  .dc-item--quarter { grid-column: span 3; }
-  .dc-choice { padding: 8px 12px; min-height: 52px; display: flex; flex-direction: column; justify-content: center; }
-  /* the label keeps a readable width (max 2 lines); if the tile is too narrow the buttons drop underneath */
-  .dc-choice-row { flex-wrap: wrap; gap: 6px 10px; }
-  .dc-choice-text { flex: 1 1 130px; min-width: 130px; }
-  .dc-question { font-size: 13.12px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; word-break: normal;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .dc-choice .dc-select { width: 120px; }
-  .dc-seg-btn { min-width: 38px; padding: 0 8px; }
-  /* Yes / Passed = green, No / Failed = red, N/A stays grey */
-  .dc-seg-btn.is-passed,
-  .dc-seg-btn.is-yes { background: #16a34a; color: #ffffff; }
-  .dc-seg-btn.is-failed,
-  .dc-seg-btn.is-no { background: #dc2626; color: #ffffff; }
-
-  @media (max-width: 1399.98px) {
-    .dc-item--half,
-    .dc-item--quarter { grid-column: span 4; }
-  }
-  @media (max-width: 1099.98px) {
-    .dc-item--half,
-    .dc-item--quarter { grid-column: span 6; }
-  }
-  @media (max-width: 699.98px) {
-    .dc-item--half,
-    .dc-item--quarter { grid-column: span 12; }
+  .dcx { @include checklist-tiles; }
+  .dcx-tile > .dcx-q { margin: 0; text-transform: none; letter-spacing: 0; }
+  .dcx-notice {
+    display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 14px;
+    border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c;
+    font-size: 14.13px; font-weight: 500; line-height: 1.5;
+    i { font-size: 18.17px; margin-top: 1px; }
   }
 }
 </style>
-

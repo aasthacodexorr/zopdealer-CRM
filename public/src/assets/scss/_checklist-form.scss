@@ -1,269 +1,48 @@
-// Shared design for checklist-style forms built from a question template
-// (Inventory Disclosures, Inventory Internal Inspection).
-// Usage:  @import "<path>/assets/scss/checklist-form";  #my-panel { @include checklist-form; }
-@mixin checklist-form {
-  .dc-page {
-    padding: 8px 20px 96px;
-    color: #0f172a;
-  }
+// Shared look of the question checklists (Inventory Disclosures, Internal Inspection, Web Inspection):
+// section card (.dcx-sec) > grid (.dcx-grid) > tile (.dcx-tile) = question on top, answer below.
+// Usage:  @import "<path>/assets/scss/checklist-form";  #my-panel .dcx { @include checklist-tiles; }
+@mixin checklist-tiles {
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+  color: #0f172a;
+  --dc-border: #e2e8f0;
+  --dc-muted: #64748b;
+  --dc-blue: #2563eb;
 
-  .dc-header {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
+  .dcx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .dcx-tile { background: #f8fafc; border: 1px solid var(--dc-border); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); padding: 8px 14px; min-height: 66px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .dcx-tile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dcx-q { font-weight: 700; font-size: 14.13px; color: #0f172a; line-height: 1.25; min-width: 0; }
+  .dcx-seg { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--dc-border); border-radius: 999px; background: #fff; padding: 2px; gap: 3px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+  .dcx-seg-btn { border: 1.5px solid transparent; background: transparent; border-radius: 999px; padding: 5px 14px; font-size: 13.12px; font-weight: 500; color: #475569; cursor: pointer; transition: background .15s, border-color .15s;
+    position: relative;
+    &:not(:first-child):not(.is-active):not(.is-active + .dcx-seg-btn)::before { content: ""; position: absolute; left: -2px; top: 22%; height: 56%; width: 1px; background: #dbe3ec; }
+    &:hover:not(.is-active) { background: #f1f5f9; }
+    &:focus, &:focus-visible, &:active { outline: none !important; box-shadow: none !important; }
+    &.is-active { font-weight: 700; }
+    &.is-active:is(.is-yes, .is-passed) { background: #dcfce7 !important; border: 1.5px solid #22c55e !important; color: #15803d !important; }
+    &.is-active:is(.is-no, .is-failed) { background: #fee2e2 !important; border: 1.5px solid #ef4444 !important; color: #b91c1c !important; }
+    &.is-active.is-warn { background: #fef3c7 !important; border: 1.5px solid #f59e0b !important; color: #92400e !important; }
+    &.is-active.is-na { background: #e2e8f0 !important; border: 1.5px solid #94a3b8 !important; color: #334155 !important; } }
+  .dcx-ctl { flex: 0 1 200px; min-width: 120px; }
+  .dcx-input { width: 100%; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px; font-size: 13.5px; background: #fff;
+    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+  .dcx-additional { height: 34px; }
+  .dcx-none { grid-column: 1 / -1; text-align: center; color: var(--dc-muted); padding: 28px 0; background: #fff; border: 1px dashed var(--dc-border); border-radius: 12px; }
 
-  .dc-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    i { font-size: 16px; position: static; top: 0; }
-  }
-  .dc-btn-ghost {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #475569;
-    &:hover { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
-  }
+  .dcx-sec { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 18px 18px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .dcx-sec-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #eef2f6; }
+  .dcx-sec-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
+  .dcx-grid { gap: 12px; }
+  .dcx-tile { padding: 12px 14px; gap: 8px; align-items: stretch; justify-content: flex-start; min-height: 0; }
+  .dcx-q { font-size: 14.13px; font-weight: 700; }
+  .dcx-seg { align-self: flex-start; }
+  .dcx-ctl { flex: none; width: 100%; max-width: 260px; }
+  .dcx-tile--full { grid-column: 1 / -1; }
+  .dcx-textarea { width: 100%; min-height: 84px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 14.13px; resize: vertical; background: #fff;
+    &:focus { outline: 0; border-color: var(--dc-blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
 
-
-  .dc-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 16px 18px 18px;
-    margin-bottom: 16px;
-  }
-  .dc-card-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .dc-card-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    &--0 { background: #eff6ff; color: #2563eb; }
-    &--1 { background: #f5f3ff; color: #7c3aed; }
-    &--2 { background: #ecfdf5; color: #059669; }
-    &--3 { background: #fff7ed; color: #ea580c; }
-  }
-  .dc-card-title {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 0;
-    color: #0f172a;
-  }
-
-  .dc-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 12px 16px;
-    align-items: start;
-  }
-  .dc-item {
-    min-width: 0;
-    width: 100%;
-    max-width: 100%;
-    flex: none;
-    margin: 0 !important;
-    padding-left: 0;
-    padding-right: 0;
-    overflow: hidden;
-  }
-  .dc-item--full { grid-column: span 12; }
-  .dc-item--half { grid-column: span 6; }
-  .dc-item--quarter { grid-column: span 3; }
-  @media (max-width: 1199px) {
-    .dc-item--quarter { grid-column: span 6; }
-  }
-  @media (max-width: 767px) {
-    .dc-item--half,
-    .dc-item--quarter { grid-column: span 12; }
-  }
-
-  .dc-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 500;
-    color: #475569;
-    margin-bottom: 6px;
-  }
-  .dc-input,
-  .dc-select,
-  .dc-textarea {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #0f172a;
-    background: #ffffff;
-    box-shadow: none;
-    &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-  }
-  .dc-input,
-  .dc-select { height: 36px; }
-  .dc-textarea {
-    min-height: 104px;
-    line-height: 1.55;
-    padding: 10px 12px;
-    resize: vertical;
-  }
-
-  .dc-statement-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
-  .dc-statement-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .dc-btn-sm {
-    height: 32px;
-    padding: 0 12px;
-    font-size: 12px;
-    i { font-size: 15px; }
-  }
-  .dc-template-cta .btn {
-    height: 32px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    font-size: 12px;
-    border-radius: 8px;
-    background: #eff6ff !important;
-    border: 1px solid #bfdbfe !important;
-    color: #2563eb !important;
-    box-shadow: none !important;
-    i { position: static; top: 0; font-size: 16px; }
-    &:hover { background: #dbeafe !important; }
-  }
-
-  .dc-choice {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 12px;
-    background: #f8fafc;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .dc-choice-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .dc-choice-text {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 180px;
-    min-width: 0;
-  }
-  .dc-question {
-    font-size: 13px;
-    font-weight: 500;
-    color: #1e293b;
-  }
-  .dc-choice .dc-select {
-    width: 180px;
-    flex-shrink: 0;
-  }
-
-  .dc-segmented {
-    display: inline-flex;
-    flex-shrink: 0;
-    padding: 3px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    gap: 2px;
-  }
-  .dc-seg-btn {
-    min-width: 46px;
-    height: 28px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-    &:hover { background: #f1f5f9; color: #0f172a; }
-    &:focus { outline: none; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25); }
-    &.is-active { color: #ffffff; }
-    &.is-yes { background: #2563eb; }
-    &.is-no { background: #334155; }
-    &.is-na { background: #94a3b8; }
-  }
-
-  .dc-additional {
-    margin-top: 10px;
-    background: #ffffff;
-  }
-
-  .dc-btn-primary {
-    background: #2563eb;
-    border: 1px solid #2563eb;
-    color: #ffffff;
-    &:hover { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
-  }
-  .dc-header--split {
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-  .dc-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .dc-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 0;
-    padding: 10px 14px;
-    border: 1px solid #fecaca;
-    border-radius: 10px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 13px;
-    line-height: 1.5;
-    i { font-size: 17px; margin-top: 1px; }
-    strong { font-weight: 500; }
-  }
-  .dc-choice-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  @media (max-width: 1399.98px) { .dcx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 1099.98px) { .dcx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 699.98px) { .dcx-grid { grid-template-columns: 1fr; } }
 }

@@ -8,6 +8,8 @@
     <section id="inventory-inspection-section" class="ins-page">
       <div class="ins-wrap">
         <div>
+          <!-- Stays at the top while the content scrolls (.ins-bar in InventoryManage.vue) -->
+          <div class="ins-bar">
           <ul
             class="nav nav-pills ins-pills"
             id="pills-tab"
@@ -50,6 +52,7 @@
               >
             </li>
           </ul>
+          </div>
           <div class="tab-content" id="pills-tabContent">
             <div
               class="tab-pane fade"
@@ -139,7 +142,7 @@ export default {
     flex-wrap: wrap;
     gap: 4px;
     padding: 4px;
-    margin: 0 0 18px;
+    margin: 0;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
     background: #f1f5f9;

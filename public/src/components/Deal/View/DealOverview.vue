@@ -90,20 +90,20 @@
               </span>
             </div>
             <div class="zd-field">
-              <label>Sales Rep</label>
-              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesperson, 'is-open': openDd === 'salesperson' }" @click.stop="toggleDd('salesperson')">
-                <span class="zd-v">{{ userName(deal.salesperson) }}</span><i class="bx bx-chevron-down"></i>
-                <ul v-if="openDd === 'salesperson'" class="zd-dd" @click.stop>
-                  <li v-for="o in ddOptions('salesperson')" :key="'sp' + o.value" :class="{ sel: String(deal.salesperson) === String(o.value) }" @click="pick('salesperson', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
-                </ul>
-              </span>
-            </div>
-            <div class="zd-field">
               <label>Sales Type</label>
               <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesType, 'is-open': openDd === 'salesType' }" @click.stop="toggleDd('salesType')">
                 <span class="zd-v">{{ salesType }}</span><i class="bx bx-chevron-down"></i>
                 <ul v-if="openDd === 'salesType'" class="zd-dd" @click.stop>
                   <li v-for="o in ddOptions('salesType')" :key="'st' + o.value" :class="{ sel: o.label === salesType }" @click="pick('salesType', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+            <div class="zd-field">
+              <label>Sales Rep</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesperson, 'is-open': openDd === 'salesperson' }" @click.stop="toggleDd('salesperson')">
+                <span class="zd-v">{{ userName(deal.salesperson) }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'salesperson'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('salesperson')" :key="'sp' + o.value" :class="{ sel: String(deal.salesperson) === String(o.value) }" @click="pick('salesperson', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
                 </ul>
               </span>
             </div>
