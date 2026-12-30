@@ -368,7 +368,6 @@
                   <table
                     class="inventory-main-table"
                     :class="{ 'is-fixed': !getCurrentSyndicationViewStatus && !getCompact }"
-                    :style="{ '--inv-extra-cols': extraColumns.length }"
                   >
                     <thead>
                       <tr class="inventory-table-head-row">
@@ -409,13 +408,6 @@
 
                         <template v-if="!getCurrentSyndicationViewStatus">
                           <th class="th-progress text-center">PROGRESS</th>
-
-                          <th v-if="shownColumns.status" class="th-status th-sortable" @click="toggleSort('status')">
-                            <span class="lr-sort">
-                              <span>STATUS</span>
-                              <span :class="sortArrowClass('status')">{{ sortArrow('status') }}</span>
-                            </span>
-                          </th>
                         </template>
 
                         <th class="th-dis th-sortable text-center" @click="toggleSort('days_in_stock')">
@@ -426,21 +418,17 @@
                         </th>
 
                         <template v-if="!getCurrentSyndicationViewStatus">
-                          <th v-if="shownColumns.odometer" class="th-odometer th-sortable text-center" @click="toggleSort('odometer')">
-                            <span class="lr-sort justify-content-center">
-                              <span>ODOMETER</span>
-                              <span :class="sortArrowClass('odometer')">{{ sortArrow('odometer') }}</span>
-                            </span>
-                          </th>
-
+                          <!-- Column List columns: the switched-on ones, in the saved order -->
                           <th
-                            v-if="shownColumns.price || shownColumns.special_price"
-                            class="th-price th-sortable text-center"
-                            @click="toggleSort(shownColumns.price ? 'price' : 'special_price')"
+                            v-for="col in customColumns"
+                            :key="'col_' + col.column"
+                            class="th-sortable"
+                            :class="customColumnClass(col.column)"
+                            @click="toggleSort(col.column)"
                           >
-                            <span class="lr-sort justify-content-center">
-                              <span>{{ shownColumns.price ? "PRICE" : "SPECIAL PRICE" }}</span>
-                              <span :class="sortArrowClass(shownColumns.price ? 'price' : 'special_price')">{{ sortArrow(shownColumns.price ? 'price' : 'special_price') }}</span>
+                            <span class="lr-sort" :class="{ 'justify-content-center': col.column !== 'status' }">
+                              <span>{{ col.header }}</span>
+                              <span :class="sortArrowClass(col.column)">{{ sortArrow(col.column) }}</span>
                             </span>
                           </th>
 
@@ -448,34 +436,6 @@
                           <th class="th-icon th-icon-carfax text-center">CARFAX</th>
                           <th class="th-icon th-icon-insp text-center">INSP</th>
                           <th class="th-icon th-icon-web text-center">WEB</th>
-
-                          <!-- Created / Updated: last columns, after WEB -->
-                          <th v-if="shownColumns.created_at" class="th-created th-sortable text-center" @click="toggleSort('created_at')">
-                            <span class="lr-sort justify-content-center">
-                              <span>CREATED AT</span>
-                              <span :class="sortArrowClass('created_at')">{{ sortArrow('created_at') }}</span>
-                            </span>
-                          </th>
-
-                          <th v-if="shownColumns.updated_at" class="th-updated th-sortable text-center" @click="toggleSort('updated_at')">
-                            <span class="lr-sort justify-content-center">
-                              <span>UPDATED AT</span>
-                              <span :class="sortArrowClass('updated_at')">{{ sortArrow('updated_at') }}</span>
-                            </span>
-                          </th>
-
-                          <!-- Body Type / Transmission / Type: only when switched on in Customize Columns -->
-                          <th
-                            v-for="col in extraColumns"
-                            :key="'extra_' + col.column"
-                            class="th-extra th-sortable text-center"
-                            @click="toggleSort(col.column)"
-                          >
-                            <span class="lr-sort justify-content-center">
-                              <span>{{ col.header }}</span>
-                              <span :class="sortArrowClass(col.column)">{{ sortArrow(col.column) }}</span>
-                            </span>
-                          </th>
                         </template>
 
                         <template v-if="getCurrentSyndicationViewStatus">
@@ -524,7 +484,7 @@
                           :isSelected="selectedInventoryId === item.inventory_id"
                           :isCompact="Boolean(getCompact)"
                           :shownColumns="shownColumns"
-                          :extraColumns="extraColumns"
+                          :customColumns="customColumns"
                           :showCarfaxColumn="hasCarfaxInListing"
                           @select-row="handleOpenPreview"
                           @open-preview="handleOpenPreview"
@@ -666,64 +626,8 @@
             </div>
           </div>
 
-          <!-- 6. PRESERVED MODALS: Custom Columns Draggable List Modal -->
-          <div
-            class="modal fade text-left"
-            id="grid-list"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="gridListLabel"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm" role="document">
-              <div class="modal-content">
-                <div class="modal-header pl-1 pr-1 col-list-header">
-                  <h4 class="modal-title font-weight-bold" id="gridListLabel">Column List</h4>
-                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body p-0">
-                  <draggable
-                    tag="transition-group"
-                    :component-data="{ tag: 'ul', type: 'transition', name: 'flip-list' }"
-                    :list="list"
-                    v-bind="dragOptions"
-                    @start="isDragging = true"
-                    @end="isDragging = false"
-                    class="list-group"
-                    @change="unsavedView"
-                    handle=".handle"
-                    item-key="header"
-                  >
-                    <template #item="{ element, index }">
-                      <li
-                        class="list-group-item d-flex align-items-center col-list-item"
-                        :class="{ 'is-off': element.visibility != '1' }"
-                      >
-                        <span style="cursor: pointer" class="bx bx-grid-vertical handle col-list-handle"></span>
-                        <label :for="'dragging_' + index" class="col-list-name">{{
-                          String(element.header || "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
-                        }}</label>
-                        <div class="custom-control custom-switch col-list-switch">
-                          <input
-                            type="checkbox"
-                            @change="unsavedView"
-                            v-model="element.visibility"
-                            class="custom-control-input"
-                            :id="'dragging_' + index"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label :for="'dragging_' + index" class="custom-control-label"></label>
-                        </div>
-                      </li>
-                    </template>
-                  </draggable>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- 6. Customize Columns popup -->
+          <column-list-modal id="grid-list" :columns="list" :save="saveColumns"></column-list-modal>
 
           <!-- 7. Filter Inventory popup (tabs) -->
           <inventory-filter-modal ref="filterModal" @apply="applyFilterValues"></inventory-filter-modal>
@@ -923,12 +827,13 @@
 
 <script>
 const moment = require("moment");
-import draggable from "vuedraggable";
 import InventoryItem from "./InventoryItem.vue";
 import InventoryCard from "./InventoryCard.vue";
 import InventoryPreviewPanel from "./InventoryPreviewPanel.vue";
 import InventoryFilterModal from "./InventoryFilterModal.vue";
 import SaveFilterDialog from "../Common/SaveFilterDialog.vue";
+import ColumnListModal from "../Common/ColumnListModal.vue";
+import saveColumns from "../../library/saveColumns";
 import { draftFromFilters, findSavedFilter } from "./inventorySavedFilters";
 import { compactDraft } from "../../library/savedFilters";
 import { EXTRA_GROUPS, groupChipValue } from "./inventoryFilterGroups";
@@ -958,7 +863,7 @@ export default {
     InventoryPreviewPanel,
     InventoryFilterModal,
     SaveFilterDialog,
-    draggable,
+    ColumnListModal,
   },
   data() {
     return {
@@ -969,9 +874,6 @@ export default {
       inventory_views: [],
       placeholder_image: "",
       sort_column: { created_at: "DESC" },
-      // Customize Columns: last saved columns (for "Revert") and a flag so only one Save popup shows
-      inventory_view_flag: 1,
-      inventory_view_default: null,
       vehicleSortColumns: [
         { column: "year", label: "YEAR" },
         { column: "make", label: "MAKE" },
@@ -982,7 +884,6 @@ export default {
       ],
       body_types: [],
       transmissions: [],
-      isDragging: false,
       isAddMenuOpen: false,
       isTableLoading: false,
       loadFailed: false, // the newest load of the list failed
@@ -1068,10 +969,9 @@ export default {
       (this.list || []).forEach((el) => (shown[el.column] = String(el.visibility) === "1"));
       return shown;
     },
-    // Columns with no place of their own in the table: added at the end, in the order of the popup
-    extraColumns() {
-      const extra = ["body_type", "transmission", "vehicle_type"];
-      return (this.list || []).filter((el) => extra.includes(el.column) && String(el.visibility) === "1");
+    // Table columns between DIS and LEADS: switched on in Customize Columns, in the saved order
+    customColumns() {
+      return (this.list || []).filter((el) => String(el.visibility) === "1");
     },
     vehicleSortColumn() {
       return this.vehicleSortColumns.some((c) => c.column === this.currentSortColumn) ? this.currentSortColumn : "";
@@ -1229,14 +1129,6 @@ export default {
       return this.user_metadata && this.user_metadata.hasOwnProperty("timezone")
         ? this.user_metadata.timezone
         : "Canada/Eastern";
-    },
-    dragOptions() {
-      return {
-        animation: 0,
-        group: "description",
-        disabled: false,
-        ghostClass: "ghost",
-      };
     },
     getBulkSydnicationConfirmButtonClass() {
       return this.syndication.action === "ADD" ? "btn-primary" : "btn-danger";
@@ -1726,7 +1618,7 @@ export default {
           this.commitViewId(response.data.inventory_id);
           this.commitViewTitle(response.data.header);
           if (response.data.view) {
-            this.applyView(Object.values(response.data.view));
+            this.updateView(Object.values(response.data.view));
           }
           // Remember this view for the user
           axios({
@@ -1837,7 +1729,7 @@ export default {
               this.commitViewId(response.data.inventory_id);
               this.commitViewTitle(response.data.header);
               if (response.data.view) {
-                this.applyView(Object.values(response.data.view));
+                this.updateView(Object.values(response.data.view));
               }
             }
             if (!this.isLatestListRequest(requestId)) return;
@@ -2059,58 +1951,19 @@ export default {
         }
       });
     },
-    // Loads the columns of a view and remembers them for "Revert"
-    applyView(view) {
-      this.updateView(view);
-      this.inventory_view_default = JSON.parse(JSON.stringify(view));
+    // Save in the Customize Columns popup: stores the columns of this view, then the table follows them
+    saveColumns(columns) {
+      return saveColumns(`/api/business/inventories/views/update/${this.getViewId}`, columns).then(() => this.updateView(columns));
     },
-    // Same Save / Revert popup as Leads and Deals
-    unsavedView() {
-      if (this.inventory_view_flag !== 1) return;
-      this.inventory_view_flag = 0;
-      this.$swal({
-        showConfirmButton: true,
-        showCancelButton: true,
-        cancelButtonText: "Revert",
-        confirmButtonText: "Save",
-        toast: true,
-        position: "bottom",
-        text: "Do you like the view ? Save It.",
-      }).then((result) => {
-        this.inventory_view_flag = 1;
-        if (!result.isConfirmed) {
-          if (this.inventory_view_default) {
-            this.updateView(JSON.parse(JSON.stringify(this.inventory_view_default)));
-          }
-          return;
-        }
-        const saved = JSON.parse(JSON.stringify(this.list));
-        const formData = new FormData();
-        formData.append("view", JSON.stringify(saved));
-        axios({
-          method: "post",
-          data: formData,
-          headers: { Authorization: "Bearer " + window.$cookies.get("_token") },
-          url: `${window.location.origin}/api/business/inventories/views/update/${this.getViewId}`,
-        }).then(() => {
-          this.inventory_view_default = saved;
-          this.$swal({
-            showConfirmButton: false,
-            icon: "success",
-            toast: true,
-            timer: 2000,
-            position: "bottom",
-            title: "Inventory View Changed.",
-          });
-        });
-      });
+    // Width class of a Customize Columns column
+    customColumnClass(column) {
+      if (column === "status") return "th-status";
+      const width = { odometer: "th-odometer", price: "th-price", created_at: "th-created", updated_at: "th-updated" }[column];
+      return `${width || "th-extra"} text-center`;
     },
   },
   created() {
     moment.tz.setDefault(this.timeZoneName);
-    if (this.list && this.list.length) {
-      this.inventory_view_default = JSON.parse(JSON.stringify(this.list));
-    }
     this.view_inventories();
 
     if (this.getSearch && !this.getLoadState) {
@@ -4054,8 +3907,6 @@ export default {
 .inventory-main-table.is-fixed {
   table-layout: fixed;
   width: 100%;
-  /* + 150px for each extra column switched on in Customize Columns */
-  min-width: calc(1520px + 150px * var(--inv-extra-cols, 0));
 
   /* a little room after the last column */
   th:last-child,
@@ -4071,25 +3922,25 @@ export default {
 
     /* At 1200px: checkbox 30, flags 66, vehicle 335, progress 54, status 132, DIS 112,
        purchase 66, ODO 86 ("296,367 KM"), price 101 ("$119,955.00") */
-    .th-checkbox { width: 2.5%; }
-    .th-flags { width: 2.4%; }
+    .th-checkbox { width: 38px; }
+    .th-flags { width: 36px; }
     /* DISC and the 3-dot column are gone; their width is shared by the other columns */
     /* Progress wide enough for the full word "PROGRESS"; the extra 1% comes from the vehicle column */
     /* Vehicle and Progress a little narrower; the space goes to Leads so "LEADS" stays on one line */
-    .th-vehicle { width: 24.9%; } /* wide enough for photo + 17-char VIN + 8-char stock # on one line */
-    .th-progress { width: 6.6%; white-space: nowrap; }
-    .th-status { width: 10.3%; }
-    .th-dis { width: 6.3%; }
-    .th-odometer { width: 8%; }
-    .th-price { width: 8%; }
-    .th-leads { width: 4.8%; }
+    .th-vehicle { width: 378px; } /* wide enough for photo + 17-char VIN + 8-char stock # on one line */
+    .th-progress { width: 100px; white-space: nowrap; }
+    .th-status { width: 156px; }
+    .th-dis { width: 96px; }
+    .th-odometer { width: 122px; }
+    .th-price { width: 122px; }
+    .th-leads { width: 73px; }
     /* Each icon column is as wide as its header word (CARFAX is the longest) */
-    .th-icon-carfax { width: 4.6%; white-space: nowrap; }
-    .th-icon-insp { width: 3.2%; white-space: nowrap; }
-    .th-icon-web { width: 3.2%; white-space: nowrap; }
-    .th-created { width: 7.6%; }
-    .th-updated { width: 7.6%; }
-    .th-extra { width: 8.6%; white-space: nowrap; }
+    .th-icon-carfax { width: 70px; white-space: nowrap; }
+    .th-icon-insp { width: 49px; white-space: nowrap; }
+    .th-icon-web { width: 49px; white-space: nowrap; }
+    .th-created { width: 116px; }
+    .th-updated { width: 116px; }
+    .th-extra { width: 140px; }
   }
 
   /* No "…": text that does not fit wraps to the next line */
@@ -4625,7 +4476,13 @@ export default {
   }
   .th-vehicle,
   td.col-vehicle {
-    max-width: 190px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+  }
+  /* Stock # goes under the VIN instead of over the next column */
+  .vehicle-meta-line--ids {
+    flex-wrap: wrap !important;
+    white-space: normal !important;
   }
   .th-vehicle .vehicle-th-labels {
     flex-wrap: wrap !important;
@@ -4639,71 +4496,6 @@ export default {
   .vehicle-sub-meta {
     white-space: normal !important;
     font-size: 0.687rem !important;
-  }
-}
-
-/* ---------- Column List modal ---------- */
-#grid-list {
-  .modal-content {
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
-  }
-  .col-list-header {
-    align-items: center;
-    padding: 14px 18px !important;
-    border-bottom: 1px solid #e2e8f0;
-    .modal-title { font-size: 17.17px; color: #0f172a; }
-    .close {
-      margin: 0;
-      padding: 0;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: transparent;
-      box-shadow: none;
-      transform: none;
-      opacity: 1;
-      color: #64748b;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      &:hover { background: #f1f5f9; color: #0f172a; }
-    }
-  }
-  .list-group { margin: 0; padding: 6px 0; }
-  .col-list-item {
-    gap: 10px;
-    padding: 9px 18px;
-    border: 0;
-    border-bottom: 1px solid #f1f5f9;
-    border-radius: 0 !important;
-    background: #ffffff;
-    &:last-child { border-bottom: 0; }
-    &:hover { background: #f8fafc; }
-    &.is-off .col-list-name { color: #94a3b8; }
-  }
-  .col-list-handle {
-    font-size: 18.18px;
-    color: #94a3b8;
-    cursor: grab !important;
-  }
-  .col-list-name {
-    flex: 1 1 auto;
-    margin: 0;
-    font-size: 14.14px;
-    font-weight: 500;
-    color: #1e293b;
-    text-transform: none;
-    letter-spacing: 0;
-    cursor: pointer;
-  }
-  .col-list-switch {
-    margin: 0;
-    padding-left: 2.25rem;
-    min-height: 0;
-    .custom-control-label { cursor: pointer; }
   }
 }
 

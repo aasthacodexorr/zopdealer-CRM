@@ -5,17 +5,6 @@
     id="locations-setting"
     aria-labelledby="ivs-tab-locations"
   >
-    <div class="ivs-head">
-      <div>
-        <h2 class="ivs-title">Locations</h2>
-        <p class="ivs-sub">Your dealership locations.</p>
-      </div>
-      <!-- Button trigger modal -->
-      <button type="button" class="btn btn-primary ivs-head-btn" data-toggle="modal" data-target="#locationModel">
-        <i class="bx bx-plus"></i>Add Location
-      </button>
-    </div>
-
     <!-- Modal: same look as the Disclosure Templates popup (dt-* styles in InventoryDisclosureTemplate.vue) -->
     <div class="modal fade dt-modal" id="locationModel" tabindex="-1" role="dialog" aria-labelledby="locationModelLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
@@ -315,6 +304,12 @@
 
     <div class="ivs-scroll">
       <div class="ivs-card">
+        <div class="ivs-card-head">
+          <h4>Locations</h4>
+          <button type="button" class="btn btn-primary ivs-head-btn" data-toggle="modal" data-target="#locationModel">
+            <i class="bx bx-plus"></i>Add Location
+          </button>
+        </div>
         <div class="ivs-table-wrap">
             <table id="table-extended-locations" class="ivs-table">
               <thead>
@@ -345,50 +340,18 @@
                   <td class="ivs-col-actions">
                     <div class="dropdown">
                       <span
-                        class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
+                        class="bx bx-dots-vertical-rounded dropdown-toggle nav-hide-arrow ivs-menu-btn"
                         data-toggle="dropdown"
                         aria-haspopup="true"
                         aria-expanded="false"
                         role="menu"
                       ></span>
-                      <div
-                        class="dropdown-menu dropdown-menu-right"
-                        x-placement="bottom-end"
-                        style="
-                          position: absolute;
-                          will-change: transform;
-                          top: 0px;
-                          left: 0px;
-                          transform: translate3d(19px, 19px, 0px);
-                        "
-                      >
-                        <a
-                          v-show="location.status == '1'"
-                          class="dropdown-item"
-                          style="cursor: pointer"
-                          @click.prevent="changeDefault(location.id)"
-                          >Make Default</a
-                        >
-                        <a
-                          class="dropdown-item"
-                          style="cursor: pointer"
-                          @click="editLocation(location.id)"
-                        >
-                          Update
-                        </a>
-                        <a
-                          class="dropdown-item"
-                          style="cursor: pointer"
-                          @click.prevent="changeActivation(location.id, '1')"
-                          >Enabled</a
-                        >
-                        <a
-                          v-show="location.default != '1'"
-                          class="dropdown-item"
-                          style="cursor: pointer"
-                          @click.prevent="changeActivation(location.id, '0')"
-                          >Disabled</a
-                        >
+                      <!-- Only what can change now: Disable when enabled, Enable when disabled -->
+                      <div class="dropdown-menu dropdown-menu-right ivs-menu">
+                        <a v-if="location.status == '1' && location.default != '1'" class="dropdown-item" @click.prevent="changeDefault(location.id)"><i class="bx bx-star"></i>Make Default</a>
+                        <a class="dropdown-item" @click.prevent="editLocation(location.id)"><i class="bx bx-edit-alt"></i>Update</a>
+                        <a v-if="location.status == '1' && location.default != '1'" class="dropdown-item" @click.prevent="changeActivation(location.id, '0')"><i class="bx bx-block"></i>Disable</a>
+                        <a v-if="location.status != '1'" class="dropdown-item" @click.prevent="changeActivation(location.id, '1')"><i class="bx bx-check-circle"></i>Enable</a>
                       </div>
                     </div>
                   </td>

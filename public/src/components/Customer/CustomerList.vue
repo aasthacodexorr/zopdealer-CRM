@@ -62,70 +62,8 @@
           </div>
           <!-- Bulk action bar : END -->
 
-          <!--grid list modal -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="grid-list"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrColumnsTitle"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable lr-modal-sm" role="document">
-              <div class="modal-content">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrColumnsTitle">Columns</h3>
-                    <p class="lr-modal-subtitle">Drag to reorder · switch to show or hide</p>
-                  </div>
-                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="lr-modal-meta">
-                  <span>{{ visibleColumnCount }} of {{ list.length }} columns visible</span>
-                </div>
-                <div class="modal-body lr-modal-body p-0">
-                  <draggable
-                    tag="transition-group"
-                    :component-data="{ tag: 'ul', type: 'transition', name: 'flip-list' }"
-                    :list="list"
-                    v-bind="dragOptions"
-                    @start="isDragging = true"
-                    @end="isDragging = false"
-                    class="lr-column-list"
-                    @change="unsavedView"
-                    handle=".handle"
-                    item-key="header"
-                  >
-                    <template #item="{ element, index }">
-                      <li class="lr-column-item" :class="{ 'is-hidden': element.visibility != '1' }">
-                        <span class="bx bx-grid-vertical handle lr-drag-handle" title="Drag to reorder"></span>
-                        <label class="lr-column-label" :for="'dragging_' + index">{{ formatHeader(element.header) }}</label>
-                        <span class="lr-switch">
-                          <input
-                            type="checkbox"
-                            @change="unsavedView"
-                            v-model="element.visibility"
-                            class="checkbox-input"
-                            value="photodrag"
-                            :id="'dragging_' + index"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                            :aria-label="'Show ' + formatHeader(element.header)"
-                          />
-                          <span class="lr-switch-track"></span>
-                        </span>
-                      </li>
-                    </template>
-                  </draggable>
-                </div>
-                <div class="lr-modal-footer">
-                  <button type="button" class="btn btn-primary lr-modal-btn" data-dismiss="modal">Done</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Columns popup: pick, order, Save -->
+          <column-list-modal id="grid-list" :columns="list" :save="saveColumns"></column-list-modal>
 
           <!-- Table card : START -->
           <div class="lr-card">
@@ -267,7 +205,7 @@
 import HeaderSearch from "../Common/HeaderSearch.vue";
 import ListEmpty from "../Common/ListEmpty.vue";
 import ListKpiCards from "../Common/ListKpiCards.vue";
-import draggable from "vuedraggable";
+import ColumnListModal from "../Common/ColumnListModal.vue";
 import CustomerItem from "./CustomerItem";
 import CustomerSnapShot from "./CustomerSnapShot";
 import { mapGetters, mapActions } from "vuex";
@@ -282,7 +220,7 @@ export default {
     ListKpiCards,
     "v-select": vSelect,
     CustomerItem,
-    draggable,
+    ColumnListModal,
     CustomerSnapShot,
   },
   data() {
@@ -347,9 +285,6 @@ export default {
     rangeEnd() {
       return Math.min(this.rangeStart + this.getEntities.length - 1, this.totalRecords);
     },
-    visibleColumnCount() {
-      return this.list.filter((element) => element.visibility == "1").length;
-    },
     /** Page numbers with gaps, e.g. [1, 2, 3, 4, 5, "…", 19] */
     pageList() {
       const total = parseInt(this.getPager.pageCount) || 0;
@@ -370,14 +305,6 @@ export default {
       if (end < total - 1) pages.push("…");
       pages.push(total);
       return pages;
-    },
-    dragOptions() {
-      return {
-        animation: 0,
-        group: "description",
-        disabled: false,
-        ghostClass: "ghost",
-      };
     },
     getNumberOfEntities: {
       get() {

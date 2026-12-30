@@ -158,17 +158,6 @@
           >{{ progressInfo.value === null ? "—" : progressInfo.value + "%" }}</span>
         </span>
       </td>
-
-      <!-- Status / Sub status -->
-      <td v-if="shownColumns.status" class="col-status">
-        <div class="status-line" :class="statusBadgeClass">
-          <span class="status-dot"></span>
-          <span class="status-text">{{ statusBadgeText }}</span>
-        </div>
-        <div class="sub-status-box" :class="{ 'is-empty': !subStatusText }" :title="subStatusText || 'No sub status'">
-          <span class="sub-status-text">{{ subStatusText || "—" }}</span>
-        </div>
-      </td>
     </template>
 
     <!-- Days in stock -->
@@ -178,34 +167,49 @@
     </td>
 
     <template v-if="!getCurrentSyndicationViewStatus">
-      <!-- ODO (inline editable, as before) -->
-      <td v-if="shownColumns.odometer" class="col-odometer" @click.stop>
-        <inventory-item-odometer-component
-          :distance="item.odometer"
-          :metric="item.km_miles || 'KM'"
-          column="odometer"
-          :stock_no="item.stock_no"
-        ></inventory-item-odometer-component>
-      </td>
-
-      <!-- Price (inline editable, as before) + special price -->
-      <td v-if="shownColumns.price || shownColumns.special_price" class="col-price" @click.stop>
-        <div v-if="shownColumns.price" class="price-main">
-          <inventory-item-currency-component
-            :amount="item.price || item.selling_price || 0"
-            column="price"
+      <!-- Customize Columns: the switched-on ones, in the saved order (same as the header) -->
+      <template v-for="col in customColumns" :key="'col_' + col.column">
+        <!-- Status / Sub status -->
+        <td v-if="col.column === 'status'" class="col-status">
+          <div class="status-line" :class="statusBadgeClass">
+            <span class="status-dot"></span>
+            <span class="status-text">{{ statusBadgeText }}</span>
+          </div>
+          <div class="sub-status-box" :class="{ 'is-empty': !subStatusText }" :title="subStatusText || 'No sub status'">
+            <span class="sub-status-text">{{ subStatusText || "—" }}</span>
+          </div>
+        </td>
+        <!-- Odometer (inline editable) -->
+        <td v-else-if="col.column === 'odometer'" class="col-odometer" @click.stop>
+          <inventory-item-odometer-component
+            :distance="item.odometer"
+            :metric="item.km_miles || 'KM'"
+            column="odometer"
             :stock_no="item.stock_no"
-          ></inventory-item-currency-component>
-        </div>
-        <div v-if="hasSpecialPrice && shownColumns.special_price" class="price-special" title="Special price">
-          <i class="bx bx-check"></i>
-          <inventory-item-currency-component
-            :amount="item.special_price"
-            column="special_price"
-            :stock_no="item.stock_no"
-          ></inventory-item-currency-component>
-        </div>
-      </td>
+          ></inventory-item-odometer-component>
+        </td>
+        <!-- Price, Special Price (inline editable) -->
+        <td v-else-if="col.column === 'price' || col.column === 'special_price'" class="col-price" @click.stop>
+          <div class="price-main">
+            <inventory-item-currency-component
+              :amount="(col.column === 'price' ? item.price || item.selling_price : item.special_price) || 0"
+              :column="col.column"
+              :stock_no="item.stock_no"
+            ></inventory-item-currency-component>
+          </div>
+        </td>
+        <!-- Created / Updated -->
+        <td v-else-if="col.column === 'created_at'" class="col-date col-created">
+          <div>{{ createdDateLabel }}</div>
+          <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
+        </td>
+        <td v-else-if="col.column === 'updated_at'" class="col-date col-updated">
+          <div>{{ updatedDateLabel }}</div>
+          <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
+        </td>
+        <!-- Featured, Ext Color, Body Type, Transmission, Type -->
+        <td v-else class="col-extra text-center">{{ customText(col.column) }}</td>
+      </template>
 
       <!-- Leads: lead_count from the list API -->
       <td class="col-leads text-center">
@@ -270,20 +274,6 @@
           <i class="bx" :class="vdp_loading ? 'bx-loader-alt bx-spin' : 'bx-globe'"></i>
         </button>
       </td>
-
-      <!-- Created / Updated (created_at, updated_at from the list API), last columns -->
-      <td v-if="shownColumns.created_at" class="col-date col-created">
-        <div>{{ createdDateLabel }}</div>
-        <div v-if="createdTimeLabel" class="date-time">{{ createdTimeLabel }}</div>
-      </td>
-      <td v-if="shownColumns.updated_at" class="col-date col-updated">
-        <div>{{ updatedDateLabel }}</div>
-        <div v-if="updatedTimeLabel" class="date-time">{{ updatedTimeLabel }}</div>
-      </td>
-      <!-- Body Type / Transmission / Type, when switched on in Customize Columns -->
-      <td v-for="col in extraColumns" :key="'extra_' + col.column" class="col-extra text-center">
-        {{ item[col.column] || "—" }}
-      </td>
     </template>
 
     <!-- Syndication columns (when Bulk Syndication view is on) -->
@@ -343,7 +333,7 @@ export default {
   name: "InventoryItem",
   mixins: [inventoryItemMixin],
   props: {
-    // From Customize Columns: { column: true/false } and the extra columns at the end of the row
+    // From Customize Columns: { column: true/false } and the switched-on columns in their order
     shownColumns: {
       type: Object,
       default: () => ({
@@ -351,7 +341,7 @@ export default {
         exterior_color: true, feature_listing: true,
       }),
     },
-    extraColumns: { type: Array, default: () => [] },
+    customColumns: { type: Array, default: () => [] },
   },
   components: {
     InventoryTagPopover,
@@ -980,23 +970,6 @@ td.col-vehicle {
   font-size: 15.15px;
   font-weight: 700;
   color: #0f172a;
-}
-
-.price-special {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-top: 2px;
-  padding: 0 7px;
-  border-radius: 6px;
-  background: #ecfdf3;
-  color: #15803d;
-  font-size: 12.12px;
-  font-weight: 700;
-
-  i {
-    font-size: 14.14px;
-  }
 }
 
 .text-dash {

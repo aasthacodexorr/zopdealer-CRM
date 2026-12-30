@@ -1,12 +1,11 @@
 import ListLoaderMixin from "./listLoader";
+import saveColumns from "../library/saveColumns";
 
 export default {
   mixins: [ListLoaderMixin],
   data() {
     return {
       form: {},
-      view_default: "",
-      view_flag: 1,
       views: [],
       bulk_select: "0",
       api_entity_listing_attribute: "",
@@ -150,47 +149,9 @@ export default {
         this.views = response.data[this.api_entity_views_attribute];
       });
     },
-    unsavedView() {
-      const vm = this;
-      //check for the flag if flag is 0 that means the pop up is there and dont do any thing.
-      // If flag is 1 that means reset the value to 0, show the popup
-      if (this.view_flag == 1) {
-        this.view_flag = 0;
-        this.$swal({
-          showConfirmButton: true,
-          showCancelButton: true,
-          cancelButtonText: "Revert",
-          confirmButtonText: "Save",
-          toast: true,
-          position: "bottom",
-          text: "Do you like the view ? Save It.",
-        }).then((result) => {
-          if (result.hasOwnProperty("dismiss")) {
-            this.updateView(JSON.parse(JSON.stringify(this.view_default)));
-          } else if (result.hasOwnProperty("value") && result.value) {
-            let formData = new FormData();
-            formData.append("view", JSON.stringify(vm.list));
-            axios({
-              method: "post",
-              data: formData,
-              headers: {
-                Authorization: "Bearer " + window.$cookies.get("_token"),
-              },
-              url: `${window.location.origin}${this.entity_view_route_slug}/update/${this.getViewId}`,
-            }).then((response) => {
-              this.$swal({
-                showConfirmButton: false,
-                icon: "success",
-                toast: true,
-                timer: 2000,
-                position: "bottom",
-                title: `${this.entity_label} view has been updated.`,
-              });
-            });
-          }
-          this.view_flag = 1;
-        });
-      }
+    // Save in the Columns popup: stores the columns of this view, then the table follows them
+    saveColumns(columns) {
+      return saveColumns(`${this.entity_view_route_slug}/update/${this.getViewId}`, columns).then(() => this.updateView(columns));
     },
     updateSortColumn(column, order) {
       if (this.getSearch || this.getFilterState) {
@@ -391,9 +352,6 @@ export default {
             this.commitViewId(response.data[this.api_entity_view_id_attribute]);
             this.commitViewTitle(response.data.header);
             this.updateView(Object.values(response.data.view));
-            this.view_default = JSON.parse(
-              JSON.stringify(Object.values(response.data.view)),
-            );
           }
           if (!this.isLatestListRequest(requestId)) return;
 
@@ -454,9 +412,6 @@ export default {
           this.commitViewId(response.data[this.api_entity_view_id_attribute]);
           this.commitViewTitle(response.data.header);
           this.updateView(Object.values(response.data.view));
-          this.view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view)),
-          );
           // Remember this view for the user
           axios({
             method: "get",

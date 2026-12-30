@@ -2,6 +2,9 @@
   <div class="ivs-card">
     <div class="ivs-card-head">
       <h4>{{ header }}</h4>
+      <button v-if="canUpload" type="button" class="btn btn-primary ivs-head-btn" @click="$emit('upload')">
+        <i class="bx bx-plus"></i>Upload Image
+      </button>
     </div>
     <div class="ivs-table-wrap">
           <table class="ivs-table">
@@ -38,42 +41,17 @@
                 <td class="ivs-col-actions">
                   <div class="dropdown">
                     <span
-                      class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
+                      class="bx bx-dots-vertical-rounded dropdown-toggle nav-hide-arrow ivs-menu-btn"
                       data-toggle="dropdown"
                       aria-haspopup="true"
                       aria-expanded="false"
                       role="menu"
                     ></span>
-                    <div
-                      class="dropdown-menu dropdown-menu-right"
-                      x-placement="bottom-end"
-                      style="
-                        position: absolute;
-                        will-change: transform;
-                        top: 0px;
-                        left: 0px;
-                        transform: translate3d(19px, 19px, 0px);
-                      "
-                    >
-                      <a
-                        class="dropdown-item"
-                        v-show="type !== 'overlay'"
-                        style="cursor: pointer"
-                        @click.prevent="changeActivation(image.id, '1')"
-                        >Enabled</a
-                      >
-                      <a
-                        class="dropdown-item"
-                        style="cursor: pointer"
-                        @click.prevent="changeActivation(image.id, '0')"
-                        >Disabled</a
-                      >
-                      <a
-                        class="dropdown-item"
-                        style="cursor: pointer"
-                        @click.prevent="deleteImage(image.id)"
-                        >Delete</a
-                      >
+                    <!-- Only what can change now: Disable when enabled, Enable when disabled -->
+                    <div class="dropdown-menu dropdown-menu-right ivs-menu">
+                      <a v-if="image.active == '1'" class="dropdown-item" @click.prevent="changeActivation(image.id, '0')"><i class="bx bx-block"></i>Disable</a>
+                      <a v-if="image.active != '1' && type !== 'overlay'" class="dropdown-item" @click.prevent="changeActivation(image.id, '1')"><i class="bx bx-check-circle"></i>Enable</a>
+                      <a class="dropdown-item is-danger" @click.prevent="deleteImage(image.id)"><i class="bx bx-trash"></i>Delete</a>
                     </div>
                   </div>
                 </td>
@@ -143,7 +121,9 @@ import Toast from "../../library/Toast";
 export default {
   props: {
     type: String,
+    canUpload: { type: Boolean, default: false }, // shows Upload Image in the card heading
   },
+  emits: ["upload"],
   name: "InventorySettingsImageTable",
   data() {
     return {

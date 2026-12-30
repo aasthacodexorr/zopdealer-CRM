@@ -24,11 +24,16 @@
             </li>
           </ul>
         </nav>
+        <!-- Above the menu and the card; on phones between the tab row and the card -->
+        <p v-if="isGeneral" class="ivs-note">
+          <i class="bx bx-info-circle"></i>
+          These settings do not affect existing inventories and will be applied only to new inventories.
+        </p>
         <div class="tab-content">
           <!-- Title & Description, Default Financing and Stock Preferences are one form with one Save -->
           <inventory-settings-general
             :section="section"
-            :class="{ active: ['title', 'financing', 'stock'].includes(section) }"
+            :class="{ active: isGeneral }"
           ></inventory-settings-general>
           <inventory-settings-image :class="{ active: section === 'images' }"></inventory-settings-image>
           <inventory-settings-syndication :class="{ active: section === 'syndication' }"></inventory-settings-syndication>
@@ -66,6 +71,12 @@ export default {
       ],
     };
   },
+  computed: {
+    // Sections of the general form; the note about new inventories is only for them
+    isGeneral() {
+      return ["title", "financing", "stock"].includes(this.section);
+    },
+  },
 };
 </script>
 <style lang="scss">
@@ -85,7 +96,6 @@ export default {
   .tab-content, .tab-pane { margin: 0 !important; padding: 0 !important; }
   .ivs-scroll { padding: 8px 12px 16px; }
 
-  .ivs-head { padding: 10px 16px 2px; }
   .ivs-save { position: static; margin: 0; }
 
   /* Sections on the left and Save at the bottom stay in place; only the section scrolls */
@@ -112,9 +122,12 @@ export default {
     .ivs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 
     /* ---------- Left panel ---------- */
-    .ivs-shell { flex-direction: row; }
+    /* Row 1: the note over the full width. Row 2: the menu and the card, starting at the same level */
+    .ivs-shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .ivs-shell > .ivs-note { grid-area: 1 / 1 / 2 / 3; margin: 12px 12px 0; }
+    .ivs-shell > .ivs-side { grid-area: 2 / 1; }
+    .ivs-shell > .tab-content { grid-area: 2 / 2; }
     .ivs-side {
-      flex: 0 0 220px;
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
@@ -152,11 +165,12 @@ export default {
 
     /* Content starts at the panel's top edge and ends at its bottom edge */
     .ivs-scroll { padding: 12px 12px 12px 0; }
-    .ivs-head { padding: 14px 12px 12px 0; }
     /* Table sections: no space inside the scroll area above the table. The table heading sticks below
        that space, so rows would show above the heading while scrolling */
-    .ivs-head ~ .ivs-scroll { padding-top: 0; }
-    .ivs-save { min-height: 54px; margin: 0 12px 12px 0; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
+    #image-setting, #syndication-setting, #locations-setting {
+      .ivs-scroll { margin-top: 12px; padding-top: 0; }
+    }
+    .ivs-save { min-height: 54px; margin: 0 12px 12px 0 !important; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
   }
 
   .btn { border-radius: 6px !important; }
@@ -226,9 +240,6 @@ export default {
     button:hover, button:focus-visible { background: #fef2f2; color: #dc2626; } }
 
   /* ---------- Images, Syndication, Locations: title row + tables ---------- */
-  .ivs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .ivs-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
-  .ivs-sub { margin: 1px 0 0; font-size: 13.12px; color: #64748b; }
   .ivs-head-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font-size: 14.13px; font-weight: 600;
     i { font-size: 18px; top: 0; } }
 
@@ -243,6 +254,16 @@ export default {
     .dropdown > .bx { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: #475569; top: 0; }
     .dropdown > .bx:hover { background: #eef2f7; color: #0f172a; } }
   /* The table fills the card, so its corner cells follow the card's rounded corners (12px less the 1px border) */
+  /* Three dots menu of a table row (same look as .toolbar-menu in InventoryList.vue) */
+  .ivs-menu-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: #0f172a; font-size: 20px; cursor: pointer; transition: background .15s ease;
+    &::after { display: none !important; }
+    &:hover, &[aria-expanded="true"] { background: #eef2f7; } }
+  .ivs-menu { min-width: 168px; margin: 4px 0 0; padding: 6px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .14);
+    &::before { display: none !important; } /* the theme's little arrow */
+    .dropdown-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; background: transparent; color: #0f172a; font-size: 14.13px; font-weight: 500; line-height: 20px; cursor: pointer;
+      i { font-size: 18px; line-height: 1; color: inherit; }
+      &:hover, &:focus { background: #f1f5f9; color: #0f172a; }
+      &.is-danger:hover, &.is-danger:focus { background: #fef2f2; color: #dc2626; } } }
   .ivs-card > .ivs-table-wrap:first-child th:first-child { border-top-left-radius: 11px; }
   .ivs-card > .ivs-table-wrap:first-child th:last-child { border-top-right-radius: 11px; }
   .ivs-card > .ivs-table-wrap:last-child tbody tr:last-child td:first-child { border-bottom-left-radius: 11px; }
@@ -282,9 +303,6 @@ export default {
     &:hover { background: #eff6ff; } &.is-invalid { border-color: #dc2626; } }
   .ivs-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
   .ivs-drop:has(+ .ivs-file-input:focus-visible) { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
-  .ivs-radios { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px;
-    label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14.12px; font-weight: 500; color: #0f172a; text-transform: none; letter-spacing: 0; cursor: pointer; }
-    input { width: 16px; height: 16px; margin: 0; accent-color: #2563eb; } }
   .ivs-index { max-width: 160px; margin-top: 16px; }
 
   .dataTables_paginate { padding: 10px 16px; border-top: 1px solid #e2e8f0;
@@ -299,6 +317,7 @@ export default {
     padding-top: 52px !important; /* the top header is taller here */
   }
   @media (max-width: 767px) {
+    .ivs-shell > .ivs-note { margin: 8px 12px 0; }
     .ivs-table-wrap { overflow-x: auto; }
     .ivs-save { position: sticky; }
     .ivs-fgrid, .ivs-fgrid--3 { grid-template-columns: minmax(0, 1fr); }

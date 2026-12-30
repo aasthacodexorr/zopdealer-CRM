@@ -102,70 +102,8 @@
           </div>
           <!-- Bulk action bar : END -->
 
-          <!--grid list modal -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="grid-list"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrColumnsTitle"
-            aria-hidden="true"
-          >
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable lr-modal-sm" role="document">
-              <div class="modal-content">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrColumnsTitle">Columns</h3>
-                    <p class="lr-modal-subtitle">Drag to reorder · switch to show or hide</p>
-                  </div>
-                  <button type="button" class="lr-modal-close" data-dismiss="modal" aria-label="Close">
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="lr-modal-meta">
-                  <span>{{ visibleColumnCount }} of {{ list.length }} columns visible</span>
-                </div>
-                <div class="modal-body lr-modal-body p-0">
-                  <draggable
-                    tag="transition-group"
-                    :component-data="{ tag: 'ul', type: 'transition', name: 'flip-list' }"
-                    :list="list"
-                    v-bind="dragOptions"
-                    @start="isDragging = true"
-                    @end="isDragging = false"
-                    class="lr-column-list"
-                    @change="unsavedView"
-                    handle=".handle"
-                    item-key="header"
-                  >
-                    <template #item="{ element, index }">
-                      <li class="lr-column-item" :class="{ 'is-hidden': element.visibility != '1' }">
-                        <span class="bx bx-grid-vertical handle lr-drag-handle" title="Drag to reorder"></span>
-                        <label class="lr-column-label" :for="'dragging_' + index">{{ formatHeader(element.header) }}</label>
-                        <span class="lr-switch">
-                          <input
-                            type="checkbox"
-                            @change="unsavedView"
-                            v-model="element.visibility"
-                            class="checkbox-input"
-                            value="photodrag"
-                            :id="'dragging_' + index"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                            :aria-label="'Show ' + formatHeader(element.header)"
-                          />
-                          <span class="lr-switch-track"></span>
-                        </span>
-                      </li>
-                    </template>
-                  </draggable>
-                </div>
-                <div class="lr-modal-footer">
-                  <button type="button" class="btn btn-primary lr-modal-btn" data-dismiss="modal">Done</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Columns popup: pick, order, Save -->
+          <column-list-modal id="grid-list" :columns="list" :save="saveColumns"></column-list-modal>
 
           <!-- Table card : START -->
           <div class="lr-card">
@@ -309,7 +247,8 @@ import ListEmpty from "../Common/ListEmpty.vue";
 import ListKpiCards from "../Common/ListKpiCards.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
-import draggable from "vuedraggable";
+import ColumnListModal from "../Common/ColumnListModal.vue";
+import saveColumns from "../../library/saveColumns";
 import TestDriveItem from "./TestDriveItem";
 import {mapGetters, mapActions} from "vuex";
 
@@ -323,7 +262,7 @@ export default {
     ListEmpty,
     ListKpiCards,
     TestDriveItem,
-    draggable,
+    ColumnListModal,
   },
   data() {
     return {
@@ -337,8 +276,6 @@ export default {
       pager: "",
       test_drive_view_id: 1,
       dragging: true,
-      test_drive_view_flag: 1,
-      test_drive_view_default: [],
       sort_column: {created_at: "DESC"},
     };
   },
@@ -395,9 +332,6 @@ export default {
         { key: "date", label: "Test Drive Date", type: "date" },
       ];
     },
-    visibleColumnCount() {
-      return this.list.filter((element) => element.visibility == "1").length;
-    },
     /** Page numbers with gaps, e.g. [1, 2, 3, 4, 5, "…", 19] */
     pageList() {
       const total = parseInt(this.getPager.pageCount) || 0;
@@ -418,14 +352,6 @@ export default {
       if (end < total - 1) pages.push("…");
       pages.push(total);
       return pages;
-    },
-    dragOptions() {
-      return {
-        animation: 0,
-        group: "description",
-        disabled: false,
-        ghostClass: "ghost",
-      };
     },
     isAuthorized() {
       return this.$helpers.isAuthorized(this.app_metadata.role);
@@ -643,49 +569,9 @@ export default {
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
     },
-    unsavedView() {
-      const vm = this;
-      if (this.test_drive_view_flag == 1) {
-        this.test_drive_view_flag = 0;
-        this.$swal({
-          showConfirmButton: true,
-          showCancelButton: true,
-          cancelButtonText: "Revert",
-          confirmButtonText: "Save",
-          toast: true,
-          position: "bottom",
-          text: "Do you like the view ? Save It.",
-        }).then((result) => {
-          if (result.hasOwnProperty("dismiss")) {
-            this.updateView(
-                JSON.parse(JSON.stringify(this.test_drive_view_default))
-            );
-          } else if (result.hasOwnProperty("value") && result.value) {
-            let formData = new FormData();
-            formData.append("view", JSON.stringify(vm.list));
-            axios({
-              method: "post",
-              data: formData,
-              headers: {
-                Authorization: "Bearer " + window.$cookies.get("_token"),
-              },
-              url:
-                  window.location.origin +
-                  `/api/business/test-drives/views/update/${this.getViewId}`,
-            }).then((response) => {
-              this.$swal({
-                showConfirmButton: false,
-                icon: "success",
-                toast: true,
-                timer: 2000,
-                position: "bottom",
-                title: "Test Drive View Updated.",
-              });
-            });
-          }
-          this.test_drive_view_flag = 1;
-        });
-      }
+    // Save in the Columns popup: stores the columns of this view, then the table follows them
+    saveColumns(columns) {
+      return saveColumns(`/api/business/test-drives/views/update/${this.getViewId}`, columns).then(() => this.updateView(columns));
     },
     async searchTestDriveResponses(search) {
       let url = window.location.origin;
@@ -873,9 +759,6 @@ export default {
             this.commitViewId(response.data.test_drive_view_id);
             this.commitViewTitle(response.data.header);
             this.updateView(Object.values(response.data.view));
-            this.test_drive_view_default = JSON.parse(
-                JSON.stringify(Object.values(response.data.view))
-            );
           }
           this.commitLoadState(true);
           if (!this.isLatestListRequest(requestId)) return;

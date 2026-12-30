@@ -85,7 +85,6 @@
                 aria-expanded="false"
                 :title="getViewTitle"
               >
-                <i class="bx bx-layer lr-select-icon"></i>
                 <span>{{ selected_lead_response }}</span>
                 <i class="bx bx-chevron-down lr-chevron"></i>
               </button>
@@ -283,105 +282,8 @@
             </button>
           </div>
           <!-- Bulk action bar : END -->
-          <!--grid list modal -->
-          <div
-            class="modal fade text-left lr-modal"
-            id="grid-list"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="lrColumnsTitle"
-            aria-hidden="true"
-          >
-            <div
-              class="modal-dialog modal-dialog-centered modal-dialog-scrollable lr-modal-sm"
-              role="document"
-            >
-              <div class="modal-content">
-                <div class="lr-modal-header">
-                  <div>
-                    <h3 class="lr-modal-title" id="lrColumnsTitle">Columns</h3>
-                    <p class="lr-modal-subtitle">
-                      Drag to reorder · switch to show or hide
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    class="lr-modal-close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="lr-modal-meta">
-                  <span
-                    >{{ visibleColumnCount }} of {{ list.length }} columns
-                    visible</span
-                  >
-                </div>
-                <div class="modal-body lr-modal-body p-0">
-                  <!-- Draggable List : OPEN -->
-                  <draggable
-                    tag="transition-group"
-                    :component-data="{
-                      tag: 'ul',
-                      type: 'transition',
-                      name: 'flip-list'
-                    }"
-                    :list="list"
-                    v-bind="dragOptions"
-                    @start="isDragging = true"
-                    @end="isDragging = false"
-                    class="lr-column-list"
-                    @change="unsavedView"
-                    handle=".handle"
-                    item-key="header"
-                  >
-                    <template #item="{ element, index }">
-                      <li
-                        class="lr-column-item"
-                        :class="{ 'is-hidden': element.visibility != '1' }"
-                      >
-                        <span
-                          class="bx bx-grid-vertical handle lr-drag-handle"
-                          title="Drag to reorder"
-                        ></span>
-                        <label
-                          class="lr-column-label"
-                          :for="'dragging_' + index"
-                          >{{ formatHeader(element.header) }}</label
-                        >
-                        <span class="lr-switch">
-                          <input
-                            type="checkbox"
-                            @change="unsavedView"
-                            v-model="element.visibility"
-                            class="checkbox-input"
-                            value="photodrag"
-                            :id="'dragging_' + index"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                            :aria-label="'Show ' + formatHeader(element.header)"
-                          />
-                          <span class="lr-switch-track"></span>
-                        </span>
-                      </li>
-                    </template>
-                  </draggable>
-                  <!-- Draggable List : CLOSE -->
-                </div>
-                <div class="lr-modal-footer">
-                  <button
-                    type="button"
-                    class="btn btn-primary lr-modal-btn"
-                    data-dismiss="modal"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Columns popup: pick, order, Save -->
+          <column-list-modal id="grid-list" :columns="list" :save="saveColumns"></column-list-modal>
 
           <!-- bulk grid list modal -->
           <div
@@ -710,7 +612,8 @@
   <!-- END: Content-->
 </template>
 <script>
-import draggable from "vuedraggable";
+import ColumnListModal from "../../Common/ColumnListModal.vue";
+import saveColumns from "../../../library/saveColumns";
 import LeadResponseItem from "./LeadResponseItem";
 import { mapGetters, mapActions } from "vuex";
 import ListFilters from "../../Common/ListFilters.vue";
@@ -730,7 +633,7 @@ export default {
     HeaderSearch,
     ListEmpty,
     LeadResponseItem,
-    draggable,
+    ColumnListModal,
     LeadResponseSnapShot,
   },
   data() {
@@ -749,8 +652,6 @@ export default {
       lead_response_views: [],
       lead_response_id: 1,
       dragging: true,
-      lead_response_view_flag: 1,
-      lead_response_view_default: [],
       sort_column: { created_at: "DESC" },
       form: {
         source: "",
@@ -806,14 +707,6 @@ export default {
     },
     getCustomViews() {
       return this.lead_response_views.filter((view) => view.default == "0");
-    },
-    dragOptions() {
-      return {
-        animation: 0,
-        group: "description",
-        disabled: false,
-        ghostClass: "ghost",
-      };
     },
     selected_lead_response() {
       return this.getViewTitle.length > 12
@@ -908,9 +801,6 @@ export default {
         { key: "assignee", label: "Assignee", placeholder: "All assignees", options: this.allUsers, value: "user_id", text: "name" },
         { key: "date", label: "Lead Date", type: "date" },
       ];
-    },
-    visibleColumnCount() {
-      return this.list.filter((element) => element.visibility == "1").length;
     },
     /** Page numbers with gaps, e.g. [1, 2, 3, 4, 5, "…", 19] */
     pageList() {
@@ -1064,52 +954,9 @@ export default {
         this.resetFilters();
       }
     },
-    unsavedView() {
-      const vm = this;
-      //check for the flag if flag is 0 that means the pop up is there and dont do any thing.
-      // If flag is 1 that means reset the value to 0, show the popup
-      if (this.lead_response_view_flag == 1) {
-        this.lead_response_view_flag = 0;
-        this.$swal({
-          showConfirmButton: true,
-          showCancelButton: true,
-          cancelButtonText: "Revert",
-          confirmButtonText: "Save",
-          toast: true,
-          position: "bottom",
-          text: "Do you like the view ? Save It.",
-        }).then((result) => {
-          if (result.hasOwnProperty("dismiss")) {
-            this.updateView(
-              JSON.parse(JSON.stringify(this.lead_response_view_default)),
-            );
-          } else if (result.hasOwnProperty("value") && result.value) {
-            //Save the inventory view.
-            let formData = new FormData();
-            formData.append("view", JSON.stringify(vm.list));
-            axios({
-              method: "post",
-              data: formData,
-              headers: {
-                Authorization: "Bearer " + window.$cookies.get("_token"),
-              },
-              url:
-                window.location.origin +
-                `/api/business/leads/responses/views/update/${this.getViewId}`,
-            }).then((response) => {
-              this.$swal({
-                showConfirmButton: false,
-                icon: "success",
-                toast: true,
-                timer: 2000,
-                position: "bottom",
-                title: "Lead Response View Updated.",
-              });
-            });
-          }
-          this.lead_response_view_flag = 1;
-        });
-      }
+    // Save in the Columns popup: stores the columns of this view, then the table follows them
+    saveColumns(columns) {
+      return saveColumns(`/api/business/leads/responses/views/update/${this.getViewId}`, columns).then(() => this.updateView(columns));
     },
     updateSortColumn(column, order) {
       if (this.getSearch || this.getFilterState) {
@@ -1274,9 +1121,6 @@ export default {
           this.commitViewId(response.data.lead_response_id);
           this.commitViewTitle(response.data.header);
           this.updateView(Object.values(response.data.view));
-          this.lead_response_view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view)),
-          );
           // Remember this view for the user
           axios({
             method: "get",
@@ -1457,9 +1301,6 @@ export default {
             this.commitViewId(response.data.lead_response_id);
             this.commitViewTitle(response.data.header);
             this.updateView(Object.values(response.data.view));
-            this.lead_response_view_default = JSON.parse(
-              JSON.stringify(Object.values(response.data.view)),
-            );
           }
           if (!this.isLatestListRequest(requestId)) return;
 
@@ -1504,9 +1345,6 @@ export default {
           this.commitViewId(response.data.lead_response_id);
           this.commitViewTitle(response.data.header);
           this.updateView(Object.values(response.data.view));
-          this.lead_response_view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view)),
-          );
         });
 
         this.commitLoadState(true);
@@ -1968,10 +1806,6 @@ export default {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-  }
-  .lr-select-icon {
-    color: var(--lr-muted);
-    font-size: 1.111rem;
   }
   .lr-chevron {
     position: absolute;
@@ -2646,187 +2480,6 @@ export default {
     color: var(--lr-text-2);
     font-size: 0.884rem;
     text-transform: none;
-  }
-
-  /* ---------- Modals (Columns) ---------- */
-  .lr-modal {
-    .modal-content {
-      border: 1px solid var(--lr-border);
-      border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
-      overflow: hidden;
-    }
-    .modal-dialog {
-      max-width: 520px;
-    }
-    .lr-modal-sm {
-      max-width: 400px;
-    }
-  }
-  .lr-modal-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.35rem;
-    background: var(--lr-head-bg);
-    border-bottom: 1px solid #dbeafe;
-  }
-  .lr-modal-title {
-    margin: 0;
-    font-size: 1.313rem;
-    font-weight: 600;
-    color: var(--lr-text);
-    letter-spacing: -0.01em;
-  }
-  .lr-modal-subtitle {
-    margin: 0.2rem 0 0;
-    font-size: 0.884rem;
-    color: var(--lr-muted);
-  }
-  .lr-modal-close {
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--lr-muted);
-    font-size: 1.414rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    &:hover {
-      background: #f1f4f8;
-      color: var(--lr-text);
-    }
-    i {
-      position: static;
-      top: 0;
-    }
-  }
-  .lr-modal-meta {
-    padding: 0.6rem 1.4rem;
-    font-size: 0.808rem;
-    font-weight: 500;
-    color: var(--lr-text-2);
-    background: var(--lr-head-bg);
-    border-bottom: 1px solid var(--lr-border);
-  }
-  .lr-modal-body {
-    max-height: 60vh;
-  }
-  .lr-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.9rem 1.4rem;
-    border-top: 1px solid var(--lr-border);
-    background: var(--lr-surface);
-  }
-  .lr-modal-btn {
-    height: 40px;
-    padding: 0 1.25rem;
-    border-radius: 10px;
-    font-weight: 500;
-  }
-
-  /* Column list */
-  .lr-column-list {
-    list-style: none;
-    margin: 0;
-    padding: 0.4rem 0;
-  }
-  .lr-column-item {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 0.55rem 1.4rem 0.55rem 1rem;
-    background: var(--lr-surface);
-    transition: background 0.12s;
-    &:hover {
-      background: var(--lr-row-hover);
-    }
-    &.is-hidden .lr-column-label {
-      color: var(--lr-muted);
-    }
-    &.ghost {
-      opacity: 0.6;
-      background: var(--lr-primary-soft);
-    }
-  }
-  .lr-drag-handle {
-    cursor: grab;
-    color: #b4bccb;
-    font-size: 1.212rem;
-    padding: 0.2rem;
-    border-radius: 6px;
-    &:hover {
-      color: var(--lr-text-2);
-      background: #eef1f5;
-    }
-    &:active {
-      cursor: grabbing;
-    }
-  }
-  .lr-column-label {
-    flex: 1 1 auto;
-    margin: 0;
-    font-size: 0.959rem;
-    font-weight: 500;
-    color: var(--lr-text);
-    text-transform: none;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  /* Toggle switch (wraps the existing checkbox) */
-  .lr-switch {
-    position: relative;
-    display: inline-block;
-    width: 38px;
-    height: 22px;
-    flex-shrink: 0;
-    input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 1;
-    }
-    .lr-switch-track {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: #d6dce5;
-      transition: background 0.15s;
-      &::after {
-        content: "";
-        position: absolute;
-        top: 3px;
-        left: 3px;
-        width: 16px;
-        height: 16px;
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
-        transition: transform 0.15s;
-      }
-    }
-    input:checked + .lr-switch-track {
-      background: #16a34a;
-      &::after {
-        transform: translateX(16px);
-      }
-    }
-    input:focus-visible + .lr-switch-track {
-      box-shadow: 0 0 0 3px rgba(90, 141, 238, 0.25);
-    }
   }
 
   /* ---------- Responsive ---------- */

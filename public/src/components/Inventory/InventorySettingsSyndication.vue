@@ -5,12 +5,6 @@
     id="syndication-setting"
     aria-labelledby="ivs-tab-syndication"
   >
-    <div class="ivs-head">
-      <div>
-        <h2 class="ivs-title">Syndication</h2>
-        <p class="ivs-sub">Turn each company on or off by default.</p>
-      </div>
-    </div>
     <div class="ivs-scroll">
       <div class="ivs-card">
         <div class="ivs-table-wrap">
@@ -45,39 +39,16 @@
                 <td class="ivs-col-actions">
                   <div class="dropdown">
                     <span
-                      class="bx bx-dots-vertical-rounded font-medium-3 dropdown-toggle nav-hide-arrow cursor-pointer"
+                      class="bx bx-dots-vertical-rounded dropdown-toggle nav-hide-arrow ivs-menu-btn"
                       data-toggle="dropdown"
                       aria-haspopup="true"
                       aria-expanded="false"
                       role="menu"
                     ></span>
-                    <div
-                      class="dropdown-menu dropdown-menu-right"
-                      x-placement="bottom-end"
-                      style="
-                        position: absolute;
-                        will-change: transform;
-                        top: 0px;
-                        left: 0px;
-                        transform: translate3d(19px, 19px, 0px);
-                      "
-                    >
-                      <a
-                        class="dropdown-item"
-                        style="cursor: pointer;"
-                        @click.prevent="
-                          changeStatus(syndication_company.slug, '1')
-                        "
-                        >Enabled</a
-                      >
-                      <a
-                        class="dropdown-item"
-                        style="cursor: pointer;"
-                        @click.prevent="
-                          changeStatus(syndication_company.slug, '0')
-                        "
-                        >Disabled</a
-                      >
+                    <!-- Only what can change now: Disable when enabled, Enable when disabled -->
+                    <div class="dropdown-menu dropdown-menu-right ivs-menu">
+                      <a v-if="syndication_company.status == '1'" class="dropdown-item" @click.prevent="changeStatus(syndication_company.slug, '0')"><i class="bx bx-block"></i>Disable</a>
+                      <a v-if="syndication_company.status != '1'" class="dropdown-item" @click.prevent="changeStatus(syndication_company.slug, '1')"><i class="bx bx-check-circle"></i>Enable</a>
                     </div>
                   </div>
                 </td>

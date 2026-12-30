@@ -7,10 +7,6 @@
   >
     <div ref="scroll" class="ivs-scroll">
       <form class="webapp-form">
-        <p class="ivs-note">
-          <i class="bx bx-info-circle"></i>
-          These settings do not affect existing inventories and will be applied only to new inventories.
-        </p>
         <!-- Title & Description (with the default tags) -->
         <div v-show="section === 'title'">
           <div class="ivs-card">

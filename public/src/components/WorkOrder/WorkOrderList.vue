@@ -227,85 +227,8 @@
               </div>
             </div>
           </div>
-          <!--grid list modal -->
-          <div
-            class="modal fade text-left"
-            id="grid-list"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="myModalLabel19"
-            aria-hidden="true"
-          >
-            <div
-              class="
-                  modal-dialog
-                  modal-dialog-centered
-                  modal-dialog-scrollable
-                  modal-sm
-                "
-              role="document"
-            >
-              <div class="modal-content">
-                <div class="modal-header pl-1 pr-1">
-                  <h3 class="content-header-title" id="myModalLabel19">
-                    Column List
-                  </h3>
-                  <button
-                    type="button"
-                    class="close"
-                    data-dismiss="modal"
-                    aria-label="Close"
-                  >
-                    <i class="bx bx-x"></i>
-                  </button>
-                </div>
-                <div class="modal-body p-0">
-                  <!-- Draggable List : OPEN -->
-                  <draggable
-                    tag="transition-group"
-                    :component-data="{
-                      tag: 'ul',
-                      type: 'transition',
-                      name: 'flip-list'
-                    }"
-                    :list="list"
-                    v-bind="dragOptions"
-                    @start="isDragging = true"
-                    @end="isDragging = false"
-                    class="list-group"
-                    @change="unsavedView"
-                    handle=".handle"
-                    item-key="header"
-                  >
-                    <template #item="{ element, index }">
-                      <li class="list-group-item">
-                        <span
-                          style="cursor: pointer"
-                          class="bx bx-grid-vertical pr-1 handle"
-                        ></span>
-                        <div class="checkbox">
-                          <input
-                            type="checkbox"
-                            @change="unsavedView"
-                            v-model="element.visibility"
-                            class="checkbox-input"
-                            value="photodrag"
-                            :id="'dragging_' + index"
-                            :true-value="'1'"
-                            :false-value="'0'"
-                          />
-                          <label :for="'dragging_' + index">{{
-                            element.header
-                          }}</label>
-                        </div>
-                      </li>
-                    </template>
-                  </draggable>
-                  <!-- Draggable List : CLOSE -->
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- Columns popup: pick, order, Save -->
+          <column-list-modal id="grid-list" :columns="list" :save="saveColumns"></column-list-modal>
 
           <!-- Bulk Update : START -->
           <!-- Bulk Update : END -->
@@ -503,7 +426,8 @@
   <!-- END: Content-->
 </template>
 <script>
-import draggable from "vuedraggable";
+import ColumnListModal from "../Common/ColumnListModal.vue";
+import saveColumns from "../../library/saveColumns";
 import WorkOrderItem from "./WorkOrderItem.vue";
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
@@ -523,7 +447,7 @@ export default {
   components: {
     "v-select": vSelect,
     WorkOrderItem,
-    draggable,
+    ColumnListModal,
     WorkOrderListFilter,
     WorkOrderSearch,
     WorkOrderBulkUpdate,
@@ -541,8 +465,6 @@ export default {
       work_order_items: [],
       work_order_view_id: 1,
       dragging: true,
-      work_order_view_flag: 1,
-      work_order_view_default: [],
       sort_column: { created_at: "DESC" },
       search: false,
       search_string: "",
@@ -574,14 +496,6 @@ export default {
       return this.user_metadata && this.user_metadata.hasOwnProperty("timezone")
         ? this.user_metadata.timezone
         : "Canada/Eastern";
-    },
-    dragOptions() {
-      return {
-        animation: 0,
-        group: "description",
-        disabled: false,
-        ghostClass: "ghost",
-      };
     },
     selected_work_order_view() {
       return this.getViewTitle.length > 12
@@ -628,52 +542,9 @@ export default {
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
     },
-    unsavedView() {
-      const vm = this;
-      //check for the flag if flag is 0 that means the pop up is there and dont do any thing.
-      // If flag is 1 that means reset the value to 0, show the popup
-      if (this.work_order_view_flag == 1) {
-        this.work_order_view_flag = 0;
-        this.$swal({
-          showConfirmButton: true,
-          showCancelButton: true,
-          cancelButtonText: "Revert",
-          confirmButtonText: "Save",
-          toast: true,
-          position: "bottom",
-          text: "Do you like the view ? Save It.",
-        }).then((result) => {
-          if (result.hasOwnProperty("dismiss")) {
-            this.updateView(
-              JSON.parse(JSON.stringify(this.work_order_view_default))
-            );
-          } else if (result.hasOwnProperty("value") && result.value) {
-            //Save the Work Order View.
-            let formData = new FormData();
-            formData.append("view", JSON.stringify(vm.list));
-            axios({
-              method: "post",
-              data: formData,
-              headers: {
-                Authorization: "Bearer " + window.$cookies.get("_token"),
-              },
-              url:
-                window.location.origin +
-                `${this.entity_base_views_api}/update/${this.getViewId}`,
-            }).then((response) => {
-              this.$swal({
-                showConfirmButton: false,
-                icon: "success",
-                toast: true,
-                timer: 2000,
-                position: "bottom",
-                title: "Work Order View Changed.",
-              });
-            });
-          }
-          this.work_order_view_flag = 1;
-        });
-      }
+    // Save in the Columns popup: stores the columns of this view, then the table follows them
+    saveColumns(columns) {
+      return saveColumns(`${this.entity_base_views_api}/update/${this.getViewId}`, columns).then(() => this.updateView(columns));
     },
     updateSortColumn(column, order) {
       if (this.getSearch || this.getFilterState) {
@@ -754,9 +625,6 @@ export default {
         this.commitEntitiesCount(parseInt(pager.perPage));
 
         this.updateView(Object.values(response.data.view));
-        this.work_order_view_default = JSON.parse(
-          JSON.stringify(Object.values(response.data.view))
-        );
 
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
         axios({
@@ -908,9 +776,6 @@ export default {
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
 
           this.updateView(Object.values(response.data.view));
-          this.work_order_view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view))
-          );
         });
 
         this.commitLoadState(true);
@@ -929,7 +794,6 @@ export default {
     this.workOrderViews();
     this.entityListing();
     this.commitListOfMechanics();
-    //this.work_order_view_default =JSON.parse(JSON.stringify(this.list));
   },
   mounted() {
     const vm = this;

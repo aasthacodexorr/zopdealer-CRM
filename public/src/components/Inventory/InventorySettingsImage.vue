@@ -5,25 +5,13 @@
     id="image-setting"
     aria-labelledby="ivs-tab-images"
   >
-    <div class="ivs-head">
-      <div>
-        <h2 class="ivs-title">Images</h2>
-        <p class="ivs-sub">Overlay, static and placeholder images for your vehicles.</p>
-      </div>
-      <!-- Button trigger modal -->
-      <button type="button" class="btn btn-primary ivs-head-btn" data-toggle="modal" data-target="#imageModel">
-        <i class="bx bx-plus"></i>Upload Image
-      </button>
-    </div>
-
     <!-- Modal: same look as the Disclosure Templates popup (dt-* styles in InventoryDisclosureTemplate.vue) -->
     <div class="modal fade dt-modal" id="imageModel" tabindex="-1" role="dialog" aria-labelledby="imageModelLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
           <div class="dt-header">
             <div class="dt-heading">
-              <h5 class="dt-title" id="imageModelLabel">Add New Image</h5>
-              <p class="dt-subtitle">Upload a static or placeholder image.</p>
+              <h5 class="dt-title" id="imageModelLabel">{{ form.type == "static" ? "Upload Static Image" : "Upload Placeholder Image" }}</h5>
             </div>
             <div class="dt-header-actions">
               <button type="button" id="imageModalClose" class="dt-close" data-dismiss="modal" aria-label="Close">
@@ -39,6 +27,7 @@
                 <span>{{ form.image_url ? form.image_url.name : "Choose file" }}</span>
               </label>
               <input
+                ref="file"
                 type="file"
                 class="ivs-file-input"
                 @change="changeImage"
@@ -46,21 +35,6 @@
                 :title="errors.image_url"
                 id="customFile"
               />
-              <!-- Type -->
-              <div class="ivs-radios">
-                <label for="inlineRadio1">
-                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio1" value="static" />
-                  Static Image
-                </label>
-                <label for="inlineRadio2">
-                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio2" value="placeholder" />
-                  Placeholder Image
-                </label>
-                <label class="d-none" for="inlineRadio3">
-                  <input v-model="form.type" type="radio" name="inlineRadioOptions" id="inlineRadio3" value="overlay" />
-                  Overlay
-                </label>
-              </div>
               <div v-if="form.type == 'static'" class="ivs-index">
                 <label class="dt-label" for="index">Index</label>
                 <input
@@ -102,24 +76,12 @@
       </div>
     </div>
 
+    <!-- One card per image type. Upload Image in a card opens the popup for that type.
+         Overlay has no button: an active overlay changes the pictures of all vehicles, so its upload stays off -->
     <div class="ivs-scroll">
-      <!-- Static Image Table Here -->
-      <inventory-settings-image-table
-        type="overlay"
-      ></inventory-settings-image-table>
-      <!-- END : Static Image Table Here -->
-
-      <!-- Static Image Table Here -->
-      <inventory-settings-image-table
-        type="static"
-      ></inventory-settings-image-table>
-      <!-- END : Static Image Table Here -->
-
-      <!-- Static Image Table Here -->
-      <inventory-settings-image-table
-        type="placeholder"
-      ></inventory-settings-image-table>
-      <!-- END : Static Image Table Here -->
+      <inventory-settings-image-table type="overlay"></inventory-settings-image-table>
+      <inventory-settings-image-table type="static" can-upload @upload="openUpload('static')"></inventory-settings-image-table>
+      <inventory-settings-image-table type="placeholder" can-upload @upload="openUpload('placeholder')"></inventory-settings-image-table>
     </div>
   </div>
 </template>
@@ -147,6 +109,13 @@ export default {
     };
   },
   methods: {
+    // Upload Image button of a card: empty popup for that type ("static" or "placeholder")
+    openUpload(type) {
+      this.form = { image_url: null, type, index: "", active: "0" };
+      this.errors = [];
+      this.$refs.file.value = "";
+      window.$("#imageModel").modal("show");
+    },
     changeImage($event) {
       this.form.image_url = $event.target.files[0];
     },
@@ -195,7 +164,6 @@ export default {
           }
 
           (this.form.image_url = null),
-            (this.form.type = "static"),
             (this.form.index = ""),
             (this.form.active = "0"),
             document.getElementById("imageModalClose").click();

@@ -252,6 +252,12 @@ export default {
     },
   },
   methods: {
+    // Text of a Customize Columns column that has no cell design of its own
+    customText(column) {
+      if (column === "feature_listing") return this.isFeatured ? "Yes" : "No";
+      const value = String(this.item[column] ?? "").trim();
+      return value && value.toLowerCase() !== "null" ? value : "—";
+    },
     parseTagList(raw) {
       if (raw === null || raw === undefined || raw === "") return [];
       let list = raw;
