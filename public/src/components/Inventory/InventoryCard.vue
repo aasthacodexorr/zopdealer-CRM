@@ -307,10 +307,12 @@ export default {
   }
 }
 
-.card-chk {
+/* Checkbox on the photo's top-left corner, level with the eye / star / tag icons.
+   Two classes: .custom-chk-container below sets position: relative, which dropped it onto the title */
+.custom-chk-container.card-chk {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 13px;
+  left: 12px;
   z-index: 3;
   padding: 4px;
   border-radius: 6px;
@@ -422,7 +424,9 @@ export default {
 /* Body */
 .inv-card-body {
   flex: 1 1 auto;
-  padding: 10px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
 }
 
 .card-title-row {
@@ -433,6 +437,7 @@ export default {
 }
 
 .card-title {
+  margin: 0 0 4px; /* the theme adds a big bottom margin to .card-title */
   font-size: 15.15px;
   font-weight: 700;
   color: #0f172a;
@@ -517,7 +522,7 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
-  margin-top: 6px;
+  margin-top: 8px;
   min-width: 0;
 
   /* status pill stays on one line; sub status wraps below if needed */
@@ -572,31 +577,29 @@ export default {
   overflow-wrap: anywhere;
 }
 
+/* Days in stock + stock date on the left, odometer on the right, all on one line */
 .card-stats-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .card-stat {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  align-items: center;
+  gap: 8px;
   font-size: 13.13px;
   font-weight: 500;
   color: #1e293b;
 }
 
-.card-stat-right {
-  align-items: flex-end;
-}
-
 .card-stat-sub {
-  font-size: 11.615px;
+  font-size: 12.12px;
   font-weight: 400;
   color: #475569;
+  white-space: nowrap;
 }
 
 .dis-pill {
@@ -632,7 +635,8 @@ export default {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: auto; /* price stays at the bottom, so it lines up across a row of cards */
+  padding-top: 8px;
   cursor: default;
 }
 
