@@ -6,23 +6,23 @@
     <div class="content-body" id="vendor-list-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
-          <!-- Search + actions : START -->
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            placeholder="Search name, company, phone or email..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
+          <!-- Number cards + actions : START -->
           <div class="lr-kpi-row">
-            <div class="lr-search lr-search--head">
-              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search vendors by name, company, phone or email..."
-                autocomplete="off"
-              />
-            </div>
+            <list-kpi-cards :cards="kpiCards"></list-kpi-cards>
             <div class="lr-header-actions">
               <button
                 type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
+                class="lr-icon-btn"
                 data-toggle="modal"
                 data-target="#grid-list"
                 title="Modify View"
@@ -42,7 +42,7 @@
               </router-link>
             </div>
           </div>
-          <!-- Search + actions : END -->
+          <!-- Number cards + actions : END -->
 
 
           <!-- Bulk action bar : START -->
@@ -268,6 +268,8 @@
   <!-- END: Content-->
 </template>
 <script>
+import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListKpiCards from "../Common/ListKpiCards.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
@@ -279,6 +281,8 @@ export default {
   name: "VendorList",
   mixins: [ListLoaderMixin],
   components: {
+    HeaderSearch,
+    ListKpiCards,
     VendorItem,
     draggable,
   },
@@ -316,6 +320,16 @@ export default {
       "getSearch",
       "getCompact",
     ]),
+    /** Number cards on top of the page */
+    kpiCards() {
+      return [
+        { label: "Total Vendors", value: this.totalRecords, icon: "bx-store", color: "blue" },
+        this.kpiCard("With Phone", "bx-phone", "green", (row) => row.phone || row.mobile),
+        this.kpiCard("With Email", "bx-envelope", "purple", (row) => row.email),
+        this.kpiCard("Added This Month", "bx-calendar-plus", "orange", this.isAddedThisMonth),
+        this.kpiCard("No Contact Details", "bx-error-circle", "red", (row) => !row.phone && !row.mobile && !row.email),
+      ];
+    },
     totalRecords() {
       return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
     },
@@ -421,6 +435,7 @@ export default {
     },
     searchVendors(search) {
       let vm = this;
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -428,6 +443,7 @@ export default {
         },
         url: window.location.origin + `/api/business/vendors?search=${search}`,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.vendor_listing);
         this.commitRequestUrl(window.location.origin + `/api/business/vendors?search=${search}`);
 
@@ -448,7 +464,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      }));
+      }), requestId);
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -549,6 +565,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -556,6 +573,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.vendor_listing);
         this.commitRequestUrl(url);
 
@@ -566,11 +584,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -578,6 +597,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.vendor_listing);
         this.commitRequestUrl(url);
 
@@ -588,12 +608,14 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     vendorListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
+        const requestId = this.startListRequest();
+        const viewRequestId = ++this.viewRequestId;
         this.withLoader(axios({
           method: "get",
           headers: {
@@ -601,8 +623,17 @@ export default {
           },
           url: window.location.origin + `/api/business/user/vendor`,
         }).then((response) => {
-          this.commitViewId(response.data.vendor_view_id);
-          this.commitViewTitle(response.data.header);
+          // The view (name + columns) is applied even when a search has started meanwhile;
+          // only the rows below must come from the newest request
+          if (viewRequestId === this.viewRequestId) {
+            this.commitViewId(response.data.vendor_view_id);
+            this.commitViewTitle(response.data.header);
+            this.updateView(Object.values(response.data.view));
+            this.vendor_view_default = JSON.parse(JSON.stringify(Object.values(response.data.view)));
+          }
+          this.commitLoadState(true);
+          if (!this.isLatestListRequest(requestId)) return;
+
           this.commitViewEntities(response.data.vendor_listing);
           this.commitRequestUrl(window.location.origin + `/api/business/user/vendor`);
 
@@ -614,11 +645,7 @@ export default {
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-          this.updateView(Object.values(response.data.view));
-          this.vendor_view_default = JSON.parse(JSON.stringify(Object.values(response.data.view)));
-          this.commitLoadState(true);
-        }));
+        }), requestId);
       }
     },
     clearBulkSelection() {
@@ -694,16 +721,6 @@ export default {
   },
   mounted() {
     // the row we came back from is highlighted by the item component (row-last-viewed)
-
-    // Enter in the search box must not submit the form (the debounced search handles the query)
-    var input = document.getElementById("searchText");
-    if (input) {
-      input.addEventListener("keydown", (event) => {
-        if (event.keyCode === 13) {
-          event.preventDefault();
-        }
-      });
-    }
   },
 };
 </script>
@@ -714,7 +731,7 @@ export default {
   padding-left: 0;
   padding-right: 0;
   .lr-page {
-    padding: 54px 16px 0.85rem;
+    padding: 54px 12px 0.85rem; /* same side gap as Inventory and Leads */
     width: 100%;
     margin: 0;
   }
@@ -725,8 +742,6 @@ export default {
     margin-left: 0;
     margin-right: 0;
   }
-  .lr-kpi-row .lr-header-actions { margin-left: auto; }
-  .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
 #vendor-list-section .lr-card { position: relative; }

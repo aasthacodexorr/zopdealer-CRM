@@ -6,23 +6,23 @@
     <div class="content-body" id="customer-list-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
-          <!-- Search + actions : START -->
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            placeholder="Search name, phone, email or city..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
+          <!-- Number cards + actions : START -->
           <div class="lr-kpi-row">
-            <div class="lr-search lr-search--head">
-              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search customers by name, phone, email or city..."
-                autocomplete="off"
-              />
-            </div>
+            <list-kpi-cards :cards="kpiCards"></list-kpi-cards>
             <div class="lr-header-actions">
               <button
                 type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
+                class="lr-icon-btn"
                 data-toggle="modal"
                 data-target="#grid-list"
                 title="Modify View"
@@ -42,7 +42,7 @@
               </router-link>
             </div>
           </div>
-          <!-- Search + actions : END -->
+          <!-- Number cards + actions : END -->
 
 
           <!-- Bulk action bar : START -->
@@ -262,6 +262,8 @@
   <!-- END: Content-->
 </template>
 <script>
+import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListKpiCards from "../Common/ListKpiCards.vue";
 import draggable from "vuedraggable";
 import CustomerItem from "./CustomerItem";
 import CustomerSnapShot from "./CustomerSnapShot";
@@ -272,6 +274,8 @@ import SmartViewMixin from "../../mixins/smartView";
 export default {
   name: "CustomerList",
   components: {
+    HeaderSearch,
+    ListKpiCards,
     "v-select": vSelect,
     CustomerItem,
     draggable,
@@ -319,6 +323,16 @@ export default {
       "getSearch",
       "getCompact",
     ]),
+    /** Number cards on top of the page */
+    kpiCards() {
+      return [
+        { label: "Total Customers", value: this.totalRecords, icon: "bx-group", color: "blue" },
+        this.kpiCard("With Phone", "bx-phone", "green", (row) => row.phone || row.mobile),
+        this.kpiCard("With Email", "bx-envelope", "purple", (row) => row.email),
+        this.kpiCard("Added This Month", "bx-calendar-plus", "orange", this.isAddedThisMonth),
+        this.kpiCard("No Contact Details", "bx-error-circle", "red", (row) => !row.phone && !row.mobile && !row.email),
+      ];
+    },
     totalRecords() {
       return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
     },
@@ -416,16 +430,6 @@ export default {
   async mounted() {
     await this.getAllUsers();
     // the row of the customer we came back from is highlighted by CustomerItem (row-last-viewed)
-
-    var input = document.getElementById("searchText");
-
-    input.addEventListener("keydown", function (event) {
-      if (event.keyCode === 13) {
-        event.preventDefault();
-
-        this.searchAction();
-      }
-    });
   },
 };
 </script>
@@ -436,7 +440,7 @@ export default {
   padding-left: 0;
   padding-right: 0;
   .lr-page {
-    padding: 54px 16px 0.85rem;
+    padding: 54px 12px 0.85rem; /* same side gap as Inventory and Leads */
     width: 100%;
     margin: 0;
   }
@@ -447,8 +451,6 @@ export default {
     margin-left: 0;
     margin-right: 0;
   }
-  .lr-kpi-row .lr-header-actions { margin-left: auto; }
-  .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
 #customer-list-section .lr-card { position: relative; }

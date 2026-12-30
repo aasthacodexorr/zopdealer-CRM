@@ -76,6 +76,10 @@ export default {
           }
         }
       }
+      // Marked as filtered right away, so a search typed while this loads keeps the filters
+      const wasFiltered = this.getFilterState;
+      this.commitFilterState(true);
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -83,6 +87,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(
           response.data[this.api_entity_listing_attribute],
         );
@@ -100,7 +105,6 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-        this.commitFilterState(true);
 
         this.$swal({
           showConfirmButton: false,
@@ -110,7 +114,10 @@ export default {
           position: "bottom",
           title: `${this.entity_label}(s) have been filtered.`,
         });
-      }));
+      }), requestId).catch((error) => {
+        if (this.isLatestListRequest(requestId)) this.commitFilterState(wasFiltered);
+        throw error;
+      });
     },
     searchAction(value, e) {
       if (value.length >= 3) {
@@ -118,8 +125,13 @@ export default {
         this.searchAnEntity(this.getSearchString);
       } else {
         if (this.getSearch) {
-          this.currentUserSelectedViewEntityListing(true);
           this.commitSearchState(false);
+          // Filters stay on when only the search is cleared
+          if (this.getFilterState) {
+            this.filterEntities();
+          } else {
+            this.currentUserSelectedViewEntityListing(true);
+          }
         }
       }
     },
@@ -235,6 +247,7 @@ export default {
         }
       }
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -242,6 +255,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(
           response.data[this.api_entity_listing_attribute],
         );
@@ -268,7 +282,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      }));
+      }), requestId);
     },
     pagination(n = 1) {
       const vm = this;
@@ -301,6 +315,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -308,6 +323,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(
           response.data[this.api_entity_listing_attribute],
         );
@@ -324,11 +340,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -336,6 +353,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(
           response.data[this.api_entity_listing_attribute],
         );
@@ -352,12 +370,14 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     async currentUserSelectedViewEntityListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
+        const requestId = this.startListRequest();
+        const viewRequestId = ++this.viewRequestId;
         await this.withLoader(axios({
           method: "get",
           headers: {
@@ -365,8 +385,18 @@ export default {
           },
           url: `${window.location.origin}${this.user_entity_route_slug}`,
         }).then((response) => {
-          this.commitViewId(response.data[this.api_entity_view_id_attribute]);
-          this.commitViewTitle(response.data.header);
+          // The view (name + columns) is applied even when a search has started meanwhile;
+          // only the rows below must come from the newest request
+          if (viewRequestId === this.viewRequestId) {
+            this.commitViewId(response.data[this.api_entity_view_id_attribute]);
+            this.commitViewTitle(response.data.header);
+            this.updateView(Object.values(response.data.view));
+            this.view_default = JSON.parse(
+              JSON.stringify(Object.values(response.data.view)),
+            );
+          }
+          if (!this.isLatestListRequest(requestId)) return;
+
           this.commitViewEntities(
             response.data[this.api_entity_listing_attribute],
           );
@@ -386,12 +416,7 @@ export default {
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-          this.updateView(Object.values(response.data.view));
-          this.view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view)),
-          );
-        }));
+        }), requestId);
 
         this.commitLoadState(true);
       }
@@ -414,6 +439,8 @@ export default {
       this.view_id = id;
       let vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
+      const viewRequestId = ++this.viewRequestId;
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -421,8 +448,35 @@ export default {
         },
         url: `${window.location.origin}${this.entity_view_route_slug}/result/${id}`,
       }).then((response) => {
-        this.commitViewId(response.data[this.api_entity_view_id_attribute]);
-        this.commitViewTitle(response.data.header);
+        // The view (name + columns) is applied even when a search has started meanwhile;
+        // only the rows below must come from the newest request
+        if (viewRequestId === this.viewRequestId) {
+          this.commitViewId(response.data[this.api_entity_view_id_attribute]);
+          this.commitViewTitle(response.data.header);
+          this.updateView(Object.values(response.data.view));
+          this.view_default = JSON.parse(
+            JSON.stringify(Object.values(response.data.view)),
+          );
+          // Remember this view for the user
+          axios({
+            method: "get",
+            headers: {
+              Authorization: "Bearer " + window.$cookies.get("_token"),
+            },
+            url: `${window.location.origin}${this.user_entity_route_slug}/update?id=${this.getViewId}`,
+          }).then((response) => {
+            this.$swal({
+              showConfirmButton: false,
+              icon: "success",
+              toast: true,
+              timer: 2000,
+              position: "bottom",
+              title: `${this.entity_label} view changed.`,
+            });
+          });
+        }
+        if (!this.isLatestListRequest(requestId)) return;
+
         this.commitViewEntities(
           response.data[this.api_entity_listing_attribute],
         );
@@ -442,30 +496,8 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
 
-        this.updateView(Object.values(response.data.view));
-        this.view_default = JSON.parse(
-          JSON.stringify(Object.values(response.data.view)),
-        );
-
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-        axios({
-          method: "get",
-          headers: {
-            Authorization: "Bearer " + window.$cookies.get("_token"),
-          },
-          url: `${window.location.origin}${this.user_entity_route_slug}/update?id=${this.getViewId}`,
-        }).then((response) => {
-          this.$swal({
-            showConfirmButton: false,
-            icon: "success",
-            toast: true,
-            timer: 2000,
-            position: "bottom",
-            title: `${this.entity_label} view changed.`,
-          });
-        });
-      }));
+      }), requestId);
     },
     applyBulkOptions() {
       const vm = this;

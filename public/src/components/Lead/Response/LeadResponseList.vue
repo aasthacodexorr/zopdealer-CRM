@@ -6,15 +6,29 @@
     <div class="content-body" id="lead-response-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue.
+               Off while rows are selected, as before: a new list would hide the selected leads -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            :disabled="getLeadResponseIds.length > 0"
+            disabled-title="Cancel the selection to search"
+            placeholder="Search name, email, phone, stock # or VIN..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
           <!-- KPI strip + actions : START -->
           <div class="lr-kpi-row">
             <div class="lr-kpi-strip">
-              <div class="lr-kpi-item">
+              <div class="lr-kpi-item is-active">
                 <span class="lr-kpi-icon lr-kpi-icon--blue"><i class="bx bx-group"></i></span>
                 <div class="lr-kpi-text">
                   <div class="lr-kpi-value">{{ totalRecords }}</div>
                   <div class="lr-kpi-label">Total Leads</div>
                 </div>
+                <i class="bx bx-chevron-right lr-kpi-chevron"></i>
               </div>
               <div class="lr-kpi-item">
                 <span class="lr-kpi-icon lr-kpi-icon--purple"><i class="bx bx-user-plus"></i></span>
@@ -46,34 +60,6 @@
               </div>
             </div>
             <div class="lr-header-actions">
-              <button
-                type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
-                :class="{ 'is-active': getFilterState }"
-                data-toggle="modal"
-                data-target="#filters"
-                title="Filters"
-              >
-                <i class="bx bx-filter-alt"></i>
-                <span class="lr-dot" v-if="getFilterState"></span>
-              </button>
-              <button
-                type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
-                data-toggle="modal"
-                data-target="#grid-list"
-                title="Modify View"
-              >
-                <i class="bx bx-columns"></i>
-              </button>
-              <button
-                type="button"
-                class="lr-icon-btn"
-                :title="getCompact ? 'Comfortable View' : 'Compact View'"
-                @click="changeCompact"
-              >
-                <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
-              </button>
               <router-link
                 :to="{ name: 'lead-response-create' }"
                 class="btn btn-primary lr-primary-btn"
@@ -86,25 +72,10 @@
           <!-- Page header : END -->
 
           <!-- Toolbar : START -->
-          <!-- v-show (not v-if): mounted() binds a keydown listener to #searchText -->
+          <!-- Views + filters on the left, view tools on the right (same as Inventory) -->
           <div class="lr-toolbar" v-show="getLeadResponseIds.length == 0">
-            <div class="lr-search" :class="{ 'is-loading': isTableLoading }">
-              <i
-                class="bx"
-                :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"
-              ></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search leads by name, email, phone, stock # or VIN..."
-                autocomplete="off"
-              />
-            </div>
-
             <!-- Views dropdown -->
-            <div class="dropdown lr-select-wrap d-none d-md-block">
+            <div class="dropdown lr-select-wrap">
               <button
                 class="lr-select lr-select-btn"
                 type="button"
@@ -192,6 +163,19 @@
               </div>
             </div>
 
+            <button
+              type="button"
+              class="lr-filter-btn"
+              :class="{ 'is-active': activeFilterCount > 0 }"
+              data-toggle="modal"
+              data-target="#filters"
+              title="Filters"
+            >
+              <i class="bx bx-filter-alt"></i>
+              <span>Filters</span>
+              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
+            </button>
+
             <!-- Quick filters (share state with the Filters modal) -->
             <div class="lr-select-wrap d-none d-lg-block">
               <select
@@ -255,6 +239,26 @@
             >
               <i class="bx bx-x"></i> Clear filters
             </button>
+
+            <div class="lr-toolbar-right">
+              <button
+                type="button"
+                class="lr-icon-btn"
+                data-toggle="modal"
+                data-target="#grid-list"
+                title="Modify View"
+              >
+                <i class="bx bx-columns"></i>
+              </button>
+              <button
+                type="button"
+                class="lr-icon-btn"
+                :title="getCompact ? 'Comfortable View' : 'Compact View'"
+                @click="changeCompact"
+              >
+                <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
+              </button>
+            </div>
           </div>
           <!-- Toolbar : END -->
 
@@ -863,6 +867,8 @@ import LeadResponseItem from "./LeadResponseItem";
 import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import DatePicker from "../../Common/DatePickerAdapter.vue";
+import HeaderSearch from "../../Common/HeaderSearch.vue";
+import latestListRequest from "../../../mixins/latestListRequest";
 import "vue-datepicker-next/index.css";
 
 import { buildDisplayColumns } from "./leadDisplayColumns.js";
@@ -871,7 +877,9 @@ import LeadResponseSnapShot from "./LeadResponseSnapShot.vue";
 export default {
   props: ["application", "app_metadata"],
   name: "LeadResponseList",
+  mixins: [latestListRequest],
   components: {
+    HeaderSearch,
     LeadResponseItem,
     draggable,
     "v-select": vSelect,
@@ -1021,6 +1029,12 @@ export default {
         this.commitSearchString(value);
       },
     },
+    /** Number on the Filters button (a date range counts as one filter) */
+    activeFilterCount() {
+      if (!this.getFilterState) return 0;
+      const { date_start, date_end, ...others } = this.getFilters || {};
+      return Object.values(others).filter((value) => value).length + (date_start || date_end ? 1 : 0);
+    },
     isAuthorized() {
       return this.$helpers.isAuthorized(this.app_metadata.role);
     },
@@ -1118,10 +1132,19 @@ export default {
         this.searchLeadResponses(this.getSearchString);
       } else {
         if (this.getSearch) {
-          this.leadResponseListing(true);
           this.commitSearchState(false);
+          // Filters stay on when only the search is cleared
+          if (this.getFilterState) {
+            this.filterLeads();
+          } else {
+            this.leadResponseListing(true);
+          }
         }
       }
+    },
+    clearSearch() {
+      this.searchString = "";
+      this.searchAction("");
     },
     async searchLeadResponses(search) {
       let url = window.location.origin;
@@ -1139,6 +1162,7 @@ export default {
         }
       }
 
+      const requestId = this.startListRequest();
       this.isTableLoading = true;
       await axios({
         method: "get",
@@ -1147,6 +1171,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.lead_response_listing);
         this.commitRequestUrl(url);
 
@@ -1174,7 +1199,7 @@ export default {
       }).catch((err) => {
         console.error("Search leads error:", err);
       }).finally(() => {
-        this.isTableLoading = false;
+        if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
       });
     },
     changeCompact() {
@@ -1311,6 +1336,10 @@ export default {
         }
       }
 
+      // Marked as filtered right away, so a search typed while this loads keeps the filters
+      const wasFiltered = this.getFilterState;
+      this.commitFilterState(true);
+      const requestId = this.startListRequest();
       this.isTableLoading = true;
       axios({
         method: "get",
@@ -1319,6 +1348,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.lead_response_listing);
         this.commitRequestUrl(url);
 
@@ -1334,7 +1364,6 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-        this.commitFilterState(true);
 
         this.$swal({
           showConfirmButton: false,
@@ -1345,9 +1374,10 @@ export default {
           title: `Lead has been filtered.`,
         });
       }).catch((err) => {
+        if (this.isLatestListRequest(requestId)) this.commitFilterState(wasFiltered);
         console.error("Filter leads error:", err);
       }).finally(() => {
-        this.isTableLoading = false;
+        if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
       });
     },
     resetFilters() {
@@ -1385,6 +1415,8 @@ export default {
 
       let vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
+      const viewRequestId = ++this.viewRequestId;
       this.isTableLoading = true;
       axios({
         method: "get",
@@ -1395,8 +1427,37 @@ export default {
           window.location.origin +
           `/api/business/leads/responses/views/result/${id}`,
       }).then((response) => {
-        this.commitViewId(response.data.lead_response_id);
-        this.commitViewTitle(response.data.header);
+        // The chosen view is applied and remembered even when a search has started meanwhile;
+        // only the leads below must come from the newest request
+        if (viewRequestId === this.viewRequestId) {
+          this.commitViewId(response.data.lead_response_id);
+          this.commitViewTitle(response.data.header);
+          this.updateView(Object.values(response.data.view));
+          this.lead_response_view_default = JSON.parse(
+            JSON.stringify(Object.values(response.data.view)),
+          );
+          // Remember this view for the user
+          axios({
+            method: "get",
+            headers: {
+              Authorization: "Bearer " + window.$cookies.get("_token"),
+            },
+            url:
+              window.location.origin +
+              `/api/business/user/lead-response/update?id=${this.getViewId}`,
+          }).then((response) => {
+            this.$swal({
+              showConfirmButton: false,
+              icon: "success",
+              toast: true,
+              timer: 2000,
+              position: "bottom",
+              title: "Lead User View Changed.",
+            });
+          });
+        }
+        if (!this.isLatestListRequest(requestId)) return;
+
         this.commitViewEntities(response.data.lead_response_listing);
         this.commitRequestUrl(
           window.location.origin +
@@ -1415,35 +1476,11 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
 
-        this.updateView(Object.values(response.data.view));
-        this.lead_response_view_default = JSON.parse(
-          JSON.stringify(Object.values(response.data.view)),
-        );
-
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-        axios({
-          method: "get",
-          headers: {
-            Authorization: "Bearer " + window.$cookies.get("_token"),
-          },
-          url:
-            window.location.origin +
-            `/api/business/user/lead-response/update?id=${this.getViewId}`,
-        }).then((response) => {
-          this.$swal({
-            showConfirmButton: false,
-            icon: "success",
-            toast: true,
-            timer: 2000,
-            position: "bottom",
-            title: "Lead User View Changed.",
-          });
-        });
       }).catch((err) => {
         console.error("Change lead response view error:", err);
       }).finally(() => {
-        this.isTableLoading = false;
+        if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
       });
     },
 
@@ -1477,6 +1514,7 @@ export default {
       url += "&items=";
       url += this.getEntitiesCount;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.isTableLoading = true;
 
       axios({
@@ -1486,6 +1524,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.lead_response_listing);
         this.commitRequestUrl(url);
 
@@ -1503,12 +1542,13 @@ export default {
       }).catch((err) => {
         console.error("Pagination error:", err);
       }).finally(() => {
-        this.isTableLoading = false;
+        if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
       });
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.isTableLoading = true;
       axios({
         method: "get",
@@ -1517,6 +1557,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.lead_response_listing);
         this.commitRequestUrl(url);
 
@@ -1534,7 +1575,7 @@ export default {
       }).catch((err) => {
         console.error("Pagination with url error:", err);
       }).finally(() => {
-        this.isTableLoading = false;
+        if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
       });
     },
     lead_responses_views() {
@@ -1553,6 +1594,8 @@ export default {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
+        const requestId = this.startListRequest();
+        const viewRequestId = ++this.viewRequestId;
         this.isTableLoading = true;
         await axios({
           method: "get",
@@ -1561,8 +1604,18 @@ export default {
           },
           url: window.location.origin + `/api/business/user/lead-response`,
         }).then((response) => {
-          this.commitViewId(response.data.lead_response_id);
-          this.commitViewTitle(response.data.header);
+          // The view (name + columns) is still needed when a search has started meanwhile;
+          // only the leads below must come from the newest request
+          if (viewRequestId === this.viewRequestId) {
+            this.commitViewId(response.data.lead_response_id);
+            this.commitViewTitle(response.data.header);
+            this.updateView(Object.values(response.data.view));
+            this.lead_response_view_default = JSON.parse(
+              JSON.stringify(Object.values(response.data.view)),
+            );
+          }
+          if (!this.isLatestListRequest(requestId)) return;
+
           this.commitViewEntities(response.data.lead_response_listing);
           this.commitRequestUrl(
             window.location.origin + `/api/business/user/lead-response`,
@@ -1580,15 +1633,10 @@ export default {
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-          this.updateView(Object.values(response.data.view));
-          this.lead_response_view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view)),
-          );
         }).catch((err) => {
           console.error("Lead response listing error:", err);
         }).finally(() => {
-          this.isTableLoading = false;
+          if (this.isLatestListRequest(requestId)) this.isTableLoading = false;
         });
 
         this.commitLoadState(true);
@@ -1755,7 +1803,6 @@ export default {
     }
   },
   async mounted() {
-    const vm = this;
     await this.getAllUsers();
 
     if (Number.isInteger(parseInt(this.getCurrentEntity))) {
@@ -1773,16 +1820,6 @@ export default {
         });
       }
     }
-
-    var input = document.getElementById("searchText");
-
-    input.addEventListener("keydown", function(event) {
-      if (event.keyCode === 13) {
-        event.preventDefault();
-
-        vm.searchAction();
-      }
-    });
   },
 };
 </script>
@@ -3178,6 +3215,108 @@ export default {
   }
   .vdpComponent .vdpClearInput {
     display: none !important;
+  }
+}
+/* ---------- Header of the list pages, same as Inventory: search in the top header, number cards, one toolbar row.
+   Used by Leads, Deals, Customers, Vendors, Test Drives, Test Drive Customers and DVI ---------- */
+.app-content :is(#lead-response-section, #deal-list-section, #customer-list-section, #vendor-list-section,
+  #test-drive-list-section, #test-drive-customer-list-section, #dvi-list-section) {
+  --zd-hsearch-gutter: 1rem;
+
+  .lr-kpi-row { align-items: center; margin-bottom: 10px; }
+  .lr-toolbar { gap: 8px; margin-bottom: 10px; }
+
+  /* Each number is its own card */
+  .lr-kpi-strip { gap: 8px; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .lr-kpi-item {
+    gap: 8px;
+    padding: 6px 10px;
+    background: #ffffff;
+    border: 1px solid #e6eaf0;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    & + .lr-kpi-item::before { display: none; }
+    &.is-active { border-color: #3b82f6; background: #eef4ff; }
+  }
+  .lr-kpi-icon { font-size: 18px; }
+  .lr-kpi-value { font-size: 19px; line-height: 1.15; }
+  .lr-kpi-label { font-size: 12.62px; }
+  .lr-kpi-chevron { margin-left: auto; font-size: 18px; color: #2563eb; }
+
+  /* Views + filters on the left, view tools on the right; every control is 36px high */
+  .lr-toolbar .lr-select { border-radius: 9px; font-size: 13.635px; }
+  .lr-toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .lr-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1d4ed8;
+    font-size: 13.635px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    cursor: pointer;
+    i { font-size: 17.17px; }
+    &:hover { background: #f8fafc; }
+    &.is-active { border-color: #93c5fd; }
+  }
+  /* Link to a sister page, e.g. Test Drives -> Test Drive Customers */
+  .lr-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 13.635px;
+    font-weight: 600;
+    white-space: nowrap;
+    i { font-size: 17.17px; }
+    &:hover { background: #eff6ff; color: #1d4ed8; text-decoration: none; }
+  }
+  .lr-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11.11px;
+  }
+
+  /* Small laptop and tablet: the cards swipe sideways when needed, so the buttons stay beside them */
+  @media (max-width: 1199.98px) {
+    .lr-kpi-chevron { display: none; }
+    .lr-kpi-strip { flex: 1 1 0; overflow-x: auto; scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; } }
+    .lr-kpi-item { flex: 1 0 auto; }
+  }
+  @media (max-width: 991.98px) {
+    .lr-page { padding-top: 60px; }
+  }
+  @media (max-width: 767.98px) {
+    /* overflow: lets the search row stay on top while scrolling */
+    .lr-page { padding: 60px 1rem 2.75rem; overflow: visible; }
+  }
+  @media (max-width: 576px) {
+    .lr-page { padding-top: 52px; }
+    /* Create New Lead above the cards; the cards swipe sideways */
+    .lr-header-actions { order: -1; margin-left: auto; }
+    .lr-kpi-strip { flex: 0 0 100%; }
+    .lr-kpi-item { min-width: 148px; }
+    .lr-filter-btn { padding: 0 10px;
+      span:not(.lr-filter-count) { display: none; } }
   }
 }
 @keyframes lr-row-flash {

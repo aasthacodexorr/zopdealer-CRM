@@ -6,21 +6,29 @@
     <div class="content-body" id="dvi-list-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
-          <!-- Search + actions : START -->
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue.
+               Off while rows are selected, same as Leads and Deals -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            :disabled="getIds.length > 0"
+            disabled-title="Cancel the selection to search"
+            placeholder="Search title, stock #, VIN or vehicle..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
+          <!-- Number cards : START -->
           <div class="lr-kpi-row">
-            <div class="lr-search lr-search--head">
-              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search DVIs by title, stock #, VIN or vehicle..."
-                autocomplete="off"
-              />
-            </div>
+            <list-kpi-cards :cards="kpiCards"></list-kpi-cards>
+          </div>
+          <!-- Number cards : END -->
+
+          <!-- Toolbar : START (filters on the left, view tools on the right, same as Leads) -->
+          <div class="lr-toolbar" v-show="getIds.length == 0">
             <!-- Views dropdown -->
-            <div class="dropdown lr-select-wrap d-none d-md-block">
+            <div class="dropdown lr-select-wrap">
               <button
                 class="lr-select lr-select-btn"
                 type="button"
@@ -82,6 +90,19 @@
               </div>
             </div>
 
+            <button
+              type="button"
+              class="lr-filter-btn"
+              :class="{ 'is-active': activeFilterCount > 0 }"
+              data-toggle="modal"
+              data-target="#filters"
+              title="Filters"
+            >
+              <i class="bx bx-filter-alt"></i>
+              <span>Filters</span>
+              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
+            </button>
+
             <!-- Quick filters (share state with the Filters popup) -->
             <div class="lr-select-wrap d-none d-lg-block">
               <select class="lr-select" v-model="statusFilter" @change="applyQuickFilters" aria-label="Filter by status">
@@ -100,21 +121,10 @@
             <button type="button" class="lr-link-btn" v-if="getFilterState" @click="resetFilters">
               <i class="bx bx-x"></i> Clear filters
             </button>
-            <div class="lr-header-actions">
+            <div class="lr-toolbar-right">
               <button
                 type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
-                :class="{ 'is-active': getFilterState }"
-                data-toggle="modal"
-                data-target="#filters"
-                title="Filters"
-              >
-                <i class="bx bx-filter-alt"></i>
-                <span class="lr-dot" v-if="getFilterState"></span>
-              </button>
-              <button
-                type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
+                class="lr-icon-btn"
                 data-toggle="modal"
                 data-target="#grid-list"
                 title="Modify View"
@@ -131,7 +141,7 @@
               </button>
             </div>
           </div>
-          <!-- Search + actions : END -->
+          <!-- Toolbar : END -->
 
           <!-- Bulk action bar : START -->
           <div class="lr-bulkbar" v-if="getIds.length > 0">
@@ -434,6 +444,8 @@
   <!-- END: Content-->
 </template>
 <script>
+import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListKpiCards from "../Common/ListKpiCards.vue";
 import draggable from "vuedraggable";
 import DVIItem from "./DVIItem";
 import { mapGetters, mapActions } from "vuex";
@@ -446,6 +458,8 @@ import SmartViewMixin from "../../mixins/smartView";
 export default {
   name: "DVIList",
   components: {
+    HeaderSearch,
+    ListKpiCards,
     DVIItem,
     draggable,
     "v-select": vSelect,
@@ -498,6 +512,15 @@ export default {
       "getFilterState",
     ]),
     ...mapGetters("users", ["allUsers"]),
+    /** Number cards on top of the page */
+    kpiCards() {
+      return [
+        { label: "Total DVIs", value: this.totalRecords, icon: "bx-list-check", color: "blue" },
+        this.kpiCard("Incomplete", "bx-time-five", "orange", (row) => row.status === "INCOMPLETE"),
+        this.kpiCard("Complete", "bx-check-circle", "green", (row) => row.status === "COMPLETE"),
+        this.kpiCard("Archived", "bx-archive", "purple", (row) => row.status === "ARCHIVE"),
+      ];
+    },
     totalRecords() {
       return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
     },
@@ -634,16 +657,6 @@ export default {
   mounted() {
     this.getAllUsers();
     // the row we came back from is highlighted by the item component (row-last-viewed)
-
-    var input = document.getElementById("searchText");
-
-    input.addEventListener("keydown", function (event) {
-      if (event.keyCode === 13) {
-        event.preventDefault();
-
-        this.searchAction();
-      }
-    });
   },
 };
 </script>
@@ -654,7 +667,7 @@ export default {
   padding-left: 0;
   padding-right: 0;
   .lr-page {
-    padding: 54px 16px 0.85rem;
+    padding: 54px 12px 0.85rem; /* same side gap as Inventory and Leads */
     width: 100%;
     margin: 0;
   }
@@ -665,8 +678,6 @@ export default {
     margin-left: 0;
     margin-right: 0;
   }
-  .lr-kpi-row .lr-header-actions { margin-left: auto; }
-  .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 420px; align-self: center; margin: 0; }
 }
 
 #dvi-list-section .lr-card { position: relative; }

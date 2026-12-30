@@ -6,23 +6,23 @@
     <div class="content-body" id="test-drive-customer-list-section">
       <form class="webapp-form" @submit.prevent>
         <section id="table-transactions" class="lr-page">
-          <!-- Search + actions : START -->
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            placeholder="Search name, phone, email or license..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
+          <!-- Number cards + actions : START -->
           <div class="lr-kpi-row">
-            <div class="lr-search lr-search--head">
-              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search customers by name, phone, email or license..."
-                autocomplete="off"
-              />
-            </div>
+            <list-kpi-cards :cards="kpiCards"></list-kpi-cards>
             <div class="lr-header-actions">
               <button
                 type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
+                class="lr-icon-btn"
                 data-toggle="modal"
                 data-target="#grid-list"
                 title="Modify View"
@@ -37,12 +37,12 @@
               >
                 <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
               </button>
-              <router-link :to="{ name: 'test-drive-list' }" class="lr-icon-btn" title="Back To Test Drives" exact>
-                <i class="bx bx-car"></i>
+              <router-link :to="{ name: 'test-drive-list' }" class="lr-nav-btn" title="Back To Test Drives" exact>
+                <i class="bx bx-car"></i> Test Drives
               </router-link>
             </div>
           </div>
-          <!-- Search + actions : END -->
+          <!-- Number cards + actions : END -->
 
           <!-- Bulk action bar : START -->
           <div class="lr-bulkbar" v-if="getTestDrivesCustomerIds.length > 0">
@@ -257,6 +257,8 @@
   <!-- END: Content-->
 </template>
 <script>
+import HeaderSearch from "../Common/HeaderSearch.vue";
+import ListKpiCards from "../Common/ListKpiCards.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import axios from "axios";
 import draggable from "vuedraggable";
@@ -268,6 +270,8 @@ export default {
   name: "TestDriveCustomerList",
   mixins: [ListLoaderMixin],
   components: {
+    HeaderSearch,
+    ListKpiCards,
     TestDriveCustomerItem,
     draggable,
   },
@@ -306,6 +310,15 @@ export default {
       "getSearch",
       "getCompact",
     ]),
+    /** Number cards on top of the page */
+    kpiCards() {
+      return [
+        { label: "Total Customers", value: this.totalRecords, icon: "bx-group", color: "blue" },
+        this.kpiCard("Valid License", "bx-id-card", "green", (row) => this.licenseState(row) === "valid"),
+        this.kpiCard("Expires In 30 Days", "bx-time-five", "orange", (row) => this.licenseState(row) === "soon"),
+        this.kpiCard("Expired License", "bx-error-circle", "red", (row) => this.licenseState(row) === "expired"),
+      ];
+    },
     totalRecords() {
       return this.getPager && this.getPager.total ? parseInt(this.getPager.total) : 0;
     },
@@ -398,6 +411,16 @@ export default {
       "commitSearchString",
       "commitCompactFlag",
     ]),
+    /** valid, soon (runs out in the next 30 days), expired, or "" when no date is saved */
+    licenseState(row) {
+      const expiry = String(row.license_expiry || "").slice(0, 10);
+      if (!expiry) return "";
+      const day = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      const soon = new Date();
+      soon.setDate(soon.getDate() + 30);
+      if (expiry < day(new Date())) return "expired";
+      return expiry <= day(soon) ? "soon" : "valid";
+    },
     searchAction(value, e) {
       if (value.length >= 3) {
         this.commitSearchState(true);
@@ -411,6 +434,7 @@ export default {
     },
     searchCustomers(search) {
       let vm = this;
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -418,6 +442,7 @@ export default {
         },
         url: window.location.origin + `/api/business/test-drives-customers?search=${search}`,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.test_drives_customers_listing);
         this.commitRequestUrl(
             window.location.origin + `/api/business/test-drives-customers?search=${search}`
@@ -444,7 +469,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      }));
+      }), requestId);
     },
     changeCompact() {
       this.commitCompactFlag(!this.getCompact);
@@ -548,6 +573,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -555,6 +581,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.test_drives_customers_listing);
         this.commitRequestUrl(url);
 
@@ -569,11 +596,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -581,6 +609,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.test_drives_customers_listing);
         this.commitRequestUrl(url);
 
@@ -595,12 +624,14 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     customerListing(refresh = false) {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
+        const requestId = this.startListRequest();
+        const viewRequestId = ++this.viewRequestId;
         this.withLoader(axios({
           method: "get",
           headers: {
@@ -608,8 +639,19 @@ export default {
           },
           url: window.location.origin + `/api/business/user/test-drives-customer`,
         }).then((response) => {
-          this.commitViewId(response.data.test_drives_customers_view_id);
-          this.commitViewTitle(response.data.header);
+          // The view (name + columns) is applied even when a search has started meanwhile;
+          // only the rows below must come from the newest request
+          if (viewRequestId === this.viewRequestId) {
+            this.commitViewId(response.data.test_drives_customers_view_id);
+            this.commitViewTitle(response.data.header);
+            this.updateView(Object.values(response.data.view));
+            this.test_drives_customers_view_default = JSON.parse(
+                JSON.stringify(Object.values(response.data.view))
+            );
+          }
+          this.commitLoadState(true);
+          if (!this.isLatestListRequest(requestId)) return;
+
           this.commitViewEntities(response.data.test_drives_customers_listing);
           this.commitRequestUrl(
               window.location.origin + `/api/business/user/test-drives-customer`
@@ -627,13 +669,7 @@ export default {
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-          this.updateView(Object.values(response.data.view));
-          this.test_drives_customers_view_default = JSON.parse(
-              JSON.stringify(Object.values(response.data.view))
-          );
-          this.commitLoadState(true);
-        }));
+        }), requestId);
       }
     },
     clearBulkSelection() {
@@ -717,16 +753,6 @@ export default {
         block: "center",
       });
     }
-
-    var input = document.getElementById("searchText");
-
-    input.addEventListener("keydown", function (event) {
-      if (event.keyCode === 13) {
-        event.preventDefault();
-
-        this.searchAction();
-      }
-    });
   },
 };
 </script>
@@ -737,7 +763,7 @@ export default {
   padding-left: 0;
   padding-right: 0;
   .lr-page {
-    padding: 54px 16px 0.85rem;
+    padding: 54px 12px 0.85rem; /* same side gap as Inventory and Leads */
     width: 100%;
     margin: 0;
   }
@@ -748,8 +774,6 @@ export default {
     margin-left: 0;
     margin-right: 0;
   }
-  .lr-kpi-row .lr-header-actions { margin-left: auto; }
-  .lr-search--head { flex: 1 1 auto; min-width: 0; max-width: 560px; align-self: center; margin: 0; }
 }
 
 #test-drive-customer-list-section .lr-card { position: relative; }

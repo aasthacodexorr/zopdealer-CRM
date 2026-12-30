@@ -6,15 +6,29 @@
     <div class="content-body" id="deal-list-section">
       <form class="webapp-form">
         <section id="table-transactions" class="lr-page">
+          <!-- Search: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue.
+               Off while rows are selected, as before: a new list would hide the selected rows -->
+          <header-search
+            v-model="searchString"
+            wait="1000ms"
+            :loading="isTableLoading"
+            :disabled="getIds.length > 0"
+            disabled-title="Cancel the selection to search"
+            placeholder="Search customer, stock # or VIN..."
+            @search="searchAction"
+            @clear="clearSearch"
+          ></header-search>
+
           <!-- KPI strip + actions : START -->
           <div class="lr-kpi-row">
             <div class="lr-kpi-strip">
-              <div class="lr-kpi-item">
+              <div class="lr-kpi-item is-active">
                 <span class="lr-kpi-icon lr-kpi-icon--blue"><i class="bx bx-purchase-tag"></i></span>
                 <div class="lr-kpi-text">
                   <div class="lr-kpi-value">{{ totalRecords }}</div>
                   <div class="lr-kpi-label">Total Deals</div>
                 </div>
+                <i class="bx bx-chevron-right lr-kpi-chevron"></i>
               </div>
               <div class="lr-kpi-item">
                 <span class="lr-kpi-icon lr-kpi-icon--purple"><i class="bx bx-folder-open"></i></span>
@@ -39,42 +53,6 @@
               </div>
             </div>
             <div class="lr-header-actions">
-              <button
-                type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
-                :class="{ 'is-active': getFilterState }"
-                data-toggle="modal"
-                data-target="#filters"
-                title="Filters"
-              >
-                <i class="bx bx-filter-alt"></i>
-                <span class="lr-dot" v-if="getFilterState"></span>
-              </button>
-              <button
-                type="button"
-                class="lr-icon-btn d-none d-md-inline-flex"
-                data-toggle="modal"
-                data-target="#grid-list"
-                title="Modify View"
-              >
-                <i class="bx bx-columns"></i>
-              </button>
-              <button
-                type="button"
-                class="lr-icon-btn"
-                :title="getCompact ? 'Comfortable View' : 'Compact View'"
-                @click="changeCompact"
-              >
-                <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
-              </button>
-              <router-link
-                :to="{ name: 'deal-import' }"
-                class="lr-icon-btn"
-                title="Quick Deal Import"
-                exact
-              >
-                <i class="bx bx-upload"></i>
-              </router-link>
               <router-link
                 :to="{ name: 'deal-create' }"
                 class="btn btn-primary lr-primary-btn"
@@ -88,20 +66,8 @@
 
           <!-- Toolbar : START -->
           <div class="lr-toolbar" v-show="getIds.length == 0">
-            <div class="lr-search">
-              <i class="bx" :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"></i>
-              <input
-                type="text"
-                id="searchText"
-                v-debounce:1000ms="searchAction"
-                v-model="searchString"
-                placeholder="Search deals by customer, stock # or VIN..."
-                autocomplete="off"
-              />
-            </div>
-
             <!-- Views dropdown -->
-            <div class="dropdown lr-select-wrap d-none d-md-block">
+            <div class="dropdown lr-select-wrap">
               <button
                 class="lr-select lr-select-btn"
                 type="button"
@@ -169,6 +135,19 @@
               </div>
             </div>
 
+            <button
+              type="button"
+              class="lr-filter-btn"
+              :class="{ 'is-active': activeFilterCount > 0 }"
+              data-toggle="modal"
+              data-target="#filters"
+              title="Filters"
+            >
+              <i class="bx bx-filter-alt"></i>
+              <span>Filters</span>
+              <span v-if="activeFilterCount > 0" class="lr-filter-count">{{ activeFilterCount }}</span>
+            </button>
+
             <!-- Quick filters (share state with the Filters modal) -->
             <div class="lr-select-wrap d-none d-lg-block">
               <select
@@ -214,6 +193,34 @@
             <button type="button" class="lr-link-btn" v-if="getFilterState" @click="resetFilters">
               <i class="bx bx-x"></i> Clear filters
             </button>
+
+            <div class="lr-toolbar-right">
+              <button
+                type="button"
+                class="lr-icon-btn"
+                data-toggle="modal"
+                data-target="#grid-list"
+                title="Modify View"
+              >
+                <i class="bx bx-columns"></i>
+              </button>
+              <button
+                type="button"
+                class="lr-icon-btn"
+                :title="getCompact ? 'Comfortable View' : 'Compact View'"
+                @click="changeCompact"
+              >
+                <i class="bx" :class="getCompact ? 'bx-expand' : 'bx-collapse'"></i>
+              </button>
+              <router-link
+                :to="{ name: 'deal-import' }"
+                class="lr-icon-btn"
+                title="Quick Deal Import"
+                exact
+              >
+                <i class="bx bx-upload"></i>
+              </router-link>
+            </div>
           </div>
           <!-- Toolbar : END -->
 
@@ -646,6 +653,7 @@
   <!-- END: Content-->
 </template>
 <script>
+import HeaderSearch from "../Common/HeaderSearch.vue";
 import ListLoaderMixin from "../../mixins/listLoader";
 import draggable from "vuedraggable";
 import DealItem from "./DealItem";
@@ -659,6 +667,7 @@ export default {
   name: "DealList",
   mixins: [ListLoaderMixin],
   components: {
+    HeaderSearch,
     DealItem,
     draggable,
     "v-select": vSelect,
@@ -898,8 +907,13 @@ export default {
         this.searchDeals(this.getSearchString);
       } else {
         if (this.getSearch) {
-          this.dealListing(true);
           this.commitSearchState(false);
+          // Filters stay on when only the search is cleared
+          if (this.getFilterState) {
+            this.filterDeal();
+          } else {
+            this.dealListing(true);
+          }
         }
       }
     },
@@ -919,6 +933,7 @@ export default {
         }
       }
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -926,6 +941,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.deal_listing);
         this.commitRequestUrl(url);
 
@@ -950,7 +966,7 @@ export default {
           position: "bottom",
           title: `Search for ${search} has been completed.`,
         });
-      }));
+      }), requestId);
     },
     /** "SALES PERSON" -> "Sales Person", keeps short acronyms like VIN as-is */
     formatHeader(header) {
@@ -1079,6 +1095,10 @@ export default {
           }
         }
       }
+      // Marked as filtered right away, so a search typed while this loads keeps the filters
+      const wasFiltered = this.getFilterState;
+      this.commitFilterState(true);
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -1086,6 +1106,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.deal_listing);
         this.commitRequestUrl(url);
 
@@ -1101,7 +1122,6 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-        this.commitFilterState(true);
 
         this.$swal({
           showConfirmButton: false,
@@ -1111,7 +1131,10 @@ export default {
           position: "bottom",
           title: `Deal has been filtered.`,
         });
-      }));
+      }), requestId).catch((error) => {
+        if (this.isLatestListRequest(requestId)) this.commitFilterState(wasFiltered);
+        throw error;
+      });
     },
     resetFilters() {
       this.commitFilters({ name: "type", value: "" });
@@ -1150,6 +1173,8 @@ export default {
       this.deal_view_id = id;
       let vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
+      const viewRequestId = ++this.viewRequestId;
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -1157,8 +1182,37 @@ export default {
         },
         url: window.location.origin + `/api/business/deals/views/result/${id}`,
       }).then((response) => {
-        this.commitViewId(response.data.deal_view_id);
-        this.commitViewTitle(response.data.header);
+        // The view (name + columns) is applied even when a search has started meanwhile;
+        // only the rows below must come from the newest request
+        if (viewRequestId === this.viewRequestId) {
+          this.commitViewId(response.data.deal_view_id);
+          this.commitViewTitle(response.data.header);
+          this.updateView(Object.values(response.data.view));
+          this.deal_view_default = JSON.parse(
+            JSON.stringify(Object.values(response.data.view))
+          );
+          // Remember this view for the user
+          axios({
+            method: "get",
+            headers: {
+              Authorization: "Bearer " + window.$cookies.get("_token"),
+            },
+            url:
+              window.location.origin +
+              `/api/business/user/deal/update?id=${this.getViewId}`,
+          }).then((response) => {
+            this.$swal({
+              showConfirmButton: false,
+              icon: "success",
+              toast: true,
+              timer: 2000,
+              position: "bottom",
+              title: "Deal View Changed.",
+            });
+          });
+        }
+        if (!this.isLatestListRequest(requestId)) return;
+
         this.commitViewEntities(response.data.deal_listing);
         this.commitRequestUrl(
           window.location.origin + `/api/business/deals/views/result/${id}`
@@ -1176,32 +1230,8 @@ export default {
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
 
-        this.updateView(Object.values(response.data.view));
-        this.deal_view_default = JSON.parse(
-          JSON.stringify(Object.values(response.data.view))
-        );
-
         this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-        axios({
-          method: "get",
-          headers: {
-            Authorization: "Bearer " + window.$cookies.get("_token"),
-          },
-          url:
-            window.location.origin +
-            `/api/business/user/deal/update?id=${this.getViewId}`,
-        }).then((response) => {
-          this.$swal({
-            showConfirmButton: false,
-            icon: "success",
-            toast: true,
-            timer: 2000,
-            position: "bottom",
-            title: "Deal View Changed.",
-          });
-        });
-      }));
+      }), requestId);
     },
 
     pagination(n = 1) {
@@ -1235,6 +1265,7 @@ export default {
       url += this.getEntitiesCount;
       this.clearBulkSelection();
 
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -1242,6 +1273,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.deal_listing);
         this.commitRequestUrl(url);
 
@@ -1256,11 +1288,12 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     paginationWithUrl(url) {
       const vm = this;
       this.clearBulkSelection();
+      const requestId = this.startListRequest();
       this.withLoader(axios({
         method: "get",
         headers: {
@@ -1268,6 +1301,7 @@ export default {
         },
         url: url,
       }).then((response) => {
+        if (!this.isLatestListRequest(requestId)) return;
         this.commitViewEntities(response.data.deal_listing);
         this.commitRequestUrl(url);
 
@@ -1282,7 +1316,7 @@ export default {
         this.commitViewPager(pager);
         this.commitCurrentPage(parseInt(pager.currentPage));
         this.commitEntitiesCount(parseInt(pager.perPage));
-      }));
+      }), requestId);
     },
     dealViews(refresh = false) {
       let vm = this;
@@ -1300,6 +1334,8 @@ export default {
       let vm = this;
 
       if (refresh || !this.getLoadState) {
+        const requestId = this.startListRequest();
+        const viewRequestId = ++this.viewRequestId;
         await this.withLoader(axios({
           method: "get",
           headers: {
@@ -1307,8 +1343,18 @@ export default {
           },
           url: window.location.origin + `/api/business/user/deal`,
         }).then((response) => {
-          this.commitViewId(response.data.deal_view_id);
-          this.commitViewTitle(response.data.header);
+          // The view (name + columns) is applied even when a search has started meanwhile;
+          // only the rows below must come from the newest request
+          if (viewRequestId === this.viewRequestId) {
+            this.commitViewId(response.data.deal_view_id);
+            this.commitViewTitle(response.data.header);
+            this.updateView(Object.values(response.data.view));
+            this.deal_view_default = JSON.parse(
+              JSON.stringify(Object.values(response.data.view))
+            );
+          }
+          if (!this.isLatestListRequest(requestId)) return;
+
           this.commitViewEntities(response.data.deal_listing);
           this.commitRequestUrl(
             window.location.origin + `/api/business/user/deal`
@@ -1326,12 +1372,7 @@ export default {
           this.commitCurrentPage(parseInt(pager.currentPage));
           this.commitEntitiesCount(parseInt(pager.perPage));
           this.commitSortColumn(JSON.parse(JSON.stringify(response.data.sort)));
-
-          this.updateView(Object.values(response.data.view));
-          this.deal_view_default = JSON.parse(
-            JSON.stringify(Object.values(response.data.view))
-          );
-        }));
+        }), requestId);
 
         this.commitLoadState(true);
       }
@@ -1495,16 +1536,6 @@ export default {
         block: "center",
       });
     }
-
-    var input = document.getElementById("searchText");
-
-    input.addEventListener("keydown", function (event) {
-      if (event.keyCode === 13) {
-        event.preventDefault();
-
-        this.searchAction();
-      }
-    });
   },
 };
 </script>
@@ -1515,7 +1546,7 @@ export default {
   padding-left: 0;
   padding-right: 0;
   .lr-page {
-    padding: 54px 16px 0.85rem;
+    padding: 54px 12px 0.85rem; /* same side gap as Inventory and Leads */
     width: 100%;
     margin: 0;
   }

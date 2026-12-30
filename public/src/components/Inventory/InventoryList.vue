@@ -4,35 +4,15 @@
     <div class="content-overlay"></div>
     <div class="content-body" id="inventory-response-section">
       <div class="inventory-module-page" :class="{ 'is-phone': isPhone, 'is-bulk': getInventoryIds.length > 0 }">
-        <!-- SEARCH: sits in the top header beside the page title (slot #zd-header-tools in Layout/Header.vue).
-             Phones: teleport is off, so it stays here as a sticky row on top of the page -->
-        <teleport to="#zd-header-tools" defer :disabled="isPhone">
-          <div class="inv-header-tools" :class="{ 'is-inpage': isPhone }">
-            <div class="tier3-search-wrap inv-header-search" :class="{ 'is-loading': isTableLoading }">
-              <i
-                class="bx search-icon"
-                :class="isTableLoading ? 'bx-loader-alt bx-spin text-primary' : 'bx-search'"
-              ></i>
-              <input
-                type="text"
-                id="searchText"
-                class="tier3-search-input"
-                v-debounce:600ms="searchAction"
-                v-model="searchString"
-                placeholder="Search inventory (VIN, Stock #, Make, Model...)"
-              />
-              <button
-                v-if="searchString"
-                type="button"
-                class="clear-search-btn"
-                title="Clear search"
-                @click="clearSearch"
-              >
-                <i class="bx bx-x"></i>
-              </button>
-            </div>
-          </div>
-        </teleport>
+        <!-- SEARCH: shows in the top header (phones: on top of the page), see Common/HeaderSearch.vue -->
+        <header-search
+          v-model="searchString"
+          wait="600ms"
+          :loading="isTableLoading"
+          placeholder="Search inventory (VIN, Stock #, Make, Model...)"
+          @search="searchAction"
+          @clear="clearSearch"
+        ></header-search>
 
         <!-- BULK ACTIONS BAR: shown only when vehicles are selected -->
         <div v-if="getInventoryIds.length > 0" class="inventory-tier3-card">
@@ -987,6 +967,8 @@ import { EXTRA_GROUPS, groupKeys, groupChipValue } from "./inventoryFilterGroups
 import { mapGetters, mapActions } from "vuex";
 import Toast from "../../library/Toast";
 import vSelect from "vue-select";
+import HeaderSearch from "../Common/HeaderSearch.vue";
+import latestListRequest from "../../mixins/latestListRequest";
 
 export default {
   name: "InventoryList",
@@ -995,7 +977,9 @@ export default {
     app_metadata: { required: true },
     user_metadata: { required: true },
   },
+  mixins: [latestListRequest],
   components: {
+    HeaderSearch,
     "v-select": vSelect,
     InventoryItem,
     InventoryCard,
@@ -1028,8 +1012,6 @@ export default {
       isDragging: false,
       isAddMenuOpen: false,
       isTableLoading: false,
-      listRequestId: 0, // see startListRequest()
-      viewRequestId: 0, // same, for the selected view (name + columns)
       // Phone layout (576px and below): search in the page, "+" button, card view
       isPhone: window.matchMedia ? window.matchMedia("(max-width: 576px)").matches : window.innerWidth <= 576,
       // Table ("list") or card ("grid") view, remembered in this browser
@@ -1482,15 +1464,6 @@ export default {
         params: { id: id },
       });
       window.open(routeData.href, "_blank");
-    },
-    // Every load of the list (search, filters, pages, views) gets a number. Only the newest one may
-    // update the list, so a slow old response can not replace a newer result.
-    startListRequest() {
-      this.listRequestId += 1;
-      return this.listRequestId;
-    },
-    isLatestListRequest(requestId) {
-      return requestId === this.listRequestId;
     },
     searchAction(value) {
       const q = value !== undefined ? value : this.searchString;
@@ -3076,62 +3049,6 @@ export default {
   width: 100%;
 }
 
-.tier3-search-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 220px;
-  max-width: none;
-  flex: 1 1 240px;
-
-  .search-icon {
-    position: absolute;
-    left: 10px;
-    font-size: 15.15px;
-    color: #94a3b8;
-    pointer-events: none;
-  }
-
-  .tier3-search-input {
-    width: 100%;
-    height: 32px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 0 28px 0 32px;
-    font-size: 12.625px;
-    color: #1e293b;
-    outline: none;
-    transition: all 0.15s ease;
-
-    &::placeholder {
-      color: #94a3b8;
-    }
-
-    &:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
-    }
-  }
-
-  .clear-search-btn {
-    position: absolute;
-    right: 8px;
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-size: 15.15px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      color: #475569;
-    }
-  }
-}
-
 .tier3-filters-wrap {
   display: flex;
   align-items: center;
@@ -4679,29 +4596,7 @@ export default {
    PHONE LAYOUT (576px and below)
    ===================================================================== */
 @media (max-width: 576px) {
-  /* 1. Search + More Filters: first row of the page, stays on top while scrolling */
-  .inv-header-tools.is-inpage {
-    position: sticky;
-    top: 45px;
-    z-index: 70;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 -0.75rem 10px;
-    padding: 8px 0.75rem;
-    background: #f5f7fb;
-
-    .inv-header-search {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .tier3-search-input {
-      height: 38px;
-      font-size: 14.14px;
-    }
-
-  }
+  /* 1. Search: first row of the page, see Common/HeaderSearch.vue */
 
   /* 2. Add Inventory: same button as on the web, on the right above the KPI cards */
   .kpi-action-card {
@@ -4836,46 +4731,6 @@ export default {
 </style>
 
 <style lang="scss">
-/* ---------- Header tools (teleported into the global top bar) ---------- */
-.inv-header-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 auto;
-  min-width: 0;
-
-  .inv-header-search {
-    flex: 1 1 auto;
-    max-width: 520px;
-    min-width: 160px;
-  }
-}
-
-/* Search box in the white top bar: on the right, just before the header icons.
-   (For the left side, beside the title, change flex-end to flex-start.) */
-.zd-topbar .inv-header-tools {
-  justify-content: flex-end;
-}
-
-/* Soft grey field, turns white with the blue ring while typing */
-.zd-topbar .inv-header-search {
-  flex: 0 1 380px;
-  max-width: 380px;
-
-  .tier3-search-input {
-    height: 34px;
-    padding: 0 34px 0 38px;
-    border-radius: 9px;
-    background: #f5f7fb;
-    font-size: 13.635px;
-
-    &:hover { border-color: #cbd5e1; }
-    &:focus { background: #ffffff; border-color: #2563eb; }
-  }
-  .search-icon { left: 12px; font-size: 17.17px; }
-  .clear-search-btn { right: 10px; font-size: 18.18px; }
-}
-
 /* Filters button: in the toolbar row, after Save View */
 .inventory-module-page {
   .btn-more-filters {
@@ -4925,33 +4780,7 @@ export default {
   }
 }
 
-/* Tablet: search shrinks so the header icons stay on one line */
-@media (max-width: 991px) {
-  .inv-header-tools .inv-header-search {
-    flex: 1 1 auto;
-    min-width: 90px;
-  }
-}
-
-/* Phones: the page title gives its space to the search box */
-@media (max-width: 575px) {
-  .zd-topbar .bookmark-wrapper:has(.inv-header-tools) .zd-topbar-page-title {
-    display: none;
-  }
-}
-
-/* Phones: narrower search; More Filters shows only its icon and count */
-@media (max-width: 767px) {
-  .inv-header-tools {
-    gap: 6px;
-
-    .inv-header-search {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-  }
-}
-
+/* Phones: Filters shows only its icon and count */
 @media (max-width: 576px) {
   .inventory-module-page .btn-more-filters {
     padding: 0 10px;
