@@ -2459,13 +2459,14 @@ export default {
     z-index: 3;
   }
 
+  /* Pricing stays compact; Vehicle Details takes the rest of the row */
   > .zd-vi-left {
-    flex: 1.7 1 640px;
+    flex: 1 1 0;
     min-width: 0;
   }
 
   > .zd-vi-right {
-    flex: 1 1 400px;
+    flex: 0 0 clamp(408px, 24%, 460px);
     min-width: 0;
   }
 
@@ -2978,37 +2979,31 @@ export default {
   .zd-pf-block {
     min-width: 0;
   }
-  /* Every field in this card is the same size */
+  /* Same field and label sizes as Vehicle Details (34px boxes, 14.13px text, 13.12px labels) */
   .zd-pf-body .form-control,
   .zd-pf-body .custom-select {
-    height: 43px !important;
-    min-height: 43px;
-    border-radius: 9px !important;
-    font-size: 14.6px !important;
-    font-weight: 600 !important;
-  }
-  .zd-pf-body .zd-pf-money--big .form-control {
-    font-size: 18.2px !important;
-    font-weight: 700 !important;
-  }
-  .zd-pf-body .zd-pf-money .zd-pf-cur {
-    font-size: 14.6px;
-  }
-  .zd-pf-body .zd-pf-money--big .zd-pf-cur {
-    font-size: 17.2px;
+    height: 34px !important;
+    min-height: 34px;
+    border-radius: 8px !important;
+    font-size: 14.13px !important;
+    font-weight: 500 !important;
   }
   .zd-pf-body .custom-select {
-    padding-right: 30px !important;
+    padding-right: 26px !important;
   }
-  .zd-pf-two {
-    gap: 14px 16px;
+  &.zd-pf-body {
+    padding: 14px 16px 16px;
+  }
+  &.zd-pf-body > * + * {
+    margin-top: 12px;
   }
   .zd-pf-label {
     display: block;
-    margin: 0 0 6px !important;
+    margin: 0 0 4px !important;
     font-size: 13.12px !important;
-    font-weight: 500 !important;
-    color: #0f172a !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #334155 !important;
   }
   .zd-pf-pricerow {
     display: flex;
@@ -3018,29 +3013,26 @@ export default {
   }
   .zd-pf-money {
     position: relative;
-    flex: 1 1 110px;
+    flex: 1 1 116px;
     min-width: 0;
     .zd-pf-cur {
       position: absolute;
-      left: 12px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       color: #475569;
-      font-size: 15.15px;
+      font-size: 14.13px;
       pointer-events: none;
     }
     .form-control {
-      padding-left: 28px !important;
-      font-weight: 600 !important;
+      padding-left: 24px !important;
     }
+    /* The main price stands out by weight only */
     &.zd-pf-money--big .form-control {
-      height: 43px !important;
-      font-size: 18.2px !important;
+      font-size: 15.64px !important;
       font-weight: 700 !important;
-      padding-left: 34px !important;
     }
     &.zd-pf-money--big .zd-pf-cur {
-      font-size: 19.19px;
       font-weight: 700;
     }
     &.zd-pf-money--suffix {
@@ -3050,13 +3042,14 @@ export default {
       }
       .zd-pf-cur {
         left: auto;
-        right: 12px;
+        right: 10px;
       }
     }
   }
   .zd-pf-plus-wrap {
     position: relative;
-    flex: 0 0 43px;
+    flex: 0 0 34px;
+    height: 34px;
   }
   .zd-pf-caret {
     position: absolute;
@@ -3071,14 +3064,13 @@ export default {
     z-index: 2;
   }
   .zd-pf-plus {
-    flex: 0 0 43px;
-    width: 43px;
-    height: 43px;
+    width: 34px;
+    height: 34px;
     border: 1px solid #bfd4f6;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #eef4ff;
     color: #2563eb;
-    font-size: 24px;
+    font-size: 20px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3088,17 +3080,18 @@ export default {
     }
   }
   .zd-pf-carfax {
-    flex: 1 1 150px;
+    flex: 1 0 auto;
     min-width: 0;
+    max-width: 100%;
     display: inline-flex;
     .btn-link {
       flex: 1 1 auto;
-      height: 43px !important;
+      height: 34px !important;
       padding: 0 8px !important;
       min-width: 0;
       margin: 0 !important;
       border: 1px solid #93b4ee !important;
-      border-radius: 10px !important;
+      border-radius: 8px !important;
       background: #f1f6ff !important;
       text-decoration: none !important;
       display: inline-flex;
@@ -3107,26 +3100,27 @@ export default {
     }
   }
   .zd-pf-history {
-    margin-top: 18px;
-    padding: 12px 14px;
+    margin-top: 16px;
+    padding: 10px;
+    overflow-x: auto; /* phones: the table scrolls inside its box */
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #ffffff;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
   }
   .zd-pf-history-head {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 8px;
+    gap: 8px;
+    white-space: nowrap;
+    margin-bottom: 6px;
   }
   .zd-pf-history-title {
     flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 16.15px;
+    font-size: 14.13px;
     font-weight: 700;
     color: #0f172a;
     i {
@@ -3134,7 +3128,7 @@ export default {
     }
   }
   .zd-pf-history-total {
-    font-size: 13.12px;
+    font-size: 12.5px;
     color: #334155;
     b {
       color: #dc2626;
@@ -3150,15 +3144,15 @@ export default {
   }
   .zd-pf-history-table {
     width: 100%;
-    font-size: 13.12px;
+    font-size: 12.5px;
     th {
-      padding: 6px 6px;
+      padding: 5px 4px;
       font-weight: 500;
       color: #64748b;
       background: #f8fafc;
     }
     td {
-      padding: 6px 6px;
+      padding: 5px 4px;
       color: #0f172a;
       white-space: nowrap;
     }
@@ -3181,21 +3175,17 @@ export default {
     &.zd-pf-dot--blue { background: #2563eb; }
     &.zd-pf-dot--grey { background: #94a3b8; }
   }
-  .zd-pf-switches {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 16px;
-    align-items: center;
-    margin-top: 14px;
-  }
-  .zd-pf-switches--fin {
-    margin-top: 0;
-  }
+  .zd-pf-switches,
   .zd-pf-two {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 16px;
-    margin-top: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: center;
+  }
+  /* Switch names use the label size, so each one stays on a single line */
+  .zd-pf-switches {
+    .zd-switch-line { gap: 6px; }
+    .zd-switch-text { font-size: 13.12px !important; }
   }
   /* A field on its own row uses the full width */
   .zd-pf-block--full {
@@ -3214,11 +3204,10 @@ export default {
     display: grid;
     /* amount on its own row, the three stats under it */
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px 6px;
+    gap: 8px 6px;
     align-items: center;
-    margin-top: 16px;
-    padding: 14px;
-    border-radius: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
     background: #e6edf9;
   }
   .zd-pf-emi-main {
@@ -3239,7 +3228,7 @@ export default {
     color: #334155;
   }
   .zd-pf-emi-amount {
-    font-size: 25.25px;
+    font-size: 20.2px;
     white-space: nowrap;
     font-weight: 700;
     color: #0f172a;
@@ -3258,7 +3247,7 @@ export default {
     padding-left: 6px;
     border-left: 1px solid #cbd5e1;
     b {
-      font-size: 16.15px;
+      font-size: 14.13px;
       color: #0f172a;
       max-width: 100%;
       overflow: hidden;
@@ -3270,7 +3259,7 @@ export default {
       color: #64748b;
     }
   }
-  @media (max-width: 1100px) {
+  @media (max-width: 419.98px) {
     .zd-pf-two,
     .zd-pf-switches {
       grid-template-columns: 1fr;

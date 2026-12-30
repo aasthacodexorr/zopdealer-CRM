@@ -92,7 +92,7 @@ export default {
   .gs-label { height: 13px; border-radius: 6px; }
   .zd-l.gs-label { justify-self: end; }
   .gs-field { height: 34px; }
-  .gs-field--big { flex: 1 1 0; height: 40px; }
+  .gs-field--big { flex: 1 1 0; }
   .gs-line { display: flex; gap: 10px; margin-top: 8px; }
   .gs-two {
     display: grid;
