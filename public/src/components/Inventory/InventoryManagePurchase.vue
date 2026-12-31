@@ -2040,7 +2040,7 @@ input:read-only {
     width: 100%;
     margin: 0 8px 14px;
     padding: 0;
-    font-size: 13.12px !important;
+    font-size: 10.5px !important;
     font-weight: 500;
     color: #b91c1c !important;
   }

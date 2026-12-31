@@ -1057,7 +1057,7 @@ export default {
           ["transmission", "Transmission"], ["drivetrain", "Drivetrain"], ["fuel_type", "Fuel Type"],
           ["exterior_color", "Colour"], ["vehicle_type", "Condition"], ["status", "Status"],
           ["sub_status", "Sub Status"], ["location", "Location"],
-          ["internal_tags", "Internal Tags"], ["vehicle_tags", "External Tags"], ["inventory_type", "Inventory Type"],
+          ["internal_tags", "Internal Tags"], ["vehicle_tags", "External Tags"],
         ];
         singles.forEach(([key, label]) => {
           if (has(f[key])) {
@@ -1388,7 +1388,7 @@ export default {
     resetFilters() {
       this.resetAllFilters();
     },
-    // Filter popup "Apply Filters": store every value, then filter the list (or show all when nothing is set)
+    // Filter popup "Apply Filter": store every value, then filter the list (or show all when nothing is set)
     applyFilterValues(values) {
       Object.keys(values).forEach((key) => {
         this.commitFilters({ name: key, value: values[key] });

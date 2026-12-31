@@ -363,7 +363,7 @@ const state = {
     vehicle_tags: "",
     internal_tags: "",
     visibility: "",
-    // Filter popup (sent as zm_<key>[]; the ones the API does not know yet work once the backend adds them)
+    // Filter popup (sent as zm_<key>[]; server rules: Tenant/app/Libraries/Inventory/InventoryListFilter.php)
     trim: "",
     vehicle_age_min: "",
     vehicle_age_max: "",
@@ -382,7 +382,6 @@ const state = {
     stock_date_to: "",
     purchase_date_from: "",
     purchase_date_to: "",
-    inventory_type: "",
     feature_listing: "",
     // Pricing / Readiness / Ownership / Marketing / Leads tabs (inventoryFilterGroups.js)
     ...emptyGroupValues(),

@@ -27,26 +27,30 @@
 // A row with three groups gets three columns. "hidden" groups are not drawn on their own
 // ("merge" shows another group's options at the end of this one). "info" adds an (i) note to the heading.
 // "optionPrefix" goes in front of each option name (e.g. "On " + channel).
+// "off" (on a group or an option) hides it, with the reason: the data it needs is not saved yet.
+// Remove "off" and add the rule in Tenant/app/Libraries/Inventory/InventoryListFilter.php to bring it back.
 // source: "syndication" reads the dealer's active channels (settings API) instead of the filters API.
 
-const opt = (label, value) => ({ label, value: value === undefined ? label : String(value) });
+const opt = (label, value, off) => ({ label, value: value === undefined ? label : String(value), ...(off ? { off } : {}) });
+const NO_PRICE_HISTORY = "the date of the last price change is not saved";
+const NO_RULE = "when an inspection / reconditioning counts as complete is not decided";
 const steps = (from, to, step, unit) => {
   const list = [];
   for (let n = from; n <= to; n += step) list.push(opt(n + unit, n));
   return list;
 };
 
-export const EXTRA_GROUPS = [
+const ALL_GROUPS = [
   // ---------------- Pricing ----------------
   { tab: "pricing", row: 1, key: "price", label: "Retail Price", type: "money", prefix: "$", fallback: [] },
   { tab: "pricing", row: 1, key: "special_price", label: "Special Price", type: "money", prefix: "$", fallback: [] },
   {
     tab: "pricing", row: 2, key: "price_status", label: "Price Status", type: "checks", column: true,
     fallback: [
-      opt("Price Reduced", "price_reduced"),
+      opt("Price Reduced", "price_reduced", NO_PRICE_HISTORY),
       opt("Has Special Price", "has_special_price"),
-      opt("No Price Change (Last 30 Days)", "no_price_change_30"),
-      opt("Never Adjusted", "price_never_adjusted"),
+      opt("No Price Change (Last 30 Days)", "no_price_change_30", NO_PRICE_HISTORY),
+      opt("Never Adjusted", "price_never_adjusted", NO_PRICE_HISTORY),
     ],
   },
   {
@@ -58,11 +62,11 @@ export const EXTRA_GROUPS = [
     fallback: [opt("Financing On", 1), opt("Financing Off", 0)],
   },
   {
-    tab: "pricing", row: 3, narrow: true, key: "last_price_change", label: "Last Price Change", type: "select", placeholder: "Any Time",
+    tab: "pricing", row: 3, narrow: true, key: "last_price_change", off: NO_PRICE_HISTORY, label: "Last Price Change", type: "select", placeholder: "Any Time",
     fallback: [opt("Last 7 Days", 7), opt("Last 30 Days", 30), opt("Last 90 Days", 90)],
   },
   {
-    tab: "pricing", row: 3, key: "price_presets", label: "Price Range Presets", type: "price-presets", target: "price",
+    tab: "pricing", row: 3, wide: true, key: "price_presets", label: "Price Range Presets", type: "price-presets", target: "price",
     fallback: [
       opt("Under $10K", "-10000"),
       opt("$10K – $20K", "10000-20000"),
@@ -74,11 +78,11 @@ export const EXTRA_GROUPS = [
 
   // ---------------- Readiness ----------------
   {
-    tab: "readiness", row: 1, key: "frontline_ready", label: "Frontline Readiness", type: "radio", allLabel: "All Vehicles",
+    tab: "readiness", row: 1, wide: true, key: "frontline_ready", label: "Frontline Readiness", type: "radio", allLabel: "All Vehicles",
     fallback: [opt("Frontline Ready Only", 1), opt("Not Frontline Ready", 0)],
   },
   {
-    tab: "readiness", row: 1, key: "progress", label: "Readiness Progress", type: "range", suffix: "%",
+    tab: "readiness", row: 1, key: "progress", off: "the readiness progress is not calculated yet", label: "Readiness Progress", type: "range", suffix: "%",
     minPlaceholder: "Min %", maxPlaceholder: "Max %", fallback: steps(0, 100, 10, "%"),
   },
   {
@@ -98,16 +102,16 @@ export const EXTRA_GROUPS = [
       opt("Missing Description", "description"),
       opt("Missing CARFAX", "carfax"),
       opt("Missing Inspection", "inspection"),
-      opt("Inspection Incomplete", "inspection_incomplete"),
+      opt("Inspection Incomplete", "inspection_incomplete", NO_RULE),
       opt("Has Disclosures", "disclosures"),
-      opt("Reconditioning Incomplete", "reconditioning_incomplete"),
+      opt("Reconditioning Incomplete", "reconditioning_incomplete", NO_RULE),
     ],
   },
 
   // ---------------- Ownership ----------------
   {
     tab: "ownership", row: 1, key: "payment_status", label: "Payment Status", type: "checks", column: true,
-    fallback: [opt("Unpaid", "unpaid"), opt("Partially Paid", "partially_paid"), opt("Paid", "paid")],
+    fallback: [opt("Unpaid", "unpaid"), opt("Partially Paid", "partially_paid", "only paid / not paid is saved"), opt("Paid", "paid")],
   },
   {
     tab: "ownership", row: 1, key: "ownership_status", label: "Ownership (Bill of Sale)", type: "checks", column: true,
@@ -125,7 +129,7 @@ export const EXTRA_GROUPS = [
       opt("Missing Purchase Invoice", "purchase_invoice"),
     ],
   },
-  { tab: "ownership", row: 2, key: "purchase_source", label: "Purchase Source", type: "multi", placeholder: "All Sources", fallback: [] },
+  { tab: "ownership", row: 2, key: "purchase_source", label: "Purchase Source", type: "multi", placeholder: "Type a company or seller name", fallback: [] },
 
   // ---------------- Marketing ----------------
   {
@@ -142,7 +146,7 @@ export const EXTRA_GROUPS = [
     source: "syndication", optionPrefix: "On ", merge: "syndication_status", fallback: [],
   },
   {
-    tab: "marketing", row: 2, key: "syndication_status", label: "Syndication Status", type: "checks", hidden: true,
+    tab: "marketing", row: 2, key: "syndication_status", label: "Syndication Status", type: "checks", hidden: true, off: "syndication errors are not saved",
     fallback: [opt("Syndication Errors Only", "errors")],
   },
   {
@@ -154,7 +158,7 @@ export const EXTRA_GROUPS = [
     ],
   },
   {
-    tab: "marketing", row: 3, key: "marketing_activity", label: "Marketing Activity", type: "checks", column: true,
+    tab: "marketing", row: 3, key: "marketing_activity", off: NO_PRICE_HISTORY, label: "Marketing Activity", type: "checks", column: true,
     fallback: [opt("Price Reduced", "price_reduced"), opt("No Price Change (Last 30 Days)", "no_price_change_30")],
   },
   {
@@ -192,6 +196,19 @@ export const EXTRA_GROUPS = [
     fallback: [opt("7+ Days", 7), opt("14+ Days", 14), opt("30+ Days", 30), opt("60+ Days", 60), opt("90+ Days", 90)],
   },
 ];
+
+// The groups and options that work (without the "off" ones)
+export const EXTRA_GROUPS = ALL_GROUPS.filter((group) => !group.off).map((group) => ({
+  ...group,
+  merge: ALL_GROUPS.some((g) => g.key === group.merge && !g.off) ? group.merge : undefined,
+  fallback: (group.fallback || []).filter((option) => !option.off),
+}));
+
+// True for an option that is switched off, e.g. one kept in an older saved filter
+export function isOffOption(key, value) {
+  const group = ALL_GROUPS.find((g) => g.key === key);
+  return Boolean(group && (group.fallback || []).some((option) => option.off && option.value === String(value)));
+}
 
 // Store / draft keys of one group
 export function groupKeys(group) {

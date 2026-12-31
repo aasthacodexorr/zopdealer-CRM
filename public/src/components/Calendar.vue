@@ -814,7 +814,7 @@
                   data-dismiss="modal"
                   aria-label="Close"
                 >
-                  Apply Filters
+                  Apply Filter
                 </button>
                 <button
                   type="close"

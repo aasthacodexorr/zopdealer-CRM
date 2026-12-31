@@ -7,6 +7,7 @@ use App\Helpers\Utility;
 use App\Helpers\SyndicationUtility;
 use App\Libraries\CloudStorage\CloudStorageFactory;
 use App\Repositories\AdvanceRepository;
+use Tenant\app\Libraries\Inventory\InventoryListFilter;
 use Tenant\app\Models\InventoryModel;
 use Tenant\app\Entities\Inventory;
 use Carbon\Carbon;
@@ -35,6 +36,13 @@ class InventoryRepository extends AdvanceRepository
      * @var ImageRepository
      */
     private $image_repository;
+
+    /**
+     * locations_by_name Locations already read for the placeholders, by name
+     *
+     * @var array
+     */
+    private $locations_by_name = [];
 
     public function __construct()
     {
@@ -436,6 +444,23 @@ class InventoryRepository extends AdvanceRepository
     }
 
     /**
+     * applyListFilters The filters of the Filter Inventory popup on price, dates, photos, purchase, leads and deals.
+     * Dealer's own list only, never the public website API (see InventoryListFilter).
+     *
+     * @param  array $data Request data ($_GET).
+     * @return object
+     */
+    public function applyListFilters(array $data)
+    {
+        $filter = new InventoryListFilter($data, $this->computedColumn('days_in_stock') ?? 'inventory.days_in_stock');
+        foreach ($filter->conditions() as $condition) {
+            $this->model->where("({$condition})", null, false);
+        }
+
+        return $this;
+    }
+
+    /**
      * onlyVisible Filters to show inventory with visible flag.
      *
      * @return object
@@ -546,7 +571,11 @@ class InventoryRepository extends AdvanceRepository
     private function replaceLocationPlaceholder(String $current_string = '', String $location_name = '')
     {
         try {
-            $complete_dealership_details = (new LocationRepository())->getLocationByName($location_name);
+            // Read once per location: this runs twice for every vehicle of a list
+            if (!array_key_exists($location_name, $this->locations_by_name)) {
+                $this->locations_by_name[$location_name] = (new LocationRepository())->getLocationByName($location_name);
+            }
+            $complete_dealership_details = $this->locations_by_name[$location_name];
 
             if (!empty($complete_dealership_details)) {
                 $current_string = str_replace("{Business Name}", $complete_dealership_details['business_name'], $current_string);

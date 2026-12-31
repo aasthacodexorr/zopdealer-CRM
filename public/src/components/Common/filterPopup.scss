@@ -560,6 +560,21 @@
   }
 }
 
+/* Internal and External tags side by side, one under the other on small screens */
+.zd-tags-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+
+  .zd-icon-select + .zd-icon-select {
+    margin-top: 0;
+  }
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .zd-field .zd-icon-select :deep(.v-select .vs__dropdown-toggle) {
   padding-left: 30px;
 }

@@ -122,6 +122,8 @@ class InventoryController extends \App\Controllers\BaseController
             }
         }
 
+        $data = $data->applyListFilters($this->request->getGet() ?: []);
+
         $sort = '{"' . $column . '" : "' . $order  . '"}';
 
         $data = $data->index(null, $header = null, null, $query, $items, $sort, $paginate, 'inventory_id', 'inventory');

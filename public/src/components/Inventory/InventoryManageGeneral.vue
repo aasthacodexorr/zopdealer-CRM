@@ -558,12 +558,10 @@
         <!-- ===== Right side: Pricing & Financing, then Tags ===== -->
         <div class="zd-vi-right">
           <div class="zd-vi-box zd-pf">
-            <div class="card-header border-line-bottom-title zd-pf-head" @click="pricingOpen = !pricingOpen">
+            <div class="card-header border-line-bottom-title">
               <h4 class="card-title">Pricing &amp; Financing</h4>
-              <i class="bx zd-pf-chev" :class="pricingOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
             </div>
             <form
-              v-show="pricingOpen"
               class="form webapp-form zd-vi zd-vi-body zd-pf-body"
               @submit.prevent
             >
@@ -1212,7 +1210,6 @@ export default {
       global: window.global,
       moneyFocus: { price: false, special_price: false, financing_additional_fees: false },
       // PREVIEW values for the cost rows (no backend fields yet, never saved)
-      pricingOpen: true,
       showPriceHistory: false,
       // Saved state of the General form (JSON); null until the vehicle has loaded
       general_snapshot: null,
@@ -2632,7 +2629,7 @@ export default {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 14px;
-    small { margin-left: 4px; font-size: 12.5px; color: #64748b; }
+    small { margin-left: 4px; font-size: 10px; color: #64748b; }
   }
   .zd-vd-col .zd-fuel {
     display: grid;
@@ -3227,15 +3224,6 @@ export default {
   /* A field on its own row uses the full width */
   .zd-pf-block--full {
     grid-column: 1 / -1;
-  }
-  .zd-pf-head {
-    cursor: pointer;
-    background: linear-gradient(180deg, #eef3fb, #f6f8fc);
-    border-radius: 12px 12px 0 0;
-  }
-  .zd-pf-chev {
-    font-size: 24px;
-    color: #0f172a;
   }
   .zd-pf-emi {
     display: grid;

@@ -401,40 +401,33 @@
               </div>
             </div>
 
-            <!-- Tags | Inventory Type -->
-            <div class="zd-row zd-row-split">
-              <div class="zd-field zd-cell">
+            <!-- Tags -->
+            <div class="zd-row">
+              <div class="zd-field zd-cell zd-wide">
                 <label>Tags</label>
-                <div class="zd-icon-select">
-                  <i class="bx bx-purchase-tag"></i>
-                  <v-select
-                    append-to-body
-                    :calculate-position="positionDropdown"
-                    multiple
-                    v-model="draft.internal_tags"
-                    :options="getInternalTags"
-                    placeholder="Internal Tags (e.g. Wholesale, Priority)"
-                  ></v-select>
-                </div>
-                <div class="zd-icon-select">
-                  <i class="bx bx-purchase-tag"></i>
-                  <v-select
-                    append-to-body
-                    :calculate-position="positionDropdown"
-                    multiple
-                    v-model="draft.vehicle_tags"
-                    :options="getVehicleTags"
-                    placeholder="External Tags (e.g. Certified, AWD)"
-                  ></v-select>
-                </div>
-              </div>
-              <div class="zd-field zd-cell">
-                <label>Inventory Type</label>
-                <div class="zd-checks zd-checks-row">
-                  <label v-for="t in inventoryTypeOptions" :key="t" class="zd-check">
-                    <input v-model="draft.inventory_type" type="checkbox" :value="t" />
-                    <span>{{ t }}</span>
-                  </label>
+                <div class="zd-tags-row">
+                  <div class="zd-icon-select">
+                    <i class="bx bx-purchase-tag"></i>
+                    <v-select
+                      append-to-body
+                      :calculate-position="positionDropdown"
+                      multiple
+                      v-model="draft.internal_tags"
+                      :options="getInternalTags"
+                      placeholder="Internal Tags (e.g. Wholesale, Priority)"
+                    ></v-select>
+                  </div>
+                  <div class="zd-icon-select">
+                    <i class="bx bx-purchase-tag"></i>
+                    <v-select
+                      append-to-body
+                      :calculate-position="positionDropdown"
+                      multiple
+                      v-model="draft.vehicle_tags"
+                      :options="getVehicleTags"
+                      placeholder="External Tags (e.g. Certified, AWD)"
+                    ></v-select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -703,7 +696,7 @@
               </button>
             </span>
             <!-- No Cancel here: the header close (X) closes the popup -->
-            <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filters</button>
+            <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filter</button>
           </div>
         </div>
       </div>
@@ -718,7 +711,7 @@ import { mapGetters, mapActions } from "vuex";
 import vSelect from "vue-select";
 import ConfirmDialog from "../Common/ConfirmDialog.vue";
 import { EXTRA_GROUPS, groupKeys, groupOptions, rangeLabel, tabRows, presetRange } from "./inventoryFilterGroups";
-import { EMPTY_DRAFT, draftFromFilters, filtersFromDraft, findSavedFilter } from "./inventorySavedFilters";
+import { EMPTY_DRAFT, draftFromFilters, draftFromSaved, filtersFromDraft, findSavedFilter } from "./inventorySavedFilters";
 import { hasValue, compactDraft, sameFilters } from "../../library/savedFilters";
 import positionDropdown from "../../library/dropdownPosition";
 
@@ -744,7 +737,6 @@ const BASE_FILTERS = [
   { label: "Purchase Date", keys: ["purchase_date_from", "purchase_date_to"] },
   { label: "Internal Tags", keys: ["internal_tags"] },
   { label: "External Tags", keys: ["vehicle_tags"] },
-  { label: "Inventory Type", keys: ["inventory_type"] },
 ];
 
 export default {
@@ -858,11 +850,6 @@ export default {
     // Location: filters API "location" (the locations used on vehicles); if it is empty the user can type one
     locations() {
       return this.optionsFor("location");
-    },
-    // Inventory type: filters API "inventory_type"
-    inventoryTypeOptions() {
-      const values = this.optionsFor("inventory_type");
-      return values.length ? values : ["In Stock", "Incoming", "Reserved", "Sold"];
     },
     // Odometer: steps up to the highest odometer in the filters API "odometer"
     odometerOptions() {
@@ -1165,7 +1152,7 @@ export default {
     },
     // Fills every tab with the saved values and applies them to the list
     applySavedFilter(item) {
-      this.draft = { ...EMPTY_DRAFT(), ...JSON.parse(JSON.stringify(item.filters || {})) };
+      this.draft = draftFromSaved(item.filters);
       this.loadModels();
       this.loadSubStatuses();
       this.apply();
@@ -1188,7 +1175,7 @@ export default {
     startEdit(item) {
       this.closeSavedMenu();
       this.draftBeforeEdit = JSON.parse(JSON.stringify(this.draft));
-      this.draft = { ...EMPTY_DRAFT(), ...JSON.parse(JSON.stringify(item.filters || {})) };
+      this.draft = draftFromSaved(item.filters);
       this.loadModels();
       this.loadSubStatuses();
       this.nameMode = "edit";

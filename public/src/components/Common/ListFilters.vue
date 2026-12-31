@@ -196,7 +196,7 @@
               <button type="button" class="zd-btn zd-btn-outline zd-btn-save-filter" :disabled="!count(draft)" @click="startNaming(null)">
                 <i class="bx bx-bookmark"></i> Save Filter
               </button>
-              <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filters</button>
+              <button type="button" class="zd-btn zd-btn-primary" data-dismiss="modal" @click="apply">Apply Filter</button>
             </div>
           </div>
         </div>
@@ -228,7 +228,7 @@ export default {
   emits: ["set", "apply", "remove"],
   data() {
     return {
-      // Values of the popup; the list changes only with Apply Filters
+      // Values of the popup; the list changes only with Apply Filter
       draft: {},
       savedFilters: readSavedFilters(this.page),
       savedOpen: false,

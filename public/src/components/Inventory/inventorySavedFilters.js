@@ -1,6 +1,6 @@
 // Values of the Filters popup ("draft") and of the filters applied to the list ("store filters").
 // Used by InventoryFilterModal.vue (popup) and InventoryList.vue (Filters / Save Filter buttons).
-import { EXTRA_GROUPS, groupKeys, emptyGroupValues } from "./inventoryFilterGroups";
+import { EXTRA_GROUPS, groupKeys, emptyGroupValues, isOffOption } from "./inventoryFilterGroups";
 import { compactDraft, sameFilters } from "../../library/savedFilters";
 
 // Every value the popup edits. Range filters are sent as <key>_min / <key>_max (or _from / _to).
@@ -31,7 +31,6 @@ export const EMPTY_DRAFT = () => ({
   purchase_date_to: "",
   internal_tags: [],
   vehicle_tags: [],
-  inventory_type: [],
   // Pricing / Readiness / Ownership / Marketing / Leads (inventoryFilterGroups.js)
   ...emptyGroupValues(),
 });
@@ -42,7 +41,7 @@ export const PLAIN_KEYS = [
   "body_type", "transmission", "drivetrain", "fuel_type", "exterior_color", "vehicle_type",
   "status", "sub_status", "location", "dis_min", "dis_max",
   "stock_date_from", "stock_date_to", "purchase_date_from", "purchase_date_to",
-  "internal_tags", "vehicle_tags", "inventory_type",
+  "internal_tags", "vehicle_tags",
   ...EXTRA_GROUPS.flatMap(groupKeys),
 ];
 
@@ -69,6 +68,18 @@ export function draftFromFilters(filters) {
     draft.year_from = String(year);
     draft.year_to = String(year);
   }
+  return draft;
+}
+
+// Saved filter -> popup values. Filters / options that are switched off since it was saved are left out.
+export function draftFromSaved(filters) {
+  const draft = EMPTY_DRAFT();
+  const saved = JSON.parse(JSON.stringify(filters || {}));
+  Object.keys(draft).forEach((key) => {
+    const v = saved[key];
+    if (v === undefined) return;
+    draft[key] = Array.isArray(v) ? v.filter((x) => !isOffOption(key, x)) : v;
+  });
   return draft;
 }
 
@@ -102,5 +113,5 @@ export function findSavedFilter(savedFilters, draft, years) {
   const applied = (d) => compactDraft(draftFromFilters(filtersFromDraft(d, years)));
   const current = applied(draft);
   if (!Object.keys(current).length) return null;
-  return (savedFilters || []).find((item) => sameFilters(applied({ ...EMPTY_DRAFT(), ...item.filters }), current)) || null;
+  return (savedFilters || []).find((item) => sameFilters(applied(draftFromSaved(item.filters)), current)) || null;
 }
