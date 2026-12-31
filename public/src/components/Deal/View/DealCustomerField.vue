@@ -52,8 +52,6 @@
               </li>
             </template>
           </ul>
-          <!-- new tab: the deal stays open here -->
-          <router-link :to="{ name: 'customer-create' }" target="_blank" class="dcf-new" @mousedown.prevent><i class="bx bx-plus"></i> Add New Customer</router-link>
         </div>
       </div>
     </div>
@@ -79,7 +77,6 @@ export default {
     disabled: { type: Boolean, default: false },
     saving: { type: Boolean, default: false },
     cancellable: { type: Boolean, default: false }, // an empty field that can be closed again (co-applicant)
-    autofocus: { type: Boolean, default: false },
   },
   emits: ["choose", "remove", "edit", "cancel"],
   data() {
@@ -216,14 +213,14 @@ export default {
       if (this.$refs.input) this.$refs.input.blur();
     },
     outside(e) {
-      if (!this.$refs.search || this.$refs.search.contains(e.target)) return;
-      if (this.searching || (this.cancellable && !this.query)) this.listOpen && this.cancel();
-      else this.listOpen = false;
+      if (!this.$refs.search || this.$refs.search.contains(e.target) || !this.listOpen) return;
+      this.listOpen = false; // only the list: an empty field stays open until its x, so Add New Customer below can be used
+      // "Change" goes back to the chosen name, but after the click: the buttons below must not move under the mouse
+      if (this.searching) document.addEventListener("click", () => setTimeout(() => this.searching && !this.listOpen && this.cancel()), { once: true });
     },
   },
   mounted() {
     document.addEventListener("mousedown", this.outside);
-    if (this.autofocus && this.$refs.input) this.$refs.input.focus();
   },
   beforeUnmount() {
     document.removeEventListener("mousedown", this.outside);
@@ -281,7 +278,6 @@ export default {
     &.on { background: #eaf1ff; }
     &.taken { background: transparent; cursor: default; span { color: #64748b; } }
   }
-  .dcf-new { display: flex; align-items: center; gap: 5px; padding: 10px 14px; border-top: 1px solid #e2e8f0; color: #1d4ed8; font-weight: 600; text-decoration: none; &:hover { background: #f1f5f9; color: #1d4ed8; } }
   .dcf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; padding-left: 86px; }
   .dcf-btn {
     height: 28px; padding: 0 11px; display: inline-flex; align-items: center; border: 1px solid #d9d9e6; border-radius: 6px; background: #f5f5fa; color: #0f172a;

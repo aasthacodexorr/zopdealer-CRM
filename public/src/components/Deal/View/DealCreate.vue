@@ -1475,7 +1475,8 @@ export default {
         });
     },
     addPrefilledTemplate(template, additional_information = "") {
-      this.form.disclosure = `${this.form.disclosure} ${template}`;
+      // " \n" divides the disclosures: the deal page shows them as points
+      this.form.disclosure = `${this.form.disclosure || ""} \n${template}`.trim();
       if (additional_information.trim() !== "") {
         this.form.disclosure = `${this.form.disclosure} ${additional_information}`;
       }

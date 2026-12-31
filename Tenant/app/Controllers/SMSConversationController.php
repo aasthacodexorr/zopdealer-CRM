@@ -23,13 +23,6 @@ class SMSConversationController extends \App\Controllers\BaseController
     private $repository;
 
     /**
-     * client This is the instance of Twilio API
-     *
-     * @var Client
-     */
-    private $client;
-
-    /**
      * configuration_repository
      *
      * @var ConfigurationRepository
@@ -46,7 +39,6 @@ class SMSConversationController extends \App\Controllers\BaseController
     public function __construct()
     {
         $this->repository = new SMSConversationRepository();
-        $this->client = new Client(getenv('twilio.sid'), getenv('twilio.auth_token'));
         $this->configuration_repository = new ConfigurationRepository();
         $this->user_sms_configuration_repository = new UserSMSConfigurationRepository();
     }
@@ -79,7 +71,9 @@ class SMSConversationController extends \App\Controllers\BaseController
 
             try {
 
-                $message = $this->client->messages->create('+1' . $data['to'], [
+                // Created only here: without the Twilio keys only sending fails, not the count or the conversations
+                $client = new Client(getenv('twilio.sid'), getenv('twilio.auth_token'));
+                $message = $client->messages->create('+1' . $data['to'], [
                     'from' => '+1' . $user_sms['phone'],
                     'body' => $data['body'],
                     "statusCallback" => "https://" . $_SERVER['HTTP_HOST'] . "/api/conversation/sms/update",
@@ -372,20 +366,26 @@ class SMSConversationController extends \App\Controllers\BaseController
         }
     }
 
+    /**
+     * userSMSStats Text message credit, number and unread count of the logged in user (asked by the header on every page).
+     * A user without a number, or a dealer without the SMS settings, gets empty values and not an error.
+     */
     public function userSMSStats()
     {
 
         $is_sms_service_enabled = $this->configuration_repository->findConfigurationColumnsByKey('enable_sms_package', 'value');
         $available_credit = $this->configuration_repository->findConfigurationColumnsByKey('available_sms_credit', 'value');
-        $allow_sending_sms  = intval($available_credit->value) > 0 && $is_sms_service_enabled->value ? true : false;
+        $credit = $available_credit->value ?? '0';
+        $allow_sending_sms = intval($credit) > 0 && !empty($is_sms_service_enabled->value);
 
         $user_sms = $this->user_sms_configuration_repository->findByUserId(service('authPolicy')->id);
+        $phone = $user_sms['phone'] ?? null;
 
         $this->response->setContentType('application/json')->setJSON([
             'is_sms_service_enabled' => $allow_sending_sms,
-            'available_sms_credit' => $allow_sending_sms ? $available_credit->value : "0",
-            'sms_phone_number' => $user_sms['phone'],
-            'unread' => !empty($user_sms['phone']) ? $this->repository->getUnreadCount($user_sms['phone']) : NULL
+            'available_sms_credit' => $allow_sending_sms ? $credit : "0",
+            'sms_phone_number' => $phone,
+            'unread' => !empty($phone) ? $this->repository->getUnreadCount($phone) : NULL
         ])->send();
     }
 

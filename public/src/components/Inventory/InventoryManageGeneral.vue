@@ -260,6 +260,35 @@
                   </template>
                 </v-select>
               </div>
+              <!-- Title is three rows high, so Location sits on the line of Fuel Consumption -->
+              <label class="zd-l zd-l-top zd-vd-title">Title</label>
+              <text-editor
+                class="zd-vd-title"
+                name="description"
+                :elementId="'text-editor-settings-1'"
+                v-model="form.title"
+              >
+              </text-editor>
+              <label class="zd-l" for="location">Location</label>
+              <div class="zd-location">
+                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
+                <select
+                  class="custom-select form-control"
+                  v-model="form.location"
+                  :title="form.location"
+                  id="location"
+                  name="location"
+                >
+                  <option value="" selected disabled>Select location</option>
+                  <option
+                    :value="location"
+                    v-for="location in locations"
+                    :key="location.index"
+                  >
+                    {{ location }}
+                  </option>
+                </select>
+              </div>
               </div>
               <div class="zd-vd-col zd-vd-col--b">
               <label class="zd-l" for="status">Status</label>
@@ -515,41 +544,6 @@
                   </datalist>
                 </div>
               </div>
-              </div>
-            </div>
-
-            <!-- Group 3: Title -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l zd-l-top">Title</label>
-              <text-editor
-                name="description"
-                :elementId="'text-editor-settings-1'"
-                v-model="form.title"
-              >
-              </text-editor>
-            </div>
-
-
-            <!-- Location -->
-            <div class="zd-g zd-g3">
-              <label class="zd-l" for="location">Location</label>
-              <div class="zd-location">
-                <i class="bx bx-map zd-location-icon" aria-hidden="true"></i>
-                <select
-                  class="custom-select form-control"
-                  v-model="form.location"
-                  id="location"
-                  name="location"
-                >
-                  <option value="" selected disabled>Select location</option>
-                  <option
-                    :value="location"
-                    v-for="location in locations"
-                    :key="location.index"
-                  >
-                    {{ location }}
-                  </option>
-                </select>
               </div>
             </div>
           </form>
@@ -815,17 +809,8 @@
                     <span class="zd-pf-emi-label">Estimated Payment</span>
                     <span class="zd-pf-emi-value">
                       <span class="zd-pf-emi-amount">{{ emiParts.amount }}</span>
-                      <span v-if="emiParts.frequency" class="zd-pf-emi-freq">/ {{ emiParts.frequency }}</span>
+                      <span v-if="emiParts.frequency" class="zd-pf-emi-freq">/{{ emiParts.frequency }}</span>
                     </span>
-                  </div>
-                  <div class="zd-pf-emi-stat">
-                    <b>${{ form.downpayment }}</b><span>Downpayment</span>
-                  </div>
-                  <div class="zd-pf-emi-stat">
-                    <b>{{ form.interest_rate }}%</b><span>Interest</span>
-                  </div>
-                  <div class="zd-pf-emi-stat">
-                    <b>{{ form.term }}</b><span>Months</span>
                   </div>
                 </div>
               </template>
@@ -834,9 +819,6 @@
 
           <!-- Tags: the options come from Inventory Settings, new ones can be typed too -->
           <div class="zd-vi-box zd-tags">
-            <div class="card-header border-line-bottom-title">
-              <h4 class="card-title">Tags</h4>
-            </div>
             <form class="form webapp-form zd-vi zd-vi-body zd-pf-body" @submit.prevent>
               <div class="zd-pf-block">
                 <label class="zd-pf-label">Vehicle Tags</label>
@@ -1440,10 +1422,10 @@ export default {
         ? "$" + cal + " Per " + term_placeholder
         : "Not Available";
     },
-    // EMI text ("$1.15 Per Bi-Week") split for the payment box: amount and frequency
+    // EMI text ("$1.15 Per Bi-Week") split for the payment box: amount and frequency, shown as "$1.15/bi-weekly"
     emiParts() {
       const parts = String(this.EMI).split(" Per ");
-      return { amount: parts[0], frequency: parts[1] || "" };
+      return { amount: parts[0], frequency: parts[1] ? parts[1].toLowerCase() + "ly" : "" };
     },
     updateView() {
       return this.$route.params.id && this.$route.name == "inventory-update";
@@ -2579,7 +2561,7 @@ export default {
 
   /* ----- Vehicle Details: label | field || label | field -----
      Both .zd-vd-col share this one grid (display: contents), so every row has the same height and
-     the left and right fields line up. --vd-label = label width, also used by Title and Location. */
+     the left and right fields line up. --vd-label = label width. */
   --vd-label: 104px;
   .zd-vd-cols {
     display: grid;
@@ -2603,13 +2585,20 @@ export default {
     grid-column: 2 / -1;
   }
   /* Labels sit right next to their field */
-  .zd-vd-col > .zd-l,
-  .zd-g3 > .zd-l {
+  .zd-vd-col > .zd-l {
     text-align: right;
   }
-  .zd-g.zd-g3 {
-    grid-template-columns: var(--vd-label) minmax(0, 1fr);
-    gap: 8px 14px;
+  .zd-vd-col > .zd-vd-title { grid-row: span 3; }
+  .quill-editor.zd-vd-title {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    margin: 2px 0;
+    .ql-toolbar { flex: 0 0 auto; }
+    /* a longer title scrolls inside the box, so the fields beside it stay evenly spaced */
+    .ql-container { flex: 1 1 auto; display: flex; flex-direction: column; height: auto !important; min-height: 70px; max-height: 92px; }
+    .ql-editor { flex: 1 1 auto; height: auto; min-height: 0; overflow-y: auto; }
+    .ql-picker-options { z-index: 5; } /* above the Location pin */
   }
   /* VIN: the full 17 characters always show */
   .zd-vd-col .zd-vin-row {
@@ -2731,6 +2720,10 @@ export default {
     line-height: 28px !important;
     height: 28px !important;
   }
+  /* Colour dropdowns: same height and text start as the other fields */
+  .zd-colour-select .vs__selected-options { min-height: 28px !important; }
+  .zd-colour-select .vs__search { height: 28px !important; padding: 0 6px !important; }
+  .zd-colour-select .vs__search::placeholder { padding: 0 !important; }
 
   /* ----- Left card grids ----- */
   .zd-g {
@@ -3226,24 +3219,15 @@ export default {
     grid-column: 1 / -1;
   }
   .zd-pf-emi {
-    display: grid;
-    /* amount on its own row, the three stats under it */
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px 6px;
-    align-items: center;
     padding: 10px 12px;
     border-radius: 10px;
     background: #e6edf9;
-  }
-  .zd-pf-emi-main {
-    grid-column: 1 / -1;
-    min-width: 0;
   }
   .zd-pf-emi-value {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 2px 6px;
+    gap: 0; /* "$30.47/weekly": no space */
     min-width: 0;
   }
   .zd-pf-emi-label {
@@ -3259,30 +3243,8 @@ export default {
     color: #0f172a;
   }
   .zd-pf-emi-freq {
-    margin-left: 4px;
     font-size: 14.13px;
     color: #475569;
-  }
-  .zd-pf-emi-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-    text-align: center;
-    padding-left: 6px;
-    border-left: 1px solid #cbd5e1;
-    b {
-      font-size: 14.13px;
-      color: #0f172a;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    span {
-      font-size: 12.11px;
-      color: #64748b;
-    }
   }
   @media (max-width: 419.98px) {
     .zd-pf-two,
@@ -3604,6 +3566,7 @@ export default {
     .zd-vd-cols { grid-template-columns: var(--vd-label) minmax(0, 1fr); }
     .zd-vd-col--b > * { grid-column: 2; }
     .zd-vd-col--b > .zd-l { grid-column: 1; }
+    .quill-editor.zd-vd-title .ql-container { max-height: 180px; }
   }
 }
 
@@ -3614,7 +3577,6 @@ export default {
       grid-template-columns: var(--vd-label) minmax(0, 1fr) var(--vd-label) minmax(0, 1fr);
       column-gap: 10px;
     }
-    .zd-g.zd-g3 { column-gap: 10px; }
     .zd-l-nowrap { white-space: normal; }
     .zd-vd-col .zd-vin-row {
       #Vin-Number { min-width: 0; padding: 0 2px 0 5px !important; font-size: 12.4px !important; letter-spacing: 0 !important; }
@@ -3628,8 +3590,7 @@ export default {
     --vd-label: 90px;
     /* Decode goes below the VIN box when there is no room beside it */
     .zd-vd-col .zd-vin-row { flex-wrap: wrap; }
-    .zd-vd-cols,
-    .zd-g.zd-g3 { column-gap: 10px; }
+    .zd-vd-cols { column-gap: 10px; }
     .zd-l-nowrap { white-space: normal; }
   }
 }

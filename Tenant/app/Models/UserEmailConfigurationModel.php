@@ -85,7 +85,8 @@ class UserEmailConfigurationModel extends Model
 
     protected function decryptPassword(array $data)
     {
-        if (!isset($data['data'])) return null;
+        // No record: Model::first() still reads the returned array, so it must not be null
+        if (!isset($data['data'])) return $data;
 
         if (gettype($data['data']) == 'array')
             $data['data']['password'] = Utility::decryptString($data['data']['password'], getenv("password.encryption"));

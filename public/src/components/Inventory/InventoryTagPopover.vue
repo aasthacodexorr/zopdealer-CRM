@@ -43,7 +43,7 @@
           <div v-else class="zd-tag-popover__none">No internal tags</div>
         </div>
         <div class="zd-tag-popover__group">
-          <div class="zd-tag-popover__label">External Tags ({{ external.length }})</div>
+          <div class="zd-tag-popover__label">Vehicle Tags ({{ external.length }})</div>
           <div v-if="external.length" class="zd-tag-popover__chips">
             <span v-for="(tag, i) in external" :key="'ex_' + i" class="zd-tag-chip zd-tag-chip--external">{{ tag }}</span>
           </div>

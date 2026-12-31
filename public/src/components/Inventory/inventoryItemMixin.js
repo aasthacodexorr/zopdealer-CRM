@@ -136,7 +136,7 @@ export default {
     tagTooltip() {
       // Hover shows only the counts, not the tag names
       if (!this.tagCount) return "No tags";
-      return "Internal Tags: " + this.internalTagList.length + "\nExternal Tags: " + this.externalTagList.length;
+      return "Internal Tags: " + this.internalTagList.length + "\nVehicle Tags: " + this.externalTagList.length;
     },
     thumbnailUrl() {
       const rawUrls = this.item.image_urls || this.item.image_url || this.item.image || "";

@@ -1592,6 +1592,13 @@ export default {
       if (this.$route && this.$route.name === "inventory-settings") {
         return { to: { name: "inventory-list" }, label: "Back To Inventory" };
       }
+      if (this.$route && this.$route.name === "deal-templates") {
+        // opened from a deal (?from=id): back to that deal, else to Settings
+        const { from } = this.$route.query;
+        return from
+          ? { to: { name: "deal-update", params: { id: from } }, label: "Back" }
+          : { to: { name: "settings-account-v2" }, label: "Back" };
+      }
       return null;
     },
     pageTitle() {
@@ -1629,6 +1636,9 @@ export default {
           this.$route.name === "customer-create")
       ) {
         return "Customers";
+      }
+      if (this.$route && ["deal-templates", "deal-template-create", "deal-template-update"].includes(this.$route.name)) {
+        return "Deal Templates";
       }
       if (this.$route && ["vendor-list", "vendor-create", "vendor-update"].includes(this.$route.name)) {
         return "Vendors";

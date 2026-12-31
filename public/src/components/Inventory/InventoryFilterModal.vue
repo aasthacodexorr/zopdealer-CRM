@@ -401,22 +401,11 @@
               </div>
             </div>
 
-            <!-- Tags -->
+            <!-- Vehicle Tags | Internal Tags -->
             <div class="zd-row">
-              <div class="zd-field zd-cell zd-wide">
-                <label>Tags</label>
-                <div class="zd-tags-row">
-                  <div class="zd-icon-select">
-                    <i class="bx bx-purchase-tag"></i>
-                    <v-select
-                      append-to-body
-                      :calculate-position="positionDropdown"
-                      multiple
-                      v-model="draft.internal_tags"
-                      :options="getInternalTags"
-                      placeholder="Internal Tags (e.g. Wholesale, Priority)"
-                    ></v-select>
-                  </div>
+              <div class="zd-cell zd-wide zd-tags-row">
+                <div class="zd-field">
+                  <label>Vehicle Tags</label>
                   <div class="zd-icon-select">
                     <i class="bx bx-purchase-tag"></i>
                     <v-select
@@ -425,7 +414,21 @@
                       multiple
                       v-model="draft.vehicle_tags"
                       :options="getVehicleTags"
-                      placeholder="External Tags (e.g. Certified, AWD)"
+                      placeholder="All Vehicle Tags"
+                    ></v-select>
+                  </div>
+                </div>
+                <div class="zd-field">
+                  <label>Internal Tags</label>
+                  <div class="zd-icon-select">
+                    <i class="bx bx-purchase-tag"></i>
+                    <v-select
+                      append-to-body
+                      :calculate-position="positionDropdown"
+                      multiple
+                      v-model="draft.internal_tags"
+                      :options="getInternalTags"
+                      placeholder="All Internal Tags"
                     ></v-select>
                   </div>
                 </div>
@@ -735,8 +738,8 @@ const BASE_FILTERS = [
   { label: "Inventory Age", keys: ["dis_min", "dis_max"], unit: " days" },
   { label: "Stock Date", keys: ["stock_date_from", "stock_date_to"] },
   { label: "Purchase Date", keys: ["purchase_date_from", "purchase_date_to"] },
+  { label: "Vehicle Tags", keys: ["vehicle_tags"] },
   { label: "Internal Tags", keys: ["internal_tags"] },
-  { label: "External Tags", keys: ["vehicle_tags"] },
 ];
 
 export default {
@@ -839,7 +842,8 @@ export default {
     // Status: filters API "status"
     statuses() {
       const values = this.optionsFor("status");
-      return values.length ? values : this.getStatuses;
+      // Always the four statuses (as in the old panel), then any other one the vehicles have
+      return [...new Set([...this.getStatuses, ...values])];
     },
     // Substatus: filters API "sub_status", narrowed by the chosen Status
     subStatuses() {

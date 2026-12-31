@@ -151,8 +151,7 @@
         <div class="zd-col zd-col--left">
           <div class="zd-card zd-cust">
             <div class="zd-card-head">
-              <h4>Customers</h4>
-              <button v-if="canAddCo" type="button" class="zd-edit" @click="coOpen = true"><i class="bx bx-plus"></i> Co-Applicant</button>
+              <h4>Customer Information</h4>
             </div>
             <div class="zd-card-body">
               <div v-if="!loaded" class="zd-skel" style="height: 36px"></div>
@@ -179,7 +178,6 @@
                   :disabled="locked"
                   :saving="saving.secondary"
                   cancellable
-                  :autofocus="coOpen"
                   @choose="saveCustomer('secondary', $event)"
                   @remove="removeCustomer('secondary')"
                   @edit="customerEdited = true"
@@ -193,6 +191,11 @@
                   </span>
                   <template v-else>{{ coLabel }}</template>
                 </deal-customer-field>
+                <div v-if="canAddNew || canAddCo" class="zd-cust-add">
+                  <!-- same tab: saving the new customer comes back to this deal (CustomerManage, "save_complete") -->
+                  <router-link v-if="canAddNew" :to="{ name: 'customer-create' }" class="zd-edit" @click="keepCoOpen"><i class="bx bx-plus"></i> Add New Customer</router-link>
+                  <button v-if="canAddCo" type="button" class="zd-edit" @click="coOpen = true"><i class="bx bx-plus"></i> Add Co-Applicant</button>
+                </div>
               </template>
             </div>
           </div>
@@ -210,7 +213,8 @@
               </div>
             </div>
             <div class="zd-card-body" v-if="!loaded || canDisclose">
-              <textarea class="zd-area" aria-label="Disclosure" placeholder="Write the disclosure, or pick one from Use Template" :value="deal.disclosure" :disabled="locked || !loaded" @input="queueDeal({ disclosure: $event.target.value }, 'disclosures')"></textarea>
+              <div v-if="!loaded" class="zd-area"></div>
+              <deal-disclosure-points v-else :value="deal.disclosure || ''" :templates="disclosureTexts" :disabled="locked" @change="changeDisclosure"></deal-disclosure-points>
               <div class="zd-pair">
                 <div class="zd-field">
                   <label for="zd-brand">Brand Type</label>
@@ -229,16 +233,61 @@
             </div>
             <div class="zd-card-body zd-disc-none" v-else>Add a vehicle first. Its disclosures come here with it.</div>
           </div>
+
+          <div class="zd-card zd-delivery">
+            <div class="zd-card-head">
+              <h4>Delivery</h4>
+              <span v-if="dealNote.card === 'delivery'" class="zd-ws-status" :class="'is-' + dealNote.state" role="status">
+                <template v-if="dealNote.state === 'saving'">Saving...</template>
+                <template v-else-if="dealNote.state === 'saved'"><i class="bx bx-check"></i> Saved</template>
+                <template v-else>Not saved <a href="#" @click.prevent="flushDeal">Try again</a></template>
+              </span>
+            </div>
+            <div class="zd-card-body zd-delivery-grid">
+              <div class="zd-field">
+                <label for="zd-del-date">Delivery Date</label>
+                <span class="zd-box zd-box--edit"><input id="zd-del-date" class="zd-date" type="date" :value="delivery.date" :disabled="locked" @change="setDelivery($event.target.value, delivery.time)" /></span>
+              </div>
+              <div class="zd-field">
+                <label for="zd-del-time">Delivery Time</label>
+                <span class="zd-box zd-box--edit" :title="delivery.date ? null : 'Pick the delivery date first'"><input id="zd-del-time" class="zd-date" type="time" :value="delivery.time" :disabled="locked || !delivery.date" @change="setDelivery(delivery.date, $event.target.value)" /></span>
+              </div>
+              <template v-if="dealStock">
+                <div class="zd-field">
+                  <label for="zd-del-odo" title="Odometer for this deal">Deal Odometer</label>
+                  <span class="zd-box zd-box--edit"><input id="zd-del-odo" class="zd-text" type="text" inputmode="numeric" :value="dealOdometer" :placeholder="vehicle.odometer ? vehicle.odometer + ' (vehicle)' : 'Odometer'" :disabled="locked" @input="setOdometer($event.target.value)" /><span class="zd-cur">{{ vehicle.km_miles }}</span></span>
+                </div>
+                <div class="zd-field">
+                  <label>Vehicle Sub Status</label>
+                  <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.sub_status, 'is-open': openDd === 'sub_status' }" @click.stop="toggleDd('sub_status')">
+                    <span class="zd-v" :title="vehicle.sub_status || null">{{ vehicle.sub_status || "-- Select --" }}</span><i class="bx bx-chevron-down"></i>
+                    <ul v-if="openDd === 'sub_status'" class="zd-dd" @click.stop>
+                      <li v-for="o in ddOptions('sub_status')" :key="'ss' + o.value" :class="{ sel: vehicle.sub_status === o.value }" @click="pick('sub_status', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                    </ul>
+                  </span>
+                </div>
+              </template>
+              <div class="zd-field" v-if="deal.status === 'Cancelled'">
+                <label for="zd-cancel-date">Cancellation Date</label>
+                <span class="zd-box zd-box--edit"><input id="zd-cancel-date" class="zd-date" type="date" :value="isoDate(deal.cancellation_date)" :disabled="locked" @change="setDate('cancellation_date', $event.target.value, 'delivery')" /></span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- MIDDLE : worksheet -->
         <div class="zd-col zd-col--mid">
           <!-- template bar (same logic as the Worksheet) -->
         <div class="zd-card zd-tpl" v-if="templates.length || canTpl">
-          <span class="zd-tpl-l">Select Template</span>
-          <zd-select class="zd-tpl-sel" placeholder="-- Select Deal Template --" v-model="tpl" :options="templates" :disabled="locked"></zd-select>
-          <button type="button" class="zd-tpl-apply" v-show="tpl !== ''" :disabled="tplBusy || locked" @click="applyTemplate">{{ tplBusy ? "Applying..." : "Apply" }}</button>
-          <router-link v-if="canTpl" :to="{ name: 'deal-templates', query: { from: id } }" class="zd-tpl-new"><i class="bx bx-plus"></i> Create New Template</router-link>
+          <div class="zd-card-head">
+            <h4>Select Template</h4>
+            <router-link v-if="canTpl" :to="{ name: 'deal-templates', query: { from: id } }" class="zd-edit"><i class="bx bx-plus"></i> Create New Template</router-link>
+          </div>
+          <!-- Apply shows once a template is chosen; the dropdown gives it the room -->
+          <div class="zd-tpl-row">
+            <zd-select class="zd-tpl-sel" placeholder="-- Select Deal Template --" v-model="tpl" :options="templates" :disabled="locked"></zd-select>
+            <button type="button" class="zd-tpl-apply" v-show="tpl !== ''" :disabled="tplBusy || locked" @click="applyTemplate">{{ tplBusy ? "Applying..." : "Apply" }}</button>
+          </div>
         </div>
           <div class="zd-card">
             <div class="zd-card-head zd-ws-head">
@@ -248,7 +297,6 @@
                   <span :class="{ on: showFinance }" @click="setType('Financed')">Finance</span>
                   <span :class="{ on: !showFinance }" @click="setType('Cash')">Cash</span>
                 </span>
-                <button type="button" class="zd-ws-roll" :disabled="wsOff" @click="openRoll"><i class="bx bx-reset"></i> Roll A Deal</button>
               </div>
             </div>
             <div class="zd-card-body zd-ws" :class="{ 'zd-ws--cash': !showFinance }">
@@ -332,52 +380,14 @@
                 </div>
               </div>
             </div>
+            <div class="zd-sum-foot">
+              <button type="button" class="zd-ws-roll" :disabled="wsOff" @click="openRoll"><i class="bx bx-reset"></i> Roll A Deal</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- ============ Row 3 : delivery ============ -->
-      <div class="zd-card zd-delivery">
-        <div class="zd-card-head">
-          <h4>Delivery</h4>
-          <span v-if="dealNote.card === 'delivery'" class="zd-ws-status" :class="'is-' + dealNote.state" role="status">
-            <template v-if="dealNote.state === 'saving'">Saving...</template>
-            <template v-else-if="dealNote.state === 'saved'"><i class="bx bx-check"></i> Saved</template>
-            <template v-else>Not saved <a href="#" @click.prevent="flushDeal">Try again</a></template>
-          </span>
-        </div>
-        <div class="zd-card-body zd-delivery-grid">
-          <div class="zd-field">
-            <label for="zd-del-date">Delivery Date</label>
-            <span class="zd-box zd-box--edit"><input id="zd-del-date" class="zd-date" type="date" :value="delivery.date" :disabled="locked" @change="setDelivery($event.target.value, delivery.time)" /></span>
-          </div>
-          <div class="zd-field">
-            <label for="zd-del-time">Delivery Time</label>
-            <span class="zd-box zd-box--edit" :title="delivery.date ? null : 'Pick the delivery date first'"><input id="zd-del-time" class="zd-date" type="time" :value="delivery.time" :disabled="locked || !delivery.date" @change="setDelivery(delivery.date, $event.target.value)" /></span>
-          </div>
-          <template v-if="dealStock">
-            <div class="zd-field">
-              <label for="zd-del-odo">Odometer for This Deal</label>
-              <span class="zd-box zd-box--edit"><input id="zd-del-odo" class="zd-text" type="text" inputmode="numeric" :value="dealOdometer" :placeholder="vehicle.odometer ? vehicle.odometer + ' (vehicle)' : 'Odometer'" :disabled="locked" @input="setOdometer($event.target.value)" /><span class="zd-cur">{{ vehicle.km_miles }}</span></span>
-            </div>
-            <div class="zd-field">
-              <label>Vehicle Sub Status</label>
-              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.sub_status, 'is-open': openDd === 'sub_status' }" @click.stop="toggleDd('sub_status')">
-                <span class="zd-v">{{ vehicle.sub_status || "-- Select Sub Status --" }}</span><i class="bx bx-chevron-down"></i>
-                <ul v-if="openDd === 'sub_status'" class="zd-dd" @click.stop>
-                  <li v-for="o in ddOptions('sub_status')" :key="'ss' + o.value" :class="{ sel: vehicle.sub_status === o.value }" @click="pick('sub_status', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
-                </ul>
-              </span>
-            </div>
-          </template>
-          <div class="zd-field" v-if="deal.status === 'Cancelled'">
-            <label for="zd-cancel-date">Cancellation Date</label>
-            <span class="zd-box zd-box--edit"><input id="zd-cancel-date" class="zd-date" type="date" :value="isoDate(deal.cancellation_date)" :disabled="locked" @change="setDate('cancellation_date', $event.target.value, 'delivery')" /></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ============ Row 4 : fees / accessories / warranties / guarantees / insurances ============ -->
+      <!-- ============ Row 3 : fees / accessories / warranties / guarantees / insurances ============ -->
       <div class="zd-card zd-sec" :id="'zd-sec-' + sec.key" v-for="sec in sections" :key="sec.key">
         <div class="zd-sec-head" @click="toggle(sec.key)">
           <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
@@ -423,7 +433,7 @@
         </div>
       </div>
     </div>
-    <inventory-disclosure-template elementId="deal_general" />
+    <inventory-disclosure-template elementId="deal_general" @loaded="disclosureTexts = $event.map((t) => t.description)" />
   </div>
 </template>
 
@@ -436,10 +446,11 @@ import InventoryDisclosureTemplate from "../../Inventory/InventoryDisclosureTemp
 import vSelect from "vue-select";
 import { mapGetters } from "vuex";
 import DealVehiclePicker from "./DealVehiclePicker.vue";
+import DealDisclosurePoints from "./DealDisclosurePoints.vue";
 
 export default {
   name: "DealOverview",
-  components: { "zd-select": ZdSelect, "v-select": vSelect, DealCustomerField, DealVehiclePicker, InventoryDisclosureTemplate },
+  components: { "zd-select": ZdSelect, "v-select": vSelect, DealCustomerField, DealVehiclePicker, DealDisclosurePoints, InventoryDisclosureTemplate },
   emits: ["ready"],
   props: {
     deal_lock: { default: null }, // changes when the lock button of the page is used
@@ -481,6 +492,8 @@ export default {
       saving: {},
       dealReady: false, // the deal itself has loaded; before that nothing may be saved over it
       dealNote: { card: "", state: "" }, // "Saving... / Saved / Not saved" of the Disclosures and Delivery cards
+      disclosureOpen: false, // keeps the box open after the last point was removed
+      disclosureTexts: [], // texts of the disclosure templates
       coOpen: false, // + Co-Applicant was pressed
       customerEdited: false, // a customer was opened for editing in another tab
       brands: ["N/A", "None", "Rebuilt", "Salvage", "Irreparable"],
@@ -504,11 +517,16 @@ export default {
     secondaryType() {
       return this.coPivot ? this.coPivot.customer_type : "co-buyer";
     },
+    // "Add New Customer" shows while the deal still has a customer to choose
+    canAddNew() {
+      return this.loaded && !this.locked && (!this.primaryId || (this.isRetailDeal && !this.secondaryId));
+    },
+    // a wholesale deal has no co-applicant
     canAddCo() {
       return this.loaded && !this.locked && this.isRetailDeal && !this.secondaryId && !this.coOpen;
     },
     canDisclose() {
-      return !!(this.dealStock || this.deal.disclosure);
+      return !!(this.dealStock || this.deal.disclosure || this.disclosureOpen);
     },
     vehicleId() {
       return this.vehicle.inventory_id || this.vehicle.id || null;
@@ -668,6 +686,10 @@ export default {
     },
   },
   methods: {
+    // the empty co-applicant field is still open after coming back from Add New Customer
+    keepCoOpen() {
+      if (this.coOpen) sessionStorage.setItem("zd_deal_co_open", String(this.id));
+    },
     toggleDd(key) {
       if (this.locked || this.saving[key]) return;
       this.openDd = this.openDd === key ? null : key;
@@ -826,6 +848,10 @@ export default {
       }).then((answer) => {
         if (answer.value) this.saveCustomer(role, null);
       });
+    },
+    changeDisclosure(disclosure) {
+      this.disclosureOpen = true;
+      this.queueDeal({ disclosure }, "disclosures");
     },
     // Typed fields: on screen at once, saved a second after the last change
     queueDeal(patch, card) {
@@ -1376,6 +1402,8 @@ export default {
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", this._beforeLeave);
+    if (sessionStorage.getItem("zd_deal_co_open") === String(this.id)) this.coOpen = true;
+    sessionStorage.removeItem("zd_deal_co_open");
     window.scrollTo(0, 0); // a deal that was just created would open half way down
     // back from editing a customer in another tab: show the new details
     this._backHere = () => {
@@ -1385,7 +1413,7 @@ export default {
     };
     window.addEventListener("focus", this._backHere);
     Event.listen("add_prefilled_template_deal_general", (template) => {
-      this.queueDeal({ disclosure: `${this.deal.disclosure || ""} ${template}`.trim() }, "disclosures");
+      this.queueDeal({ disclosure: `${this.deal.disclosure || ""} \n${template}`.trim() }, "disclosures"); // " \n" divides the points
     });
     this._wsTimer = setInterval(() => this.syncFromWorksheet(), 800);
     document.addEventListener("click", this.closeDd);
@@ -1436,12 +1464,10 @@ body.zd-ti-open { overflow: hidden; }
     .zd-text { flex: 1; border: 0; outline: 0; background: transparent; font-size: 14.13px; min-width: 0; } .zd-cur { color: #64748b; } } }
 
 #deal-general-panel.zd-do .zd-col--mid > .zd-card.zd-tpl { flex: 0 0 auto; }
-#deal-general-panel.zd-do .zd-tpl {
-  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
-  .zd-tpl-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: #0f172a; white-space: nowrap; }
-  .zd-tpl-sel { flex: 1 1 auto; min-width: 160px; }
-  .zd-tpl-apply { height: 38px; padding: 0 22px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } }
-  .zd-tpl-new { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; height: 38px; padding: 0 16px; border-radius: 8px; white-space: nowrap; flex: 0 0 auto; background: #eaf1ff; color: #1d4ed8; font-weight: 600; text-decoration: none; &:hover { background: #dbe8ff; } }
+#deal-general-panel.zd-do .zd-tpl-row {
+  display: flex; align-items: center; gap: 10px; padding: 4px 14px 14px;
+  .zd-tpl-sel { flex: 1 1 0; width: auto; min-width: 0; }
+  .zd-tpl-apply { flex: 0 0 auto; height: 40px; padding: 0 22px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; white-space: nowrap; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } }
 }
 #deal-general-panel.zd-do .zd-ws-status { display: inline-flex; align-items: center; gap: 4px; font-size: 13.12px; font-weight: 500; color: #475569; white-space: nowrap; i { font-size: 18px; color: #16a34a; } &.is-failed, &.is-unavailable { color: #b91c1c; } a { color: #2563eb; font-weight: 600; margin-left: 4px; } }
 #deal-general-panel.zd-do .zd-ws-roll { white-space: nowrap; height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; &:hover { background: #1d4ed8; } &:disabled { opacity: .6; } i { color: #fff; } }
@@ -1508,13 +1534,13 @@ body.zd-ti-open { overflow: hidden; }
   &[data-loading] {
     pointer-events: none;
 
-    .zd-card-head h4, .zd-sec-head h4, .zd-ws-col h5, .zd-field > label, .zd-fl, .zd-tpl-l, .zd-sl, .zd-radios label { @include skel-text; }
+    .zd-card-head h4, .zd-sec-head h4, .zd-ws-col h5, .zd-field > label, .zd-fl, .zd-sl, .zd-radios label { @include skel-text; }
     .zd-box, .zd-sv, .zd-area, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-edit, .zd-sel-btn, .zd-vs .vs__dropdown-toggle,
-    .zd-tpl-new, .zd-tpl-apply, .zd-ws-roll, .zd-plus, .zd-list, .zd-add { @include skel; }
+    .zd-tpl-apply, .zd-ws-roll, .zd-plus, .zd-list, .zd-add { @include skel; }
     .zd-sico { @include skel(50%); }
     .zd-table th { @include skel-th; }
     .zd-ws-roll { opacity: 1; }
-    .zd-sec-head { background: transparent; border-color: transparent; h4 { flex: 0 1 auto; margin-right: auto; } }
+    .zd-sec-head { h4 { flex: 0 1 auto; margin-right: auto; } }
     .zd-area { resize: none; }
     .zd-swap, .zd-chev { visibility: hidden; }
     .zd-top-text { gap: 9px; .zd-skel { max-width: 100%; } }
@@ -1633,10 +1659,11 @@ body.zd-ti-open { overflow: hidden; }
   }
   .zd-fl { font-size: 13.12px; color: #334155; }
   .zd-cust .zd-card-body { gap: 12px; }
+  .zd-cust-add { display: flex; flex-wrap: wrap; gap: 8px; .zd-edit { flex: 1 1 auto; justify-content: center; padding: 6px 4px; gap: 3px; } }
   .zd-co { padding-top: 12px; border-top: 1px solid #eef2f6; }
   .zd-box.zd-co-role { height: 30px; padding: 0; border: 0; gap: 2px; justify-content: flex-start; font-size: 13.12px; color: #334155; > .zd-v { overflow: visible; } }
   .zd-disc-card { display: flex; flex-direction: column; flex: 1 1 auto;
-    .zd-card-body { flex: 1 1 auto; }
+    .zd-card-body { flex: 1 1 auto; gap: 12px; }
     .zd-disc-none { color: #475569; }
   }
   .zd-area { flex: 1 1 auto; width: 100%; min-height: 130px; padding: 10px 12px; border: 1px solid var(--zd-border); border-radius: 8px; font: inherit; line-height: 1.5; color: inherit; resize: vertical; outline: 0;
@@ -1645,8 +1672,13 @@ body.zd-ti-open { overflow: hidden; }
   .zd-vs { font-size: 14.13px;
     .vs__dropdown-toggle { height: 36px; padding: 0 4px 0 6px; border: 1px solid var(--zd-border); border-radius: 8px; background: #fff; }
     .vs__selected-options { flex-wrap: nowrap; min-width: 0; overflow: hidden; } .vs__selected { margin: 0; padding: 0 2px; border: 0; white-space: nowrap; color: inherit; } .vs__search { margin: 0; padding: 0 2px; font: inherit; }
-    .vs__actions { padding: 0 4px; } }
-  .zd-delivery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .vs__actions { padding: 0 4px; }
+    /* same thin arrow as the other boxes */
+    .vs__open-indicator { width: 0; }
+    .vs__actions::after { content: "\ea48"; font-family: "boxicons"; font-size: 18px; line-height: 1; color: #475569; pointer-events: none; }
+    &.vs--open .vs__actions::after { transform: rotate(180deg); } }
+  .zd-delivery { flex: 0 0 auto; }
+  .zd-delivery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; align-items: end; }
 
   /* ---------- worksheet ---------- */
   .zd-ws { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding-top: 0;
@@ -1677,7 +1709,10 @@ body.zd-ti-open { overflow: hidden; }
     i { font-size: 18px; color: var(--zd-primary); } }
 
   /* ---------- summary ---------- */
-  .zd-sum { gap: 0; padding-top: 0; }
+  .zd-sum { gap: 0; padding-top: 0; flex: 1 1 auto; }
+  .zd-col--right > .zd-card { display: flex; flex-direction: column; }
+  /* Roll A Deal: always in the lower right corner of the card */
+  .zd-sum-foot { display: flex; justify-content: flex-end; padding: 12px 14px; border-top: 1px solid #eef2f6; }
   .zd-srow {
     display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0;
     .zd-sl { font-size: 14.13px; color: #1e293b; }
@@ -1701,19 +1736,19 @@ body.zd-ti-open { overflow: hidden; }
   /* ---------- sections ---------- */
   .zd-sec { overflow: hidden; }
   .zd-sec-head {
-    display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; min-height: 52px;
-    background: #eef3fb; border-radius: 12px; margin: 8px 10px 0;
-    h4 { margin: 0; flex: 1 1 auto; font-size: 16.15px; font-weight: 700; small { color: var(--zd-muted); font-weight: 500; font-size: 14.13px; } }
+    /* plain white like .zd-card-head, everything centred in the bar */
+    display: flex; align-items: center; gap: 12px; padding: 8px 14px; cursor: pointer; min-height: 52px;
+    h4 { margin: 0; flex: 1 1 auto; font-size: 16.15px; font-weight: 700; color: var(--zd-text); small { color: var(--zd-muted); font-weight: 500; font-size: 14.13px; } }
   }
   .zd-add {
     display: inline-flex; align-items: center; gap: 4px; padding: 5px 14px; border-radius: 999px; border: 1px solid #2563eb; background: #fff;
     color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none; white-space: nowrap;
   }
-  .zd-chev { font-size: 24px; color: #1e3a8a; }
+  .zd-chev { font-size: 24px; color: #475569; }
   .zd-sec-body { padding: 4px 14px 12px; overflow-x: auto; }
   .zd-table {
     width: 100%; border-collapse: collapse; table-layout: fixed;
-    th:nth-child(1), td:nth-child(1) { width: 20%; }
+    th:nth-child(1), td:nth-child(1) { width: 20%; padding-left: 0; } /* starts right under the section title */
     th:nth-child(2), td:nth-child(2) { width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     th:nth-child(3), td:nth-child(3) { width: 15%; }
     th:nth-child(4), td:nth-child(4) { width: 15%; }
@@ -1741,8 +1776,9 @@ body.zd-ti-open { overflow: hidden; }
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       grid-template-areas: "left left" "mid right";
     }
-    .zd-col--left { grid-area: left; flex-direction: row; align-items: stretch; }
-    .zd-col--left > .zd-card { flex: 1 1 0; min-width: 0; }
+    /* customers and delivery on the left, disclosures beside them */
+    .zd-col--left { grid-area: left; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+    .zd-disc-card { grid-column: 2; grid-row: 1 / span 2; }
     .zd-col--right { grid-area: right; }
     .zd-col--mid { grid-area: mid; }
   }
@@ -1751,12 +1787,11 @@ body.zd-ti-open { overflow: hidden; }
   }
   @media (max-width: 575.98px) {
     .zd-top-info .zd-field, .zd-top-info .zd-field:nth-child(n) { grid-column: span 6; }
-    .zd-tpl { flex-wrap: wrap; .zd-tpl-new { margin-left: 0; } }
   }
   @media (max-width: 899.98px) {
     .zd-cols { grid-template-columns: 1fr; }
     .zd-cols { grid-template-areas: "left" "mid" "right"; }
-    .zd-col--left { flex-direction: column; }
+    .zd-col--left { display: flex; }
     .zd-ws { grid-template-columns: 1fr; .zd-ws-col--fin { border-left: 0; padding-left: 0; padding-top: 12px; border-top: 1px solid #eef2f6; margin-top: 12px; } }
   }
 }

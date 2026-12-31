@@ -1521,7 +1521,8 @@ export default {
 #test-drive-list-section,
 #vendor-list-section,
 #test-drive-customer-list-section,
-#dvi-list-section {
+#dvi-list-section,
+#deal-template-list-section {
   --lr-bg: #f5f7fb;
   --lr-surface: #ffffff;
   --lr-border: #e2e8f0;
@@ -2552,9 +2553,9 @@ export default {
   }
 }
 /* ---------- Header of the list pages, same as Inventory: search in the top header, number cards, one toolbar row.
-   Used by Leads, Deals, Customers, Vendors, Test Drives, Test Drive Customers and DVI ---------- */
+   Used by Leads, Deals, Customers, Vendors, Test Drives, Test Drive Customers, DVI and Deal Templates ---------- */
 .app-content :is(#lead-response-section, #deal-list-section, #customer-list-section, #vendor-list-section,
-  #test-drive-list-section, #test-drive-customer-list-section, #dvi-list-section) {
+  #test-drive-list-section, #test-drive-customer-list-section, #dvi-list-section, #deal-template-list-section) {
   --zd-hsearch-gutter: 1rem;
 
   .lr-kpi-row { align-items: center; margin-bottom: 10px; }

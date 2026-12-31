@@ -1057,7 +1057,7 @@ export default {
           ["transmission", "Transmission"], ["drivetrain", "Drivetrain"], ["fuel_type", "Fuel Type"],
           ["exterior_color", "Colour"], ["vehicle_type", "Condition"], ["status", "Status"],
           ["sub_status", "Sub Status"], ["location", "Location"],
-          ["internal_tags", "Internal Tags"], ["vehicle_tags", "External Tags"],
+          ["internal_tags", "Internal Tags"], ["vehicle_tags", "Vehicle Tags"],
         ];
         singles.forEach(([key, label]) => {
           if (has(f[key])) {

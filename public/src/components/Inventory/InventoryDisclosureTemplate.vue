@@ -301,6 +301,7 @@ export default {
       })
         .then(({ data }) => {
           this.disclosure_templates = data.disclosure_template_listing;
+          this.$emit("loaded", this.disclosure_templates || []);
         })
         .catch(({ response }) => {
           console.log(response);
