@@ -175,9 +175,7 @@
                             </span>
                           </template>
                           <template #option="option">
-                            <span v-show="option.first_name !== null">
-                              {{ option.first_name }}
-                            </span>
+                            <span v-show="option.first_name !== null">{{ option.first_name }}&nbsp;</span>
                             <span v-show="option.last_name !== null">
                               {{ option.last_name }}
                             </span>
@@ -268,9 +266,7 @@
                             </span>
                           </template>
                           <template #option="option">
-                            <span v-show="option.first_name !== null">
-                              {{ option.first_name }}
-                            </span>
+                            <span v-show="option.first_name !== null">{{ option.first_name }}&nbsp;</span>
                             <span v-show="option.last_name !== null">
                               {{ option.last_name }}
                             </span>
@@ -735,7 +731,7 @@
         </div>
       </div>
     </section>
-    <inventory-disclosure-template :elementId="'deal_disclosure'" />
+    <inventory-disclosure-template v-if="!updateView" :elementId="'deal_disclosure'" />
   </div>
 </template>
 <script>
@@ -834,7 +830,6 @@ export default {
       }
     },
     inventory: function (newVal, oldVal) {
-      if (this.applying_saved_deal) return; // General tab: disclosures and price are already dealt with
       let purchase_price =
         this.inventory.special_price_on == "1"
           ? this.inventory.special_price
@@ -950,7 +945,6 @@ export default {
       customers: [],
       inventories: [],
       inventories_loaded: false,
-      applying_saved_deal: false,
       form: {
         type: "Cash",
         import_inventory: false,
@@ -1281,32 +1275,6 @@ export default {
             cb(false);
           }
         });
-    },
-    // The General tab saved some of the deal's fields: take them over here, without the "changed by the user" reactions
-    async applySavedDeal(patch, secondary_customer_type = null) {
-      this.load = false;
-      this.applying_saved_deal = true;
-      for (const key in patch) {
-        if (key !== "inventory" && this.form.hasOwnProperty(key)) {
-          this.form[key] = patch[key];
-        }
-      }
-      if (patch.date) {
-        this.form.date = moment(patch.date).format("MM/DD/YYYY");
-      }
-      if (patch.inventory) {
-        this.inventory = patch.inventory[0];
-        this.selected_inventory = null;
-        this.odometer = "";
-        this.form.inventory_sub_status =
-          this.inventory.sub_status || "Available For Sale";
-      }
-      if (secondary_customer_type) {
-        this.secondary_customer_type = secondary_customer_type;
-      }
-      await this.$nextTick();
-      this.applying_saved_deal = false;
-      this.load = true;
     },
     getInventories() {
       const vm = this;

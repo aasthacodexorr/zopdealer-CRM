@@ -240,8 +240,8 @@ export default {
         }
       });
     },
-    unlinkFacebook() {
-      if (confirm("Do you really want to proceed?")) {
+    async unlinkFacebook() {
+      if ((await this.$swal({ showCancelButton: true, cancelButtonText: "Back", confirmButtonText: "Yes", text: "Do you really want to proceed?" })).value) {
         axios({
           method: "get",
           headers: {
@@ -258,8 +258,8 @@ export default {
         this.getDashboard();
       }
     },
-    unlinkInstagram() {
-      if (confirm("Do you really want to proceed?")) {
+    async unlinkInstagram() {
+      if ((await this.$swal({ showCancelButton: true, cancelButtonText: "Back", confirmButtonText: "Yes", text: "Do you really want to proceed?" })).value) {
         axios({
           method: "get",
           headers: {

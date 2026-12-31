@@ -38,6 +38,8 @@ class Deal extends Entity
     {
         if (!empty(trim($dateString)) && !is_null($dateString) && $dateString != 'null') {
             $this->attributes['delivery_date_time'] = Carbon::parse($dateString, 'UTC');
+        } else {
+            $this->attributes['delivery_date_time'] = NULL;
         }
         return $this;
     }

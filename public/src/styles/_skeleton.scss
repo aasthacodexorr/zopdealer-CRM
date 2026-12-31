@@ -1,0 +1,58 @@
+/*
+  Loading placeholders: until the data has arrived a page shows only grey bars, no label, icon or button.
+  The real elements stay in place (hidden), so nothing moves when the data arrives.
+
+  Use:  @import "<path>/styles/skeleton";  then inside the page's loading rule:
+        .some-box  { @include skel; }        a field, button or picture
+        .some-text { @include skel-text; }   a label or heading, as a bar as long as its text
+        th         { @include skel-th; }     a table heading
+  The animation (zd-skel) is in app.scss.
+*/
+@mixin skel-paint {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%) 0 0 / 400% 100% !important;
+  animation: zd-skel 1.3s ease infinite;
+}
+
+@mixin skel($radius: 8px) {
+  @include skel-paint;
+  color: transparent !important;
+  border-color: transparent !important;
+  border-radius: $radius;
+  box-shadow: none !important;
+  pointer-events: none;
+
+  &::placeholder {
+    color: transparent !important;
+  }
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+@mixin skel-text {
+  @include skel(6px);
+  width: fit-content;
+  max-width: 100%;
+  transform: scaleY(0.7); /* a text line, not a field */
+}
+
+@mixin skel-th {
+  position: relative;
+  color: transparent !important;
+
+  > * {
+    visibility: hidden;
+  }
+
+  &::after {
+    @include skel-paint;
+    content: "";
+    position: absolute;
+    top: calc(50% - 6px);
+    left: 14px;
+    width: min(70px, 60%);
+    height: 12px;
+    border-radius: 6px;
+  }
+}

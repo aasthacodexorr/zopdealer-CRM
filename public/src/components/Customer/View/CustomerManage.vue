@@ -215,7 +215,7 @@
     </div>
     <!-- END: Content-->
     <!-- Action Bar : START -->
-    <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
+    <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" :class="{ 'zd-bar-loading': updateView && !header.loaded }" role="tablist">
       <!-- dropdown menu : START -->
       <div class="btn-group mr-1" role="group" v-if="updateView">
         <button

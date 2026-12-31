@@ -7951,6 +7951,7 @@ export default {
       this.worksheet_state[form] = "ready";
     },
     worksheetNotLoaded(form, response) {
+      if (form === "deal_finance_form" && response && response.status === 400) this.deal_finance_id = null; // it was removed: the next save creates it again
       if (this.worksheet_state[form] === "ready") return;
       // 400 = this deal has no record yet, the first save creates it
       this.worksheet_state[form] = response && response.status === 400 ? "ready" : "failed";

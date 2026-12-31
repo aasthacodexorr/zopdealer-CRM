@@ -664,6 +664,8 @@ export default {
 };
 </script>
 <style lang="scss">
+@import "../../../../styles/skeleton";
+
 body.zd-lead-detail-noscroll {
   overflow: hidden !important;
 }
@@ -795,20 +797,8 @@ body.zd-lead-detail-noscroll {
   }
 
   .zd-lh.is-loading {
-    .zd-lh__name,
-    .zd-lh__avatar,
-    .zd-lh__actions {
-      color: transparent !important;
-      border-color: transparent !important;
-      background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;
-      background-size: 400% 100%;
-      animation: zd-lh-shimmer 1.3s ease infinite;
-      border-radius: 8px;
-      min-width: 140px;
-      pointer-events: none;
-    }
-    .zd-lh__avatar { min-width: 0; }
-    .zd-lh__actions * { visibility: hidden; }
+    .zd-lh__name, .zd-lh__avatar, .zd-lh__action { @include skel; }
+    .zd-lh__name { min-width: 140px; }
   }
 
   .zd-lh__skel {

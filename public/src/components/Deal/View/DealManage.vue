@@ -22,12 +22,11 @@
       ></deal-attachment-zip>
 
       <!-- ===== Redesigned header + tabs (update view) ===== -->
-      <div class="zd-dh" v-if="updateView">
+      <div class="zd-dh" :class="{ 'is-loading': !dealReady }" v-if="updateView">
         <div class="zd-dh-top">
           <router-link title="Back To List" :to="{ name: 'deals' }" class="zd-dh-back" exact>
             <i class="bx bx-arrow-back"></i>
           </router-link>
-          <span v-if="stockNo" class="zd-dh-stock">{{ stockNo }}</span>
           <h2 class="zd-dh-name">{{ primary_customer_name && primary_customer_name != "Customer" ? primary_customer_name : "Deal #" + id }}</h2>
           <span class="zd-dh-pill" :class="statusPillClass">{{ deal_status }}</span>
           <span class="zd-dh-pill zd-dh-pill--gray">{{ parseInt(retail_or_wholesale_flag) == 1 ? "Wholesale Deal" : "Retail Deal" }}</span>
@@ -78,9 +77,6 @@
               <i class="bx bx-layer"></i><span>DealerTrack Log</span>
               <span v-show="getDealertrackCount != null && getDealertrackCount != 0" class="badge badge-light-primary badge-pill badge-round ml-50">{{ getDealertrackCount }}</span>
             </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" id="deal-create-tab" data-toggle="tab" href="#deal-create-panel" role="tab" @click="show_deal_submit_button = true; show_deal_trade_in_submit_button = false; show_deal_trade_in_disclosures_submit_button = false;"><i class="bx bx-edit"></i><span>Deal Details</span></a>
           </li>
           
           <li class="nav-item" style="display: none">
@@ -326,7 +322,9 @@
               :allUsers="allUsers"
               :deal_type="deal_type"
               :retail_or_wholesale_flag="retail_or_wholesale_flag"
+              :deal_lock="deal_lock"
               :key="'overview-' + viewKey"
+              @ready="dealReady = true"
             ></deal-overview>
             <deal-create
               :start-active="!updateView"
@@ -998,7 +996,7 @@
     </div>
     <!-- model for sharing : END -->
     <!-- Action Bar : START -->
-    <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" role="tablist">
+    <ul class="nav nav-tabs p-50 custom-footer-fixed-action-bar" :class="{ 'zd-bar-loading': updateView && !dealReady }" role="tablist">
       <button
         v-show="updateView || private_share_id"
         id="dealTransferButton"
@@ -1226,6 +1224,7 @@ export default {
       customer_id: null,
       is_frozen: false,
       deal_status: "Open",
+      dealReady: false, // the General tab has loaded: until then the header and the button bar are grey bars
       deal_lock: "1",
       dealertrack_logs: [],
     };
@@ -1865,6 +1864,8 @@ export default {
 };
 </script>
 <style lang="scss">
+@import "../../../styles/skeleton";
+
 .freeze {
   input,
   select,
@@ -1887,6 +1888,15 @@ export default {
   button {
     pointer-events: initial !important;
   }
+}
+
+/* ===== Deal detail while loading (styles/_skeleton.scss) ===== */
+.zd-deal-root .zd-dh.is-loading {
+  .zd-dh-name, .zd-dh-pill { @include skel; }
+  .zd-dh-name { min-width: 150px; }
+  .zd-dh-dot { @include skel(50%); }
+  .zd-dh-step-label { @include skel-text; }
+  .zd-dh-step::before { background: #eef2f7; }
 }
 
 /* ===== Deal detail (update view): header, journey and tab bar ===== */
@@ -1929,14 +1939,6 @@ export default {
     justify-content: center;
     font-size: 18px;
     &:hover { background: #f8fafc; color: #0f172a; }
-  }
-  .zd-dh-stock {
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: #eaf1ff;
-    color: #1d4ed8;
-    font-weight: 700;
-    font-size: 14.13px;
   }
   .zd-dh-name {
     margin: 0;

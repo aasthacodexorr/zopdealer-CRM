@@ -60,7 +60,10 @@
             <div class="zd-skel" style="width: 230px; height: 12px"></div>
           </div>
           <div class="zd-top-text" v-else>
-            <h3 class="zd-top-title">{{ vehicleTitle }}</h3>
+            <h3 class="zd-top-title">
+              <router-link v-if="vehicleId" :to="{ name: 'inventory-update', params: { id: vehicleId } }" title="Open this vehicle">{{ vehicleTitle }}</router-link>
+              <template v-else>{{ vehicleTitle }}</template>
+            </h3>
             <div class="zd-top-sub" v-if="vehicle.exterior_color || vehicle.interior_color">
               <span v-if="vehicle.exterior_color">{{ vehicle.exterior_color }}</span>
               <span class="zd-bar" v-if="vehicle.exterior_color && vehicle.interior_color"></span>
@@ -95,12 +98,11 @@
         </div>
 
         <div class="zd-top-info">
-          <i class="bx bx-calendar zd-top-cal"></i>
           <div class="zd-top-grid">
             <div class="zd-field">
               <label>Deal Date</label>
               <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.date }">
-                <input class="zd-date" type="date" :value="dateInput" :disabled="locked || saving.date" @change="saveDeal({ date: $event.target.value })" />
+                <input class="zd-date" type="date" :value="dateInput" :disabled="locked" @change="setDate('date', $event.target.value, 'date')" />
               </span>
             </div>
             <div class="zd-field">
@@ -113,6 +115,15 @@
               </span>
             </div>
             <div class="zd-field">
+              <label>Deal Status</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.status, 'is-open': openDd === 'status' }" @click.stop="toggleDd('status')">
+                <span class="zd-v">{{ deal.status || "Open" }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'status'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('status')" :key="'ds' + o.value" :class="{ sel: deal.status === o.value }" @click="pick('status', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+            <div class="zd-field zd-field--half">
               <label>Sales Rep</label>
               <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.salesperson, 'is-open': openDd === 'salesperson' }" @click.stop="toggleDd('salesperson')">
                 <span class="zd-v">{{ userName(deal.salesperson) }}</span><i class="bx bx-chevron-down"></i>
@@ -121,7 +132,7 @@
                 </ul>
               </span>
             </div>
-            <div class="zd-field">
+            <div class="zd-field zd-field--half">
               <label>Sales Manager</label>
               <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.approved_by, 'is-open': openDd === 'approved_by' }" @click.stop="toggleDd('approved_by')">
                 <span class="zd-v">{{ userName(deal.approved_by) }}</span><i class="bx bx-chevron-down"></i>
@@ -138,73 +149,85 @@
       <div class="zd-cols">
         <!-- LEFT -->
         <div class="zd-col zd-col--left">
-          <div class="zd-card">
+          <div class="zd-card zd-cust">
             <div class="zd-card-head">
-              <h4>Customer Information</h4>
-              <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
+              <h4>Customers</h4>
+              <button v-if="canAddCo" type="button" class="zd-edit" @click="coOpen = true"><i class="bx bx-plus"></i> Co-Applicant</button>
             </div>
             <div class="zd-card-body">
-              <div class="zd-frow"><span class="zd-fl">Primary Customer</span><span class="zd-box zd-box--wrap"><span class="zd-v">{{ fullName(primary) }}</span></span></div>
-              <div class="zd-frow has-btn">
-                <span class="zd-fl">Phone</span>
-                <span class="zd-box"><span class="zd-v">{{ phoneFmt(bestPhone(primary)) }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="bestPhone(primary) ? 'tel:' + bestPhone(primary) : null"><i class="bx bx-phone-call"></i></a>
-              </div>
-              <div class="zd-frow has-btn" v-if="otherPhone(primary)">
-                <span class="zd-fl">Mobile</span>
-                <span class="zd-box"><span class="zd-v">{{ phoneFmt(otherPhone(primary)) }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="'tel:' + otherPhone(primary)"><i class="bx bx-phone-call"></i></a>
-              </div>
-              <div class="zd-frow has-btn">
-                <span class="zd-fl">Email</span>
-                <span class="zd-box zd-box--wrap"><span class="zd-v">{{ primary.email || "—" }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="primary.email ? 'mailto:' + primary.email : null"><i class="bx bx-envelope"></i></a>
-              </div>
-              <div class="zd-frow"><span class="zd-fl">Relationship</span><span class="zd-box" title="The primary customer is always the buyer"><span class="zd-v">Buyer</span><i class="bx bx-chevron-down"></i></span></div>
+              <div v-if="!loaded" class="zd-skel" style="height: 36px"></div>
+              <template v-else>
+                <deal-customer-field
+                  label="Buyer"
+                  :taken-id="secondaryId"
+                  :customer="primary"
+                  :customer-id="primaryId"
+                  :disabled="locked"
+                  :saving="saving.primary"
+                  @choose="saveCustomer('primary', $event)"
+                  @remove="removeCustomer('primary')"
+                  @edit="customerEdited = true"
+                ></deal-customer-field>
+                <!-- the co-applicant only shows once there is one, or after the + button -->
+                <deal-customer-field
+                  v-if="isRetailDeal && (secondaryId || coOpen)"
+                  class="zd-co"
+                  :label="coLabel"
+                  :taken-id="primaryId"
+                  :customer="secondary"
+                  :customer-id="secondaryId"
+                  :disabled="locked"
+                  :saving="saving.secondary"
+                  cancellable
+                  :autofocus="coOpen"
+                  @choose="saveCustomer('secondary', $event)"
+                  @remove="removeCustomer('secondary')"
+                  @edit="customerEdited = true"
+                  @cancel="coOpen = false"
+                >
+                  <span v-if="secondaryId" class="zd-box zd-box--edit zd-co-role" title="Co-Buyer or Co-Signer" :class="{ 'is-saving': saving.coType, 'is-open': openDd === 'coType' }" @click.stop="toggleDd('coType')">
+                    <span class="zd-v">{{ coLabel }}</span><i class="bx bx-chevron-down"></i>
+                    <ul v-if="openDd === 'coType'" class="zd-dd" @click.stop>
+                      <li v-for="o in ddOptions('coType')" :key="'ct' + o.value" :class="{ sel: o.value === secondaryType }" @click="pick('coType', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                    </ul>
+                  </span>
+                  <template v-else>{{ coLabel }}</template>
+                </deal-customer-field>
+              </template>
             </div>
           </div>
 
-          <div class="zd-card">
-            <div class="zd-card-head">
-              <h4>Co-Applicant Information</h4>
-              <a class="zd-edit" @click.prevent="goTab('deal-create-tab')"><i class="bx bxs-edit-alt"></i> Edit</a>
-            </div>
-            <div class="zd-card-body">
-              <div class="zd-frow"><span class="zd-fl">Co-Applicant</span><span class="zd-box zd-box--wrap"><span class="zd-v">{{ hasCo ? fullName(secondary) : "No co-applicant" }}</span></span></div>
-              <div class="zd-frow has-btn">
-                <span class="zd-fl">Phone</span>
-                <span class="zd-box"><span class="zd-v">{{ phoneFmt(bestPhone(secondary)) }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="bestPhone(secondary) ? 'tel:' + bestPhone(secondary) : null"><i class="bx bx-phone-call"></i></a>
-              </div>
-              <div class="zd-frow has-btn" v-if="otherPhone(secondary)">
-                <span class="zd-fl">Mobile</span>
-                <span class="zd-box"><span class="zd-v">{{ phoneFmt(otherPhone(secondary)) }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="'tel:' + otherPhone(secondary)"><i class="bx bx-phone-call"></i></a>
-              </div>
-              <div class="zd-frow has-btn">
-                <span class="zd-fl">Email</span>
-                <span class="zd-box zd-box--wrap"><span class="zd-v">{{ secondary.email || "—" }}</span></span>
-                <a class="zd-sq zd-sq--green" :href="secondary.email ? 'mailto:' + secondary.email : null"><i class="bx bx-envelope"></i></a>
-              </div>
-              <div class="zd-frow"><span class="zd-fl">Relationship</span><span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.coType, 'is-open': openDd === 'coType' }" @click.stop="hasCo && toggleDd('coType')">
-                  <span class="zd-v">{{ coLabel }}</span><i class="bx bx-chevron-down"></i>
-                  <ul v-if="openDd === 'coType'" class="zd-dd" @click.stop>
-                    <li v-for="o in ddOptions('coType')" :key="'ct' + o.value" :class="{ sel: o.value === secondaryType }" @click="pick('coType', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
-                  </ul>
-                </span></div>
-            </div>
-          </div>
-
-          <div class="zd-card">
+          <div class="zd-card zd-disc-card">
             <div class="zd-card-head">
               <h4>Disclosures</h4>
-            </div>
-            <div class="zd-card-body">
-              <div class="zd-disc" :class="{ 'is-open': discOpen }" @click="discOpen = !discOpen">
-                <span class="zd-disc-text">{{ deal.disclosure || "No disclosures added." }}</span>
-                <i class="bx" :class="discOpen ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
+              <div class="zd-head-right">
+                <span v-if="dealNote.card === 'disclosures'" class="zd-ws-status" :class="'is-' + dealNote.state" role="status">
+                  <template v-if="dealNote.state === 'saving'">Saving...</template>
+                  <template v-else-if="dealNote.state === 'saved'"><i class="bx bx-check"></i> Saved</template>
+                  <template v-else>Not saved <a href="#" @click.prevent="flushDeal">Try again</a></template>
+                </span>
+                <button v-if="canDisclose && !locked" type="button" class="zd-edit" data-toggle="modal" data-target="#disclosureTemplateModal_deal_general"><i class="bx bx-list-plus"></i> Use Template</button>
               </div>
             </div>
+            <div class="zd-card-body" v-if="!loaded || canDisclose">
+              <textarea class="zd-area" aria-label="Disclosure" placeholder="Write the disclosure, or pick one from Use Template" :value="deal.disclosure" :disabled="locked || !loaded" @input="queueDeal({ disclosure: $event.target.value }, 'disclosures')"></textarea>
+              <div class="zd-pair">
+                <div class="zd-field">
+                  <label for="zd-brand">Brand Type</label>
+                  <v-select id="zd-brand" class="zd-vs" placeholder="Select or type" taggable push-tags clearable :model-value="deal.brand || null" :options="brands" :disabled="locked" @update:modelValue="saveDeal({ brand: $event || '' })"></v-select>
+                </div>
+                <div class="zd-field">
+                  <label>Certified</label>
+                  <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.certified, 'is-open': openDd === 'certified' }" @click.stop="toggleDd('certified')">
+                    <span class="zd-v">{{ deal.certified || "-- Select --" }}</span><i class="bx bx-chevron-down"></i>
+                    <ul v-if="openDd === 'certified'" class="zd-dd" @click.stop>
+                      <li v-for="o in ddOptions('certified')" :key="'ce' + o.value" :class="{ sel: (deal.certified || '') === o.value }" @click="pick('certified', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                    </ul>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="zd-card-body zd-disc-none" v-else>Add a vehicle first. Its disclosures come here with it.</div>
           </div>
         </div>
 
@@ -221,22 +244,24 @@
             <div class="zd-card-head zd-ws-head">
               <h4>Worksheet / Deal Structure</h4>
               <div class="zd-head-right">
-                <span v-if="wsStatus" class="zd-ws-status" :class="'is-' + wsStatus" role="status">
-                  <template v-if="wsStatus === 'saving'">Saving...</template>
-                  <template v-else-if="wsStatus === 'saved'"><i class="bx bx-check"></i> Saved</template>
-                  <template v-else-if="wsStatus === 'unavailable'">Could not load the numbers. Please refresh the page.</template>
-                  <template v-else>Not saved <a href="#" @click.prevent="saveWorksheet">Try again</a></template>
-                </span>
-                <span class="zd-seg">
-                  <span :class="{ on: showFinance }" @click="wsView = 'finance'">Finance</span>
-                  <span :class="{ on: !showFinance }" @click="wsView = 'cash'">Cash</span>
+                <span v-if="isRetailDeal" class="zd-seg" :class="{ 'is-saving': saving.salesType }">
+                  <span :class="{ on: showFinance }" @click="setType('Financed')">Finance</span>
+                  <span :class="{ on: !showFinance }" @click="setType('Cash')">Cash</span>
                 </span>
                 <button type="button" class="zd-ws-roll" :disabled="wsOff" @click="openRoll"><i class="bx bx-reset"></i> Roll A Deal</button>
               </div>
             </div>
             <div class="zd-card-body zd-ws" :class="{ 'zd-ws--cash': !showFinance }">
               <div class="zd-ws-col">
-                <h5>Deal Structure</h5>
+                <h5>
+                  Deal Structure
+                  <span v-if="wsStatus" class="zd-ws-status" :class="'is-' + wsStatus" role="status">
+                    <template v-if="wsStatus === 'saving'">Saving...</template>
+                    <template v-else-if="wsStatus === 'saved'"><i class="bx bx-check"></i> Saved</template>
+                    <template v-else-if="wsStatus === 'unavailable'">Could not load the numbers. Please refresh the page.</template>
+                    <template v-else>Not saved <a href="#" @click.prevent="saveWorksheet">Try again</a></template>
+                  </span>
+                </h5>
                 <div class="zd-wrow" :class="{ 'has-act': r.add }" v-for="r in structureRows" :key="r.label">
                   <span class="zd-fl">{{ r.label }}</span>
                   <span v-if="r.edit" class="zd-box zd-box--money zd-box--edit"><span class="zd-cur">$</span><input class="zd-text" type="text" inputmode="decimal" :value="breakdown[r.edit]" :disabled="wsOff" @input="setWs('deal_dealbreakdown_form', r.edit, $event.target.value)" /></span>
@@ -311,7 +336,48 @@
         </div>
       </div>
 
-      <!-- ============ Row 3 : fees / accessories / warranties / guarantees / insurances ============ -->
+      <!-- ============ Row 3 : delivery ============ -->
+      <div class="zd-card zd-delivery">
+        <div class="zd-card-head">
+          <h4>Delivery</h4>
+          <span v-if="dealNote.card === 'delivery'" class="zd-ws-status" :class="'is-' + dealNote.state" role="status">
+            <template v-if="dealNote.state === 'saving'">Saving...</template>
+            <template v-else-if="dealNote.state === 'saved'"><i class="bx bx-check"></i> Saved</template>
+            <template v-else>Not saved <a href="#" @click.prevent="flushDeal">Try again</a></template>
+          </span>
+        </div>
+        <div class="zd-card-body zd-delivery-grid">
+          <div class="zd-field">
+            <label for="zd-del-date">Delivery Date</label>
+            <span class="zd-box zd-box--edit"><input id="zd-del-date" class="zd-date" type="date" :value="delivery.date" :disabled="locked" @change="setDelivery($event.target.value, delivery.time)" /></span>
+          </div>
+          <div class="zd-field">
+            <label for="zd-del-time">Delivery Time</label>
+            <span class="zd-box zd-box--edit" :title="delivery.date ? null : 'Pick the delivery date first'"><input id="zd-del-time" class="zd-date" type="time" :value="delivery.time" :disabled="locked || !delivery.date" @change="setDelivery(delivery.date, $event.target.value)" /></span>
+          </div>
+          <template v-if="dealStock">
+            <div class="zd-field">
+              <label for="zd-del-odo">Odometer for This Deal</label>
+              <span class="zd-box zd-box--edit"><input id="zd-del-odo" class="zd-text" type="text" inputmode="numeric" :value="dealOdometer" :placeholder="vehicle.odometer ? vehicle.odometer + ' (vehicle)' : 'Odometer'" :disabled="locked" @input="setOdometer($event.target.value)" /><span class="zd-cur">{{ vehicle.km_miles }}</span></span>
+            </div>
+            <div class="zd-field">
+              <label>Vehicle Sub Status</label>
+              <span class="zd-box zd-box--edit" :class="{ 'is-saving': saving.sub_status, 'is-open': openDd === 'sub_status' }" @click.stop="toggleDd('sub_status')">
+                <span class="zd-v">{{ vehicle.sub_status || "-- Select Sub Status --" }}</span><i class="bx bx-chevron-down"></i>
+                <ul v-if="openDd === 'sub_status'" class="zd-dd" @click.stop>
+                  <li v-for="o in ddOptions('sub_status')" :key="'ss' + o.value" :class="{ sel: vehicle.sub_status === o.value }" @click="pick('sub_status', o.value)"><i class="bx bx-check"></i>{{ o.label }}</li>
+                </ul>
+              </span>
+            </div>
+          </template>
+          <div class="zd-field" v-if="deal.status === 'Cancelled'">
+            <label for="zd-cancel-date">Cancellation Date</label>
+            <span class="zd-box zd-box--edit"><input id="zd-cancel-date" class="zd-date" type="date" :value="isoDate(deal.cancellation_date)" :disabled="locked" @change="setDate('cancellation_date', $event.target.value, 'delivery')" /></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Row 4 : fees / accessories / warranties / guarantees / insurances ============ -->
       <div class="zd-card zd-sec" :id="'zd-sec-' + sec.key" v-for="sec in sections" :key="sec.key">
         <div class="zd-sec-head" @click="toggle(sec.key)">
           <h4>{{ sec.title }} <small v-if="loaded">({{ sec.items.length }})</small></h4>
@@ -357,6 +423,7 @@
         </div>
       </div>
     </div>
+    <inventory-disclosure-template elementId="deal_general" />
   </div>
 </template>
 
@@ -364,12 +431,18 @@
 import moment from "moment";
 import Toast from "../../../library/Toast";
 import ZdSelect from "../../Common/ZdSelect.vue";
+import DealCustomerField from "./DealCustomerField.vue";
+import InventoryDisclosureTemplate from "../../Inventory/InventoryDisclosureTemplate.vue";
+import vSelect from "vue-select";
+import { mapGetters } from "vuex";
 import DealVehiclePicker from "./DealVehiclePicker.vue";
 
 export default {
   name: "DealOverview",
-  components: { "zd-select": ZdSelect, DealVehiclePicker },
+  components: { "zd-select": ZdSelect, "v-select": vSelect, DealCustomerField, DealVehiclePicker, InventoryDisclosureTemplate },
+  emits: ["ready"],
   props: {
+    deal_lock: { default: null }, // changes when the lock button of the page is used
     id: { required: true },
     allUsers: { type: Array, default: () => [] },
     deal_type: { type: String, default: "Cash" },
@@ -401,21 +474,53 @@ export default {
       tradeSaving: false,
       primary: {},
       secondary: {},
-      hasCo: false,
       breakdown: {},
       finance: {},
       lists: { fees: [], accessories: [], warranties: [], guarantee: [], insurances: [] },
-      discOpen: false,
       openDd: null,
-      wsView: '',
-      saving: { coType: false, date: false, salesperson: false, approved_by: false, salesType: false },
-      primaryId: null,
-      secondaryId: null,
-      secondaryType: 'co-buyer',
+      saving: {},
+      dealReady: false, // the deal itself has loaded; before that nothing may be saved over it
+      dealNote: { card: "", state: "" }, // "Saving... / Saved / Not saved" of the Disclosures and Delivery cards
+      coOpen: false, // + Co-Applicant was pressed
+      customerEdited: false, // a customer was opened for editing in another tab
+      brands: ["N/A", "None", "Rebuilt", "Salvage", "Irreparable"],
       open: { fees: true, accessories: true, warranties: true, guarantee: true, insurances: true },
     };
   },
   computed: {
+    ...mapGetters("deal", ["getDealStatuses"]),
+    ...mapGetters("inventoryView", ["getSubStatues"]),
+    // the deal's own customer list decides who is on it, also when their details could not be loaded
+    primaryId() {
+      const c = (this.deal.customers || []).find((x) => x.customer_type === "primary_customer");
+      return c ? c.customer_id : null;
+    },
+    coPivot() {
+      return (this.deal.customers || []).find((x) => x.customer_type !== "primary_customer") || null;
+    },
+    secondaryId() {
+      return this.coPivot ? this.coPivot.customer_id : null;
+    },
+    secondaryType() {
+      return this.coPivot ? this.coPivot.customer_type : "co-buyer";
+    },
+    canAddCo() {
+      return this.loaded && !this.locked && this.isRetailDeal && !this.secondaryId && !this.coOpen;
+    },
+    canDisclose() {
+      return !!(this.dealStock || this.deal.disclosure);
+    },
+    vehicleId() {
+      return this.vehicle.inventory_id || this.vehicle.id || null;
+    },
+    delivery() {
+      const d = moment(this.deal.delivery_date_time || null);
+      return d.isValid() ? { date: d.format("YYYY-MM-DD"), time: d.format("HH:mm") } : { date: "", time: "" };
+    },
+    dealOdometer() {
+      const inv = this.deal.inventory && this.deal.inventory[0];
+      return (inv && inv.odometer) || "";
+    },
     coLabel() {
       return this.secondaryType === "co-signer" ? "Co-Signer" : "Co-Buyer";
     },
@@ -426,12 +531,11 @@ export default {
       return this.locked || !this.wsReady;
     },
     dateInput() {
-      const d = moment(this.deal.date);
-      return d.isValid() ? d.format("YYYY-MM-DD") : "";
+      return this.isoDate(this.deal.date);
     },
-    /* view switch only (does not change the deal): defaults to the deal's own type */
+    // Finance / Cash changes the deal's own type (as Sales Type does): the server only keeps finance details of a retail financed deal
     showFinance() {
-      return this.wsView ? this.wsView === "finance" : this.isFinanced;
+      return this.isFinanced && this.isRetailDeal;
     },
     isFinanced() {
       return (this.deal.type || this.deal_type) === "Financed";
@@ -558,6 +662,11 @@ export default {
       ];
     },
   },
+  watch: {
+    deal_lock(value) {
+      if (this.dealReady) this.deal = Object.assign({}, this.deal, { lock: value });
+    },
+  },
   methods: {
     toggleDd(key) {
       if (this.locked || this.saving[key]) return;
@@ -572,6 +681,9 @@ export default {
         return users.filter((u) => ["Staff", "Owner", "Manager"].includes(u.role)).map((u) => ({ value: u.user_id, label: u.name }));
       if (key === "approved_by")
         return users.filter((u) => ["Owner", "Manager"].includes(u.role)).map((u) => ({ value: u.user_id, label: u.name }));
+      if (key === "status") return (this.getDealStatuses || []).map((v) => ({ value: v, label: v }));
+      if (key === "sub_status") return (this.getSubStatues || []).map((v) => ({ value: v, label: v }));
+      if (key === "certified") return [{ value: "", label: "-- Select --" }, { value: "No", label: "No" }, { value: "Yes", label: "Yes" }];
       if (key === "coType") return [{ value: "co-buyer", label: "Co-Buyer" }, { value: "co-signer", label: "Co-Signer" }];
       return [
         { value: "0|Cash", label: "Retail · Cash" },
@@ -592,7 +704,7 @@ export default {
         const sameType = (this.deal.type || this.deal_type) === type;
         if (sameFlag && sameType) return;
         const warn = [];
-        if (flag === "1" && !sameFlag) warn.push("a wholesale deal removes its accessories, warranties, insurances, guarantees, finance and trade-in");
+        if (flag === "1" && !sameFlag) warn.push("a wholesale deal removes its " + (this.secondaryId ? "co-applicant, " : "") + "accessories, warranties, insurances, guarantees, finance and trade-in");
         if (type !== "Financed" && !sameType) warn.push("a cash deal removes its finance details");
         const save = () => this.saveDeal({ retail_or_wholesale_flag: flag, type: type }, "salesType");
         if (!warn.length) return save();
@@ -608,22 +720,195 @@ export default {
           if (result.isConfirmed) save();
         });
       } else if (key === "coType") {
-        if (value === this.secondaryType) return;
-        const prev = this.secondaryType;
-        this.secondaryType = value;
-        this.saveDeal({}, "coType", () => (this.secondaryType = prev));
+        if (value === this.secondaryType || this.saving.coType) return;
+        this.saveDeal({ customers: this.customersWith("secondary", this.secondaryId, value) }, "coType");
+      } else if (key === "status") {
+        this.pickStatus(value);
+      } else if (key === "sub_status") {
+        const before = this.vehicle;
+        this.vehicle = Object.assign({}, before, { sub_status: value });
+        this.saveDeal({}, "sub_status", { onFail: () => (this.vehicle = before) });
       } else {
         this.saveDeal({ [key]: value }, key);
       }
     },
-    /* Same payload the Deal Details form sends (the update endpoint rebuilds customers / vehicle from it).
-       Resolves true when saved, false when not. */
-    saveDeal(patch, flag, onFail) {
-      if (this.locked) return Promise.resolve(false);
+    // Deal status. "Delivered" first asks what to do with the vehicle and the trade-in.
+    // Every change here is saved at once, so only "Continue" saves: Back or closing leaves the deal as it was.
+    async pickStatus(status) {
+      if (status === (this.deal.status || "Open")) return;
+      let option = "";
+      if (status === "Delivered" && (this.hasTrade || this.dealStock)) {
+        const { value } = await this.$swal({
+          title: "Mark this deal as Delivered?",
+          input: "radio",
+          inputOptions: this.hasTrade
+            ? {
+                1: "Update the Status of Delivered Vehicle to Sold",
+                2: "Add Trade-In Inventory into Stock",
+                3: "BOTH of the above",
+                4: "None of the above",
+              }
+            : { 1: "Yes, and mark the vehicle as Sold", 4: "Yes, but do not change the vehicle's status" },
+          showCancelButton: true,
+          confirmButtonText: "Continue",
+          cancelButtonText: "Back",
+          inputValidator: (picked) => (picked ? null : "Please select an option."),
+        });
+        if (!value) return;
+        option = String(value);
+      }
+      const sold = ["1", "3"].includes(option);
+      const import_trade = ["2", "3"].includes(option);
+      const before = this.vehicle;
+      if (sold) this.vehicle = Object.assign({}, before, { sub_status: "Delivered" });
+      const saved = await this.saveDeal({ status }, "status", { sold, import_trade, onFail: () => (this.vehicle = before) });
+      if (!saved || !(sold || import_trade)) return;
+      this.load();
+      if (this.$store.getters["inventoryView/getLoadState"]) this.$store.dispatch("inventoryView/commitOnlyEntities");
+    },
+    isoDate(value) {
+      const d = moment(value || null);
+      return d.isValid() ? d.format("YYYY-MM-DD") : "";
+    },
+    // While a year is being typed the browser already reports dates like 0002-05-01: wait for a real one
+    setDate(key, value, card) {
+      if (value ? Number(value.slice(0, 4)) < 1900 : key === "date") return;
+      this.queueDeal({ [key]: value || null }, card);
+    },
+    setDelivery(date, time) {
+      if (date && Number(date.slice(0, 4)) < 1900) return;
+      this.queueDeal({ delivery_date_time: date ? `${date} ${time || "00:00"}:00` : null }, "delivery");
+    },
+    setOdometer(value) {
+      const inv = this.deal.inventory[0];
+      this.queueDeal({ inventory: [Object.assign({}, inv, { odometer: value.replace(/[^\d.]/g, "") })] }, "delivery");
+    },
+    // the deal's customers with one of the two replaced; id null = removed
+    customersWith(role, id, type) {
+      const kept = (this.deal.customers || []).filter((c) => (c.customer_type === "primary_customer") !== (role === "primary"));
+      return id === null ? kept : [...kept, { customer_id: id, customer_type: role === "primary" ? "primary_customer" : type || this.secondaryType }];
+    },
+    async saveCustomer(role, customer) {
+      const other = role === "primary" ? this.secondaryId : this.primaryId;
+      if (customer && other !== null && String(other) === String(customer.id)) {
+        const toast = new Toast("Updating deal ...");
+        toast.fire();
+        toast.fail("This customer is already on the deal.");
+        toast.close();
+        return;
+      }
+      const before = this[role];
+      this[role] = customer || {};
+      const saved = await this.saveDeal({ customers: this.customersWith(role, customer ? customer.id : null) }, role, { onFail: () => (this[role] = before) });
+      if (!saved) return;
+      if (role === "secondary") this.coOpen = false;
+      if (customer) this.loadCustomer(role, customer.id); // address and the other details
+      if (role === "primary") this.announceBuyer();
+    },
+    // page header, Delivery Checklist, texts and payments use the buyer's name, email and phone
+    announceBuyer() {
+      const c = this.primary;
+      Event.fire("get_primary_customer_email", c.email || "");
+      Event.fire("get_primary_customer_name", [c.first_name, c.last_name].filter(Boolean).join(" ") || c.company_name || "");
+      Event.fire("get_primary_customer_phone", c.mobile || "");
+      Event.fire("get_primary_customer_id", this.primaryId);
+    },
+    removeCustomer(role) {
+      const name = this.fullName(this[role]);
+      this.$swal({
+        toast: false,
+        position: "center",
+        showConfirmButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Remove",
+        cancelButtonText: "Back",
+        text: `Remove ${name === "—" ? "this customer" : name} from this deal? The customer record itself is kept.`,
+      }).then((answer) => {
+        if (answer.value) this.saveCustomer(role, null);
+      });
+    },
+    // Typed fields: on screen at once, saved a second after the last change
+    queueDeal(patch, card) {
+      if (this.locked || !this.dealReady) return;
+      this.deal = Object.assign({}, this.deal, patch);
+      this._queued = Object.assign({}, this._queued, patch);
+      this._changedBy = Object.assign({}, this._changedBy, ...Object.keys(patch).map((k) => ({ [k]: 0 })));
+      this.dealNote = { card, state: "saving" };
+      clearTimeout(this._dealTimer);
+      this._dealTimer = setTimeout(() => this.flushDeal(), 1000);
+    },
+    async flushDeal() {
+      clearTimeout(this._dealTimer);
+      this._dealTimer = null;
+      const patch = this._queued;
+      if (!patch) return true;
+      this._queued = null;
+      const card = this.dealNote.card;
+      this.dealNote = { card, state: "saving" };
+      const saved = await this.saveDeal(patch, card, { quiet: true });
+      if (!saved) this._queued = Object.assign({}, patch, this._queued); // kept for Try again
+      if (!this._dealTimer) this.dealNote = { card: this.dealNote.card, state: saved ? "saved" : "failed" };
+      return saved;
+    },
+    /* Every change of the deal is saved here. The new values show at once and go back if the save fails.
+       The server rebuilds the deal's customers and vehicle on each save, so two saves at the same time could
+       double them: they run one after the other. Resolves true when saved, false when not.
+       options: quiet (no messages when saved, values stay after a failure), onFail, sold, import_trade */
+    saveDeal(patch, flag, options = {}) {
+      if (this.locked || !this.dealReady) return Promise.resolve(false);
       const key = flag || Object.keys(patch)[0];
-      const d = Object.assign({}, this.deal, patch);
+      const before = {};
+      Object.keys(patch).forEach((k) => (before[k] = this.deal[k]));
+      this.deal = Object.assign({}, this.deal, patch);
+      this.saving[key] = true;
+      const version = (this._dealVersion = (this._dealVersion || 0) + 1);
+      if (flag === "sub_status" || options.sold) this._subStatusBy = version; // the vehicle's sub status was changed here
+      this._changedBy = this._changedBy || {}; // which save changed a field last
+      Object.keys(patch).forEach((k) => (this._changedBy[k] = version));
+      this._dealWaiting = (this._dealWaiting || 0) + 1;
+      const run = (this._dealRun || Promise.resolve()).then(async () => {
+        const toast = new Toast("Updating deal ...");
+        if (!options.quiet) toast.fire();
+        const sent = this.deal;
+        const covers = this._dealVersion; // every change made up to now goes along
+        try {
+          // the save before this one already took this change with it
+          const done = this._savedVersion >= version && !options.sold && !options.import_trade;
+          const { data } = done ? {} : await axios({
+            method: "post",
+            url: window.location.origin + "/api/business/deals/update/" + this._dealId,
+            data: this.dealFormData(sent, options),
+            headers: Object.assign({ "Content-Type": "multipart/form-data" }, this.headers()),
+          });
+          if (!options.quiet) toast.success((data && data.success) || "Deal updated successfully.");
+          this._dealChanged = true;
+          this._savedVersion = Math.max(this._savedVersion || 0, covers);
+          if (this._subStatusBy <= covers) this._subStatusBy = 0;
+          await this.afterDealSaved(patch, sent);
+          return true;
+        } catch (e) {
+          if (!options.quiet) {
+            // back to the old value, unless it was changed again meanwhile
+            Object.keys(patch).forEach((k) => {
+              if (this._changedBy[k] === version) this.deal = Object.assign({}, this.deal, { [k]: before[k] });
+            });
+            if (options.onFail) options.onFail();
+          } else toast.fire();
+          toast.fail("There were some errors while updating the deal.");
+          return false;
+        } finally {
+          toast.close();
+          this.saving[key] = false;
+          this._dealWaiting--;
+        }
+      });
+      this._dealRun = run;
+      return run;
+    },
+    // The update endpoint rebuilds the deal from what is posted, so everything on it is sent each time
+    dealFormData(d, options) {
       const fmt = (v) => {
-        const m = moment(v);
+        const m = moment(v || null);
         return m.isValid() ? m.format("MM/DD/YYYY") : "";
       };
       const fd = new FormData();
@@ -631,16 +916,15 @@ export default {
         if (v !== null && v !== undefined) fd.append(k, v);
       };
       add("type", d.type || "Cash");
-      add("import_inventory", false);
-      const inv = d.inventory && d.inventory[0];
-      add("inventory_sub_status", (patch.inventory ? inv.sub_status : this.vehicle && this.vehicle.sub_status) || "Available For Sale");
-      add("mark_inventory_as_sold", false);
-      add("date", /^\d{4}-\d{2}-\d{2}/.test(String(d.date)) ? fmt(d.date) : d.date);
+      add("import_inventory", !!options.import_trade);
+      add("mark_inventory_as_sold", !!options.sold);
+      add("date", fmt(d.date));
       add("retail_or_wholesale_flag", d.retail_or_wholesale_flag ?? 0);
       add("status", d.status || "Open");
-      const dt = moment(d.delivery_date_time);
+      const dt = moment(d.delivery_date_time || null);
       add("delivery_date", dt.isValid() ? dt.format("MM/DD/YYYY") : null);
       add("delivery_time", dt.isValid() ? dt.format("HH:mm") : null);
+      fd.append("delivery_date_time", dt.isValid() ? dt : null);
       add("note", d.note || "");
       add("disclosure", d.disclosure || "");
       add("condition", d.condition || "");
@@ -650,53 +934,32 @@ export default {
       add("close_date", fmt(d.close_date));
       add("brand", d.brand || "");
       add("certified", d.certified || "");
-      if (this.primaryId) {
-        fd.append("primary_customer", this.primaryId);
-        fd.append("primary_customer_type", "primary_customer");
-      }
-      if (this.secondaryId) {
-        fd.append("secondary_customer", this.secondaryId);
-        fd.append("secondary_customer_type", this.secondaryType);
-      }
+      (d.customers || []).forEach((c) => {
+        const role = c.customer_type === "primary_customer" ? "primary_customer" : "secondary_customer";
+        fd.append(role, c.customer_id);
+        fd.append(role + "_type", c.customer_type);
+      });
+      const inv = d.inventory && d.inventory[0];
       if (inv && inv.stock_no) {
         fd.append("inventory", inv.stock_no);
-        // the odometer kept on the deal; a newly picked vehicle uses its own
-        if (inv.odometer && !patch.inventory) fd.append("odometer", inv.odometer);
+        if (inv.odometer) fd.append("odometer", inv.odometer);
+        // only when it was changed here: it belongs to the vehicle and can have been changed on its own page or by another deal
+        if (this._subStatusBy && this.vehicle.stock_no === inv.stock_no && this.vehicle.sub_status) fd.append("inventory_sub_status", this.vehicle.sub_status);
       }
-      fd.append("delivery_date_time", dt.isValid() ? dt : null);
-
-      const previous = Object.assign({}, this.deal);
-      this.deal = d;
-      this.saving[key] = true;
-      const toast = new Toast("Updating deal ...");
-      toast.fire();
-      return axios({
-        method: "post",
-        url: window.location.origin + "/api/business/deals/update/" + this.id,
-        data: fd,
-        headers: Object.assign({ "Content-Type": "multipart/form-data" }, this.headers()),
-      })
-        .then(({ data }) => {
-          toast.success((data && data.success) || "Deal updated successfully.");
-          toast.close();
-          if (patch.retail_or_wholesale_flag !== undefined) Event.fire("change_retail_or_wholesale", patch.retail_or_wholesale_flag);
-          if (patch.type !== undefined) Event.fire("change_deal_type", patch.type);
-          // Deal Details keeps its own copy: without this, saving there would bring the old values back
-          const form = this.formVm();
-          if (form) form.applySavedDeal(patch, key === "coType" ? this.secondaryType : null);
-          this.load();
-          return true;
-        })
-        .catch(() => {
-          this.deal = previous; // roll back
-          if (onFail) onFail();
-          toast.fail("There were some errors while updating the deal.");
-          toast.close();
-          return false;
-        })
-        .finally(() => {
-          this.saving[key] = false;
-        });
+      return fd;
+    },
+    async afterDealSaved(patch, sent) {
+      const ws = this.wsVm();
+      const wholesale = String(sent.retail_or_wholesale_flag) === "1";
+      // the server drops the finance record of a cash or wholesale deal: the Worksheet must not keep writing to it
+      if (ws && (wholesale || sent.type !== "Financed")) ws.deal_finance_id = null;
+      if (patch.status !== undefined) Event.fire("get_deal_status", patch.status);
+      if (patch.type !== undefined || patch.retail_or_wholesale_flag !== undefined) {
+        Event.fire("change_retail_or_wholesale", sent.retail_or_wholesale_flag ?? 0);
+        Event.fire("change_deal_type", sent.type);
+        await this.$nextTick();
+        Event.fire("update_worksheet_data", null); // the Worksheet reloads its lists and totals, this page too
+      }
     },
     formVm() {
       const el = document.getElementById("deal-create-panel");
@@ -726,8 +989,19 @@ export default {
           toast.close();
           return;
         }
-        const saved = await this.saveDeal(Object.assign({ inventory: [vehicle] }, disclosures), "inventory");
+        const before = { vehicle: this.vehicle, image: this.vehicleImage };
+        this.vehicle = vehicle;
+        this.vehicleImage = ""; // not the previous vehicle's photo
+        // odometer empty: the deal uses the new vehicle's own until another one is entered
+        const inventory = [{ stock_no: vehicle.stock_no, inventory_id: vehicle.inventory_id || vehicle.id, odometer: "" }];
+        const saved = await this.saveDeal(Object.assign({ inventory }, disclosures), "inventory", {
+          onFail: () => {
+            this.vehicle = before.vehicle;
+            this.vehicleImage = before.image;
+          },
+        });
         if (!saved) return;
+        this.load(); // photo and the vehicle's other details
         // page header, delivery checklist and printouts use this text
         Event.fire("get_inventory_details", `${vehicle.year} ${vehicle.make} ${vehicle.model} - ${vehicle.vin} #${vehicle.stock_no}`);
         if (price !== null && this.wsVm()) {
@@ -782,14 +1056,17 @@ export default {
       });
     },
     // Edit / Delete a line item with the Worksheet's own logic (same popups, same API, same recalculation)
-    rowAction(kind, key, itemId) {
+    async rowAction(kind, key, itemId) {
       this.rowMenu = "";
       if (this.locked) return;
       const names = { fees: "Fee", accessories: "Accessory", warranties: "Warranty", guarantee: "Guarantee", insurances: "Insurance" };
       const ws = this.wsVm();
       const fn = ws && ws[(kind === "edit" ? "editDeal" : "deleteDeal") + names[key]];
       if (!fn) return;
-      if (kind === "delete" && !window.confirm("Delete this " + names[key].toLowerCase() + "?")) return;
+      if (kind === "delete") {
+        const answer = await this.$swal({ showCancelButton: true, cancelButtonText: "Cancel", confirmButtonText: "Delete", text: `Delete this ${names[key].toLowerCase()}?` });
+        if (!answer.value || this.locked) return;
+      }
       fn.call(ws, itemId);
     },
     toggle(key) {
@@ -810,23 +1087,6 @@ export default {
       const n = [c.first_name, c.last_name].filter(Boolean).join(" ");
       return n || c.company_name || "—";
     },
-    phoneFmt(p) {
-      let d = String(p || "").replace(/\D/g, "");
-      if (!d) return "—";
-      if (d.length === 11 && d[0] === "1") d = d.substring(1); // +1 country code
-      if (d.length !== 10) return String(p).trim(); // unknown format: show as entered
-      return "(" + d.substring(0, 3) + ") " + d.substring(3, 6) + "-" + d.substring(6);
-    },
-    bestPhone(c) {
-      return (c && (c.phone || c.mobile || c.home_phone || c.work_phone)) || "";
-    },
-    otherPhone(c) {
-      const first = this.bestPhone(c);
-      const other = [c && c.mobile, c && c.phone, c && c.home_phone, c && c.work_phone].find(
-        (v) => v && String(v).replace(/\D/g, "") !== String(first).replace(/\D/g, "")
-      );
-      return other || "";
-    },
     userName(userId) {
       if (!userId) return "—";
       const u = (this.allUsers || []).find((x) => String(x.user_id) === String(userId));
@@ -842,7 +1102,13 @@ export default {
         if (states.includes("failed")) this.wsStatus = "unavailable";
         else if (this.wsStatus === "unavailable") this.wsStatus = "";
       }
-      if (!ws || !ws.is_deal_breakdown_loaded) return;
+      // ready = loaded, or a new deal that has no saved numbers yet
+      if (!ws || ws.worksheet_state.deal_dealbreakdown_form !== "ready") return;
+      // new deal: the vehicle's price is already filled in, so save it like a typed one
+      if (this.wsReady && !this.locked && !this._priceSaved && ws.deal_dealbreakdown_id === null && parseFloat(ws.purchase_price) > 0) {
+        this._priceSaved = true;
+        this.setWs("deal_dealbreakdown_form", "purchase_price", ws.purchase_price);
+      }
       const merge = (base, live) => {
         const out = Object.assign({}, base);
         Object.keys(live || {}).forEach((k) => {
@@ -1042,29 +1308,30 @@ export default {
           headers: this.headers(),
           url: window.location.origin + "/api/business/deals/" + this.id + "/customers/show/" + cid,
         });
-        if (type == "primary_customer") {
-          this.primary = data;
-          this.primaryId = cid;
-        } else {
-          this.secondary = data;
-          this.hasCo = true;
-          this.secondaryId = cid;
-          this.secondaryType = type;
-        }
+        const role = ["primary", "primary_customer"].includes(type) ? "primary" : "secondary";
+        // still this one? it can have been changed while loading
+        if (String(cid) === String(this[role + "Id"])) this[role] = data;
       } catch (e) {}
     },
     first(data) {
       return Array.isArray(data) ? data[0] || {} : data || {};
     },
     async load() {
+      const version = this._dealVersion;
       const show = await axios({
         method: "get",
         headers: this.headers(),
         url: window.location.origin + "/api/business/deals/show/" + this.id,
       })
         .then(({ data }) => data)
-        .catch(() => ({}));
-      this.deal = show || {};
+        .catch(() => null);
+      // a change that is still being saved wins over what was just loaded
+      if (show && version === this._dealVersion && !this._dealWaiting) {
+        this.deal = Object.assign({}, show, this._queued);
+        this.dealReady = true;
+        if (!this.primaryId) this.primary = {};
+        if (!this.secondaryId) this.secondary = {};
+      }
       const jobs = [];
       if (this.deal.inventory && this.deal.inventory.length) jobs.push(this.loadVehicle(this.deal.inventory[0].stock_no));
       (this.deal.customers || []).forEach((c) => jobs.push(this.loadCustomer(c.customer_type, c.customer_id)));
@@ -1088,8 +1355,13 @@ export default {
       );
       await Promise.all(jobs);
       this.syncFromWorksheet();
-      this.wsView = ""; // follow the deal's own type again
+      if (!this.loaded) {
+        // the page header (name, status, steps) and the button bar wait for this too
+        if (this.deal.status) Event.fire("get_deal_status", this.deal.status);
+        if (this.primaryId && this.primary.id) this.announceBuyer();
+      }
       this.loaded = true;
+      this.$emit("ready");
     },
   },
   mounted() {
@@ -1097,12 +1369,24 @@ export default {
     this.load();
     // closing or refreshing the page before the auto save is done: save now and let the browser ask
     this._beforeLeave = (e) => {
-      if (!["saving", "failed"].includes(this.wsStatus)) return;
+      if (![this.wsStatus, this.dealNote.state].some((state) => ["saving", "failed"].includes(state))) return;
       if (this._wsSaveTimer) this.saveWorksheet();
+      if (this._dealTimer) this.flushDeal();
       e.preventDefault();
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", this._beforeLeave);
+    window.scrollTo(0, 0); // a deal that was just created would open half way down
+    // back from editing a customer in another tab: show the new details
+    this._backHere = () => {
+      if (!this.customerEdited) return;
+      this.customerEdited = false;
+      (this.deal.customers || []).forEach((c) => this.loadCustomer(c.customer_type, c.customer_id).then(() => c.customer_type === "primary_customer" && this.announceBuyer()));
+    };
+    window.addEventListener("focus", this._backHere);
+    Event.listen("add_prefilled_template_deal_general", (template) => {
+      this.queueDeal({ disclosure: `${this.deal.disclosure || ""} ${template}`.trim() }, "disclosures");
+    });
     this._wsTimer = setInterval(() => this.syncFromWorksheet(), 800);
     document.addEventListener("click", this.closeDd);
     // refresh when the worksheet / deal form is saved
@@ -1123,7 +1407,12 @@ export default {
   },
   beforeUnmount() {
     if (this._wsSaveTimer) this.saveWorksheet(); // left within a second of the last change
+    if (this._dealTimer) this.flushDeal();
     window.removeEventListener("beforeunload", this._beforeLeave);
+    window.removeEventListener("focus", this._backHere);
+    // the Deals list shows this deal's new values; after the last save has finished
+    const store = this.$store;
+    (this._dealRun || Promise.resolve()).then(() => this._dealChanged && store.dispatch("dealView/commitOnlyEntities"));
     this._gone = true;
     clearInterval(this._wsTimer);
     document.removeEventListener("click", this.closeDd);
@@ -1137,6 +1426,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import "../../../styles/skeleton";
+
 body.zd-ti-open { overflow: hidden; }
 .zd-roll-dialog { max-width: 440px !important; }
 .zd-roll-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 8px;
@@ -1213,30 +1504,26 @@ body.zd-ti-open { overflow: hidden; }
     100% { background-position: 0 50%; }
   }
 
-  /* ---------- shimmer while the deal is loading ---------- */
+  /* ---------- while the deal is loading: only grey bars, no labels, icons or buttons (styles/_skeleton.scss) ---------- */
   &[data-loading] {
-    .zd-box, .zd-sv, .zd-disc, .zd-frow .zd-v, .zd-sq, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-soft-btn, .zd-edit {
-      position: relative;
-      color: transparent !important;
-      border-color: transparent !important;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #f1f5f9 25%, #e7edf4 37%, #f1f5f9 63%) !important;
-      background-size: 400% 100% !important;
-      animation: zd-shimmer 1.3s ease infinite;
-      pointer-events: none;
-      > * { visibility: hidden; }
-      img { visibility: hidden; }
-    }
-    .zd-top-text { gap: 9px; }
-    .zd-sico, .zd-plus, .zd-list { opacity: .35; }
-    .zd-chip { color: transparent; background: #e2e8f0; }
-    .zd-add { pointer-events: none; opacity: .5; }
+    pointer-events: none;
+
+    .zd-card-head h4, .zd-sec-head h4, .zd-ws-col h5, .zd-field > label, .zd-fl, .zd-tpl-l, .zd-sl, .zd-radios label { @include skel-text; }
+    .zd-box, .zd-sv, .zd-area, .zd-top-img, .zd-fin-pay, .zd-seg, .zd-edit, .zd-sel-btn, .zd-vs .vs__dropdown-toggle,
+    .zd-tpl-new, .zd-tpl-apply, .zd-ws-roll, .zd-plus, .zd-list, .zd-add { @include skel; }
+    .zd-sico { @include skel(50%); }
+    .zd-table th { @include skel-th; }
+    .zd-ws-roll { opacity: 1; }
+    .zd-sec-head { background: transparent; border-color: transparent; h4 { flex: 0 1 auto; margin-right: auto; } }
+    .zd-area { resize: none; }
+    .zd-swap, .zd-chev { visibility: hidden; }
+    .zd-top-text { gap: 9px; .zd-skel { max-width: 100%; } }
   }
 
   /* ---------- row 1 ---------- */
   .zd-top {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.45fr);
     align-items: center;
     padding: 14px 16px;
     > div + div {
@@ -1267,7 +1554,7 @@ body.zd-ti-open { overflow: hidden; }
   }
   .zd-swap { font-size: 24px; color: var(--zd-primary); }
   .zd-top-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .zd-top-title { margin: 0; font-size: 16.15px; font-weight: 700; color: var(--zd-text); }
+  .zd-top-title { margin: 0; font-size: 16.15px; font-weight: 700; color: var(--zd-text); a { color: inherit; text-decoration: none; &:hover { color: var(--zd-primary); } } }
   .zd-top-sub {
     display: flex; align-items: center; gap: 10px; color: var(--zd-muted); font-size: 13.12px;
   }
@@ -1275,9 +1562,10 @@ body.zd-ti-open { overflow: hidden; }
   .zd-top-line { font-size: 13.12px; color: var(--zd-muted); b { color: var(--zd-text); font-weight: 600; } }
   .zd-strong { font-size: 15.15px; }
   .zd-top-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .zd-top-cal { font-size: 24px; color: #475569; }
   .zd-top-grid {
-    flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; min-width: 0;
+    flex: 1 1 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px 10px; min-width: 0;
+    .zd-field { grid-column: span 4; &:nth-child(2) { grid-column: span 5; } &:nth-child(3) { grid-column: span 3; } &.zd-field--half { grid-column: span 6; } }
+    .zd-box { padding: 0 8px; gap: 4px; }
   }
 
   /* ---------- shared field bits ---------- */
@@ -1313,7 +1601,8 @@ body.zd-ti-open { overflow: hidden; }
   /* ---------- cards / columns ---------- */
   .zd-cols {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.9fr) minmax(0, 0.95fr);
+    /* customers wider, summary only as wide as its numbers need */
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.1fr) minmax(250px, 0.8fr);
     gap: 12px;
     align-items: stretch;
   }
@@ -1328,36 +1617,36 @@ body.zd-ti-open { overflow: hidden; }
   }
   .zd-card-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
   .zd-edit, .zd-soft-btn {
-    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; background: #eaf1ff;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 0; border-radius: 8px; background: #eaf1ff; font-family: inherit;
     color: #1d4ed8; font-weight: 600; font-size: 13.12px; cursor: pointer; text-decoration: none; white-space: nowrap;
     &:hover { background: #dbe8ff; color: #1d4ed8; }
   }
   .zd-head-right { display: flex; align-items: center; gap: 10px; }
   .zd-ws-head { flex-wrap: wrap; .zd-head-right { flex-wrap: wrap; } }
-  .zd-ws .zd-text:disabled { background: transparent; }
+  .zd-box .zd-date:disabled, .zd-box .zd-text:disabled { background: transparent !important; } /* the box itself stays visible, no grey patch inside */
+  .zd-vs.vs--disabled { .vs__dropdown-toggle { background: #f8fafc; } .vs__search, .vs__selected, .vs__clear, .vs__open-indicator { background: transparent !important; } }
   .zd-seg {
     display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px;
     &.is-saving { opacity: .6; pointer-events: none; }
     span { cursor: pointer; padding: 5px 16px; border-radius: 999px; font-size: 13.12px; font-weight: 600; color: #334155; }
     span.on { background: var(--zd-primary); color: #fff; }
   }
-  .zd-frow {
-    display: grid; grid-template-columns: 112px minmax(0, 1fr) 36px; align-items: center; gap: 8px;
-    .zd-box { grid-column: 2 / -1; }
-    &.has-btn .zd-box { grid-column: 2; }
-  }
   .zd-fl { font-size: 13.12px; color: #334155; }
-  .zd-sq {
-    width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
-    &.zd-sq--green { background: #e3f6e8; color: #1e8a43; }
+  .zd-cust .zd-card-body { gap: 12px; }
+  .zd-co { padding-top: 12px; border-top: 1px solid #eef2f6; }
+  .zd-box.zd-co-role { height: 30px; padding: 0; border: 0; gap: 2px; justify-content: flex-start; font-size: 13.12px; color: #334155; > .zd-v { overflow: visible; } }
+  .zd-disc-card { display: flex; flex-direction: column; flex: 1 1 auto;
+    .zd-card-body { flex: 1 1 auto; }
+    .zd-disc-none { color: #475569; }
   }
-  .zd-disc {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--zd-border);
-    border-radius: 8px; cursor: pointer; font-size: 13.12px; color: #334155;
-    .zd-disc-text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    &.is-open .zd-disc-text { -webkit-line-clamp: unset; }
-    i { font-size: 20px; color: #475569; }
-  }
+  .zd-area { flex: 1 1 auto; width: 100%; min-height: 130px; padding: 10px 12px; border: 1px solid var(--zd-border); border-radius: 8px; font: inherit; line-height: 1.5; color: inherit; resize: vertical; outline: 0;
+    &:focus { border-color: var(--zd-primary); } &::placeholder { color: #64748b; } &:disabled { background: #f8fafc; } }
+  .zd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .zd-vs { font-size: 14.13px;
+    .vs__dropdown-toggle { height: 36px; padding: 0 4px 0 6px; border: 1px solid var(--zd-border); border-radius: 8px; background: #fff; }
+    .vs__selected-options { flex-wrap: nowrap; min-width: 0; overflow: hidden; } .vs__selected { margin: 0; padding: 0 2px; border: 0; white-space: nowrap; color: inherit; } .vs__search { margin: 0; padding: 0 2px; font: inherit; }
+    .vs__actions { padding: 0 4px; } }
+  .zd-delivery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
   /* ---------- worksheet ---------- */
   .zd-ws { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding-top: 0;
@@ -1378,6 +1667,7 @@ body.zd-ti-open { overflow: hidden; }
     .zd-box { grid-column: 2 / -1; }
     &.has-act .zd-box { grid-column: 2; }
   }
+  .zd-wrow > .zd-sel { grid-column: 2 / -1; }
   .zd-plus, .zd-list {
     width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px;
   }
@@ -1389,10 +1679,10 @@ body.zd-ti-open { overflow: hidden; }
   /* ---------- summary ---------- */
   .zd-sum { gap: 0; padding-top: 0; }
   .zd-srow {
-    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0;
+    display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 0;
     .zd-sl { font-size: 14.13px; color: #1e293b; }
     .zd-sv { font-size: 14.13px; font-weight: 600; &.is-neg { color: #dc2626; } }
-    &.is-total { margin-top: 4px; border-top: 1px solid #eef2f6; .zd-sl, .zd-sv { font-weight: 700; font-size: 15.15px; } }
+    &.is-total { margin-top: 4px; border-top: 1px solid #eef2f6; .zd-sl, .zd-sv { font-weight: 700; font-size: 14.63px; } }
   }
   .zd-sico {
     width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px;
@@ -1445,8 +1735,8 @@ body.zd-ti-open { overflow: hidden; }
     a { color: #1d4ed8; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
   }
 
-  /* narrower screens: Customer, Co-Applicant and Disclosures go across the top, Worksheet + Summary below */
-  @media (max-width: 1499.98px) {
+  /* narrower screens: Customers and Disclosures go across the top, Worksheet + Summary below */
+  @media (max-width: 1379.98px) {
     .zd-cols {
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       grid-template-areas: "left left" "mid right";
@@ -1458,6 +1748,10 @@ body.zd-ti-open { overflow: hidden; }
   }
   @media (max-width: 1199.98px) {
     .zd-top { grid-template-columns: 1fr; row-gap: 14px; > div + div { border-left: 0; padding-left: 0; } }
+  }
+  @media (max-width: 575.98px) {
+    .zd-top-info .zd-field, .zd-top-info .zd-field:nth-child(n) { grid-column: span 6; }
+    .zd-tpl { flex-wrap: wrap; .zd-tpl-new { margin-left: 0; } }
   }
   @media (max-width: 899.98px) {
     .zd-cols { grid-template-columns: 1fr; }

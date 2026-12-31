@@ -1156,11 +1156,14 @@ export default {
 
       // line is zero-based
       // line is the row number that you want to see into view after scroll
-      rows.style.background = "#e7e7e7";
-      rows.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
+      // no row yet: the list is still loading, or the deal is new and not on this page
+      if (rows) {
+        rows.style.background = "#e7e7e7";
+        rows.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }
     }
   },
 };

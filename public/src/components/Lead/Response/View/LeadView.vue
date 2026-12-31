@@ -989,6 +989,8 @@ export default {
 };
 </script>
 <style lang="scss">
+@import "../../../../styles/skeleton";
+
 /* ==========================================================================
    Lead detail - Overview tab. Scoped to #lead-view-main.lv-page (the Notes,
    Email and Attachments tabs reuse the #lead-view-main id, so the class matters).
@@ -1721,29 +1723,17 @@ export default {
       border-radius: 10px;
     }
   }
-  &.is-loading .lv-input,
-  &.is-loading .lv-seg,
-  &.is-loading .zd-sel-btn {
-    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) 0 0 / 400% 100% !important;
-    animation: lv-shimmer 1.3s ease infinite;
-    &::placeholder {
-      color: transparent;
-    }
-    > * {
-      visibility: hidden;
-    }
+  /* only grey bars until the lead has loaded: no labels, icons or buttons (styles/_skeleton.scss) */
+  &.is-loading {
+    pointer-events: none;
+
+    .lv-card-title, .lv-flabel, .lv-strip-label, .lv-subtitle, .lv-more-head > span, .lv-trade-empty > span { @include skel-text; }
+    .lv-input, .lv-seg, .zd-sel-btn, .lv-soft-btn, .lv-fbox, .lv-strip-icon { @include skel; }
+    .lv-trade-empty > i, .lv-more-head > i, .lv-fbtn { visibility: hidden; }
   }
   /* room for the Save bar */
   &.has-changes {
     padding-bottom: 84px;
-  }
-  &.is-loading .lv-fv,
-  &.is-loading .lv-strip-body .lv-fv {
-    color: transparent;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%);
-    background-size: 400% 100%;
-    animation: lv-shimmer 1.3s ease infinite;
   }
 
   /* Phone: label above its field */

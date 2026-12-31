@@ -1008,6 +1008,8 @@ export default {
 };
 </script>
 <style lang="scss">
+@import "../../../styles/skeleton";
+
 #customer-create-panel .vdpComponent input {
   padding-left: 2.2em !important;
   line-height: 1.4;
@@ -1084,19 +1086,12 @@ input:read-only {
 
 /* shimmer while the customer is loading */
 #customer-create-section.cu-page.is-loading {
-  .cu-card input, .cu-card select, .cu-card textarea, .cu-card .mx-input, .cu-card .custom-switch, .cu-card .vs__dropdown-toggle, .cu-card .custom-select, .cu-card .zd-sel-btn {
-    color: transparent !important;
-    border-color: transparent !important;
-    background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;
-    background-size: 400% 100% !important;
-    animation: cu-shimmer 1.3s ease infinite;
-    pointer-events: none;
-    border-radius: 9px;
-  }
+  pointer-events: none;
+
+  .cu-head h5, .cu-head p, .cu-card .form-group > label, .cu-card .cu-label, .cu-card--more .col-12 > * { @include skel-text; }
+  .cu-card input:not([type="checkbox"]):not([type="radio"]), .cu-card select, .cu-card textarea, .cu-card .custom-switch, .cu-card .vs__dropdown-toggle, .cu-card .custom-select, .cu-card .zd-sel-btn { @include skel(9px); }
   .cu-card .custom-switch { width: 56px; height: 28px; min-height: 0; margin-top: 4px; }
   .cu-card .custom-switch * { visibility: hidden; }
   .cu-card .form-control-position, .cu-card .mx-icon-calendar { visibility: hidden; }
-  .cu-card .mx-input::placeholder, .cu-card input::placeholder { color: transparent; }
 }
-@keyframes cu-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 </style>

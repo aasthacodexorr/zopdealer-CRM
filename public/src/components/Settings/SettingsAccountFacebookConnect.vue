@@ -222,7 +222,7 @@ export default {
       });
     },
     async revoke(source) {
-      if (confirm("Do you really want to proceed?")) {
+      if ((await this.$swal({ showCancelButton: true, cancelButtonText: "Back", confirmButtonText: "Yes", text: "Do you really want to proceed?" })).value) {
         const toast = new Toast("Processing request...");
         toast.fire();
         await axios({
@@ -267,7 +267,7 @@ export default {
 
       if (!ask_confirmation) {
         fetch();
-      } else if (confirm("Do you really want to proceed?")) {
+      } else if ((await this.$swal({ showCancelButton: true, cancelButtonText: "Back", confirmButtonText: "Yes", text: "Do you really want to proceed?" })).value) {
         fetch();
       }
     },

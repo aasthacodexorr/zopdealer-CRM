@@ -1,9 +1,12 @@
 import Swal from "sweetalert2";
+import { popupStyle } from "./popupStyle";
 
 export const createSwal = (options) => {
   const swalLocalInstance = options ? Swal.mixin(options) : Swal;
+  // every question popup gets the panel's look here (library/popupStyle.js)
+  const fire = (first, ...rest) => swalLocalInstance.fire(popupStyle(first), ...rest);
   const swalFunction = function (...args) {
-    return swalLocalInstance.fire(...args);
+    return fire(...args);
   };
 
   for (const methodName in swalLocalInstance) {
@@ -14,6 +17,7 @@ export const createSwal = (options) => {
       swalFunction[methodName] = (...args) => swalLocalInstance[methodName](...args);
     }
   }
+  swalFunction.fire = fire;
 
   return swalFunction;
 };

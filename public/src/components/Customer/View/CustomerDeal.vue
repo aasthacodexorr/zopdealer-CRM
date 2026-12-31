@@ -5,7 +5,7 @@
     aria-labelledby="Customer Deals"
     role="tabpanel"
   >
-    <section id="customer-deals">
+    <section id="customer-deals" :class="{ 'is-loading': !loaded }">
       <div class="row match-height cd-page">
         <div class="col-12 col-xs-12">
           <h4 class="cd-title">Customer Deals</h4>
@@ -193,6 +193,8 @@ export default {
 </script>
 
 <style lang="scss">
+@import "../../../styles/skeleton";
+
 /* Deals tab: same card + table look as the Customers / Leads lists */
 #customer-deals-panel {
   min-height: calc(100vh - 230px); padding: 12px 16px 90px; background: #f5f7fb; font-family: var(--zd-font-family); font-size: 14.13px;
@@ -218,6 +220,7 @@ export default {
     &--primary { color: #2563eb; border-color: #cfe0ff; background: #f3f8ff; &:hover { background: #e6efff; color: #1d4ed8; } }
   }
   .cd-skel { display: inline-block; height: 16px; border-radius: 6px; vertical-align: middle; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: cd-shimmer 1.3s ease infinite; }
+  .is-loading { .cd-title { @include skel-text; } .cd-table th { @include skel-th; } }
   .cd-skel-row:hover td { background: transparent; }
   .cd-empty { padding: 36px 16px; text-align: center; color: #94a3b8; i { font-size: 34px; display: block; margin-bottom: 6px; } p { margin: 0; font-size: 14.13px; } }
   @media (max-width: 767.98px) { padding: 10px 10px 90px; }

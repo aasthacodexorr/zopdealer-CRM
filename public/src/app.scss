@@ -2,6 +2,7 @@
 // Common theme: font family and buttons (see styles/_theme.scss)
 @import "styles/theme";
 @import "styles/editor";
+@import "styles/skeleton";
 
 /* ==========================================================================
    Footer Action Bar - Fixed Dock with Sidebar Clearance
@@ -1180,6 +1181,271 @@ body.zd-inventory-section .swal2-popup.swal2-toast {
   &.swal2-icon-info,
   &:has(.swal2-info.swal2-icon-show) {
     border-left-color: #2563eb;
+  }
+}
+
+/* Loading placeholders: see styles/_skeleton.scss */
+@keyframes zd-skel {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* the fixed button bar of a page that is still loading */
+.zd-bar-loading .btn {
+  @include skel;
+}
+
+/* ---------- Question popups ($swal) of every page ----------
+   Same look as Common/ConfirmDialog.vue. The classes are added in library/popupStyle.js. */
+.swal2-container.zd-swal-wrap.swal2-backdrop-show {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.swal2-popup.zd-swal {
+  width: 420px;
+  max-width: 100%;
+  padding: 24px 24px 20px;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  font-family: var(--zd-font-family);
+  font-size: 14.13px;
+
+  .swal2-header {
+    padding: 0;
+  }
+
+  .swal2-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border: 0;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    animation: none;
+
+    .swal2-icon-content {
+      font-size: 26px;
+      animation: none;
+    }
+  }
+
+  .swal2-title {
+    margin: 0;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 16.64px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #0f172a;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .swal2-content {
+    padding: 0;
+    font-size: 14.13px;
+    line-height: 1.5;
+    color: #0f172a;
+    text-align: center;
+  }
+
+  .swal2-html-container {
+    margin-top: 6px;
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+
+    h4 {
+      margin: 0;
+      font-size: 14.63px;
+      font-weight: 400;
+      line-height: 1.5;
+      font-family: inherit;
+      color: #0f172a;
+    }
+
+    b {
+      font-weight: 700;
+    }
+  }
+
+  .swal2-close {
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 22px;
+    line-height: 1;
+    color: #475569;
+
+    &:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+      transform: none;
+    }
+  }
+
+  .swal2-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 20px 0 0;
+  }
+
+  .swal2-confirm,
+  .swal2-cancel {
+    min-width: 92px;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14.13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+
+    &:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+  }
+
+  .swal2-confirm {
+    background: #2563eb;
+    color: #ffffff;
+
+    &:hover {
+      background: #1d4ed8;
+    }
+  }
+
+  .swal2-cancel {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+
+    &:hover {
+      background: #f8fafc;
+    }
+  }
+
+  /* choices: one row each, the whole row can be clicked */
+  .swal2-radio {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin: 16px 0 0;
+    background: transparent;
+
+    label {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14.13px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0;
+      text-align: left;
+      text-transform: none;
+      color: #0f172a;
+      cursor: pointer;
+
+      &:hover {
+        background: #f8fafc;
+      }
+
+      &:has(input:checked) {
+        border-color: #2563eb;
+        background: #eff6ff;
+      }
+
+      input[type="radio"] {
+        position: static !important; /* some pages still move it out of the row */
+        flex: 0 0 auto;
+        margin: 0;
+        accent-color: #2563eb;
+      }
+
+      .swal2-label {
+        margin: 0;
+        font-size: inherit;
+      }
+    }
+  }
+
+  .swal2-input-label {
+    justify-content: flex-start;
+    margin: 16px 0 6px;
+    font-size: 14.12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #0f172a;
+  }
+
+  .swal2-input {
+    height: 38px;
+    margin: 16px 0 0;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 14.63px;
+    color: #0f172a;
+
+    &:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+  }
+
+  .swal2-validation-message {
+    justify-content: flex-start;
+    width: 100%;
+    margin: 10px 0 0 !important;
+    padding: 0;
+    background: transparent;
+    font-size: 13.12px;
+    font-weight: 500;
+    color: #dc2626;
+
+    &::before {
+      width: 18px;
+      min-width: 18px;
+      height: 18px;
+      margin: 0 8px 0 0;
+      font-size: 12px;
+      line-height: 18px;
+      background-color: #dc2626;
+    }
+  }
+}
+
+.swal2-popup.zd-swal--danger {
+  .swal2-icon {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  .swal2-confirm {
+    background: #ef4444;
+
+    &:hover {
+      background: #dc2626;
+    }
   }
 }
 
