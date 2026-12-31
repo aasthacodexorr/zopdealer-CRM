@@ -5,49 +5,43 @@
     aria-labelledby="DealerTrack Logs"
     role="tabpanel"
   >
-    <section id="deal-dealertrack-list">
-      <div class="row match-height m-1">
-        <div class="col-12 col-xs-12">
-          <div class="table-responsive">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th scope="col" class="text-center">Date</th>
-                  <th scope="col" class="text-center">DT #</th>
-                  <th scope="col" class="text-center">Status</th>
-                  <th scope="col" class="text-center">Direction</th>
-                  <th scope="col" class="text-center">Complete Log</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="dealertrack_log in dealertrack_logs"
-                  :key="`dealertrack_log_${dealertrack_log.id}`"
-                >
-                  <td class="text-center">
-                    {{ convertUnixToDate(dealertrack_log.created_at.date) }}
-                  </td>
-                  <td class="text-center">
-                    <b>{{ dealertrack_log.application_profile_id }}</b>
-                  </td>
-                  <td
-                    class="text-center"
-                    v-html="badgeDOM(dealertrack_log.status)"
-                  ></td>
-                  <td class="text-center">{{ dealertrack_log.direction }}</td>
-                  <td class="text-center">
-                    <i
-                      class="bx bx-md bx-file"
-                      type="button"
-                      @click.prevent="
-                        openLogModal(dealertrack_log.complete_response)
-                      "
-                      style="cursor: pointer"
-                    ></i>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+    <section id="deal-dealertrack-list" class="dtlog-page">
+      <!-- No logs (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="!dealertrack_logs.length"
+        :loading="loading"
+        :failed="failed"
+        icon="bx-layer"
+        title="No DealerTrack logs yet"
+        text="Once this deal is exported to DealerTrack, every request and its status will show here."
+        @retry="$emit('retry')"
+      />
+      <div v-else class="dtlog-card">
+        <table class="dtlog-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">DT #</th>
+              <th scope="col">Status</th>
+              <th scope="col">Direction</th>
+              <th scope="col">Complete Log</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="dealertrack_log in dealertrack_logs" :key="`dealertrack_log_${dealertrack_log.id}`">
+              <td>{{ convertUnixToDate(dealertrack_log.created_at.date) }}</td>
+              <td class="is-strong">{{ dealertrack_log.application_profile_id || "—" }}</td>
+              <td v-html="badgeDOM(dealertrack_log.status)"></td>
+              <td>{{ dealertrack_log.direction || "—" }}</td>
+              <td>
+                <button type="button" class="dtlog-btn" @click.prevent="openLogModal(dealertrack_log.complete_response)">
+                  <i class="bx bx-file"></i> View Log
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
             <!-- Log Modal : START -->
             <div
               class="modal fade"
@@ -92,20 +86,22 @@
               </div>
             </div>
             <!-- Log Modal : END -->
-          </div>
-        </div>
-      </div>
     </section>
   </div>
 </template>
 <script>
 const moment = require("moment");
+import InventoryTabEmpty from "../../Inventory/InventoryTabEmpty.vue";
 export default {
   props: {
     dealertrack_logs: {
       required: true,
     },
+    loading: { type: Boolean, default: false },
+    failed: { type: Boolean, default: false },
   },
+  emits: ["retry"],
+  components: { InventoryTabEmpty },
   name: "DealDealertrackLog",
   data() {
     return {
@@ -144,4 +140,18 @@ export default {
   },
 };
 </script>
-  
+<style lang="scss">
+/* Same look as the Commission tab */
+.dtlog-page { padding: 12px 16px 24px; font-family: var(--zd-font-family); color: #0f172a;
+  .dtlog-card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); overflow-x: auto; }
+  .dtlog-table { width: 100%; margin: 0; border-collapse: collapse;
+    th { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.6px; font-weight: 700; letter-spacing: .02em; text-align: left; text-transform: uppercase; color: #0f172a; white-space: nowrap; }
+    td { padding: 12px 16px; border-top: 1px solid #eef2f6; vertical-align: middle; font-size: 14.13px; color: #0f172a; white-space: nowrap; }
+    tbody tr:first-child td { border-top: 0; }
+    tbody tr:hover { background: #f8fafc; }
+    .is-strong { font-weight: 600; } }
+  .dtlog-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-family: inherit; font-size: 13.12px; font-weight: 600; color: #0f172a; cursor: pointer;
+    i { font-size: 16px; }
+    &:hover { background: #f1f5f9; } }
+}
+</style>

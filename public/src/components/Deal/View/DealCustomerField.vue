@@ -19,7 +19,7 @@
               <dd><a v-if="line.href" :href="line.href">{{ line.value }}</a><template v-else>{{ line.value }}</template></dd>
             </div>
           </dl>
-          <p v-if="!details.length">No phone, email or address saved.</p>
+          <p v-if="!details.length">No other details saved.</p>
         </div>
       </div>
 
@@ -103,11 +103,16 @@ export default {
         if (digits && !phones.some((p) => p.digits === digits)) phones.push({ label, digits, value: this.phone(value), href: "tel:" + digits });
       });
       const address = [c.street_address, c.apt, c.city, c.province, c.postal_code].filter(Boolean).join(", ");
+      // same rule as the customer page: flag 0 = RIN, otherwise driving licence
+      const isRin = String(c.rin_or_dl_flag) === "0";
+      const number = String((isRin ? c.rin : c.driver_licence) || "").trim();
+      const licence = number && number !== "null" ? { label: isRin ? "RIN" : "DL", value: number } : null;
       return [
         ...(c.company_name && !this.isCompany ? [{ label: "Company", value: c.company_name }] : []),
         ...phones,
         ...(c.email ? [{ label: "Email", value: c.email, href: "mailto:" + c.email }] : []),
         ...(address ? [{ label: "Address", value: address }] : []),
+        ...(licence ? [licence] : []),
       ];
     },
   },

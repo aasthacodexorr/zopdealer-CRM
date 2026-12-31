@@ -406,6 +406,9 @@
             </module-wise-entity-payment>
             <deal-dealertrack-log
               :dealertrack_logs="dealertrack_logs"
+              :loading="dealertrack_loading"
+              :failed="dealertrack_failed"
+              @retry="getDealertrackLogs($route.params.id)"
             ></deal-dealertrack-log>
           </div>
         </div>
@@ -1227,6 +1230,8 @@ export default {
       dealReady: false, // the General tab has loaded: until then the header and the button bar are grey bars
       deal_lock: "1",
       dealertrack_logs: [],
+      dealertrack_loading: false,
+      dealertrack_failed: false,
     };
   },
   computed: {
@@ -1687,6 +1692,8 @@ export default {
     },
     async getDealertrackLogs(deal_id) {
       const vm = this;
+      this.dealertrack_loading = true;
+      this.dealertrack_failed = false;
       await axios({
         method: "get",
         url:
@@ -1703,7 +1710,12 @@ export default {
         })
         .catch(({ response }) => {
           this.dealertrack_logs = [];
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.dealertrack_failed = !response || ![400, 404].includes(response.status);
           console.log(response);
+        })
+        .finally(() => {
+          this.dealertrack_loading = false;
         });
     },
   },
@@ -1897,6 +1909,16 @@ export default {
   .zd-dh-dot { @include skel(50%); }
   .zd-dh-step-label { @include skel-text; }
   .zd-dh-step::before { background: #eef2f7; }
+}
+
+/* "clip" cuts the overflow like "hidden" but lets the cards inside the tabs stay in view (sticky scroll) */
+.zd-deal-root > .app-content.content:not(.fixed-height-block) { overflow: clip !important; }
+
+/* ===== One spacing for every tab, taken from the General tab: 12px on top, 16px at the sides, 12px between cards ===== */
+.zd-deal-root .tab-pane:not(#deal-general-panel) {
+  > section:is(.nt-page, .pl-page, .sc-page, .dtlog-page, .dck-page, .dj-page, #disclosures) { min-height: 0; padding: 12px 16px 80px; background: transparent; }
+  .nt-layout { gap: 12px; }
+  .nt-card, .pl-card { border-color: #e2e8f0; }
 }
 
 /* ===== Deal detail (update view): header, journey and tab bar ===== */

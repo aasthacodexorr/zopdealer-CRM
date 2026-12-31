@@ -5,107 +5,105 @@
     aria-labelledby="Delivery Checklist"
     role="tabpanel"
   >
-    <section
-      id="delivery-checklist-panel"
-      class="zd-dc"
-      v-show="vehicle_delivery_checklist !== null"
-    >
-      <template v-if="vehicle_delivery_checklist !== null">
-        <!-- header: title, progress and actions -->
-        <div class="zd-dc-head">
-          <div class="zd-dc-head-text">
-            <h3>{{ vehicle_delivery_checklist.title }}</h3>
-            <p v-if="vehicle_delivery_checklist.description">{{ vehicle_delivery_checklist.description }}</p>
-          </div>
-          <div class="zd-dc-actions">
-            <button type="button" class="zd-dc-btn" title="Reset Delivery Checklist" @click="confirmResetAction">
-              <i class="bx bx-reset"></i>Reset
-            </button>
-            <button
-              type="button"
-              class="zd-dc-btn zd-dc-btn--primary"
-              title="Save Details"
-              @click="
-                edit.main_index = null;
-                edit.index = null;
-                saveDeliveryChecklistData();
-              "
-            >
-              <i class="bx bx-save"></i>Save
-            </button>
-          </div>
-        </div>
-
-        <div class="zd-dc-progress">
-          <div class="zd-dc-progress-top">
-            <b>{{ doneTotal }} of {{ itemTotal }} completed</b>
-            <span>{{ pendingTotal }} remaining</span>
-          </div>
-          <div class="zd-dc-bar"><span :style="{ width: progressPct + '%' }"></span></div>
-          <div class="zd-dc-progress-bottom">
-            <div class="zd-dc-filter">
-              <button type="button" :class="{ on: filter === 'all' }" @click="filter = 'all'">All</button>
-              <button type="button" :class="{ on: filter === 'pending' }" @click="filter = 'pending'">Pending</button>
-              <button type="button" :class="{ on: filter === 'done' }" @click="filter = 'done'">Done</button>
+    <section id="delivery-checklist-panel" class="dck-page">
+      <!-- No checklist (or still loading / could not be loaded) -->
+      <inventory-tab-empty
+        v-if="vehicle_delivery_checklist === null"
+        :loading="checklist_loading"
+        :failed="checklist_failed"
+        icon="bx-task"
+        title="No delivery checklist yet"
+        text="The delivery checklist of this deal will show here."
+        @retry="loadChecklist"
+      />
+      <template v-else>
+        <!-- summary: title, progress, filter and actions -->
+        <div class="dck-stick"><div class="dck-card dck-top">
+          <div class="dck-top-row">
+            <div class="dck-top-text">
+              <h4>{{ vehicle_delivery_checklist.title }}</h4>
+              <p v-if="vehicle_delivery_checklist.description">{{ vehicle_delivery_checklist.description }}</p>
             </div>
-            <span class="zd-dc-meta" v-if="created_at !== null">Created {{ created_at }} · Updated {{ updated_at }}</span>
+            <div class="dck-filter" role="group" aria-label="Show">
+              <button type="button" :class="{ on: filter === 'all' }" @click="filter = 'all'">All <span>{{ itemTotal }}</span></button>
+              <button type="button" :class="{ on: filter === 'pending' }" @click="filter = 'pending'">Pending <span>{{ pendingTotal }}</span></button>
+              <button type="button" :class="{ on: filter === 'done' }" @click="filter = 'done'">Done <span>{{ doneTotal }}</span></button>
+            </div>
+            <div class="dck-actions">
+              <button type="button" class="zd-btn zd-btn--secondary" title="Reset Delivery Checklist" @click="confirmResetAction">
+                <i class="bx bx-reset"></i> Reset
+              </button>
+              <button
+                type="button"
+                class="zd-btn zd-btn--primary"
+                title="Save Details"
+                @click="
+                  edit.main_index = null;
+                  edit.index = null;
+                  saveDeliveryChecklistData();
+                "
+              >
+                <i class="bx bx-save"></i> Save
+              </button>
+            </div>
           </div>
-        </div>
+          <div class="dck-progress">
+            <div class="dck-track" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progressPct"><span :style="{ width: progressPct + '%' }"></span></div>
+            <b>{{ progressPct }}%</b>
+            <span class="dck-meta" v-if="created_at !== null">Created {{ created_at }} · Updated {{ updated_at }}</span>
+          </div>
+        </div></div>
 
-        <!-- sections -->
-        <div
-          class="zd-dc-section"
-          v-for="(section, main_index) in vehicle_delivery_checklist.sections"
-          :key="section.name"
-        >
-          <button type="button" class="zd-dc-section-head" @click="toggleSection(main_index)">
-            <span class="zd-dc-section-name">{{ section.name }}</span>
-            <span class="zd-dc-count" :class="{ 'is-done': sectionDone(section) === section.list.length }">{{ sectionDone(section) }}/{{ section.list.length }}</span>
-            <i class="bx" :class="collapsed[main_index] ? 'bx-chevron-down' : 'bx-chevron-up'"></i>
-          </button>
-          <ul class="zd-dc-list" v-show="!collapsed[main_index]">
-            <template v-for="(item, index) in section.list" :key="`section_` + main_index + `_` + index">
-              <li class="zd-dc-item" v-if="showItem(item)" :class="{ 'is-done': item.value === 'Yes', 'is-editing': edit.main_index == main_index && edit.index == index }">
-                <label class="zd-dc-check">
-                  <input
-                    type="checkbox"
-                    v-model="vehicle_delivery_checklist['sections'][main_index]['list'][index]['value']"
-                    :true-value="'Yes'"
-                    :false-value="'No'"
-                    @change="saveDeliveryChecklistData()"
-                  />
-                  <span><i class="bx bx-check"></i></span>
-                </label>
-                <span class="zd-dc-no">{{ index + 1 }}</span>
-                <div class="zd-dc-body">
-                  <b class="zd-dc-title">{{ item.title }}</b>
-                  <template v-if="edit.main_index == main_index && edit.index == index">
-                    <textarea
-                      class="form-control zd-dc-text"
-                      rows="2"
-                      placeholder="Additional details..."
-                      v-model="vehicle_delivery_checklist['sections'][main_index]['list'][index]['description']"
-                    ></textarea>
-                    <div class="zd-dc-edit-actions">
-                      <button type="button" class="zd-dc-btn zd-dc-btn--primary zd-dc-btn--sm" @click="edit.main_index = null; edit.index = null; saveDeliveryChecklistData();">Save</button>
-                      <button type="button" class="zd-dc-btn zd-dc-btn--sm" @click="edit.main_index = null; edit.index = null;">Cancel</button>
+        <!-- sections: two columns of cards, one on small screens -->
+        <div class="dck-cols">
+          <div v-for="(column, column_index) in sectionColumns" :key="'dck_col_' + column_index" class="dck-col">
+            <div v-for="{ section, main_index } in column" :key="'dck_sec_' + main_index" class="dck-card">
+              <div class="dck-head">
+                <h4>{{ sectionTitle(section.name) }}</h4>
+                <span class="dck-count" :class="{ 'is-done': section.list.length && sectionDone(section) === section.list.length }">{{ sectionDone(section) }} of {{ section.list.length }}</span>
+              </div>
+              <ul class="dck-list">
+                <template v-for="(item, index) in section.list" :key="`section_` + main_index + `_` + index">
+                  <li class="dck-item" v-if="showItem(item)" :class="{ 'is-done': item.value === 'Yes', 'is-editing': edit.main_index == main_index && edit.index == index }">
+                    <label class="dck-check">
+                      <input
+                        type="checkbox"
+                        v-model="vehicle_delivery_checklist['sections'][main_index]['list'][index]['value']"
+                        :true-value="'Yes'"
+                        :false-value="'No'"
+                        @change="saveDeliveryChecklistData()"
+                      />
+                      <span class="dck-tick"><i class="bx bx-check"></i></span>
+                      <span class="dck-name">{{ item.title }}</span>
+                    </label>
+                    <button
+                      type="button"
+                      class="dck-edit"
+                      v-if="!(edit.main_index == main_index && edit.index == index)"
+                      :title="item.description ? 'Edit Details' : 'Add Details'"
+                      :aria-label="(item.description ? 'Edit details of ' : 'Add details to ') + item.title"
+                      @click="edit.main_index = main_index; edit.index = index;"
+                    >
+                      <i class="bx bx-pencil"></i>
+                    </button>
+                    <div v-if="edit.main_index == main_index && edit.index == index" class="dck-form">
+                      <textarea
+                        rows="2"
+                        placeholder="Additional details..."
+                        v-model="vehicle_delivery_checklist['sections'][main_index]['list'][index]['description']"
+                      ></textarea>
+                      <div>
+                        <button type="button" class="zd-btn zd-btn--primary" @click="edit.main_index = null; edit.index = null; saveDeliveryChecklistData();">Save</button>
+                        <button type="button" class="zd-btn zd-btn--secondary" @click="edit.main_index = null; edit.index = null;">Cancel</button>
+                      </div>
                     </div>
-                  </template>
-                  <span class="zd-dc-desc" v-else-if="item.description">{{ item.description }}</span>
-                  <span class="zd-dc-desc zd-dc-desc--empty" v-else>No additional details</span>
-                </div>
-                <button
-                  type="button"
-                  class="zd-dc-icon"
-                  v-if="!(edit.main_index == main_index && edit.index == index)"
-                  title="Add Details"
-                  @click="edit.main_index = main_index; edit.index = index;"
-                >
-                  <i class="bx bx-pencil"></i>
-                </button>
-              </li>
-            </template>
-          </ul>
+                    <p v-else-if="item.description" class="dck-desc">{{ item.description }}</p>
+                  </li>
+                </template>
+                <li v-if="!(section.list || []).some(showItem)" class="dck-none">{{ emptySectionText }}</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </template>
     </section>
@@ -113,6 +111,8 @@
 </template>
 <script>
 import Toast from "../../../library/Toast";
+import InventoryTabEmpty from "../../Inventory/InventoryTabEmpty.vue";
+import stickyCards from "../../../mixins/stickyCards";
 
 export default {
   props: {
@@ -124,11 +124,15 @@ export default {
     inventory_details: { required: false },
   },
   name: "DealDeliveryChecklist",
+  components: { InventoryTabEmpty },
+  mixins: [stickyCards], // the shorter column stays in view while the longer one scrolls
   data() {
     return {
       vehicle_delivery_checklist_id: null,
       default_vehicle_delivery_checklist: null,
       vehicle_delivery_checklist: null,
+      checklist_loading: true,
+      checklist_failed: false,
       created_at: null,
       updated_at: null,
       edit: {
@@ -136,7 +140,6 @@ export default {
         index: null,
       },
       filter: "all",
-      collapsed: {},
     };
   },
   computed: {
@@ -152,6 +155,22 @@ export default {
     },
     pendingTotal() {
       return this.itemTotal - this.doneTotal;
+    },
+    // the sections in two columns, each next one goes under the shorter column
+    sectionColumns() {
+      const columns = [[], []];
+      const size = [0, 0];
+      ((this.vehicle_delivery_checklist && this.vehicle_delivery_checklist.sections) || []).forEach((section, main_index) => {
+        const to = size[1] < size[0] ? 1 : 0;
+        columns[to].push({ section, main_index });
+        size[to] += (section.list || []).length + 2;
+      });
+      return columns.filter((column) => column.length);
+    },
+    emptySectionText() {
+      if (this.filter === "done") return "Nothing done yet in this section.";
+      if (this.filter === "pending") return "Nothing pending in this section.";
+      return "No items in this section.";
     },
     progressPct() {
       return this.itemTotal ? Math.round((this.doneTotal / this.itemTotal) * 100) : 0;
@@ -172,6 +191,9 @@ export default {
     },
     vehicle_delivery_checklist: function(newVal, oldVal) {
       this.changeVehicleSectionNames();
+      if (!this._stickyUpdate) {
+        this.$nextTick(() => this.setupStickyCards(".dck-cols", ".dck-col", { header: ".zd-deal-root > .app-content.fixed-height-block, .dck-stick", footer: ".custom-footer-fixed-action-bar", gap: 12 }));
+      }
       let remaining_count = this.vehicle_delivery_checklist.sections.reduce(
         (count, section) => {
           let current_count = section.list.filter(
@@ -189,13 +211,17 @@ export default {
     sectionDone(section) {
       return (section.list || []).filter((i) => i.value === "Yes").length;
     },
+    // Only for the screen: "VEHICLE CHECKLIST" -> "Vehicle Checklist", "CUSTOMER: Paul B" -> "Customer: Paul B"
+    sectionTitle(name) {
+      const [first, ...rest] = String(name || "").split(":");
+      const label = first.trim().toLowerCase().replace(/(^|[\s-])\w/g, (c) => c.toUpperCase());
+      const value = rest.join(":").trim();
+      return value && value.toLowerCase() !== label.toLowerCase() ? `${label}: ${value}` : label;
+    },
     showItem(item) {
       if (this.filter === "done") return item.value === "Yes";
       if (this.filter === "pending") return item.value !== "Yes";
       return true;
-    },
-    toggleSection(i) {
-      this.collapsed = Object.assign({}, this.collapsed, { [i]: !this.collapsed[i] });
     },
     changeVehicleSectionNames() {
       if (typeof this.vehicle_delivery_checklist === "object") {
@@ -243,6 +269,23 @@ export default {
         }
       });
     },
+    // the item whose details are open for editing, in the given checklist
+    editedItem(checklist) {
+      const section = checklist && this.edit.main_index !== null && (checklist.sections || [])[this.edit.main_index];
+      return (section && (section.list || [])[this.edit.index]) || null;
+    },
+    async loadChecklist() {
+      this.checklist_loading = true;
+      this.checklist_failed = false;
+      try {
+        await this.getDeliveryChecklistConfigurations();
+        await this.getDeliveryChecklist();
+      } catch (error) {
+        this.checklist_failed = true;
+        console.log(error);
+      }
+      this.checklist_loading = false;
+    },
     async getDeliveryChecklist() {
       const vm = this;
       await axios({
@@ -254,7 +297,12 @@ export default {
       })
         .then(({ data }) => {
           if (data.length > 0) {
-            this.vehicle_delivery_checklist = JSON.parse(data[0].detail);
+            const checklist = JSON.parse(data[0].detail);
+            // Details being typed right now are kept: this answer may come from an earlier save
+            const typing = this.editedItem(this.vehicle_delivery_checklist);
+            const saved = this.editedItem(checklist);
+            if (typing && saved) saved.description = typing.description;
+            this.vehicle_delivery_checklist = checklist;
             this.vehicle_delivery_checklist_id = data[0].id;
             this.created_at = this.$helpers.changeUTCtoLocalDate(
               data[0].created_at.date,
@@ -269,6 +317,8 @@ export default {
           }
         })
         .catch(({ response }) => {
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.checklist_failed = !response || ![400, 404].includes(response.status);
           this.vehicle_delivery_checklist = JSON.parse(
             JSON.stringify(this.default_vehicle_delivery_checklist),
           );
@@ -372,8 +422,7 @@ export default {
     },
   },
   async created() {
-    await this.getDeliveryChecklistConfigurations();
-    await this.getDeliveryChecklist();
+    await this.loadChecklist();
   },
   beforeUnmount() {
     Event.vue.$off("delivery_checklist_count", null);
@@ -381,104 +430,63 @@ export default {
 };
 </script>
 <style lang="scss">
-#deal-delivery-checklist-panel .zd-dc {
-  --dc-border: #e2e8f0;
-  --dc-text: #0f172a;
-  --dc-muted: #64748b;
-  --dc-primary: #2563eb;
-  font-family: var(--zd-font-family);
-  font-size: 14.13px;
-  color: var(--dc-text);
-  padding: 14px 16px 24px;
-  max-width: 1100px;
+/* Same cards, spacing and text sizes as the General tab */
+#deal-delivery-checklist-panel .dck-page {
+  font-family: var(--zd-font-family); font-size: 14.13px; color: #0f172a;
 
-  .zd-dc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 12px;
-    h3 { margin: 0; font-size: 18px; font-weight: 700; color: var(--dc-text); }
-    p { margin: 4px 0 0; color: var(--dc-muted); } }
-  .zd-dc-actions { display: flex; gap: 8px; flex-shrink: 0; }
-  .zd-dc-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--dc-border); background: #fff; color: var(--dc-text); font-weight: 600; font-size: 14.13px; cursor: pointer;
-    i { font-size: 18px; }
-    &:hover { background: #f8fafc; }
-    &--primary { background: var(--dc-primary); border-color: var(--dc-primary); color: #fff; &:hover { background: #1d4ed8; } }
-    &--sm { height: 30px; padding: 0 12px; font-size: 13px; } }
+  .dck-card { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); overflow: hidden; }
+  /* the summary stays under the tabs while the list scrolls; its grey padding hides the rows behind it */
+  .dck-stick { position: sticky; top: var(--zd-header-height, 152px); z-index: 5; margin: -12px -16px 12px; padding: 12px 16px 0; background: #f5f7fb; }
+  .dck-top { padding: 12px 14px; }
+  .dck-top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .dck-top-text { flex: 1 1 260px; min-width: 0;
+    h4 { margin: 0; font-size: 16.15px; font-weight: 700; line-height: 1.4; color: #0f172a; }
+    p { margin: 2px 0 0; font-family: inherit; font-size: 13.12px; line-height: 1.45; color: #64748b; } }
+  .dck-actions { display: flex; gap: 8px; }
 
-  .zd-dc-progress { background: #fff; border: 1px solid var(--dc-border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
-  .zd-dc-progress-top { display: flex; justify-content: space-between; margin-bottom: 8px; span { color: var(--dc-muted); } }
-  .zd-dc-bar { height: 8px; border-radius: 999px; background: #e8edf3; overflow: hidden;
-    span { display: block; height: 100%; background: #22a05a; border-radius: 999px; transition: width .25s ease; } }
-  .zd-dc-progress-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  .zd-dc-filter { display: inline-flex; background: #f1f5f9; border-radius: 999px; padding: 3px;
-    button { border: 0; background: transparent; padding: 4px 14px; border-radius: 999px; font-weight: 600; color: var(--dc-muted); cursor: pointer;
-      &.on { background: #fff; color: var(--dc-primary); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); } } }
-  .zd-dc-meta { color: var(--dc-muted); font-size: 12.12px; }
+  .dck-progress { display: flex; align-items: center; gap: 12px; margin-top: 10px;
+    b { min-width: 38px; font-size: 14.13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } }
+  .dck-track { flex: 1; height: 8px; border-radius: 999px; background: #e8edf3; overflow: hidden;
+    span { display: block; height: 100%; border-radius: 999px; background: #22a05a; transition: width .25s ease; } }
+  .dck-filter { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: #f1f5f9;
+    button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; font-family: inherit; font-size: 13.12px; font-weight: 600; color: #475569; cursor: pointer;
+      span { font-weight: 500; color: #64748b; font-variant-numeric: tabular-nums; }
+      &.on { background: #fff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15, 23, 42, .12); span { color: #1d4ed8; } }
+      &:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; } } }
+  .dck-meta { font-size: 13.12px; color: #64748b; }
 
-  .zd-dc-section { background: #fff; border: 1px solid var(--dc-border); border-radius: 12px; margin-bottom: 14px; overflow: hidden; }
-  .zd-dc-section-head { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 0; background: #f1f5fb; text-align: left; cursor: pointer;
-    .zd-dc-section-name { flex: 1; font-weight: 700; font-size: 14.13px; letter-spacing: .02em; text-transform: uppercase; color: #1e293b; }
-    i { font-size: 22px; color: var(--dc-primary); } }
-  .zd-dc-count { padding: 2px 10px; border-radius: 999px; background: #dfe9ff; color: #1d4ed8; font-size: 12.12px; font-weight: 700; &.is-done { background: #d9f2df; color: #1e8a43; } }
+  .dck-cols { display: flex; align-items: flex-start; gap: 12px; }
+  /* --zd-sticky-top: see mixins/stickyCards.js */
+  .dck-col { position: sticky; top: var(--zd-sticky-top, 12px); flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 
-  .zd-dc-list { list-style: none; margin: 0; padding: 0; }
-  .zd-dc-item { display: grid; grid-template-columns: 24px 22px minmax(0, 1fr) 32px; align-items: flex-start; gap: 10px; padding: 12px 16px; border-top: 1px solid #f1f5f9;
+  .dck-head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px;
+    h4 { flex: 1; min-width: 0; margin: 0; font-size: 16.15px; font-weight: 700; line-height: 1.35; color: #0f172a; overflow-wrap: anywhere; } }
+  .dck-count { flex: none; padding: 3px 10px; border-radius: 7px; background: #eaf1ff; font-size: 13.12px; font-weight: 600; color: #1d4ed8; font-variant-numeric: tabular-nums;
+    &.is-done { background: #e3f6e8; color: #1e8a43; } }
+
+  .dck-list { margin: 0; padding: 0; border-top: 1px solid #e2e8f0; list-style: none; }
+  .dck-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 5px 14px; border-top: 1px solid #eef2f6;
     &:first-child { border-top: 0; }
-    &:hover { background: #fafcff; }
-    &.is-done .zd-dc-title { color: var(--dc-muted); text-decoration: line-through; }
-    &.is-editing { background: #f8fbff; } }
-  .zd-dc-check { margin: 1px 0 0; position: relative; width: 20px; height: 20px; cursor: pointer;
-    input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
-    span { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #94a3b8; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: transparent; font-size: 16px; transition: all .12s; }
-    input:checked + span { background: #22a05a; border-color: #22a05a; color: #fff; }
-    input:focus-visible + span { box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); } }
-  .zd-dc-no { color: #94a3b8; font-weight: 600; padding-top: 1px; }
-  .zd-dc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .zd-dc-title { font-weight: 600; font-size: 14.13px; }
-  .zd-dc-desc { color: var(--dc-muted); font-size: 13px; &--empty { color: #cbd5e1; font-style: italic; } }
-  .zd-dc-text { margin-top: 4px; border-radius: 8px; font-size: 13px; }
-  .zd-dc-edit-actions { display: flex; gap: 8px; margin-top: 6px; }
-  .zd-dc-icon { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #64748b; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: .55; transition: opacity .12s;
-    i { font-size: 18px; }
-    &:hover { background: #eef2f7; color: var(--dc-primary); } }
-  .zd-dc-item:hover .zd-dc-icon, .zd-dc-item.is-editing .zd-dc-icon { opacity: 1; }
+    &:hover { background: #f8fafc; }
+    &.is-editing { padding-bottom: 12px; background: #f8fafc; }
+    &.is-done .dck-name { font-weight: 500; color: #64748b; } }
+  .dck-check { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 32px; margin: 0; padding: 4px 0; letter-spacing: 0; text-transform: none; cursor: pointer;
+    input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    input:checked + .dck-tick { border-color: #22a05a; background: #22a05a; color: #fff; }
+    input:focus-visible + .dck-tick { box-shadow: 0 0 0 3px rgba(37, 99, 235, .25); } }
+  .dck-tick { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1.5px solid #94a3b8; border-radius: 6px; background: #fff; font-size: 16px; color: transparent; transition: background .12s, border-color .12s; }
+  .dck-name { min-width: 0; font-size: 14.13px; font-weight: 600; line-height: 1.4; color: #0f172a; overflow-wrap: anywhere; }
+  .dck-edit { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; font-size: 17px; color: #94a3b8; cursor: pointer;
+    &:hover, &:focus-visible { background: #eaf1ff; color: #1d4ed8; outline: 0; } }
+  .dck-desc { grid-column: 1 / -1; margin: -2px 0 6px; padding-left: 30px; font-family: inherit; font-size: 13.12px; line-height: 1.45; color: #475569; white-space: pre-line; overflow-wrap: anywhere; }
+  .dck-form { grid-column: 1 / -1; padding-left: 30px;
+    textarea { display: block; width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit; font-size: 14.13px; line-height: 1.45; color: #0f172a; resize: vertical;
+      &:focus { outline: 0; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); } }
+    div { display: flex; gap: 8px; margin-top: 8px; } }
+  .dck-none { padding: 18px 14px; text-align: center; color: #64748b; }
+
+  @media (max-width: 991.98px) { .dck-stick { position: static; } .dck-progress { flex-wrap: wrap; } .dck-cols { flex-direction: column; align-items: stretch; } .dck-col { position: static; flex: none; } }
 }
-#deal-delivery-checklist-panel {
-  .vdpComponent {
-    height: 3.9em !important;
-  }
-  .vdpComponent > input {
-    padding-left: 2.2em !important;
-    line-height: 1.4;
-    color: #777;
-    background-color: #ffffff !important;
-    background-clip: padding-box;
-    border: 1px solid #dfe3e7;
-    border-radius: 0.267rem;
-    font-size: 1.4em;
-  }
-
-  .vdpComponent input {
-    background: white;
-    border: 0px;
-  }
-  .vdpComponent input:read-only {
-    background: white !important;
-    padding-right: 0em;
-    font-size: 1.4em;
-    border: 0px;
-    padding-left: 0px !important;
-  }
-
-  .vdpComponent .vdpTimeUnit {
-    min-width: 50px;
-  }
-
-  .notification-icon-small {
-    font-size: 0.5em;
-    height: 50px;
-    width: 50px;
-  }
-
-  .vdpComponent .vdpClearInput {
-    display: none !important;
-  }
-}
+/* a locked deal: the labels would still tick the boxes */
+.freeze #deal-delivery-checklist-panel .dck-check { pointer-events: none; }
 </style>

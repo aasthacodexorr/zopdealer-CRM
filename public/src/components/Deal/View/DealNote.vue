@@ -18,9 +18,6 @@
             </h5>
           </div>
           <div class="nt-composer-head">
-            <span class="nt-avatar" :style="noteAvatarStyle(noteComposerName)">{{
-              noteInitials(noteComposerName)
-            }}</span>
             <div class="nt-composer-fields">
               <input
                 type="text"
@@ -162,6 +159,16 @@
             <!-- each note -->
           </ul>
         </div>
+        <!-- No notes (or still loading / could not be loaded) -->
+        <inventory-tab-empty
+          v-else
+          :loading="notes_loading"
+          :failed="notes_failed"
+          icon="bx-note"
+          title="No notes yet"
+          text="Notes added to this deal will show here."
+          @retry="allNotes"
+        />
         <!-- Notes feed : END -->
       </div>
     </section>
@@ -238,8 +245,10 @@
 <script>
 import Toast from "../../../library/Toast";
 import noteDisplay from "../../../mixins/noteDisplay";
+import InventoryTabEmpty from "../../Inventory/InventoryTabEmpty.vue";
 export default {
   mixins: [noteDisplay],
+  components: { InventoryTabEmpty },
   props: {
     id: { required: true },
     allUsers: { required: true },
@@ -263,6 +272,8 @@ export default {
         id: null,
       },
       all_notes: [],
+      notes_loading: true,
+      notes_failed: false,
     };
   },
   computed: {
@@ -433,6 +444,8 @@ export default {
         "Choose Attachment";
     },
     allNotes() {
+      this.notes_loading = true;
+      this.notes_failed = false;
       axios({
         method: "get",
         url: window.location.origin + `/api/business/deals/${this.id}/notes`,
@@ -444,7 +457,13 @@ export default {
         .then(({ data }) => {
           this.all_notes = data.all_notes;
         })
-        .catch((response) => {});
+        .catch(({ response }) => {
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.notes_failed = !response || ![400, 404].includes(response.status);
+        })
+        .finally(() => {
+          this.notes_loading = false;
+        });
     },
     async saveNote() {
       const vm = this;

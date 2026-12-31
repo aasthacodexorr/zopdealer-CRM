@@ -83,5 +83,9 @@ export default {
   }
 }
 /* Notes: a small message under the note form, no extra box */
-#inventory-notes .zd-tab-empty { min-height: 0; padding: 20px; border: 0; background: transparent; }
+#inventory-notes, #deal-note-panel, #lead-view-notes, #customer-notes {
+  .zd-tab-empty { min-height: 0; padding: 20px; border: 0; background: transparent; }
+}
+/* Inside a card or a table: the card already has the border */
+.zd-tab-empty.is-plain { min-height: 0; border: 0; border-radius: 0; background: transparent; }
 </style>

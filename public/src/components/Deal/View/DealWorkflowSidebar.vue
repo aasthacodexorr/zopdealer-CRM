@@ -1,13 +1,12 @@
 <template>
   <div class="zd-dw-wrap">
-    <!-- Edge button: hover opens the panel, moving away closes it -->
+    <!-- Edge button: the panel opens on click only; ×, a click outside or Esc closes it -->
     <button
       v-if="!isOpen"
       type="button"
       class="zd-dw-toggle"
       title="Open Deal Workflow"
-      @mouseenter="openPanel"
-      @mouseleave="scheduleClose"
+      aria-label="Open Deal Workflow"
       @click="isOpen = true"
     >
       <i class="bx bx-chevron-left"></i>
@@ -15,7 +14,7 @@
 
     <div v-if="isOpen" class="zd-dw-backdrop" @click="isOpen = false"></div>
 
-    <aside v-if="isOpen" class="zd-dw-panel" @mouseenter="cancelClose" @mouseleave="scheduleClose">
+    <aside v-if="isOpen" class="zd-dw-panel">
       <header class="zd-dw-head">
         <h3>Deal Workflow</h3>
         <button type="button" class="zd-dw-x" title="Close" @click="isOpen = false"><i class="bx bx-x"></i></button>
@@ -74,7 +73,6 @@ export default {
   data() {
     return {
       isOpen: false,
-      closeTimer: null,
       // PREVIEW data: the deal has no workflow records yet, so these rows are static examples
       stages: [
         {
@@ -148,21 +146,8 @@ export default {
     stageDone(st) {
       return st.items.length > 0 && this.doneCount(st) === st.items.length;
     },
-    openPanel() {
-      this.cancelClose();
-      this.isOpen = true;
-    },
-    cancelClose() {
-      clearTimeout(this.closeTimer);
-    },
-    scheduleClose() {
-      if (!this.isOpen) return;
-      clearTimeout(this.closeTimer);
-      // short delay so the cursor can travel between the edge tab and the panel
-      this.closeTimer = setTimeout(() => {
-        if (document.body.classList.contains("modal-open")) return;
-        this.isOpen = false;
-      }, 300);
+    onKey(e) {
+      if (e.key === "Escape") this.isOpen = false;
     },
     viewAll() {
       const el = document.getElementById("deal-delivery-checklist-tab");
@@ -170,8 +155,11 @@ export default {
       this.isOpen = false;
     },
   },
+  mounted() {
+    document.addEventListener("keydown", this.onKey);
+  },
   beforeUnmount() {
-    clearTimeout(this.closeTimer);
+    document.removeEventListener("keydown", this.onKey);
   },
 };
 </script>
@@ -184,12 +172,16 @@ export default {
 }
 .zd-dw-toggle {
   position: fixed;
-  right: 10px;
-  top: 260px;
-  width: 30px;
+  right: 0; /* in the page's side margin, so it never covers a button of the cards */
+  /* middle of the screen, same as the Leads, Customers and DVI panels */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
   height: 52px;
+  padding: 0;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
   background: #fff;
   color: #0f172a;
   display: flex;
@@ -314,8 +306,5 @@ export default {
   justify-content: space-between;
   .zd-dw-warn { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; i { color: #f59e0b; font-size: 18px; } }
   .zd-dw-viewall { color: #2563eb; font-weight: 600; cursor: pointer; }
-}
-@media (max-width: 767.98px) {
-  .zd-dw-toggle { top: 220px; }
 }
 </style>

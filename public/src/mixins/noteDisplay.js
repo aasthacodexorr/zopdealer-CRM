@@ -1,15 +1,6 @@
 // Display-only helpers for the shared Notes tab design (avatars, file icons).
 // No data or API behaviour lives here.
 export default {
-  computed: {
-    noteComposerName() {
-      const fromUsers = this.note_author ? this.note_author(this.app_metadata && this.app_metadata.id) : "";
-      return (
-        fromUsers ||
-        (window.global && window.global.user_metadata ? window.global.user_metadata.name : "")
-      );
-    },
-  },
   methods: {
     noteInitials(name) {
       const parts = String(name || "")

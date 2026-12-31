@@ -190,6 +190,16 @@
           </ul>
 
         </div>
+        <!-- No notes (or still loading / could not be loaded) -->
+        <inventory-tab-empty
+          v-else
+          :loading="notes_loading"
+          :failed="notes_failed"
+          icon="bx-note"
+          title="No notes yet"
+          text="Notes added to this lead will show here."
+          @retry="allNotes"
+        />
         <!-- Notes feed : END -->
       </div>
     </section>
@@ -273,7 +283,9 @@
 <script>
 import Toast from "../../../../library/Toast";
 import moment from "moment";
+import InventoryTabEmpty from "../../../Inventory/InventoryTabEmpty.vue";
 export default {
+  components: { InventoryTabEmpty },
   props: {
     id: { required: true },
     allUsers: { required: true },
@@ -297,6 +309,8 @@ export default {
         id: null,
       },
       all_notes: [],
+      notes_loading: true,
+      notes_failed: false,
     };
   },
   computed: {
@@ -506,6 +520,8 @@ export default {
       this.$refs.attachment.value = null;
     },
     allNotes() {
+      this.notes_loading = true;
+      this.notes_failed = false;
       axios({
         method: "get",
         url:
@@ -520,7 +536,13 @@ export default {
           this.all_notes = data.all_notes;
           Event.fire("lead_recent_loaded", { type: "notes", rows: data.all_notes });
         })
-        .catch((response) => {});
+        .catch(({ response }) => {
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.notes_failed = !response || ![400, 404].includes(response.status);
+        })
+        .finally(() => {
+          this.notes_loading = false;
+        });
     },
     saveNote() {
       const vm = this;

@@ -160,6 +160,17 @@
           </table>
         </div>
         <!-- Table : END -->
+        <!-- No payments (or still loading / could not be loaded) -->
+        <inventory-tab-empty
+          v-else
+          class="is-plain"
+          :loading="payments_loading"
+          :failed="payments_failed"
+          icon="bx-credit-card"
+          title="No payments yet"
+          text="Use the Payment button to record or take a payment."
+          @retry="getAllEntityPayments(module, module_id)"
+        />
       </div>
     </section>
   </div>
@@ -167,6 +178,7 @@
 <script>
 const moment = require("moment");
 import AcceptPayment from "../WebComponents/AcceptPayment.vue";
+import InventoryTabEmpty from "../Inventory/InventoryTabEmpty.vue";
 import { mapActions } from "vuex";
 
 export default {
@@ -194,10 +206,13 @@ export default {
   data() {
     return {
       payments: [],
+      payments_loading: false,
+      payments_failed: false,
     };
   },
   components: {
     AcceptPayment,
+    InventoryTabEmpty,
   },
   computed: {
     isAuthorized() {
@@ -275,6 +290,8 @@ export default {
     },
     async getAllEntityPayments(module, module_id) {
       const vm = this;
+      this.payments_loading = true;
+      this.payments_failed = false;
       await axios({
         method: "get",
         url: `${
@@ -288,7 +305,12 @@ export default {
           this.payments = data;
         })
         .catch(({ response }) => {
+          // 400 / 404 mean there is nothing to show; anything else is a real failure
+          this.payments_failed = !response || ![400, 404].includes(response.status);
           console.log(response);
+        })
+        .finally(() => {
+          this.payments_loading = false;
         });
     },
     async downloadReceiptPDF(id) {
